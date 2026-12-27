@@ -145,7 +145,7 @@ Future<void> downloadZip(BuildContext context, String docId, String number) asyn
     final bytes = await docs.attachmentsZip(docId);
     try {
       await fp.FilePicker.saveFile(fileName: '$number.zip', bytes: Uint8List.fromList(bytes));
-    } catch (_) {}
+    } catch (e) { debugPrint('best-effort failed: '); }
   } catch (e) {
     notice.fail(e);
   }
