@@ -25,7 +25,7 @@ export function authenticate(services: Services) {
     if (principal.mustChangePassword && req.routeOptions.config?.allowWhilePasswordChangeRequired !== true) throw passwordChangeRequired();
     req.principal = principal;
     // Tenant resolver: sites from the principal's server-side reach, never client input.
-    enterTenant({ userId: principal.id, siteIds: visibleSiteIds(principal) });
+    enterTenant({ userId: principal.id, siteIds: visibleSiteIds(principal), roles: principal.roles });
   };
 }
 
