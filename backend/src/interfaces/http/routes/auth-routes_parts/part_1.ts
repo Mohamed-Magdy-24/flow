@@ -13,6 +13,7 @@ import { FULL_9 } from '../../../../domain/workflow.js';
 import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../../domain/capabilities.js';
 import { RATE_LIMIT_WINDOW, SECONDS_PER_DAY } from '../../../../shared/constants.js';
 import { ipRateLimitKey } from '../../rate-limit-key.js';
+import { runAsSystem } from '../../../../infrastructure/db/tenant-context.js';
 import { requireJson, loginBody, registerBody, decoyPair } from './part_0.js';
 
 export function __authRoutes_part1(app: FastifyInstance, s: Services) {
@@ -25,10 +26,12 @@ const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rem
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
+// Unauthenticated auth routes are named system callers: no principal exists yet,
+// and a no-context transaction is fail-closed (see tenant-context.ts).
 app.post('/auth/login', loginLimit, async (req, reply) => {
     requireJson(req.headers);
     const body = parse(loginBody, req.body);
-    const outcome = await s.auth.login(body.email, body.password, req.ip);
+    const outcome = await runAsSystem(() => s.auth.login(body.email, body.password, req.ip));
     // The password was right and a code is still owed. No cookie is set and no session exists
     // until the code arrives; the challenge token alone grants nothing.
     if (outcome.kind === 'two_factor') {
@@ -48,7 +51,7 @@ const twoFactorBody = z
 app.post('/auth/login/totp', loginLimit, async (req, reply) => {
     requireJson(req.headers);
     const body = parse(twoFactorBody, req.body);
-    return sendSession(reply, await s.auth.verifyTwoFactor(body.challengeToken, body.code, req.ip), body.rememberMe === true);
+    return sendSession(reply, await runAsSystem(() => s.auth.verifyTwoFactor(body.challengeToken, body.code, req.ip)), body.rememberMe === true);
   });
 app.post('/auth/register', loginLimit, async (req, reply) => {
     requireJson(req.headers);
@@ -58,10 +61,10 @@ app.post('/auth/register', loginLimit, async (req, reply) => {
     const created = await s.accounts.register(account);
     if (!created) {
       // Same status, shape and cookie as a new account, but no real session: the owner of that email is told through the audit trail.
-      await s.auth.burnPasswordCheck(body.password);
+      await runAsSystem(() => s.auth.burnPasswordCheck(body.password));
       return reply.status(201).send(sendSession(reply, decoyPair(s.config.jwtAccessTtlSeconds), rememberMe));
     }
-    const outcome = await s.auth.login(body.email, body.password, req.ip);
+    const outcome = await runAsSystem(() => s.auth.login(body.email, body.password, req.ip));
     // A brand-new account has no second factor, so this is always a session.
     if (outcome.kind !== 'session') throw unauthorized('Invalid credentials');
     return reply.status(201).send(sendSession(reply, outcome.pair, rememberMe));
@@ -71,12 +74,12 @@ app.post('/auth/refresh', async (req, reply) => {
     if (!hasCsrfHeader(req.headers)) throw forbidden('Missing request header');
     const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
     if (!token) throw unauthorized('Invalid refresh token');
-    return sendSession(reply, await s.auth.refresh(token), readCookie(req.headers.cookie, REMEMBER_COOKIE) === '1');
+    return sendSession(reply, await runAsSystem(() => s.auth.refresh(token)), readCookie(req.headers.cookie, REMEMBER_COOKIE) === '1');
   });
 app.post('/auth/logout', async (req, reply) => {
     if (!hasCsrfHeader(req.headers)) throw forbidden('Missing request header');
     const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
-    if (token) await s.auth.logout(token);
+    if (token) await runAsSystem(() => s.auth.logout(token));
     reply.header('Set-Cookie', refreshCookieClear(secure));
     return reply.status(204).send();
   });

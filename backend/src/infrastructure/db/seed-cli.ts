@@ -4,6 +4,7 @@ import { createPool } from './pool.js';
 import { seedReference } from './seed.js';
 import { seedDemo } from './seed-demo.js';
 import { seedDemoConfiguration } from './demo-configuration.js';
+import { runAsSystem } from './tenant-context.js';
 
 // The command line tools read the same .env the server does, so a documented local run works as written.
 loadDotEnv();
@@ -24,8 +25,11 @@ if (process.env.SEED_DEMO === 'true' && config.nodeEnv === 'production') {
   throw new Error('SEED_DEMO is refused in production: demo data is for development and tests only');
 }
 if (process.env.SEED_DEMO === 'true') {
-  await seedDemoConfiguration(pool);
-  await seedDemo(pool, required('SEED_DEMO_PASSWORD'), required('SEED_EMAIL_DOMAIN'));
+  // Named bootstrap caller: seeding is cross-site and has no principal.
+  await runAsSystem(async () => {
+    await seedDemoConfiguration(pool);
+    await seedDemo(pool, required('SEED_DEMO_PASSWORD'), required('SEED_EMAIL_DOMAIN'));
+  });
   console.log('Reference data, demonstration document types and demo accounts seeded (development and tests only)');
 } else {
   console.log('Reference data seeded. No account and no factory is created: open the sign-up page and register the Administrator with the one-time setup code printed in the api container logs.');

@@ -25,8 +25,8 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: "5432"
-      DB_USER: flow
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      DB_USER: flow_app
+      DB_PASSWORD: ${FLOW_APP_PASSWORD:?set in .env}
       DB_NAME: flow
       POOL_MODE: transaction
       LISTEN_PORT: "6432"
@@ -58,10 +58,12 @@ services:
 
   api:
     environment:
+      # Runtime is flow_app (least privilege, RLS-bound) through the pooler and direct;
+      # the owner role stays with migrate below. main.ts refuses an owner runtime in production.
       # Pooled address for request traffic; the password still arrives via DB_PASSWORD, so a
       # password with URL-special characters needs no encoding here.
-      DATABASE_URL: postgres://flow@pgbouncer:6432/flow
-      DATABASE_DIRECT_URL: postgres://flow@db:5432/flow
+      DATABASE_URL: postgres://flow_app@pgbouncer:6432/flow
+      DATABASE_DIRECT_URL: postgres://flow_app@db:5432/flow
       REDIS_URL: redis://valkey:6379/0
     depends_on:
       pgbouncer: { condition: service_started }

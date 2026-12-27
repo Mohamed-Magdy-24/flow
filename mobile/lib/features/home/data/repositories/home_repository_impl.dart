@@ -14,8 +14,15 @@ class HomeRepositoryImpl implements HomeRepository {
   @override
   set activeSite(String? siteId) => _api.activeSite = siteId;
 
-  Future<int> _total(String path) async =>
-      ((await _api.getDto(path))['total'] as num).toInt();
+  /// A count endpoint that answers without a total is a failed load, not
+  /// a zero: throwing puts home in its retry state.
+  Future<int> _total(String path) async {
+    final total = (await _api.getDto(path)).integer('total');
+    if (total == null) {
+      throw FormatException('Count response for $path has no total.');
+    }
+    return total;
+  }
 
   @override
   Future<HomeSummary> summary({
@@ -27,7 +34,7 @@ class HomeRepositoryImpl implements HomeRepository {
         : null;
     final recent = (await _api.getDto(ApiPaths.recentMine)).list('items');
     return HomeSummaryDto(
-      awaiting: approver ? await _total(ApiPaths.inboxCount) : 0,
+      awaiting: approver ? await _total(ApiPaths.inboxCount) : null,
       review: await _total(ApiPaths.mineCount('IN_REVIEW')),
       returned: await _total(ApiPaths.mineCount('RETURNED')),
       dashboard: dash,

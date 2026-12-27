@@ -38,11 +38,13 @@ export async function withTransaction<T>(pool: pg.Pool, fn: (tx: pg.PoolClient) 
   try {
     await client.query('BEGIN');
     // RLS phase 2: pin the tenant context for this transaction only.
+    // Fail-closed: no context means empty GUCs, so the restrictive site-scope
+    // policies (migrations 110/112) see no sites and no roles. Cross-site
+    // work must say so explicitly through runAsSystem at a named
+    // background/auth/bootstrap caller; it is never the default.
     const tenant = currentTenant();
-    if (tenant) {
-      await client.query("SELECT set_config('app.user_id', $1, true), set_config('app.site_ids', $2, true), set_config('app.roles', $3, true)",
-        [tenant.userId, tenantSiteGuc(tenant), tenantRolesGuc(tenant.roles ?? [])]);
-    } else { await client.query("SELECT set_config('app.user_id','system',true), set_config('app.site_ids','*',true), set_config('app.roles','system',true)"); }
+    await client.query("SELECT set_config('app.user_id', $1, true), set_config('app.site_ids', $2, true), set_config('app.roles', $3, true)",
+      [tenant?.userId ?? '', tenantSiteGuc(tenant), tenantRolesGuc(tenant?.roles ?? [])]);
     const result = await fn(client);
     await client.query('COMMIT');
     return result;

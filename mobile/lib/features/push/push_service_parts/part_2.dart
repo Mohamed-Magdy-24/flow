@@ -85,13 +85,26 @@ class PushService {
     }
   }
 
-  /// Turns push off for this device and unregisters its token.
+  /// Turns push off for this device and unregisters its token. The
+  /// opt-out is recorded only once the server confirms the token is gone;
+  /// a failed unregister stays opted in, so toggling off again retries.
   Future<void> disable() async {
-    _set(state.value.phase, busy: true);
+    final phaseBefore = state.value.phase;
+    _set(phaseBefore, busy: true);
     try {
-      await _store.setOptedIn(false);
-      await _unregister();
-      _set(PushPhase.disabled, optedIn: false, busy: false);
+      if (await _unregister()) {
+        await _store.setOptedIn(false);
+        _set(PushPhase.disabled, optedIn: false, busy: false);
+        return;
+      }
+      // Still registered on the server: restore an on-phase so the switch
+      // does not show an opt-out that never happened.
+      _set(_stillOptedInPhase(phaseBefore), optedIn: true, busy: false);
+      try {
+        await _store.setOptedIn(true);
+      } catch (e, st) {
+        FlowErrorLog.swallowed('push:disable:keepOptedIn', e, st);
+      }
     } finally {
       if (state.value.busy) _set(state.value.phase, busy: false);
     }
