@@ -39,11 +39,7 @@ class NewDocumentFieldDto {
         key: '${field.value('key')}',
         type: NewDocumentFieldType.fromWire(field.value('type')),
         required: field.boolean('required'),
-        options: [
-          for (final option
-              in (field.value('options') as List<dynamic>? ?? const []))
-            '$option',
-        ],
+        options: field.strings('options'),
         payload: field,
         labelAr: field.value('labelAr'),
         labelEn: field.value('labelEn'),

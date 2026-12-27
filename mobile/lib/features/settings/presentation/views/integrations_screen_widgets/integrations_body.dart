@@ -9,7 +9,7 @@ import 'package:flow_mobile/core/widgets/failure_text.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/integrations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/views/integrations_screen_widgets/integration_sections.dart';
 import 'package:flow_mobile/features/settings/presentation/views/integrations_screen_widgets/integration_log_filters.dart';
-import 'package:flow_mobile/features/settings/presentation/views/outbound_destinations_section.dart';
+import 'package:flow_mobile/features/settings/presentation/views/outbound_destinations_panel.dart';
 
 /// The integrations page: the connections, the outbound destinations,
 /// and the log of every call under its two filters.
@@ -94,7 +94,7 @@ class _IntegrationsPage extends StatelessWidget {
         const SizedBox(height: Tk.s4),
         IntegrationConnections(strings: strings),
         const SizedBox(height: Tk.s4),
-        const PageIn(child: OutboundDestinationsSection()),
+        const PageIn(child: OutboundDestinationsPanel()),
         const SizedBox(height: Tk.s5),
         PageIn(
           child: Text(

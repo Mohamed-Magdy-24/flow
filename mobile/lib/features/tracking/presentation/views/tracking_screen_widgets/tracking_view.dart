@@ -8,7 +8,7 @@ import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
 import 'package:flow_mobile/features/tracking/presentation/dtos/tracking_view_dto.dart';
-import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen_widgets/tracking_sections.dart';
+import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen_widgets/tracking_lists.dart';
 
 /// Paper tracking: documents that stopped moving, and who holds how many.
 /// The server scopes both lists to the factories this account may see.
@@ -67,14 +67,14 @@ class TrackingView extends StatelessWidget {
             const SizedBox(height: Tk.s2),
             TrackingHourChips(choices: dto.hourChoices),
             const SizedBox(height: Tk.s3),
-            TrackingStuckSection(list: dto.stuck, onOpenDoc: onOpenDoc),
+            TrackingStuckList(list: dto.stuck, onOpenDoc: onOpenDoc),
             const SizedBox(height: Tk.s5),
             Text(
               t('tracking.loadTitle'),
               style: flowText(Tk.tMd, w: FontWeight.w600),
             ),
             const SizedBox(height: Tk.s3),
-            TrackingWorkloadSection(list: dto.workload, onOpenDoc: onOpenDoc),
+            TrackingWorkloadList(list: dto.workload, onOpenDoc: onOpenDoc),
           ],
         ),
       ),

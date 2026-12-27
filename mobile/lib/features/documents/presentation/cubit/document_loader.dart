@@ -31,20 +31,21 @@ class DocumentLoader {
     onCapabilities(eff);
     final doc = await _docs.get(id);
     PayloadDto? paper;
-    List<dynamic>? trail;
+    List<PayloadDto>? trail;
     // Shown only when the account holds the capability; the server
     // enforces it too.
     if (eff.boolean('tracking')) {
       paper = await _docs.paper(id);
-      trail = await _docs.trail(id);
+      final rawTrail = await _docs.trail(id);
+      trail = rawTrail == null ? null : PayloadDto.listFromDynamic(rawTrail);
     }
     // The panel and the tree are additions to the page: when the server
     // refuses one, the paper still opens and says nothing it cannot
     // back up, instead of showing an empty card.
-    List<dynamic> attachments = const [];
+    List<PayloadDto> attachments = const [];
     PayloadDto? links;
     try {
-      attachments = await _docs.attachments(id);
+      attachments = PayloadDto.listFromDynamic(await _docs.attachments(id));
     } catch (e, st) {
       FlowErrorLog.swallowed('document:attachments', e, st);
       attachments = const [];
@@ -60,10 +61,10 @@ class DocumentLoader {
       paper,
       // Null means no tracking capability; an empty list would still
       // render the custody card (title only) for those accounts.
-      trail == null ? null : PayloadDto.listFromDynamic(trail),
+      trail,
       eff.boolean('trackingPaper'),
       eff,
-      PayloadDto.listFromDynamic(attachments),
+      attachments,
       links,
       lastRefreshedAt: _clock(),
     );

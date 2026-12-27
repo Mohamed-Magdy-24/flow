@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/config/app_config.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/access_requests/presentation/views/access_request_screens.dart';
 import 'package:flow_mobile/features/automation/presentation/views/automation_screens.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
@@ -16,35 +16,31 @@ import 'package:flow_mobile/features/settings/presentation/views/users_screen.da
 /// The configure screen behind a Guide/onboarding target name, built with
 /// the same arguments the drawer passes. Null for a target with no screen
 /// (the topic is explained, and lived, on the desk).
-Widget? guideTargetScreen(String? target, PayloadDto me) => switch (target) {
-  'account' => const AccountScreen(),
-  'notifications' => const NotificationPrefsScreen(),
-  'locations' => const LocationsScreen(),
-  'people' || 'users' => UsersScreen(
-    myId: me.string('id'),
-    eff: PayloadDto.fromDynamic(me['effective']),
-    roleCatalog:
-        ((PayloadDto.fromDynamic(me['catalog'])['roles'] as List<dynamic>?) ??
-                AppConfig.fallbackRoles)
-            .cast<String>(),
-    roleDetails:
-        ((PayloadDto.fromDynamic(me['catalog'])['roleDetails']
-                    as List<dynamic>?) ??
-                AppConfig.fallbackRoleDetails)
-            .cast<PayloadDto>(),
-  ),
-  'access' => const AccessScreen(),
-  'accessRequests' => const AccessRequestsScreen(),
-  'types' => const DocTypesScreen(),
-  'integrations' => const IntegrationsScreen(),
-  'delegations' => DelegationsScreen(
-    myId: me.string('id'),
-    myName: '${me['fullName'] ?? ''}',
-    canManage: me['effective']?['manageDelegations'] == true,
-  ),
-  'audit' => const AuditScreen(),
-  'portal' => const PortalScreen(),
-  'automation' => const AutomationWorkflowsScreen(),
-  'guide' => const GuideScreen(),
-  _ => null,
-};
+Widget? guideTargetScreen(String? target, PayloadDto me) {
+  final account = ShellAccountDto.fromPayload(me);
+  return switch (target) {
+    'account' => const AccountScreen(),
+    'notifications' => const NotificationPrefsScreen(),
+    'locations' => const LocationsScreen(),
+    'people' || 'users' => UsersScreen(
+      myId: account.id,
+      eff: account.effective,
+      roleCatalog: account.usersRoleCatalog,
+      roleDetails: account.usersRoleDetails,
+    ),
+    'access' => const AccessScreen(),
+    'accessRequests' => const AccessRequestsScreen(),
+    'types' => const DocTypesScreen(),
+    'integrations' => const IntegrationsScreen(),
+    'delegations' => DelegationsScreen(
+      myId: account.id,
+      myName: account.fullName,
+      canManage: account.effective.value('manageDelegations') == true,
+    ),
+    'audit' => const AuditScreen(),
+    'portal' => const PortalScreen(),
+    'automation' => const AutomationWorkflowsScreen(),
+    'guide' => const GuideScreen(),
+    _ => null,
+  };
+}

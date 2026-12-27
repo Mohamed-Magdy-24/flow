@@ -7,7 +7,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/outbound_destination_dto.dart';
-import 'package:flow_mobile/features/settings/presentation/views/outbound_destinations_section.dart';
+import 'package:flow_mobile/features/settings/presentation/views/outbound_destinations_panel.dart';
 
 OutboundDestinationDto _row(DestinationStatus status) => OutboundDestinationDto(
   id: 'd1',
@@ -68,7 +68,7 @@ Widget _app(_Admin repo) => RepositoryProvider<AdminRepository>.value(
     child: MaterialApp(
       theme: flowTheme(),
       home: const Scaffold(
-        body: SingleChildScrollView(child: OutboundDestinationsSection()),
+        body: SingleChildScrollView(child: OutboundDestinationsPanel()),
       ),
     ),
   ),

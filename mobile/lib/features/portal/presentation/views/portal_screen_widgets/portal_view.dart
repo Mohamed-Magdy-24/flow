@@ -10,7 +10,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
 import 'package:flow_mobile/features/portal/presentation/dtos/portal_view_dto.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_connect_card.dart';
-import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_connections_section.dart';
+import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_connections_panel.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_paper_actions.dart';
 
 /// The portal page. It owns the form controllers and which connection's
@@ -158,7 +158,7 @@ class _PortalViewState extends State<PortalView> {
                     onConnect: _connect,
                   ),
                   const SizedBox(height: Tk.s4),
-                  PortalConnectionsSection(
+                  PortalConnectionsPanel(
                     dto: dto,
                     connectionId: _connectionId,
                     query: _q,

@@ -15,23 +15,29 @@ class NewDocumentValidationDto {
     required String currencyText,
     required Map<String, String> values,
   }) {
-    final errors = <String, String>{};
     final trimmedSummary = summary.trim();
-    if (trimmedSummary.isEmpty) {
-      errors['summary'] = 'errors.field.required';
-    } else if (trimmedSummary.length < 3) {
-      errors['summary'] = 'errors.field.invalid';
-    }
+    final summaryError = trimmedSummary.isEmpty
+        ? 'errors.field.required'
+        : trimmedSummary.length < 3
+        ? 'errors.field.invalid'
+        : null;
     final amount = normalizeNumerals(amountText.trim());
-    if (amount.isEmpty) {
-      if (type.amountRequired) errors['amount'] = 'errors.field.required';
-    } else if (!RegExp(r'^\d{1,16}(\.\d{1,2})?$').hasMatch(amount)) {
-      errors['amount'] = 'errors.field.invalid';
-    }
-    if (amount.isNotEmpty &&
-        !RegExp(r'^[A-Za-z]{3}$').hasMatch(currencyText.trim())) {
-      errors['currency'] = 'errors.field.invalid';
-    }
+    final amountError = amount.isEmpty
+        ? (type.amountRequired ? 'errors.field.required' : null)
+        : RegExp(r'^\d{1,16}(\.\d{1,2})?$').hasMatch(amount)
+        ? null
+        : 'errors.field.invalid';
+    final currencyError =
+        amount.isNotEmpty &&
+            !RegExp(r'^[A-Za-z]{3}$').hasMatch(currencyText.trim())
+        ? 'errors.field.invalid'
+        : null;
+    // Insertion order is the order refusals are shown in.
+    final errors = <String, String>{
+      'summary': ?summaryError,
+      'amount': ?amountError,
+      'currency': ?currencyError,
+    };
     for (final field in type.fields) {
       final raw = (values[field.key] ?? '').trim();
       if (raw.isEmpty) {
