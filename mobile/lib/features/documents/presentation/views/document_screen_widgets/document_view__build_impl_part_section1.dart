@@ -11,13 +11,13 @@ extension _DocumentViewParts5Section1 on _DocumentView {
     return FlowCard(
       child: Column(
         children: [
-          if (actions['forward'] == true)
+          if (actions.boolean('forward') == true)
             ActionTile(
               icon: LucideIcons.share2,
               label: t('g.forward'),
               onTap: () => _forward(context),
             ),
-          if (actions['reassign'] == true)
+          if (actions.boolean('reassign') == true)
             ActionTile(
               icon: LucideIcons.arrowLeftRight,
               label: t('g.reassign'),
@@ -61,7 +61,7 @@ extension _DocumentViewParts5Section1 on _DocumentView {
               '${doc['number'] ?? doc['id']}',
             ),
           ),
-          if (actions['delete'] == true)
+          if (actions.boolean('delete') == true)
             ActionTile(
               icon: LucideIcons.trash2,
               label: t('g.deleteDraft'),

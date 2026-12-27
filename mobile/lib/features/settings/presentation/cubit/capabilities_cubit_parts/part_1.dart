@@ -33,7 +33,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
                       const [])
                   .map(PayloadDto.fromDynamic)
                   .toList())
-              .where((c) => c['enforced'] == true)
+              .where((c) => c.boolean('enforced') == true)
               .toList();
       List<PayloadDto> sites = const [];
       List<PayloadDto> deptList = const [];
@@ -102,7 +102,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       emit(state.copyWith(depts: {...state.depts}..toggle(id, on)));
 
   bool heldByRole(PayloadDto c) =>
-      c['everyone'] == true ||
+      c.boolean('everyone') == true ||
       ((c['roles'] as List?) ?? const []).any(roleCodes.contains);
 
   bool defaultState(PayloadDto c) {

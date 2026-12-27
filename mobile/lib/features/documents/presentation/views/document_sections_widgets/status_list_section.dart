@@ -18,7 +18,7 @@ class StatusListSection extends StatelessWidget {
           : e['nameEn'] ?? e['nameAr'];
       if (own != null && '$own'.isNotEmpty) return '$own';
       // A stage has no name of its own: it is "Stage 3", the words the web uses for it, never a code.
-      if (e['kind'] == 'stage' && e['stepNo'] != null) {
+      if (e['kind'] == 'stage' && e.hasValue('stepNo')) {
         return t('docadmin.stage').replaceAll('{n}', '${e['stepNo']}');
       }
       return t('${e['code']}');

@@ -21,7 +21,7 @@ extension _FiltersSheetStateParts3 on _FiltersSheetState {
   }
 
   Widget _savedRow(Strings t, ShellState state, PayloadDto saved) {
-    final mine = saved['mine'] == true;
+    final mine = saved.boolean('mine') == true;
     final id = '${saved['id']}';
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s2),

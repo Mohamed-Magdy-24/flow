@@ -36,7 +36,7 @@ extension _AccountViewStateParts2Section1 on _AccountViewState {
                     onPressed: (photoBusy as bool) ? null : _uploadPhoto,
                     child: Text(t('account.upload')),
                   ),
-                  if (me['hasAvatar'] == true)
+                  if (me.boolean('hasAvatar') == true)
                     TextButton(
                       onPressed: photoBusy ? null : cubit.removePhoto,
                       child: Text(t('account.removePhoto')),

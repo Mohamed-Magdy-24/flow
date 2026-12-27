@@ -16,14 +16,14 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
     _enabled = d['enabled'] != false;
     _amountRequired =
         PayloadDto.fromDynamic(d['formSchema'])['amountRequired'] == true;
-    _minAttachments = (d['minAttachments'] as num?)?.toInt() ?? 0;
+    _minAttachments = (d.number('minAttachments'))?.toInt() ?? 0;
     _minAttachmentsCtl.text = '$_minAttachments';
     _terminal = '${d['terminalState'] ?? 'APPROVED'}';
     _creatorRoles
       ..clear()
       ..addAll(((d['creatorRoles'] as List?) ?? const []).cast<String>());
-    _requiresSignature = d['requiresSignature'] == true;
-    _allowSelfPayment = d['allowSelfPayment'] == true;
+    _requiresSignature = d.boolean('requiresSignature') == true;
+    _allowSelfPayment = d.boolean('allowSelfPayment') == true;
     _approvalFields =
         ((d['approvalFields'] as List?) ??
                 const ['amount', 'currency', 'summary'])
@@ -43,7 +43,7 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
           'resolver': raw['resolver'] ?? 'fixed_role',
           'actionKind': '${raw['actionKind']}',
           'returnTo': '${raw['returnTo'] ?? 'creator'}',
-          'requiresSignature': raw['requiresSignature'] == true,
+          'requiresSignature': raw.boolean('requiresSignature') == true,
         }),
     ];
     _fields = [
@@ -51,7 +51,7 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
           in (((d['formSchema'] as Map?)?['fields'] as List?) ?? const []))
         _F(PayloadDto.fromDynamic((f as Map).cast<String, dynamic>())),
     ];
-    _inFlight = (d['inFlight'] as num?)?.toInt() ?? 0;
+    _inFlight = (d.number('inFlight'))?.toInt() ?? 0;
   }
 
   bool get _fieldsValid {

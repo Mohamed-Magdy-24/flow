@@ -67,7 +67,7 @@ class AccountCubit extends Cubit<AccountState> {
 
   Future<void> _loadAvatar() async {
     final me = state.me;
-    if (me == null || me['hasAvatar'] != true || me['id'] == null) {
+    if (me == null || me['hasAvatar'] != true || !me.hasValue('id')) {
       if (!isClosed) emit(state.copyWith(clearAvatar: true));
       return;
     }

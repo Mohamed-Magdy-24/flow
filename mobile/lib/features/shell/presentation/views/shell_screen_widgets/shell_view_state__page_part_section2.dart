@@ -18,7 +18,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
                     .push(
                       flowRoute<Object?>(
                         (_) => ThreadScreen(
-                          id: raw['id'] as String,
+                          id: raw.string('id')!,
                           peer: '${raw['peer_name']}',
                         ),
                       ),
@@ -30,7 +30,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
             : DocCard(
                 doc: raw,
                 t: t,
-                onTap: () => _openDoc(raw['id'] as String),
+                onTap: () => _openDoc(raw.string('id')!),
               ),
       ),
     );

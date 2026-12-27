@@ -51,7 +51,7 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       PayloadDto? paper;
       List<dynamic>? trail;
       // Shown only when the account holds the capability; the server enforces it too.
-      if (eff['tracking'] == true) {
+      if (eff.boolean('tracking') == true) {
         paper = await _docs.paper(id);
         trail = await _docs.trail(id);
       }
@@ -78,7 +78,7 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
               doc,
               paper,
               PayloadDto.listFromDynamic(trail),
-              eff['trackingPaper'] == true,
+              eff.boolean('trackingPaper') == true,
               eff,
               PayloadDto.listFromDynamic(attachments),
               links,

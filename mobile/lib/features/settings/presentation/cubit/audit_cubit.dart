@@ -47,7 +47,7 @@ class AuditCubit extends Cubit<AuditState> {
         AuditState(
           rows: rows,
           page: base.page + 1,
-          total: (m['total'] as num?)?.toInt() ?? rows.length,
+          total: (m.number('total'))?.toInt() ?? rows.length,
           loading: false,
         ),
       );

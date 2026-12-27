@@ -75,7 +75,7 @@ class _RequestAccessView extends StatelessWidget {
                         const SizedBox(width: Tk.s2),
                         Expanded(
                           child: Text(
-                            '${r['decisionNote'] ?? (r['decidedByName'] != null ? t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}') : '')}',
+                            '${r['decisionNote'] ?? (r.hasValue('decidedByName') ? t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}') : '')}',
                             style: flowText(Tk.tXs, color: Palette.muted),
                             overflow: TextOverflow.ellipsis,
                           ),

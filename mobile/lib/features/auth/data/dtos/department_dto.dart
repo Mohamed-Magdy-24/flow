@@ -10,10 +10,10 @@ class DepartmentDto {
   });
 
   factory DepartmentDto.fromJson(PayloadDto json) => DepartmentDto(
-    id: json['id'] as String,
-    siteCode: json['siteCode'] as String,
-    nameEn: json['nameEn'] as String,
-    nameAr: json['nameAr'] as String,
+    id: json.string('id')!,
+    siteCode: json.string('siteCode')!,
+    nameEn: json.string('nameEn')!,
+    nameAr: json.string('nameAr')!,
   );
 
   factory DepartmentDto.fromEntity(Department entity) => DepartmentDto(

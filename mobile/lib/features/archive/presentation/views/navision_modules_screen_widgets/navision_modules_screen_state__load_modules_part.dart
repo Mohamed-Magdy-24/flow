@@ -30,7 +30,7 @@ extension _NavisionModulesScreenStateParts1 on _NavisionModulesScreenState {
       if (!_isMounted) return;
       _updateState(() {
         _records = result.list('items');
-        _writable = result['writable'] == true;
+        _writable = result.boolean('writable') == true;
         _loaded = true;
       });
     } catch (e) {

@@ -32,7 +32,7 @@ extension _DocTypeEditorFormStateParts2 on _DocTypeEditorFormState {
           for (final f in (result['fields'] as List? ?? const []))
             PayloadDto.fromDynamic(f as Map),
         ];
-        _templateOcr = result['ocr'] == true;
+        _templateOcr = result.boolean('ocr') == true;
       });
     } catch (error) {
       if (_isMounted) context.read<NoticeCubit>().fail(error);

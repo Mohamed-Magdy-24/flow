@@ -8,8 +8,8 @@ class _BudgetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = '${line['currency'] ?? 'EGP'}';
-    final allocated = line['allocated'] as num? ?? 0;
-    final remaining = line['remaining'] as num? ?? 0;
+    final allocated = line.number('allocated') ?? 0;
+    final remaining = line.number('remaining') ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

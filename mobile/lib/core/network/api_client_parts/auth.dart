@@ -83,8 +83,8 @@ extension ApiClientAuth on ApiClient {
       final body = PayloadDto.fromDynamic(
         jsonDecode(utf8.decode(response.bodyBytes)),
       );
-      if (body['twoFactorRequired'] == true) {
-        return body['challengeToken'] as String?;
+      if (body.boolean('twoFactorRequired') == true) {
+        return body.string('challengeToken');
       }
     }
     await _takeSession(response, persist: rememberMe);

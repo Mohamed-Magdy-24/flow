@@ -47,7 +47,7 @@ class FlowMaterialAppState extends State<FlowMaterialApp> {
         .getDto(ApiPaths.me)
         .then((me) {
           if (!mounted) return;
-          themes.apply(me['theme'] as String?, me['accent'] as String?);
+          themes.apply(me.string('theme'), me.string('accent'));
         })
         .catchError((Object e, StackTrace st) {
           FlowErrorLog.swallowed('flowApp:followAccount', e, st);

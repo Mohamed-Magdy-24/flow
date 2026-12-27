@@ -10,7 +10,7 @@ extension _CycleBoardScreenStateParts2 on _CycleBoardScreenState {
     final id = _text(node['id']);
     final config = (node['config'] as Map?);
     final condition = (node['condition'] as Map?);
-    final stepNo = (node['stepNo'] as num?)?.toInt();
+    final stepNo = (node.number('stepNo'))?.toInt();
     final isSubflow = _text(node['kind']) == 'subflow';
     final subflowType = _text(config?['subflowTypeCode']);
     final holder = isSubflow

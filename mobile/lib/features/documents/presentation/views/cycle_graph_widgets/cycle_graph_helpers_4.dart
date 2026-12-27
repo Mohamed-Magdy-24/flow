@@ -12,13 +12,13 @@ CycleGraphData graphForDocument(PayloadDto doc) {
             id: '${n['id']}',
             kind: '${n['kind']}',
             label: '${n['label'] ?? ''}',
-            posX: (n['posX'] as num?)?.toDouble() ?? 0,
-            posY: (n['posY'] as num?)?.toDouble() ?? 0,
-            ownerName: n['ownerName'] as String?,
-            ownerRole: n['ownerRole'] as String?,
-            stepNo: (n['stepNo'] as num?)?.toInt(),
-            hasCondition: n['condition'] != null,
-            requiresSignature: n['requiresSignature'] == true,
+            posX: (n.number('posX'))?.toDouble() ?? 0,
+            posY: (n.number('posY'))?.toDouble() ?? 0,
+            ownerName: n.string('ownerName'),
+            ownerRole: n.string('ownerRole'),
+            stepNo: (n.number('stepNo'))?.toInt(),
+            hasCondition: n.hasValue('condition'),
+            requiresSignature: n.boolean('requiresSignature') == true,
             state: _nodeState(n['state']),
           ),
         )
@@ -32,7 +32,7 @@ CycleGraphData graphForDocument(PayloadDto doc) {
               (e) => CycleGraphEdgeData(
                 from: '${e['from']}',
                 to: '${e['to']}',
-                branch: e['branch'] as String?,
+                branch: e.string('branch'),
                 state: _edgeState(e['state']),
               ),
             )
@@ -46,7 +46,7 @@ CycleGraphData graphForDocument(PayloadDto doc) {
   final stages = _maps(doc['workflowSteps'])
     ..sort(
       (a, b) =>
-          ((a['stepNo'] as num?) ?? 0).compareTo((b['stepNo'] as num?) ?? 0),
+          ((a.number('stepNo')) ?? 0).compareTo((b.number('stepNo')) ?? 0),
     );
   final nodes = <CycleGraphNodeData>[
     const CycleGraphNodeData(
@@ -90,18 +90,18 @@ CycleGraphData graphForDocument(PayloadDto doc) {
     nodes: nodes,
     edges: edges,
     status: '${doc['status']}',
-    currentStep: (doc['currentStep'] as num?)?.toInt(),
-    revision: (doc['revision'] as num?)?.toInt() ?? 1,
+    currentStep: (doc.number('currentStep'))?.toInt(),
+    revision: (doc.number('revision'))?.toInt() ?? 1,
     decisions: _maps(doc['steps'])
         .map(
           (s) => CycleDecisionData(
-            stepNo: (s['step_no'] as num?)?.toInt() ?? 0,
-            revision: (s['revision'] as num?)?.toInt() ?? 1,
-            decision: s['decision'] as String?,
-            decidedAt: s['decided_at'] == null
+            stepNo: (s.number('step_no'))?.toInt() ?? 0,
+            revision: (s.number('revision'))?.toInt() ?? 1,
+            decision: s.string('decision'),
+            decidedAt: !s.hasValue('decided_at')
                 ? null
                 : DateTime.tryParse('${s['decided_at']}'),
-            branchSide: s['branch_side'] as String?,
+            branchSide: s.string('branch_side'),
           ),
         )
         .toList(),

@@ -46,14 +46,14 @@ extension _DocTypeEditorFormStateParts3 on _DocTypeEditorFormState {
       'steps': [
         for (final s in _steps)
           {
-            'roleCode': s['assigneeUserId'] == null ? s['roleCode'] : null,
+            'roleCode': !s.hasValue('assigneeUserId') ? s['roleCode'] : null,
             'assigneeUserId': s['assigneeUserId'],
-            'resolver': s['assigneeUserId'] == null
+            'resolver': !s.hasValue('assigneeUserId')
                 ? _DocTypeEditorFormState._resolver('${s['roleCode']}')
                 : 'fixed_role',
             'actionKind': s['actionKind'],
             'returnTo': s['returnTo'] ?? 'creator',
-            'requiresSignature': s['requiresSignature'] == true,
+            'requiresSignature': s.boolean('requiresSignature') == true,
           },
       ],
     };
