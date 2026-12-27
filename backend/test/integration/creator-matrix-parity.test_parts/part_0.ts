@@ -8,7 +8,7 @@ export const h: { value: Harness } = { value: undefined as unknown as Harness };
 
 export const tok: Record<string, string> = {};
 
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 beforeAll(async () => {
   h.value = await startHarness();
