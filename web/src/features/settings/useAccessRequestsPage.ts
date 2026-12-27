@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
@@ -9,6 +9,14 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { accessGrantPayload, prefillAccessGrant } from './accessRequestGrant';
 import { usePendingOutcomeNotice } from './usePendingChanges';
+
+interface AccessRequestsView {
+  dialog: { kind: 'edit' | 'reject' | 'confirm'; item: AccessRequestItem } | null;
+  roleCodes: string[]; typeCodes: string[]; siteIds: string[]; capabilityKeys: string[]; note: string;
+}
+const INITIAL_ACCESS_REQUESTS: AccessRequestsView = {
+  dialog: null, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [], note: '',
+};
 
 /** Access-request queue state: the list, the grant dialog draft, and approve/reject actions. */
 export function useAccessRequestsPage() {
@@ -22,15 +30,14 @@ export function useAccessRequestsPage() {
   const canRoles = can('manageUserRoles');
   const list = useQuery({ queryKey: ['access-requests'], queryFn: queries.accessRequests, enabled: allowed });
   const options = useQuery({ queryKey: ['access-request-options'], queryFn: queries.accessRequestOptions, enabled: allowed });
-  const [dialog, setDialog] = useState<{ kind: 'edit' | 'reject' | 'confirm'; item: AccessRequestItem } | null>(null);
+  const { state, patch, setter } = useViewModelState<AccessRequestsView>(() => ({ ...INITIAL_ACCESS_REQUESTS, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [] }));
+  const { dialog, roleCodes, typeCodes, siteIds, capabilityKeys, note } = state;
+  const setDialog = setter('dialog'); const setRoleCodes = setter('roleCodes');
+  const setTypeCodes = setter('typeCodes'); const setSiteIds = setter('siteIds');
+  const setCapabilityKeys = setter('capabilityKeys'); const setNote = setter('note');
   const editing = dialog?.kind === 'edit' ? dialog.item : null;
   const rejecting = dialog?.kind === 'reject' ? dialog.item : null;
   const confirming = dialog?.kind === 'confirm' ? dialog.item : null;
-  const [roleCodes, setRoleCodes] = useState<string[]>([]);
-  const [typeCodes, setTypeCodes] = useState<string[]>([]);
-  const [siteIds, setSiteIds] = useState<string[]>([]);
-  const [capabilityKeys, setCapabilityKeys] = useState<string[]>([]);
-  const [note, setNote] = useState('');
   const refresh = async () => {
     try {
       for (const key of ['access-requests', 'access-users', 'users']) {
@@ -50,12 +57,10 @@ export function useAccessRequestsPage() {
   const openEdit = (item: AccessRequestItem) => {
     if (act.isPending || !item.requester) return;
     const grant = prefillAccessGrant(item, canRoles);
-    setDialog({ kind: 'edit', item });
-    setRoleCodes(grant.roleCodes);
-    setTypeCodes(grant.typeCodes);
-    setSiteIds(grant.siteIds);
-    setCapabilityKeys(grant.capabilityKeys);
-    setNote('');
+    patch({
+      dialog: { kind: 'edit', item }, roleCodes: grant.roleCodes, typeCodes: grant.typeCodes,
+      siteIds: grant.siteIds, capabilityKeys: grant.capabilityKeys, note: '',
+    });
   };
   const submitEdit = () => {
     if (act.isPending || !editing) return;

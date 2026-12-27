@@ -4,6 +4,7 @@ import { Button, Card, EmptyState, SkeletonRows } from '../../../design-system/c
 import { PageHeader } from '../../../layout/PageHeader';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { useEtaPaperData } from '../useEtaPaper';
+import { DocumentStatus } from '../../../shared/api/types';
 import { useEtaActions } from '../useEtaActions';
 import { EtaReceiverCard, EtaLinesCard } from '../EtaReceiverLines';
 import { EtaPreviewCard } from '../EtaPreviewCard';
@@ -19,7 +20,7 @@ export function EtaPaperPage() {
     return <EmptyState tone="error" title={apiError(state.state.error)} />;
   }
   const data = state.state.data;
-  const editable = data.paper.status === 'DRAFT' || data.paper.status === 'RETURNED';
+  const editable = data.paper.status === DocumentStatus.Draft || data.paper.status === DocumentStatus.Returned;
   const canEdit = editable && (state.can('etaInvoice') || state.can('etaSubmit'));
   const noCredentials = state.profile.data
     ? !state.profile.data.clientId || !state.profile.data.hasClientSecret : false;

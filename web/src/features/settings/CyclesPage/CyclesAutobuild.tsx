@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Copy, Wand2 } from 'lucide-react';
@@ -12,6 +12,8 @@ import type { Board } from '../CanvasBoard';
  * approver) and puts it on the board unsaved, so the manager reviews and edits before the
  * existing save. Copy duplicates the active cycle server-side and selects the copy.
  */
+interface CyclesAutobuildView { picked: string[]; threshold: string; thresholdRole: string }
+
 export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }: {
   roles: string[];
   roleName: (role: string) => string;
@@ -22,9 +24,9 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
   const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
-  const [picked, setPicked] = useState<string[]>([]);
-  const [threshold, setThreshold] = useState('');
-  const [thresholdRole, setThresholdRole] = useState('');
+  const { state, setter } = useViewModelState<CyclesAutobuildView>(() => ({ picked: [], threshold: '', thresholdRole: '' }));
+  const { picked, threshold, thresholdRole } = state;
+  const setPicked = setter('picked'); const setThreshold = setter('threshold'); const setThresholdRole = setter('thresholdRole');
   const toggle = (role: string) =>
     setPicked((current) => (current.includes(role) ? current.filter((r) => r !== role) : [...current, role]));
   const build = useMutation({

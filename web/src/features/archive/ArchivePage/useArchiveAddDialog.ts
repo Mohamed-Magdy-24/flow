@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
@@ -23,11 +24,10 @@ export function useArchiveAddDialog(onClose: () => void, onDone: () => void) {
   const apiError = useApiError();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const defaultSite = activeSite !== ALL_SITES ? activeSite : (profile?.sites[0]?.id ?? '');
-  const [form, setForm] = useState<ArchiveAddForm>({
+  const { state: form, patch } = useViewModelState<ArchiveAddForm>(() => ({
     siteId: defaultSite, typeCode: '', title: '', referenceNo: '', docDate: '',
     notes: '', files: [], bulk: false, report: null, confirmDiscard: false,
-  });
-  const patch = (part: Partial<ArchiveAddForm>) => setForm((prev) => ({ ...prev, ...part }));
+  }));
   const { siteId, typeCode, title, referenceNo, docDate, notes, files, bulk } = form;
   const isZip = isZipImport(files);
 

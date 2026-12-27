@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../layout/PageHeader';
 import { downloadFile, fetchBlobUrl } from '../../shared/api/client';
@@ -11,6 +11,16 @@ import { useToast } from '../../design-system/components';
 import { PortalView } from './PortalParts';
 import './PortalPage.css';
 
+interface PortalConnectForm { username: string; password: string; environment: 'preproduction' | 'production'; siteId: string }
+interface PortalViewState {
+  selectedId: string; form: PortalConnectForm; q: string; type: string;
+  from: string; to: string; page: number;
+}
+const INITIAL_PORTAL: PortalViewState = {
+  selectedId: '', form: { username: '', password: '', environment: 'production', siteId: '' },
+  q: '', type: '', from: '', to: '', page: 1,
+};
+
 export function PortalPage() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -18,13 +28,11 @@ export function PortalPage() {
   const queryClient = useQueryClient();
   const { profile } = useAuth();
   const connections = useQuery({ queryKey: ['portal-connections'], queryFn: queries.portalConnections });
-  const [selectedId, setSelectedId] = useState('');
-  const [form, setForm] = useState({ username: '', password: '', environment: 'production' as 'preproduction' | 'production', siteId: '' });
-  const [q, setQ] = useState('');
-  const [type, setType] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [page, setPage] = useState(1);
+  const { state, setter } = useViewModelState(INITIAL_PORTAL);
+  const { selectedId, form, q, type, from, to, page } = state;
+  const setSelectedId = setter('selectedId'); const setForm = setter('form');
+  const setQ = setter('q'); const setType = setter('type'); const setFrom = setter('from');
+  const setTo = setter('to'); const setPage = setter('page');
   const items = connections.data?.items ?? [];
   const selected = items.find((item) => item.id === selectedId) ?? items[0];
   const params = new URLSearchParams({ page: String(page) });

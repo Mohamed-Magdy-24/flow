@@ -1,3 +1,12 @@
+/** ETA document/QR statuses: the one place the wire literals live; compare against these members. */
+export const EtaDocumentStatus = {
+  Generated: 'generated', Signed: 'signed', Submitted: 'submitted', Accepted: 'accepted',
+  Rejected: 'rejected', Invalid: 'invalid', Failed: 'failed',
+} as const;
+export type EtaDocumentStatus = typeof EtaDocumentStatus[keyof typeof EtaDocumentStatus];
+export const EtaQrStatus = { Pending: 'pending', Ready: 'ready' } as const;
+export type EtaQrStatus = typeof EtaQrStatus[keyof typeof EtaQrStatus];
+
 export interface EtaTaxCode {
   code: string;
   subtype: string;
@@ -65,7 +74,7 @@ export interface EtaInvoiceState {
   lines: EtaLine[];
   document: {
     internalUuid: string;
-    status: 'generated' | 'signed' | 'submitted' | 'accepted' | 'rejected' | 'invalid' | 'failed';
+    status: EtaDocumentStatus;
     environment: 'preproduction' | 'production';
     canonicalHash: string | null;
     signed: boolean;
@@ -76,7 +85,7 @@ export interface EtaInvoiceState {
     signedAt: string | null;
     submittedAt: string | null;
     payload: unknown;
-    qr: { status: 'pending'; code: 'awaiting-eta-uuid' | 'no-template' | 'template-invalid' | 'awaiting-long-id'; reason: string } | { status: 'ready'; value: string; encoding: 'url' };
+    qr: { status: typeof EtaQrStatus.Pending; code: 'awaiting-eta-uuid' | 'no-template' | 'template-invalid' | 'awaiting-long-id'; reason: string } | { status: typeof EtaQrStatus.Ready; value: string; encoding: 'url' };
   } | null;
 }
 

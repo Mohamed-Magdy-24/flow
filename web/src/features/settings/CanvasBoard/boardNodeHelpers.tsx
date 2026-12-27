@@ -3,7 +3,7 @@ import { BoardNode } from './boardTypes';
 import { Circle, GitBranch, ListTree, Paperclip, Play, UserCheck, Workflow, Zap } from 'lucide-react';
 import { type ReactNode } from 'react';
 
-export const KIND_ICON: Record<string, ReactNode> = {
+export const KIND_ICON: { [kind: string]: ReactNode } = {
   trigger: <Play size={16} />,
   approval: <UserCheck size={16} />,
   action: <Zap size={16} />,

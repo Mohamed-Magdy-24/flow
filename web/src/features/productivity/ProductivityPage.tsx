@@ -1,56 +1,14 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Button, Card, useToast } from '../../design-system/components';
+import { Button, Card } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api, downloadFile } from '../../shared/api/client';
-import { useApiError } from '../../shared/hooks/useApiError';
-import { REPORT_FORMATS, reportDownload, whatsAppStatusText, type ReportFormat, type SetupStateDto, type WhatsAppStatusDto } from './productivityDto';
-
-interface WhatsAppSendResult { sent: boolean; manualLink: string | null }
+import { WhatsAppReadiness } from './productivityDto';
+import { useProductivityPage } from './useProductivityPage';
 
 export function ProductivityPage() {
-  const { t, i18n } = useTranslation();
-  const toast = useToast();
-  const apiError = useApiError();
-  const [rawEmail, setRawEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
-  const [manualLink, setManualLink] = useState<string | null>(null);
-
-  const setup = useQuery({ queryKey: ['setup-assistant'], queryFn: () => api<SetupStateDto>('/setup-assistant') });
-  const whatsapp = useQuery({ queryKey: ['whatsapp-status'], queryFn: () => api<WhatsAppStatusDto>('/productivity/whatsapp/status') });
-
-  const download = useMutation({
-    mutationFn: (target: { url: string; fileName: string }) => downloadFile(target.url, target.fileName),
-    onError: (e) => toast('error', apiError(e)),
-  });
-  const emailPaper = useMutation({
-    mutationFn: () => api('/productivity/email-paper', { method: 'POST', body: { rawEmail } }),
-    onSuccess: () => { setRawEmail(''); toast('success', t('productivity.emailPaperDone')); },
-    onError: (e) => toast('error', apiError(e)),
-  });
-  const sendWhatsApp = useMutation({
-    mutationFn: () => api<WhatsAppSendResult>('/productivity/whatsapp/send', { method: 'POST', body: { phone, message, parameters: [] } }),
-    onSuccess: (r) => {
-      setManualLink(r.manualLink);
-      if (r.sent) toast('success', t('productivity.whatsappSent'));
-    },
-    onError: (e) => toast('error', apiError(e)),
-  });
-
-  const formatButtons = (path: string, stem: string) => (
-    <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
-      {REPORT_FORMATS.map((format: ReportFormat) => (
-        <Button key={format} variant="secondary" loading={download.isPending} onClick={() => download.mutate(reportDownload(path, format, stem))}>
-          {format.toUpperCase()}
-        </Button>
-      ))}
-    </span>
-  );
-
-  const status = whatsAppStatusText(whatsapp.data);
+  const {
+    t, i18n, rawEmail, setRawEmail, phone, setPhone, message, setMessage, manualLink,
+    setup, whatsapp, emailPaper, sendWhatsApp, formatButtons, status,
+  } = useProductivityPage();
   return (
     <>
       <PageHeader title={t('productivity.title')} />
@@ -87,8 +45,8 @@ export function ProductivityPage() {
       </Card>
       <Card>
         <h2>{t('productivity.whatsapp')}</h2>
-        {status === 'ready' && <p>{t('productivity.whatsappReady')}</p>}
-        {status === 'missing' && <p>{t('productivity.whatsappMissing', { missing: (whatsapp.data?.missing ?? []).join(', ') })}</p>}
+        {status === WhatsAppReadiness.Ready && <p>{t('productivity.whatsappReady')}</p>}
+        {status === WhatsAppReadiness.Missing && <p>{t('productivity.whatsappMissing', { missing: (whatsapp.data?.missing ?? []).join(', ') })}</p>}
         <label>{t('productivity.whatsappPhone')}<input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" /></label>
         <label>{t('productivity.whatsappMessage')}<input value={message} onChange={(e) => setMessage(e.target.value)} /></label>
         <Button loading={sendWhatsApp.isPending} disabled={!phone.trim() || !message.trim()} onClick={() => sendWhatsApp.mutate()}>

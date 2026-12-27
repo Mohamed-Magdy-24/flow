@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, type Tone } from '../../design-system/components';
-import type { DocumentStatus } from '../../shared/api/types';
-const TONE: Record<DocumentStatus, Tone> = {
-  DRAFT: 'neutral',
-  IN_REVIEW: 'info',
-  AT_PURCHASING: 'info',
-  RETURNED_TO_ADMIN: 'warning',
-  RETURNED: 'warning',
-  APPROVED: 'success',
-  PAID: 'success',
-  CANCELLED: 'danger',
+import { DocumentStatus } from '../../shared/api/types';
+const TONE: { [K in DocumentStatus]: Tone } = {
+  [DocumentStatus.Draft]: 'neutral',
+  [DocumentStatus.InReview]: 'info',
+  [DocumentStatus.AtPurchasing]: 'info',
+  [DocumentStatus.ReturnedToAdmin]: 'warning',
+  [DocumentStatus.Returned]: 'warning',
+  [DocumentStatus.Approved]: 'success',
+  [DocumentStatus.Paid]: 'success',
+  [DocumentStatus.Cancelled]: 'danger',
 };
 
 /** The badge tone follows the state machine; the words come from the type's own status list when it has one. */

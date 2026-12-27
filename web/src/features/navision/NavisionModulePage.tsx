@@ -1,19 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { NavisionRecordView } from './NavisionParts';
 
+interface NavisionModuleView { q: string; editing: string | null; draft: { [key: string]: string }; notice: string | null }
+
 export function NavisionModulePage() {
   const { t } = useTranslation();
   const { integrationId = '', sourceId = '' } = useParams();
   const client = useQueryClient();
-  const [q, setQ] = useState('');
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState<{[key: string]: string}>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const { state, setter } = useViewModelState<NavisionModuleView>(() => ({ q: '', editing: null, draft: {}, notice: null }));
+  const { q, editing, draft, notice } = state;
+  const setQ = setter('q'); const setEditing = setter('editing');
+  const setDraft = setter('draft'); const setNotice = setter('notice');
   const params = new URLSearchParams({ page: '1', page_size: '50' });
   if (q.trim()) params.set('q', q.trim());
   const records = useQuery({

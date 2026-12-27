@@ -59,5 +59,5 @@ export interface Props {
    * two sides; an automation's condition has true and false, and its loop has a body and an exit. The
    * board is the same board either way.
    */
-  sideKinds?: Record<string, readonly string[]>;
+  sideKinds?: { [kind: string]: readonly string[] };
 }

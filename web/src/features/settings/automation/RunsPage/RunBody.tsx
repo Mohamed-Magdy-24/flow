@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, EmptyState, Table } from '../../../../design-system/components';
-import type { AutomationRunDetail } from '../../../../shared/api/types';
+import { AutomationRunStatus, type AutomationRunDetail } from '../../../../shared/api/types';
 import { RunVerdict } from './RunVerdict';
 import { useRunStepColumns } from './useRunStepColumns';
 import { Link } from 'react-router-dom';
@@ -22,7 +22,7 @@ export function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling
   const { t } = useTranslation();
   const { run, workflow, version, event, steps, document: paper, actorName } = data;
   const stepColumns = useRunStepColumns({ data, lang, reasonText, onReplay, replaying });
-  const live = run.status === 'running' || run.status === 'waiting' || run.status === 'queued';
+  const live = run.status === AutomationRunStatus.Running || run.status === AutomationRunStatus.Waiting || run.status === AutomationRunStatus.Queued;
 
   const eventPayload = (event?.payload ?? {}) as { trigger?: {[key: string]: unknown}; event?: {[key: string]: unknown} };
   const eventText = eventPayload.event && Object.keys(eventPayload.event).length

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState, type FormEvent, type SetStateAction } from 'react';
+import type { FormEvent } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_CURRENCY } from '../../../shared/format';
 import { queries } from '../../../shared/api/queries';
@@ -26,16 +27,12 @@ export function useDocumentFormPage() {
   const existing = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id!), enabled: editing });
   const duplicateSource = useQuery({ queryKey: ['document', fromId], queryFn: () => queries.detail(fromId!), enabled: !editing && Boolean(fromId) });
 
-  const [form, setForm] = useState<DocumentFormState>(() => ({
+  const { state: form, patch, setter } = useViewModelState<DocumentFormState>(() => ({
     typeCode: '', onBehalf: '',
     siteId: activeSite !== ALL_SITES ? activeSite : (profile?.sites.find((s) => s.isDefault)?.id ?? profile?.sites[0]?.id ?? ''),
     summary: '', amount: '', currency: DEFAULT_CURRENCY, values: {}, errors: {},
     hydrated: false, draftRestored: false,
   }));
-  const patch = (part: Partial<DocumentFormState>) => setForm((prev) => ({ ...prev, ...part }));
-  const setter = <K extends keyof DocumentFormState>(key: K) =>
-    (value: SetStateAction<DocumentFormState[K]>) =>
-      setForm((prev) => ({ ...prev, [key]: typeof value === 'function' ? (value as (prev: DocumentFormState[K]) => DocumentFormState[K])(prev[key]) : value }));
   const { typeCode, onBehalf, siteId, summary, amount, currency, values, hydrated, draftRestored } = form;
 
   const detail: DocumentDetail | undefined = existing.data ?? duplicateSource.data;

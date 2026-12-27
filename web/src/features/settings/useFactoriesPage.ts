@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
@@ -7,6 +8,12 @@ import { queries } from '../../shared/api/queries';
 import type { Site, UserWithSites } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+
+interface FactoriesView {
+  form: { code: string; nameEn: string; nameAr: string };
+  dept: { siteId: string; nameEn: string; nameAr: string; managerUserId: string };
+  errors: { [key: string]: string };
+}
 
 export function useFactoriesPage() {
   const { t, i18n } = useTranslation();
@@ -19,9 +26,12 @@ export function useFactoriesPage() {
   const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: allowed });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: allowed });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: allowed });
-  const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '' });
-  const [dept, setDept] = useState({ siteId: '', nameEn: '', nameAr: '', managerUserId: '' });
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const { state, setter } = useViewModelState<FactoriesView>(() => ({
+    form: { code: '', nameEn: '', nameAr: '' },
+    dept: { siteId: '', nameEn: '', nameAr: '', managerUserId: '' }, errors: {},
+  }));
+  const { form, dept, errors } = state;
+  const setForm = setter('form'); const setDept = setter('dept'); const setErrors = setter('errors');
   const create = useMutation({
     mutationFn: () => api('/sites', { method: 'POST', body: { ...form, code: form.code.trim().toUpperCase() } }),
     onSuccess: async () => { setForm({ code: '', nameEn: '', nameAr: '' }); setErrors({}); toast('success', t('settings.saved')); await queryClient.invalidateQueries(); },

@@ -1,4 +1,4 @@
-import type { CycleEdgeState } from '../../../shared/api/types';
+import { DocumentStatus, type CycleEdgeState } from '../../../shared/api/types';
 import type { TakenBranchByNode } from './CycleGraphState';
 import type { CycleDecisionInput } from './CycleDecisionInput';
 import type { CycleGraphEdgeInput } from './CycleGraphEdgeInput';
@@ -61,9 +61,9 @@ export function createCycleGraphContext(input: {
       return at - bt || a.stepNo - b.stepNo;
     })
     .map((decision) => decision.stepNo);
-  const finished = status === 'APPROVED' || status === 'PAID';
-  const inReview = status === 'IN_REVIEW';
-  const draft = status === 'DRAFT';
+  const finished = status === DocumentStatus.Approved || status === DocumentStatus.Paid;
+  const inReview = status === DocumentStatus.InReview;
+  const draft = status === DocumentStatus.Draft;
   const currentNode = inReview && currentStep !== null ? byStep.get(currentStep) ?? null : null;
   const trigger = nodes.find((node) => node.kind === 'trigger') ?? null;
   const anchors: string[] = [];

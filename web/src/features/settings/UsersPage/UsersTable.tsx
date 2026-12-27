@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Dialog, Input, PasswordInput, Select, Table, type Column } from '../../../design-system/components';
-import type { Department, Site, UserWithSites } from '../../../shared/api/types';
+import { UserAccountStatus, type Department, type Site, type UserWithSites } from '../../../shared/api/types';
 import { CapabilitiesDialog } from '.././CapabilitiesDialog';
 import { RoleChecks } from './RoleChecks';
 
@@ -34,14 +34,14 @@ export function UsersTable({
       {u.roleCodes.map((r) => <Badge key={r} tone="neutral">{t(`roles.${r}`, { defaultValue: r })}</Badge>)}
     </span> },
     { key: 'sites', header: t('settings.sites'), render: (u) => u.siteIds.map(siteCode).join(', ') || '—' },
-    { key: 'status', header: t('common.status'), render: (u) => u.status === 'disabled'
+    { key: 'status', header: t('common.status'), render: (u) => u.status === UserAccountStatus.Disabled
       ? <Badge tone="warning">{t('granular.suspended')}</Badge> : <Badge tone="success">{t('granular.active')}</Badge> },
     { key: 'act', header: '', render: (u) => (
       <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
         {admin && <Button size="sm" variant="secondary" onClick={() => onEdit(u)}>{t('settings.editRoles')}</Button>}
         {admin && !holdsTop(u) && u.id !== profileId && <Button size="sm" variant="secondary" onClick={() => onCaps(u)}>{t('capabilities.button')}</Button>}
         {!holdsTop(u) && u.id !== profileId && <>
-          {permissions.suspend && <Button size="sm" variant="secondary" onClick={() => onConfirm({ kind: u.status === 'disabled' ? 'reactivate' : 'suspend', user: u })}>{t(u.status === 'disabled' ? 'granular.reactivate' : 'granular.suspend')}</Button>}
+          {permissions.suspend && <Button size="sm" variant="secondary" onClick={() => onConfirm({ kind: u.status === UserAccountStatus.Disabled ? 'reactivate' : 'suspend', user: u })}>{t(u.status === UserAccountStatus.Disabled ? 'granular.reactivate' : 'granular.suspend')}</Button>}
           {permissions.resetPassword && <Button size="sm" variant="secondary" onClick={() => onConfirm({ kind: 'reset', user: u })}>{t('granular.resetPassword')}</Button>}
           {permissions.sessions && <Button size="sm" variant="secondary" onClick={() => onConfirm({ kind: 'sessions', user: u })}>{t('granular.endSessions')}</Button>}
           {permissions.twoFactor && <Button size="sm" variant="secondary" onClick={() => onConfirm({ kind: 'twoFactor', user: u })}>{t('granular.resetTwoFactor')}</Button>}

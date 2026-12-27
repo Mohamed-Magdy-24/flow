@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import type { AdminDocType, AdminStep } from '../../../shared/api/types';
 import { EMPTY } from './Empty';
 import { reconcileStatuses } from './ReconcileStatuses';
@@ -11,6 +11,8 @@ import type { StatusLabel } from './StatusLabel';
 import { docTypeReasons, useDocTypeSaveMutation } from './useDocTypeSaveMutation';
 import { useTranslation } from 'react-i18next';
 
+interface DocTypeEditorView { state: State | null; errors: { [key: string]: string } }
+
 export function useDocTypeEditorController({
   id,
   creating,
@@ -22,8 +24,11 @@ export function useDocTypeEditorController({
   existing: AdminDocType | undefined;
 }) {
   const { t } = useTranslation();
-  const [state, setState] = useState<State | null>(creating ? EMPTY : null);
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const { state: view, setter } = useViewModelState<DocTypeEditorView>(() => ({
+    state: creating ? EMPTY : null, errors: {},
+  }));
+  const { state, errors } = view;
+  const setState = setter('state'); const setErrors = setter('errors');
   if (!creating && existing && !state) setState(fromType(existing));
   const set = (patch: Partial<State>) => setState((current) => current ? { ...current, ...patch } : current);
   const setSteps = (steps: AdminStep[]) => set({ steps, statuses: reconcileStatuses(state?.statuses ?? [], steps.length) });

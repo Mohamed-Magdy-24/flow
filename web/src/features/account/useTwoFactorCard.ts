@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiError, api } from '../../shared/api/client';
@@ -6,16 +6,24 @@ import { useToast } from '../../design-system/components';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { Enrollment, TotpStatus } from './TwoFactorCard';
 
+type TwoFactorStep = 'idle' | 'enroll' | 'confirm' | 'codes' | 'disable' | 'regenerate';
+interface TwoFactorView {
+  step: TwoFactorStep; password: string; code: string;
+  enrollment: Enrollment | null; recoveryCodes: string[];
+}
+const INITIAL_TWO_FACTOR: TwoFactorView = {
+  step: 'idle', password: '', code: '', enrollment: null, recoveryCodes: [],
+};
+
 export function useTwoFactorCard() {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [step, setStep] = useState<'idle' | 'enroll' | 'confirm' | 'codes' | 'disable' | 'regenerate'>('idle');
-  const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
-  const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
-  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const { state, setter } = useViewModelState<TwoFactorView>(() => ({ ...INITIAL_TWO_FACTOR, recoveryCodes: [] }));
+  const { step, password, code, enrollment, recoveryCodes } = state;
+  const setStep = setter('step'); const setPassword = setter('password'); const setCode = setter('code');
+  const setEnrollment = setter('enrollment'); const setRecoveryCodes = setter('recoveryCodes');
   const status = useQuery({ queryKey: ['totp-status'], queryFn: () => api<TotpStatus>('/me/totp') });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['totp-status'] });
   const fail = (error: unknown) => {

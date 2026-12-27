@@ -1,4 +1,4 @@
-import type { DocumentStatus } from '../../shared/api/types';
+import { DocumentStatus } from '../../shared/api/types';
 
 /**
  * The one place raw document-status literals are interpreted. Render code reads
@@ -17,19 +17,19 @@ export interface DocumentStatusView {
 }
 
 export function documentStatusView(status: DocumentStatus, currentStep: number | null = null): DocumentStatusView {
-  const finished = status === 'APPROVED' || status === 'PAID';
-  const inReview = status === 'IN_REVIEW';
+  const finished = status === DocumentStatus.Approved || status === DocumentStatus.Paid;
+  const inReview = status === DocumentStatus.InReview;
   return {
     finished,
     inReview,
-    returnedToAdmin: status === 'RETURNED_TO_ADMIN',
-    cancelled: status === 'CANCELLED',
-    showReturnedBanner: status === 'RETURNED' || status === 'RETURNED_TO_ADMIN' || status === 'CANCELLED',
+    returnedToAdmin: status === DocumentStatus.ReturnedToAdmin,
+    cancelled: status === DocumentStatus.Cancelled,
+    showReturnedBanner: status === DocumentStatus.Returned || status === DocumentStatus.ReturnedToAdmin || status === DocumentStatus.Cancelled,
     currentStage: inReview ? currentStep : null,
   };
 }
 
 /** Polling gate: only a paper in review can change under the reader. */
 export function isDocumentInReview(status: DocumentStatus | undefined): boolean {
-  return status === 'IN_REVIEW';
+  return status === DocumentStatus.InReview;
 }

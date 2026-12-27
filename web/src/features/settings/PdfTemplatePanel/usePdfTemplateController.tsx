@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
@@ -7,20 +8,27 @@ import { useApiError } from '../../../shared/hooks/useApiError';
 import { PdfField } from './PdfField';
 import { TemplateState } from './TemplateState';
 
+interface PdfTemplateView {
+  fields: PdfField[]; pages: { width: number; height: number }[];
+  offsetX: string; offsetY: string; scanKind: string | null; ocr: boolean;
+  previewPage: number; previewUrl: string | null; selected: number | null;
+}
+
 export function usePdfTemplateController(typeId: string) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [fields, setFields] = useState<PdfField[]>([]);
-  const [pages, setPages] = useState<{ width: number; height: number }[]>([]);
-  const [offsetX, setOffsetX] = useState('0');
-  const [offsetY, setOffsetY] = useState('0');
-  const [scanKind, setScanKind] = useState<string | null>(null);
-  const [ocr, setOcr] = useState(false);
-  const [previewPage, setPreviewPage] = useState(0);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
+  const { state, patch, setter } = useViewModelState<PdfTemplateView>(() => ({
+    fields: [], pages: [], offsetX: '0', offsetY: '0', scanKind: null, ocr: false,
+    previewPage: 0, previewUrl: null, selected: null,
+  }));
+  const { fields, pages, offsetX, offsetY, scanKind, ocr, previewPage, previewUrl, selected } = state;
+  const setFields = setter('fields'); const setPages = setter('pages');
+  const setOffsetX = setter('offsetX'); const setOffsetY = setter('offsetY');
+  const setScanKind = setter('scanKind'); const setOcr = setter('ocr');
+  const setPreviewPage = setter('previewPage'); const setPreviewUrl = setter('previewUrl');
+  const setSelected = setter('selected');
   const previewRef = useRef<HTMLDivElement>(null);
   const existing = useQuery({
     queryKey: ['pdf-template', typeId],
@@ -28,11 +36,11 @@ export function usePdfTemplateController(typeId: string) {
   });
   useEffect(() => {
     if (!existing.data) return;
-    setFields(existing.data.fields);
-    setPages(existing.data.pages ?? []);
-    setOffsetX(String(existing.data.printOffsetX));
-    setOffsetY(String(existing.data.printOffsetY));
-  }, [existing.data]);
+    patch({
+      fields: existing.data.fields, pages: existing.data.pages ?? [],
+      offsetX: String(existing.data.printOffsetX), offsetY: String(existing.data.printOffsetY),
+    });
+  }, [existing.data, patch]);
   const hasTemplate = Boolean(existing.data?.fileName) || scanKind !== null;
   useEffect(() => {
     if (!hasTemplate) return;
@@ -44,7 +52,7 @@ export function usePdfTemplateController(typeId: string) {
       else if (next) URL.revokeObjectURL(next);
     });
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
-  }, [hasTemplate, previewPage, typeId, scanKind]);
+  }, [hasTemplate, previewPage, typeId, scanKind, setPreviewUrl]);
   const upload = useMutation({
     mutationFn: (file: File) => uploadFile<TemplateState & { kind: string }>(`/admin/document-types/${typeId}/pdf-template`, file),
     onSuccess: (data) => {

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { api } from '../../shared/api/client';
@@ -7,6 +8,12 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import type { LineDraft } from './EtaPaperPage/LineDraft';
 import { EMPTY_LINE } from './EtaPaperPage/EmptyLine';
 import { addressFields } from './EtaPaperPage/AddressFields';
+
+interface EtaReceiverDraft {
+  type: 'B' | 'P' | 'F'; id: string; name: string; address: { [key: string]: string };
+  invoiceDate: string; paymentTerms: string;
+}
+interface EtaPaperView { receiver: EtaReceiverDraft; lines: LineDraft[]; errors: { [key: string]: string } }
 
 export function useEtaPaperData() {
   const { id = '' } = useParams();
@@ -32,12 +39,12 @@ export function useEtaPaperData() {
     queryFn: () => api<EtaSubmission[]>(`/documents/${id}/eta/attempts`),
     enabled: can('etaInvoice'),
   });
-  const [receiver, setReceiver] = useState({
-    type: 'B' as 'B' | 'P' | 'F', id: '', name: '', address: {} as {[key: string]: string},
-    invoiceDate: '', paymentTerms: '',
-  });
-  const [lines, setLines] = useState<LineDraft[]>([{ ...EMPTY_LINE }]);
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const { state: view, setter } = useViewModelState<EtaPaperView>(() => ({
+    receiver: { type: 'B', id: '', name: '', address: {}, invoiceDate: '', paymentTerms: '' },
+    lines: [{ ...EMPTY_LINE }], errors: {},
+  }));
+  const { receiver, lines, errors } = view;
+  const setReceiver = setter('receiver'); const setLines = setter('lines'); const setErrors = setter('errors');
   useEffect(() => {
     const data = state.data;
     if (!data) return;
@@ -47,7 +54,7 @@ export function useEtaPaperData() {
         id: data.receiver.receiverId,
         name: data.receiver.receiverName,
         address: Object.fromEntries(addressFields.map((field) =>
-          [field, (data.receiver as unknown as Record<string, string | null>)[field] ?? ''])) as {[key: string]: string},
+          [field, (data.receiver as unknown as { [field: string]: string | null })[field] ?? ''])) as {[key: string]: string},
         invoiceDate: data.receiver.invoiceDate.slice(0, 10),
         paymentTerms: data.receiver.paymentTerms ?? '',
       });
@@ -64,7 +71,7 @@ export function useEtaPaperData() {
         taxKey: `${line.taxCode}|${line.taxSubtype}`,
       })));
     }
-  }, [state.data]);
+  }, [state.data, setLines, setReceiver]);
   return { id, can, state, codes, bridge, profile, attempts, receiver, setReceiver, lines, setLines, errors, setErrors };
 }
  

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Input, Select, Table, type Column } from '../../../../design-system/components';
 import { PageHeader } from '../../../../layout/PageHeader';
 import { queries } from '../../../../shared/api/queries';
-import type { AutomationWorkflow } from '../../../../shared/api/types';
+import { WorkflowStatus, type AutomationWorkflow } from '../../../../shared/api/types';
 import { AutomationTabs } from '../AutomationTabs';
 
 export type WorkflowForm = { nameEn: string; nameAr: string; siteId: string; ownerUserId: string; actingUserId: string };
@@ -31,7 +31,7 @@ function useWorkflowColumns({ sites, users, arabic, pending, onPublish, onPause,
   const open = (id: string) => navigate(`/settings/automation/workflows/${id}`);
   return [
     { key: 'name', header: t('automation.workflows.name'), render: (w) => <button type="button" className="automation__link" onClick={() => open(w.id)}>{nameOf(w)}</button> },
-    { key: 'state', header: t('common.status'), render: (w) => <Badge tone={w.status === 'live' ? 'success' : w.status === 'paused' ? 'warning' : 'neutral'}>{t(`automation.workflows.state.${w.status}`)}</Badge> },
+    { key: 'state', header: t('common.status'), render: (w) => <Badge tone={w.status === WorkflowStatus.Live ? 'success' : w.status === WorkflowStatus.Paused ? 'warning' : 'neutral'}>{t(`automation.workflows.state.${w.status}`)}</Badge> },
     { key: 'version', header: t('automation.workflows.version'), render: (w) => w.version ? String(w.version.versionNo) : t('automation.workflows.neverPublished') },
     { key: 'trigger', header: t('automation.workflows.trigger'), render: (w) => w.trigger ? t(`automation.triggerKind.${w.trigger.type}`, { defaultValue: w.trigger.type }) : '—' },
     { key: 'factory', header: t('automation.workflows.factory'), render: (w) => siteName(w.siteId) },
@@ -40,9 +40,9 @@ function useWorkflowColumns({ sites, users, arabic, pending, onPublish, onPause,
     { key: 'health', header: t('automation.workflows.health'), render: (w) => w.health.ok ? <Badge tone="success">{t('automation.workflows.healthy')}</Badge> : <span className="automation__warning" title={w.health.issues.map((i) => t(`errors.detail.${i.code}`, { defaultValue: i.code })).join(' ')}>{t(`errors.detail.${w.health.issues[0]!.code}`, { defaultValue: w.health.issues[0]!.code })}</span> },
     { key: 'act', header: '', render: (w) => <span className="automation__actions">
       <Button size="sm" variant="ghost" onClick={() => open(w.id)}>{t('automation.workflows.open')}</Button>
-      {w.status === 'draft' && <Button size="sm" onClick={() => onPublish(w.id)} disabled={pending.publish}>{t('automation.workflows.publish')}</Button>}
-      {w.status === 'live' && <Button size="sm" variant="ghost" onClick={() => onPause(w.id)} disabled={pending.pause}>{t('automation.workflows.pause')}</Button>}
-      {w.status === 'paused' && <Button size="sm" onClick={() => onResume(w.id)} disabled={pending.resume}>{t('automation.workflows.resume')}</Button>}
+      {w.status === WorkflowStatus.Draft && <Button size="sm" onClick={() => onPublish(w.id)} disabled={pending.publish}>{t('automation.workflows.publish')}</Button>}
+      {w.status === WorkflowStatus.Live && <Button size="sm" variant="ghost" onClick={() => onPause(w.id)} disabled={pending.pause}>{t('automation.workflows.pause')}</Button>}
+      {w.status === WorkflowStatus.Paused && <Button size="sm" onClick={() => onResume(w.id)} disabled={pending.resume}>{t('automation.workflows.resume')}</Button>}
       <Button size="sm" variant="ghost" onClick={() => onArchive(w.id)} disabled={pending.archive}>{t('automation.workflows.archive')}</Button>
     </span> },
   ];

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
@@ -15,6 +15,8 @@ export const EMPTY_ROLE: RoleForm = {
   adminGrantOnly: false, signupOffered: false, claimScope: 'none', capabilities: [],
 };
 
+interface RolesView { editing: RoleRecord | 'new' | null; form: RoleForm; errors: { [key: string]: string } }
+
 export function useRolesPage() {
   const { t, i18n } = useTranslation();
   const { can, profile } = useAuth();
@@ -24,9 +26,9 @@ export function useRolesPage() {
   const queryClient = useQueryClient();
   const allowed = can('manageUserRoles');
   const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<{ items: RoleRecord[] }>('/roles'), enabled: allowed });
-  const [editing, setEditing] = useState<RoleRecord | 'new' | null>(null);
-  const [form, setForm] = useState<RoleForm>(EMPTY_ROLE);
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const { state, setter } = useViewModelState<RolesView>(() => ({ editing: null, form: EMPTY_ROLE, errors: {} }));
+  const { editing, form, errors } = state;
+  const setEditing = setter('editing'); const setForm = setter('form'); const setErrors = setter('errors');
   const open = (role: RoleRecord | 'new') => {
     setErrors({});
     setForm(role === 'new' ? EMPTY_ROLE : {

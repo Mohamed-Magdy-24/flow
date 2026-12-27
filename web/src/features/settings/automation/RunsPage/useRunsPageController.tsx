@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../../../shared/hooks/useViewModelState';
+import type { AutomationRunStatus } from '../../../../shared/api/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../design-system/components';
@@ -7,14 +8,18 @@ import { useApiError } from '../../../../shared/hooks/useApiError';
 import '.././automation.css';
 import { useRunsColumns } from './useRunsColumns';
 
+const ANY_RUN_STATUS = '' as const;
+interface RunsPageView { status: AutomationRunStatus | typeof ANY_RUN_STATUS; workflowId: string; openRun: string | null }
+const INITIAL_RUNS_PAGE: RunsPageView = { status: ANY_RUN_STATUS, workflowId: '', openRun: null };
+
 export function useRunsPageController() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [status, setStatus] = useState('');
-  const [workflowId, setWorkflowId] = useState('');
-  const [openRun, setOpenRun] = useState<string | null>(null);
+  const { state, setter } = useViewModelState(INITIAL_RUNS_PAGE);
+  const { status, workflowId, openRun } = state;
+  const setStatus = setter('status'); const setWorkflowId = setter('workflowId'); const setOpenRun = setter('openRun');
 
   const workflows = useQuery({ queryKey: ['automation-workflows'], queryFn: queries.automationWorkflows });
   const runs = useQuery({

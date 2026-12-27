@@ -29,7 +29,11 @@ export interface WhatsAppStatusDto {
   templateName?: string;
 }
 
-export function whatsAppStatusText(status: WhatsAppStatusDto | undefined): 'ready' | 'missing' | 'loading' {
-  if (!status) return 'loading';
-  return status.configured ? 'ready' : 'missing';
+/** WhatsApp readiness as a named state, not a bare string compared at render. */
+export const WhatsAppReadiness = { Ready: 'ready', Missing: 'missing', Loading: 'loading' } as const;
+export type WhatsAppReadiness = typeof WhatsAppReadiness[keyof typeof WhatsAppReadiness];
+
+export function whatsAppStatusText(status: WhatsAppStatusDto | undefined): WhatsAppReadiness {
+  if (!status) return WhatsAppReadiness.Loading;
+  return status.configured ? WhatsAppReadiness.Ready : WhatsAppReadiness.Missing;
 }

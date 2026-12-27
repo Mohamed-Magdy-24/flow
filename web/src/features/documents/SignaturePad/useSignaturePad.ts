@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { SignatureExtractionError, dataUrlByteLength, extractSignatureFromFile, type SignatureValue } from '../signatureImage';
 import { CANVAS_WIDTH } from './SignatureCanvasWidth';
@@ -18,8 +19,7 @@ export function useSignaturePad(onChange: (next: SignatureValue | null) => void,
   const strokeDistance = useRef(0);
   /** Whether the canvas already holds a real stroke from an earlier pointer press. */
   const hasInk = useRef(false);
-  const [ui, setUi] = useState<SignatureUiState>({ error: null, mode: 'draw', processing: false });
-  const patch = (part: Partial<SignatureUiState>) => setUi((prev) => ({ ...prev, ...part }));
+  const { state: ui, patch } = useViewModelState<SignatureUiState>({ error: null, mode: 'draw', processing: false });
 
   useEffect(() => {
     if (ui.mode !== 'draw') return;

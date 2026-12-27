@@ -80,6 +80,15 @@ export interface ArchiveFile {
   createdAt: string;
 }
 
+/** Archive import row outcomes: the one place the wire literals live. */
+export const ArchiveImportRowStatus = { Created: 'created', Duplicate: 'duplicate', Failed: 'failed' } as const;
+export type ArchiveImportRowStatus = typeof ArchiveImportRowStatus[keyof typeof ArchiveImportRowStatus];
+
+export interface ArchiveImportReport {
+  created: number; duplicates: number; failed: number;
+  rows: { file: string; status: ArchiveImportRowStatus; error?: string }[];
+}
+
 export interface StuckDocument { id: string; number: string | null; typeCode: string; summary: string; siteId: string; siteCode: string; step: number; roleCode: string; hours: number }
 
 export interface HolderLoad { userId: string; name: string; count: number; oldestHours: number; oldestDocumentId: string; oldestNumber: string | null }

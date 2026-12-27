@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { Trans, useTranslation } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
 import { Button, Card, Dialog, EmptyState, Select, Textarea, useToast } from '../../design-system/components';
@@ -7,10 +7,12 @@ import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { iso } from '../../shared/bidi';
 import './MovementsCard.css';
-export function MovementsCard({ documentId, lang }: { documentId: string; lang: string }) { const { t } = useTranslation(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const [open, setOpen] = useState(false); const [target, setTarget] = useState(''); const [note, setNote] = useState('');
+interface MovementsView { open: boolean; target: string; note: string }
+const INITIAL_MOVEMENTS: MovementsView = { open: false, target: '', note: '' };
+export function MovementsCard({ documentId, lang }: { documentId: string; lang: string }) { const { t } = useTranslation(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const { state, patch, setter } = useViewModelState(INITIAL_MOVEMENTS); const { open, target, note } = state; const setOpen = setter('open'); const setTarget = setter('target'); const setNote = setter('note');
   const list = useQuery({ queryKey: ['tracking-movements', documentId], queryFn: () => queries.trackingMovements(documentId) });
   const targets = useQuery({ queryKey: ['tracking-movement-targets', documentId], queryFn: () => queries.trackingMovementTargets(documentId) });
-  const close = () => { setOpen(false); setTarget(''); setNote(''); };
+  const close = () => patch({ open: false, target: '', note: '' });
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['tracking-movements', documentId] });
     await queryClient.invalidateQueries({ queryKey: ['tracking-movement-targets', documentId] });

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
@@ -12,7 +13,15 @@ import { usePendingOutcomeNotice } from './usePendingChanges';
 type Effect = 'default' | 'allow' | 'deny';
 type OverrideRow = { key: string; effect: 'allow' | 'deny'; siteId: string | null; departmentId?: string | null; expiresAt?: string | null };
 type Expiry = 'none' | 'day' | 'week' | 'month';
-const EXPIRY_MS: Record<Expiry, number> = { none: 0, day: 86_400_000, week: 7 * 86_400_000, month: 30 * 86_400_000 };
+const EXPIRY_MS: { [K in Expiry]: number } = { none: 0, day: 86_400_000, week: 7 * 86_400_000, month: 30 * 86_400_000 };
+/** Original override per `key|siteId|departmentId`, so unchanged rows keep their expiry. */
+type CapabilityOrigins = { [overrideId: string]: { effect: string; expiresAt: string } };
+/** Chosen effect per scope ('' = global, else site id), then per capability key. */
+type CapabilityValuesByScope = { [scope: string]: { [capabilityKey: string]: Effect } };
+interface CapabilitiesView {
+  scope: string; depts: Set<string>; expiry: Expiry;
+  orig: CapabilityOrigins; values: CapabilityValuesByScope;
+}
 const SPECIFIC = 'departments.viewSpecific';
 
 /** Scope key for the values map: '' is the global override, otherwise a site id. */
@@ -32,26 +41,25 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
   const caps = (profile?.catalog?.capabilities ?? []).filter((c) => c.enforced);
   const current = useQuery({ queryKey: ['capabilities', user.id], queryFn: () => api<{ overrides: OverrideRow[] }>(`/access/users/${user.id}/capabilities`) });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments });
-  const [scope, setScope] = useState<string>(GLOBAL);
-  const [depts, setDepts] = useState<Set<string>>(new Set());
-  const [expiry, setExpiry] = useState<Expiry>('none');
-  const [orig, setOrig] = useState<Record<string, { effect: string; expiresAt: string }>>({});
-  const [values, setValues] = useState<Record<string, Record<string, Effect>>>({});
+  const { state, patch, setter } = useViewModelState<CapabilitiesView>(() => ({
+    scope: GLOBAL, depts: new Set(), expiry: 'none', orig: {}, values: {},
+  }));
+  const { scope, depts, expiry, orig, values } = state;
+  const setScope = setter('scope'); const setDepts = setter('depts'); const setExpiry = setter('expiry');
+  const setValues = setter('values');
   useEffect(() => {
     if (!current.data) return;
-    const next: Record<string, Record<string, Effect>> = {};
+    const next: CapabilityValuesByScope = {};
     const d = new Set<string>();
-    const o2: Record<string, { effect: string; expiresAt: string }> = {};
+    const o2: CapabilityOrigins = {};
     for (const o of current.data.overrides) {
       o2[`${o.key}|${o.siteId ?? ''}|${o.departmentId ?? ''}`] = { effect: o.effect, expiresAt: o.expiresAt ?? '' };
       if (o.departmentId) { d.add(o.departmentId); continue; }
       const s = o.siteId ?? GLOBAL;
       next[s] = { ...next[s], [o.key]: o.effect };
     }
-    setValues(next);
-    setDepts(d);
-    setOrig(o2);
-  }, [current.data]);
+    patch({ values: next, depts: d, orig: o2 });
+  }, [current.data, patch]);
   /** An unchanged row keeps its expiry; a new or changed row gets the chosen one. */
   const expiryFor = (id: string, effect: string): { expiresAt?: string } => {
     const o = orig[id];

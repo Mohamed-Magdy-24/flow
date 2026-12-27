@@ -1,6 +1,7 @@
 import { type AutomationWorkflowDetail, type AutomationDefinition, type AutomationDefinitionEdge, type AutomationDefinitionNode } from '../../../../shared/api/types';
 import { type PayloadDto } from '../../../../shared/payload';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useViewModelState } from '../../../../shared/hooks/useViewModelState';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../design-system/components';
@@ -10,15 +11,21 @@ import { useApiError } from '../../../../shared/hooks/useApiError';
 import { type Board } from '../../CanvasBoard';
 import { type Issue } from './Issue';
 
+/** Node labels by node id, in both languages. */
+type NodeLabels = { [nodeId: string]: { en: string; ar: string } };
+interface WorkflowEditorView { board: Board; labels: NodeLabels; issues: Issue[]; loaded: boolean }
+
 export function useWorkflowEditor(id: string, detail: AutomationWorkflowDetail | undefined) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [board, setBoard] = useState<Board>({ nodes: [], edges: [] });
-  const [labels, setLabels] = useState<Record<string, { en: string; ar: string }>>({});
-  const [issues, setIssues] = useState<Issue[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const { state, setter } = useViewModelState<WorkflowEditorView>(() => ({
+    board: { nodes: [], edges: [] }, labels: {}, issues: [], loaded: false,
+  }));
+  const { board, labels, issues, loaded } = state;
+  const setBoard = setter('board'); const setLabels = setter('labels');
+  const setIssues = setter('issues'); const setLoaded = setter('loaded');
   const published = detail?.current ?? null;
   const draft = detail?.draft ?? null;
   const source = draft ?? published;
@@ -26,7 +33,7 @@ export function useWorkflowEditor(id: string, detail: AutomationWorkflowDetail |
     if (loaded || !detail) return;
     const definition = source?.definition;
     if (!definition) { setBoard({ nodes: [], edges: [] }); setLoaded(true); return; }
-    const nextLabels: Record<string, { en: string; ar: string }> = {};
+    const nextLabels: NodeLabels = {};
     for (const node of definition.nodes) nextLabels[node.id] = { en: node.labelEn, ar: node.labelAr };
     setLabels(nextLabels);
     setBoard({
@@ -34,7 +41,7 @@ export function useWorkflowEditor(id: string, detail: AutomationWorkflowDetail |
       edges: definition.edges.map((edge: PayloadDto) => ({ from: edge.from, to: edge.to, branch: edge.when ?? null })),
     });
     setLoaded(true);
-  }, [detail, loaded, source]);
+  }, [detail, loaded, source, setBoard, setLabels, setLoaded]);
   const toDefinition = (): AutomationDefinition => ({
     version: 1,
     nodes: board.nodes.map<AutomationDefinitionNode>((node) => ({ id: node.id, kind: node.kind as AutomationDefinitionNode['kind'], labelEn: labels[node.id]?.en ?? node.label, labelAr: labels[node.id]?.ar ?? node.label, x: node.posX, y: node.posY, config: node.config })),

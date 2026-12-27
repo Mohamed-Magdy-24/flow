@@ -1,5 +1,5 @@
 import { api, uploadFile } from '.././client';
-import type { ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, DocumentMovement, HolderLoad, MovementTargets, Paged, PaperState, StuckDocument, TrailEvent } from '.././types';
+import type { ArchiveFile, ArchiveImportReport, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, DocumentMovement, HolderLoad, MovementTargets, Paged, PaperState, StuckDocument, TrailEvent } from '.././types';
 
 /** operationsQueries — one domain slice of the queries object. */
 export const operationsQueries = {
@@ -20,7 +20,7 @@ export const operationsQueries = {
   archiveCreate: (body: { siteId: string; typeCode: string; title: string; referenceNo?: string; docDate: string; notes?: string }) =>
     api<ArchiveItem>('/archive/items', { method: 'POST', body }),
   archiveImport: (file: File, fields: { siteId: string; typeCode: string; docDate: string }) =>
-    uploadFile<{ created: number; duplicates: number; failed: number; rows: { file: string; status: string; error?: string }[] }>('/archive/import', file, fields),
+    uploadFile<ArchiveImportReport>('/archive/import', file, fields),
   archiveUpload: (itemId: string, file: File) => uploadFile<ArchiveFile>(`/archive/items/${itemId}/files`, file),
   archiveDelete: (id: string) => api<void>(`/archive/items/${id}`, { method: 'DELETE' }),
   archivePolicy: () => api<{ autoArchiveDays: number }>('/archive/policy'),

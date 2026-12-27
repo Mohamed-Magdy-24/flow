@@ -6,6 +6,7 @@ import { Badge, Button, Card, EmptyState, QueryError, SkeletonRows, useToast } f
 import { PageHeader } from '../../../../layout/PageHeader';
 import { api } from '../../../../shared/api/client';
 import { queries } from '../../../../shared/api/queries';
+import { WorkflowStatus } from '../../../../shared/api/types';
 import { useAuth } from '../../../../shared/auth/AuthContext';
 import { CanvasBoard, type BoardNode } from '../../CanvasBoard';
 import { AutomationTabs } from '.././AutomationTabs';
@@ -47,7 +48,7 @@ export function WorkflowCanvasPage() {
       <PageHeader title={name} subtitle={t('automation.canvas.subtitle')} />
       <AutomationTabs active="workflows" />
       <div className="automation__canvasHead">
-        <Badge tone={detail.data.status === 'live' ? 'success' : detail.data.status === 'paused' ? 'warning' : 'neutral'}>{t(`automation.workflows.state.${detail.data.status}`)}</Badge>
+        <Badge tone={detail.data.status === WorkflowStatus.Live ? 'success' : detail.data.status === WorkflowStatus.Paused ? 'warning' : 'neutral'}>{t(`automation.workflows.state.${detail.data.status}`)}</Badge>
         <span className="automation__hint">{live ? t('automation.canvas.onVersion', { version: live.versionNo }) : t('automation.canvas.neverPublished')}{editor.draft ? ` · ${t('automation.canvas.draftOpen', { version: editor.draft.versionNo })}` : ''}</span>
         <span className="automation__grow" />
         <Button variant="secondary" onClick={() => editor.save.mutate()} disabled={editor.save.isPending}>{t('automation.canvas.saveDraft')}</Button>

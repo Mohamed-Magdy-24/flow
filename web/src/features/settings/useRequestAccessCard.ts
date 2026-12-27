@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
@@ -34,19 +34,20 @@ export function useRequestAccessCard() {
   const queryClient = useQueryClient();
   const mine = useQuery({ queryKey: ['access-requests-mine'], queryFn: queries.myAccessRequests });
   const options = useQuery({ queryKey: ['access-request-options'], queryFn: queries.accessRequestOptions });
-  const [draft, setDraft] = useState<RequestAccessDraft>(EMPTY_DRAFT);
+  const { state: draft, patch, setter } = useViewModelState<RequestAccessDraft>(() => ({
+    ...EMPTY_DRAFT, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [],
+  }));
   const { open, reason, roleCodes, typeCodes, siteIds, capabilityKeys } = draft;
-  const patch = (next: Partial<RequestAccessDraft>) => setDraft((prev) => ({ ...prev, ...next }));
-  const setOpen = (value: boolean) => patch({ open: value });
+  const setOpen = setter('open');
   const confirmingSend = draft.confirming === 'send';
   const confirmingCancel = draft.confirming === 'cancel';
   const setConfirmingSend = (value: boolean) => patch({ confirming: value ? 'send' : null });
   const setConfirmingCancel = (value: boolean) => patch({ confirming: value ? 'cancel' : null });
-  const setReason = (value: string) => patch({ reason: value });
-  const setRoleCodes = (value: string[]) => patch({ roleCodes: value });
-  const setTypeCodes = (value: string[]) => patch({ typeCodes: value });
-  const setSiteIds = (value: string[]) => patch({ siteIds: value });
-  const setCapabilityKeys = (value: string[]) => patch({ capabilityKeys: value });
+  const setReason = setter('reason');
+  const setRoleCodes = setter('roleCodes');
+  const setTypeCodes = setter('typeCodes');
+  const setSiteIds = setter('siteIds');
+  const setCapabilityKeys = setter('capabilityKeys');
   const refresh = async () => {
     try {
       await queryClient.invalidateQueries({ queryKey: ['access-requests-mine'] });
@@ -60,7 +61,7 @@ export function useRequestAccessCard() {
       reason: reason.trim(), roleCodes, typeCodes, siteIds, capabilityKeys,
     } }),
     onSuccess: async () => {
-      setDraft(EMPTY_DRAFT);
+      patch({ ...EMPTY_DRAFT, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [] });
       toast('success', t('req.sent')); await refresh();
     },
     onError: (error) => toast('error', apiError(error)),

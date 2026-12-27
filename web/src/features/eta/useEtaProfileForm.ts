@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
@@ -14,6 +15,8 @@ export interface EtaSiteOption {
   nameEn: string;
   nameAr: string;
 }
+
+interface EtaProfileView { siteId: string; form: EtaFormState; errors: { [key: string]: string } }
 
 /** Factory choice plus the ETA profile form for that factory: load, edit, save. */
 export function useEtaProfileForm() {
@@ -30,9 +33,11 @@ export function useEtaProfileForm() {
     () => sitesQuery.data?.items ?? me?.sites ?? [],
     [sitesQuery.data?.items, me?.sites],
   );
-  const [siteId, setSiteId] = useState<string>(() => (activeSite !== 'ALL' ? activeSite : ''));
-  const [form, setForm] = useState<EtaFormState>(EMPTY_ETA_FORM);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const { state, setter } = useViewModelState<EtaProfileView>(() => ({
+    siteId: activeSite !== 'ALL' ? activeSite : '', form: EMPTY_ETA_FORM, errors: {},
+  }));
+  const { siteId, form, errors } = state;
+  const setSiteId = setter('siteId'); const setForm = setter('form'); const setErrors = setter('errors');
 
   const profile = useQuery({
     queryKey: ['eta-profile', siteId],
@@ -42,12 +47,12 @@ export function useEtaProfileForm() {
 
   useEffect(() => {
     if (profile.data) setForm(etaFormFromProfile(profile.data));
-  }, [profile.data]);
+  }, [profile.data, setForm]);
 
   // The first factory the account can reach is the one the screen opens on.
   useEffect(() => {
     if (siteId.length === 0 && sites.length > 0) setSiteId(sites[0]?.id ?? '');
-  }, [siteId, sites]);
+  }, [siteId, sites, setSiteId]);
 
   const save = useMutation({
     mutationFn: () => api(`/eta/profile?siteId=${siteId}`, { method: 'PUT', body: etaProfilePayload(form) }),
