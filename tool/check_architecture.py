@@ -160,13 +160,8 @@ for stale in sorted(ISOLATED_STATEFUL - seen_stateful):
 
 # --- Presentation bans: extensions, Section/Part/Helper, widget methods ---
 # Exact allowlists of the remaining debt; anything new fails.
-ALLOWED_SECTION_CLASSES = {  # rename to a real widget name to retire
-    'PortalConnectionsSection', 'SignatureSection', 'OutboundDestinationsSection',
-    'TrackingStuckSection', 'TrackingWorkloadSection',
-}
-ALLOWED_WIDGET_METHODS = {  # (file, method): extract a widget class to retire
-    ('mobile/lib/features/home/presentation/views/home_screen_widgets/home_count_tiles.dart', 'tile'),
-}
+ALLOWED_SECTION_CLASSES = set()  # rename to a real widget name to retire
+ALLOWED_WIDGET_METHODS = set()  # (file, method): extract a widget class to retire
 seen_sections, seen_methods = set(), set()
 # Per-file ratchets pinned at current counts; a new file or any increase fails.
 PRES_DYNAMIC = {
