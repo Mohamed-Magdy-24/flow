@@ -54,7 +54,7 @@ GoRouter buildFlowRouter({
       }),
       _route(
         FlowRoute.document,
-        (c, s) => DocumentScreen(id: s.pathParameters.value('id')!),
+        (c, s) => DocumentScreen(id: s.pathParameters['id']!),
       ),
       _route(
         FlowRoute.tracking,
@@ -80,7 +80,7 @@ GoRouter buildFlowRouter({
       _route(
         FlowRoute.archiveItem,
         (c, s) => ArchiveItemScreen(
-          id: s.pathParameters.value('id')!,
+          id: s.pathParameters['id']!,
           onOpenDoc: (id) =>
               c.pushNamed(FlowRoute.document.name, pathParameters: {'id': id}),
           canUpload: (s.extra as ArchiveItemArgs?)?.canUpload ?? false,
@@ -91,7 +91,7 @@ GoRouter buildFlowRouter({
       _route(FlowRoute.automation, (c, s) => const AutomationRunsScreen()),
       _route(
         FlowRoute.automationRun,
-        (c, s) => AutomationRunScreen(runId: s.pathParameters.value('id')!),
+        (c, s) => AutomationRunScreen(runId: s.pathParameters['id']!),
       ),
       _route(FlowRoute.budgets, (c, s) => const BudgetsScreen()),
       _route(FlowRoute.cycleBoard, (c, s) {
@@ -137,7 +137,7 @@ GoRouter buildFlowRouter({
       _route(
         FlowRoute.thread,
         (c, s) => ThreadScreen(
-          id: (s.extra as ThreadArgs?)?.id ?? s.pathParameters.value('id')!,
+          id: (s.extra as ThreadArgs?)?.id ?? s.pathParameters['id']!,
           peer: (s.extra as ThreadArgs?)?.peer ?? '',
         ),
       ),
