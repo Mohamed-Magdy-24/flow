@@ -19,11 +19,11 @@ export interface AutomationContext {
     readonly departmentId?: string | null;
     readonly creatorId?: string | null;
     readonly summary?: string | null;
-    readonly fields?: Record<string, unknown>;
+    readonly fields?: {[key: string]: unknown};
   };
-  readonly trigger?: Record<string, unknown>;
-  readonly event?: Record<string, unknown>;
-  readonly run?: { readonly vars?: Record<string, unknown> };
+  readonly trigger?: {[key: string]: unknown};
+  readonly event?: {[key: string]: unknown};
+  readonly run?: { readonly vars?: {[key: string]: unknown} };
 }
 
 /**
@@ -153,7 +153,7 @@ export function renderTextMarking(
  * a rule hides a field from the account the workflow acts as, the field has to be absent from what
  * leaves, not blanked in place, so nothing downstream reads an empty string as "no amount".
  */
-export function renderJson(template: string, context: AutomationContext): Record<string, unknown> {
+export function renderJson(template: string, context: AutomationContext): {[key: string]: unknown} {
   // Parsed before any value is read, so a value can never break out of its field and shape the body.
   return renderJsonTemplate(template, (path) => resolvePath(context, path), { dropMissingExact: true });
 }

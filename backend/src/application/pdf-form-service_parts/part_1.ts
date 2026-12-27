@@ -37,7 +37,7 @@ export const __PdfFormService_renderPaper: PdfFormService['renderPaper'] = async
       }
       stamps.push({ roleCode: mark.signerRoleCode, signerName: mark.signerName, mime: image.mime, bytes: image.bytes });
     }
-    const values = (doc.payload ?? {}) as Record<string, unknown>;
+    const values = (doc.payload ?? {}) as {[key: string]: unknown};
     const options = {
       mode,
       offsetX: mode === 'inputs' ? Number(type.pdf_print_offset_x ?? 0) : 0,

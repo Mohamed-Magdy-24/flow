@@ -25,7 +25,7 @@ export interface PaperSnapshot {
   readonly departmentId: string | null;
   readonly creatorId: string | null;
   readonly summary: string | null;
-  readonly fields: Record<string, unknown>;
+  readonly fields: {[key: string]: unknown};
 }
 
 export interface AutomationEventInput {
@@ -34,8 +34,8 @@ export interface AutomationEventInput {
   readonly siteId: string | null;
   readonly actorId: string | null;
   readonly paper: PaperSnapshot | null;
-  readonly trigger: Record<string, unknown>;
-  readonly event?: Record<string, unknown>;
+  readonly trigger: {[key: string]: unknown};
+  readonly event?: {[key: string]: unknown};
   readonly dedupeKey: string;
 }
 
@@ -82,7 +82,7 @@ export class AutomationEvents {
     departmentId: string | null;
     creatorId: string;
     summary: string;
-    payload: Record<string, unknown>;
+    payload: {[key: string]: unknown};
   }, typeCode: string | null): PaperSnapshot {
     return {
       id: doc.id,

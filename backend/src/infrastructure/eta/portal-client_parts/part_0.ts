@@ -143,7 +143,7 @@ export const __EtaPortalClient_documents: EtaPortalClient['documents'] = async f
     const body = (await response.json().catch(() => null)) as { items?: unknown; total?: unknown } | null;
     const raw = Array.isArray(body?.items) ? body.items : [];
     const items = raw
-      .filter((x): x is Record<string, unknown> => typeof x === 'object' && x !== null)
+      .filter((x): x is {[key: string]: unknown} => typeof x === 'object' && x !== null)
       .map((x) => ({
         uuid: asString(x.uuid) ?? '',
         internalId: asString(x.internalId),

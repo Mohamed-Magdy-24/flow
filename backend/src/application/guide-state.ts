@@ -22,7 +22,7 @@ export interface AccessChange {
   /** Notify even when nothing above changed (document types / locations gained). */
   alsoNotify?: boolean | undefined;
   /** Extra payload fields for the notification, e.g. the document types granted. */
-  payload?: Record<string, unknown> | undefined;
+  payload?: {[key: string]: unknown} | undefined;
 }
 
 /**

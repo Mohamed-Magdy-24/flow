@@ -10,7 +10,7 @@ import { DocumentSubflowCore } from './part_0.js';
 export const __DocumentSubflowCore_enterSubflow: DocumentSubflowCore['enterSubflow'] = async function(this: DocumentSubflowCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, actorId: string) {
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
     if (!step || step.actionKind !== 'subflow') return false;
-    const node = await tx.query<{ id: string; label: string; config: Record<string, unknown> }>(
+    const node = await tx.query<{ id: string; label: string; config: {[key: string]: unknown} }>(
       "SELECT id, label, config FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2 AND kind = 'subflow'",
       [doc.workflowId, step.stepNo],
     );

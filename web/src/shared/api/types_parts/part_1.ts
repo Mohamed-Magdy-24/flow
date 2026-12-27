@@ -80,7 +80,7 @@ export interface DocumentDetail {
   summary: string;
   amount: string | null;
   currency: string | null;
-  payload: Record<string, unknown>;
+  payload: {[key: string]: unknown};
   /** The codes a system outside Flow wrote onto this paper, and the fields still waiting for one. */
   references: DocumentReference[];
   /** What systems did to the paper, for the timeline. Never among the decisions. */

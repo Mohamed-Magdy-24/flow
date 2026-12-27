@@ -21,7 +21,7 @@ export function useUsersPageController() {
   const [roles, setRoles] = useState<string[]>(['standard_user']);
   const [siteIds, setSiteIds] = useState<string[]>([]);
   const [editRoles, setEditRoles] = useState<string[]>([]);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   const refreshPeople = async () => {
     await queryClient.invalidateQueries({ queryKey: ['users-admin'] });
     await queryClient.invalidateQueries({ queryKey: ['users'] });

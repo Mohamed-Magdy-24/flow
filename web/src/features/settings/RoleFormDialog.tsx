@@ -28,7 +28,7 @@ export function RoleFormDialog({
   editing: RoleRecord | 'new';
   form: RoleForm;
   setForm: (form: RoleForm) => void;
-  errors: Record<string, string>;
+  errors: {[key: string]: string};
   ar: boolean;
   byArea: Record<string, { key: string }[]>;
   pending: boolean;

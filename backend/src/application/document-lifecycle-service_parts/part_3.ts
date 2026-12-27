@@ -92,7 +92,7 @@ export const __DocumentLifecycleService_updateDraft: DocumentLifecycleService['u
       const payload = this.validatePayload(type, input.payload);
       // Only what this edit changes is asked about: a rule that forbids a field stops the write that
       // sets it, and names the field, rather than refusing an edit that never touched it.
-      const before = (doc.payload ?? {}) as Record<string, unknown>;
+      const before = (doc.payload ?? {}) as {[key: string]: unknown};
       const changed = Object.keys(payload).filter((key) => JSON.stringify(payload[key] ?? null) !== JSON.stringify(before[key] ?? null));
       if ((input.amount ?? null) !== (doc.amount ?? null)) changed.push('amount');
       assertFieldsEditable(p, this.fieldScope(doc), changed);

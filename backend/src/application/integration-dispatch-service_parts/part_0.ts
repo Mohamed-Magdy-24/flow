@@ -16,10 +16,10 @@ export class IntegrationDispatchService extends IntegrationCore {
    * means the same event twice never makes two papers. What the payload becomes is the mapping, so no
    * integration shape is written in the source.
    */
-async applyInbound(map: Record<string, unknown>, body: Record<string, unknown>, integrationId: string): Promise<string | null> {
+async applyInbound(map: {[key: string]: unknown}, body: {[key: string]: unknown}, integrationId: string): Promise<string | null> {
     return this.applyMapping(map, body, '', integrationId, null);
   }
- async automationPayload(documentId: string, actor: Principal, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+ async automationPayload(documentId: string, actor: Principal, payload: {[key: string]: unknown}): Promise<{[key: string]: unknown}> {
     const r = await this.pool.query('SELECT site_id, doc_type_id, department_id, status, creator_id, amount, current_step FROM documents WHERE id = $1', [documentId]);
     const row = r.rows[0];
     if (!row) return payload;
@@ -39,8 +39,8 @@ async applyInbound(map: Record<string, unknown>, body: Record<string, unknown>, 
         stepNo: (row.current_step as number | null) ?? null,
       },
     };
-    const keys = new Set<string>(Object.keys((payload.fields as Record<string, unknown> | undefined) ?? {}));
-    const nested = (payload.document as { payload?: Record<string, unknown> } | undefined)?.payload;
+    const keys = new Set<string>(Object.keys((payload.fields as {[key: string]: unknown} | undefined) ?? {}));
+    const nested = (payload.document as { payload?: {[key: string]: unknown} } | undefined)?.payload;
     for (const key of Object.keys(nested ?? {})) keys.add(key);
     return automationBody(payload, { visibleFields: visibleFieldKeys(actor, scope, [...keys]), amountVisible: maySeeAmount(actor, scope) });
   }
@@ -70,11 +70,11 @@ async replay(p: Principal, callId: string): Promise<void> {
     await this.audit.append(this.pool, { actorId: p.id, entity: 'integration_call', entityId: callId, action: 'replay', before: null, after: { state: 'pending' } });
   }
 
-  applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId?: string | null): Promise<string | null> { return __delegate_IntegrationDispatchService_applyMapping.call(this, map, body, tokenId, integrationId, callId); }
+  applyMapping(map: {[key: string]: unknown}, body: {[key: string]: unknown}, tokenId: string, integrationId: string, callId?: string | null): Promise<string | null> { return __delegate_IntegrationDispatchService_applyMapping.call(this, map, body, tokenId, integrationId, callId); }
   dispatchDue(limit?: number): Promise<{ sent: number; failed: number; dead: number; stopped: number }> { return __delegate_IntegrationDispatchService_dispatchDue.call(this, limit); }
-  receiveWebhook(token: string, payload: unknown, headers: Record<string, string>): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> { return __delegate_IntegrationDispatchService_receiveWebhook.call(this, token, payload, headers); }
+  receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> { return __delegate_IntegrationDispatchService_receiveWebhook.call(this, token, payload, headers); }
   send(p: Principal, integrationId: string, paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null }): Promise<{ queued: number }> { return __delegate_IntegrationDispatchService_send.call(this, p, integrationId, paper); }
-  enqueue(event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>, nodeId?: string | null, actor?: Principal): Promise<number> { return __delegate_IntegrationDispatchService_enqueue.call(this, event, integrationId, documentId, payload, nodeId, actor); }
+  enqueue(event: string, integrationId: string | null, documentId: string | null, payload: {[key: string]: unknown}, nodeId?: string | null, actor?: Principal): Promise<number> { return __delegate_IntegrationDispatchService_enqueue.call(this, event, integrationId, documentId, payload, nodeId, actor); }
   calls(p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }): Promise<CallRecord[]> { return __delegate_IntegrationDispatchService_calls.call(this, p, filter); }
 }
 

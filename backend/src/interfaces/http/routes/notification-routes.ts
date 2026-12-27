@@ -14,7 +14,7 @@ export function notificationRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
 
   app.get('/notifications', guard, async (req) => {
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.notifications.list(s.pool, requirePrincipal(req).id, page.limit, page.offset);
     return { items: res.rows, total: res.total, unread: res.unread, page: page.page, pageSize: page.pageSize };
   });

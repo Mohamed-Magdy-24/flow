@@ -28,7 +28,7 @@ export async function checkSubflowTargets(
   }
   // The reference graph as it would stand after this save: every type's invocations, with the
   // types running this cycle taking the proposed ones in place of what they invoke today.
-  const nodes = await tx.query<{ workflow_id: string; config: Record<string, unknown> }>(
+  const nodes = await tx.query<{ workflow_id: string; config: {[key: string]: unknown} }>(
     "SELECT workflow_id, config FROM cycle_nodes WHERE kind = 'subflow'",
   );
   const byWorkflow = new Map<string, string[]>();

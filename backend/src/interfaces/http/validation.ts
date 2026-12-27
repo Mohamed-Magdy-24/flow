@@ -5,7 +5,7 @@ import type { AppConfig } from '../../config/env.js';
 export function parse<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer<S> {
   const result = schema.safeParse(data);
   if (result.success) return result.data;
-  const fields: Record<string, string> = {};
+  const fields: {[key: string]: string} = {};
   // A strict schema that refuses an unknown key and will not say which one is a refusal a person cannot
   // act on: the client sees fields:{_: "unrecognized_keys"} and has to diff the payload by hand. The key
   // names go in the message and in the field map.
@@ -34,7 +34,7 @@ export function wholeNumber(value: unknown, fallback: number): number {
   return Number(text);
 }
 
-export function pageParams(config: AppConfig, query: Record<string, unknown>): { limit: number; offset: number; page: number; pageSize: number; totalCap: number } {
+export function pageParams(config: AppConfig, query: {[key: string]: unknown}): { limit: number; offset: number; page: number; pageSize: number; totalCap: number } {
   const page = Math.max(1, wholeNumber(query.page, 1));
   const requested = wholeNumber(query.page_size, config.pageSizeDefault) || config.pageSizeDefault;
   const pageSize = Math.min(Math.max(1, requested), config.pageSizeMax);

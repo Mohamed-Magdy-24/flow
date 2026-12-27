@@ -30,15 +30,15 @@ export const DEMO_USERS: DemoUser[] = [
 ];
 
 /** Demo and test accounts covering the whole approval chain. Never used in production seeding. */
-export async function seedDemo(pool: pg.Pool, password: string, emailDomain: string): Promise<Record<string, string>> {
+export async function seedDemo(pool: pg.Pool, password: string, emailDomain: string): Promise<{[key: string]: string}> {
   const hashed = await hashPassword(password);
-  const ids: Record<string, string> = {};
+  const ids: {[key: string]: string} = {};
   await withTransaction(pool, async (tx) => {
     await tx.query(
       `INSERT INTO sites (code, name_en, name_ar) VALUES ('BNF', 'BNF', 'BNF'), ('RNF', 'RNF', 'RNF')
        ON CONFLICT (code) DO NOTHING`,
     );
-    const dep: Record<string, string> = {};
+    const dep: {[key: string]: string} = {};
     for (const [key, site, en, ar] of [
       ['D1', 'BNF', 'Production', 'الإنتاج'],
       ['D2', 'RNF', 'Maintenance', 'الصيانة'],

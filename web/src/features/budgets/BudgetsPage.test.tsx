@@ -74,7 +74,7 @@ describe('the way in to the first budget line', () => {
     await userEvent.type(input, '5000');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(apiMock.mock.calls.some(([, options]) => (options as { method?: string })?.method === 'PUT')).toBe(true));
-    const [path, options] = apiMock.mock.calls.find(([, options]) => (options as { method?: string })?.method === 'PUT')! as [string, { method: string; body: Record<string, unknown> }];
+    const [path, options] = apiMock.mock.calls.find(([, options]) => (options as { method?: string })?.method === 'PUT')! as [string, { method: string; body: {[key: string]: unknown} }];
     expect(path).toBe('/budgets');
     expect(options.body).toMatchObject({ departmentId: 'dep1', docTypeId: 'type1', allocated: 5000, currency: 'EGP' });
   });

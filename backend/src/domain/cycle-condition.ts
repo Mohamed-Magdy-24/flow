@@ -16,7 +16,7 @@ export const CONDITION_OPS: readonly CycleCondition['op'][] = ['gt', 'gte', 'lt'
 /** A stored condition the engine can trust, or null when the canvas saved something unreadable. */
 export function parseCondition(raw: unknown): CycleCondition | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const c = raw as Record<string, unknown>;
+  const c = raw as {[key: string]: unknown};
   const keys = Object.keys(c).sort();
   if (keys.join(',') !== 'field,op,value') return null;
   if (typeof c.field !== 'string' || !/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/.test(c.field.trim())) return null;
@@ -44,7 +44,7 @@ const textOf = (value: unknown): string | null =>
  * value, non-numeric amount — is false on every operator, never a pass: `neq` on a field the paper
  * does not carry must not quietly send it down the true side.
  */
-export function evaluateCondition(condition: CycleCondition | null | undefined, paper: { amount: string | null; payload: Record<string, unknown> }): boolean {
+export function evaluateCondition(condition: CycleCondition | null | undefined, paper: { amount: string | null; payload: {[key: string]: unknown} }): boolean {
   if (!condition) return true;
   const parsed = parseCondition(condition);
   if (!parsed) return false;

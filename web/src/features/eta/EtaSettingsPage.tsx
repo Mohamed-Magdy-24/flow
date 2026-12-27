@@ -33,7 +33,7 @@ export function EtaSettingsPage() {
   );
   const [siteId, setSiteId] = useState<string>(() => (activeSite !== 'ALL' ? activeSite : ''));
   const [form, setForm] = useState<EtaFormState>(EMPTY_ETA_FORM);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   const [code, setCode] = useState({ code: 'T1', subtype: 'V009', nameEn: '', nameAr: '', rate: '14', active: true });
   const [codeError, setCodeError] = useState('');
 

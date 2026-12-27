@@ -36,7 +36,7 @@ export function WorkflowCanvasPage() {
     return [...keys];
   }, [types.data]);
   const updateNode = (node: BoardNode, patch: Partial<BoardNode>) => editor.setBoard((b) => ({ ...b, nodes: b.nodes.map((n) => (n.id === node.id ? { ...n, ...patch } : n)) }));
-  const setConfig = (node: BoardNode, patch: Record<string, unknown>) => updateNode(node, { config: { ...node.config, ...patch } });
+  const setConfig = (node: BoardNode, patch: {[key: string]: unknown}) => updateNode(node, { config: { ...node.config, ...patch } });
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
   if (detail.isLoading || !editor.loaded) return <SkeletonRows label={t('common.loading')} rows={6} />;
   if (detail.isError || !detail.data) return <QueryError onRetry={() => { void detail.refetch(); }} />;

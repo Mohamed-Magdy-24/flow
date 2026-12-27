@@ -36,9 +36,9 @@ describe('the send record answer badge', () => {
 
   it('keeps every outcome in both dictionaries, so neither language falls back to English', () => {
     for (const dictionary of [en, ar]) {
-      const eta = dictionary.eta as Record<string, unknown>;
+      const eta = dictionary.eta as {[key: string]: unknown};
       expect(typeof eta.outcomeLabel).toBe('string');
-      const outcome = eta.outcome as Record<string, string>;
+      const outcome = eta.outcome as {[key: string]: string};
       for (const key of OUTCOMES) expect(typeof outcome[key]).toBe('string');
     }
   });

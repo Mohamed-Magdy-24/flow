@@ -63,7 +63,7 @@ export const __ODataSourceService_test: ODataSourceService['test'] = async funct
     return result;
   };
 
-export const __ODataSourceService_moduleWrite: ODataSourceService['moduleWrite'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> }) {
+export const __ODataSourceService_moduleWrite: ODataSourceService['moduleWrite'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: {[key: string]: unknown} }) {
     this.assertModuleRole(p);
     const usable = await this.integrations.assertUsable(p, integrationId);
     if (!usable.mine && !can(p, 'admin.integrations')) {
@@ -132,7 +132,7 @@ export const __ODataSourceService_list: ODataSourceService['list'] = async funct
       orderBy: (x.order_by as string | null) ?? null,
       top: x.top_limit as number,
       keyField: x.key_field as string,
-      headers: (x.headers as Record<string, string>) ?? {},
+      headers: (x.headers as {[key: string]: string}) ?? {},
       authMode: (x.auth_mode as string) ?? 'bearer',
       authUsername: (x.auth_username as string | null) ?? null,
       authDomain: (x.auth_domain as string | null) ?? null,

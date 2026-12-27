@@ -6,13 +6,13 @@ import type { VersionRow } from '../../infrastructure/repositories/automation-re
 export type NodeResult =
   | {
       kind: 'continue';
-      output: Record<string, unknown>;
+      output: {[key: string]: unknown};
       branch?: boolean;
-      vars?: Record<string, unknown>;
+      vars?: {[key: string]: unknown};
       /** Keys a message left out of itself, so the record says which even when nothing left the building. */
       dropped?: readonly string[];
     }
-  | { kind: 'wait'; until: Date; output: Record<string, unknown> };
+  | { kind: 'wait'; until: Date; output: {[key: string]: unknown} };
 
 export class StepFailure extends Error {
   constructor(

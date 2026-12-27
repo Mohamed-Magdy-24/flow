@@ -38,7 +38,7 @@ export async function chooseNextStage(
   input: {
     workflowId: string;
     stepNo: number;
-    paper: { amount: string | null; payload: Record<string, unknown> };
+    paper: { amount: string | null; payload: {[key: string]: unknown} };
     /**
      * The side a subflow stage leaves by, decided by its linked paper's outcome rather than by
      * anything on this paper. Only the stage the walk starts from reads it; a subflow reached
@@ -126,7 +126,7 @@ export async function chooseNextStage(
 /** Backwards-compatible name: the branch a stage chooses, or null on a legacy cycle. */
 export async function chooseBranch(
   tx: Tx,
-  input: { workflowId: string; stepNo: number; paper: { amount: string | null; payload: Record<string, unknown> } },
+  input: { workflowId: string; stepNo: number; paper: { amount: string | null; payload: {[key: string]: unknown} } },
 ): Promise<BranchChoice | null> {
   const choice = await chooseNextStage(tx, input);
   return choice.fromCanvas ? choice : null;

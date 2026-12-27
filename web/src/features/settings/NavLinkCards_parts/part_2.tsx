@@ -6,4 +6,4 @@ import { queries } from '../../../shared/api/queries';
 import type { AdminDocType, IntegrationDetail, IntegrationSource } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 
-export const fieldMapText = (map: Record<string, string>): string => Object.entries(map).map(([from, to]) => `${from}=${to}`).join('\n');
+export const fieldMapText = (map: {[key: string]: string}): string => Object.entries(map).map(([from, to]) => `${from}=${to}`).join('\n');

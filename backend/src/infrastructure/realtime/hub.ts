@@ -41,7 +41,7 @@ export class RealtimeHub {
     if (set.size === 0) this.sockets.delete(userId);
   }
 
-  publish(userIds: string[], message: Record<string, unknown>): void {
+  publish(userIds: string[], message: {[key: string]: unknown}): void {
     const data = JSON.stringify(message);
     for (const id of userIds) {
       for (const ws of this.sockets.get(id) ?? []) {
@@ -55,7 +55,7 @@ export class RealtimeHub {
   }
 
   /** Sends a message to every connected user. Used after a listener gap, when individual pings were lost. */
-  publishAll(message: Record<string, unknown>): void {
+  publishAll(message: {[key: string]: unknown}): void {
     this.publish([...this.sockets.keys()], message);
   }
 

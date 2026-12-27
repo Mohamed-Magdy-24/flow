@@ -24,7 +24,7 @@ export interface OpenReturnDeadlineRow extends DeadlineRow {
 
 const COLUMNS = 'id, document_id, revision, kind, step_no, due_at, set_at, closed_at, outcome';
 
-const map = (r: Record<string, unknown>): DeadlineRow => ({
+const map = (r: {[key: string]: unknown}): DeadlineRow => ({
   id: r.id as string,
   documentId: r.document_id as string,
   revision: r.revision as number,
@@ -43,7 +43,7 @@ export class DeadlineRepository {
     db: Db,
     p: { documentId: string; revision: number; kind: DeadlineKind; stepNo: number | null; dueAt: Date },
   ): Promise<DeadlineRow> {
-    const inserted = await db.query<Record<string, unknown>>(
+    const inserted = await db.query<{[key: string]: unknown}>(
       `INSERT INTO document_deadlines (document_id, revision, kind, step_no, due_at)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT DO NOTHING
@@ -51,7 +51,7 @@ export class DeadlineRepository {
       [p.documentId, p.revision, p.kind, p.stepNo, p.dueAt],
     );
     if (inserted.rows[0]) return map(inserted.rows[0]);
-    const existing = await db.query<Record<string, unknown>>(
+    const existing = await db.query<{[key: string]: unknown}>(
       `SELECT ${COLUMNS} FROM document_deadlines
        WHERE document_id = $1 AND revision = $2 AND kind = $3 AND COALESCE(step_no, 0) = COALESCE($4, 0) AND closed_at IS NULL`,
       [p.documentId, p.revision, p.kind, p.stepNo],
@@ -90,7 +90,7 @@ export class DeadlineRepository {
 
   /** The deadline the paper stands under now: its return deadline while it is back with the writer, its stage deadline while it waits. */
   async current(db: Db, documentId: string): Promise<DeadlineRow | null> {
-    const r = await db.query<Record<string, unknown>>(
+    const r = await db.query<{[key: string]: unknown}>(
       `SELECT ${COLUMNS} FROM document_deadlines
        WHERE document_id = $1 AND closed_at IS NULL
          AND revision = (SELECT revision FROM documents WHERE id = $1)
@@ -103,7 +103,7 @@ export class DeadlineRepository {
 
   /** Every deadline the paper ever carried, newest revision first, for its page and its audit trail. */
   async history(db: Db, documentId: string): Promise<DeadlineRow[]> {
-    const r = await db.query<Record<string, unknown>>(
+    const r = await db.query<{[key: string]: unknown}>(
       `SELECT ${COLUMNS} FROM document_deadlines WHERE document_id = $1 ORDER BY revision DESC, set_at DESC`,
       [documentId],
     );
@@ -116,7 +116,7 @@ export class DeadlineRepository {
    * act already come from the SLA sweep.
    */
   async openReturns(db: Db): Promise<OpenReturnDeadlineRow[]> {
-    const r = await db.query<Record<string, unknown>>(
+    const r = await db.query<{[key: string]: unknown}>(
       `SELECT dd.id, dd.document_id, dd.revision, dd.kind, dd.step_no, dd.due_at, dd.set_at, dd.closed_at, dd.outcome,
               d.number AS document_number, d.status AS doc_status, d.site_id, d.creator_id, t.code AS type_code
        FROM document_deadlines dd

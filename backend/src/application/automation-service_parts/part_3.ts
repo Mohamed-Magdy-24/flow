@@ -60,7 +60,7 @@ export function triggerSummary(version: VersionRow): { type: string; labelEn: st
   return { type: trigger.config.type, labelEn: trigger.node.labelEn, labelAr: trigger.node.labelAr };
 }
 
-export function pathsOf(config: Record<string, unknown>): string[] {
+export function pathsOf(config: {[key: string]: unknown}): string[] {
   const out: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === 'string') {

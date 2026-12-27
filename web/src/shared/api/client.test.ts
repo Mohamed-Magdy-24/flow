@@ -15,7 +15,7 @@ describe('api client cookie auth', () => {
     await api('/auth/login', { method: 'POST', body: { email: 'a@b.c', password: 'p' }, anonymous: true, withCookies: true });
     const init = (fetchMock.mock.calls as unknown as [string, RequestInit][])[0]?.[1] ?? {};
     expect(init.credentials).toBe('include');
-    expect((init.headers as Record<string, string>)['x-requested-with']).toBe('flow');
+    expect((init.headers as {[key: string]: string})['x-requested-with']).toBe('flow');
     expect(JSON.stringify(init.body)).not.toContain('refreshToken');
   });
 
@@ -25,8 +25,8 @@ describe('api client cookie auth', () => {
     await api('/documents', { method: 'POST', body: { summary: 'x' }, idempotencyKey: 'key-123' });
     await api('/documents', { method: 'POST', body: { summary: 'x' } });
     const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
-    expect((calls[0]?.[1].headers as Record<string, string>)['idempotency-key']).toBe('key-123');
-    expect((calls[1]?.[1].headers as Record<string, string>)['idempotency-key']).toBeUndefined();
+    expect((calls[0]?.[1].headers as {[key: string]: string})['idempotency-key']).toBe('key-123');
+    expect((calls[1]?.[1].headers as {[key: string]: string})['idempotency-key']).toBeUndefined();
   });
 
   it('mints distinct idempotency keys', () => {
@@ -90,7 +90,7 @@ describe('api client timeout, retry and double-submit lock', () => {
     ).resolves.toEqual({ id: 'd1' });
     const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
     expect(calls).toHaveLength(2);
-    for (const call of calls) expect((call[1].headers as Record<string, string>)['idempotency-key']).toBe('key-9');
+    for (const call of calls) expect((call[1].headers as {[key: string]: string})['idempotency-key']).toBe('key-9');
   });
 
   it('does not retry a refusal the server decided (4xx)', async () => {

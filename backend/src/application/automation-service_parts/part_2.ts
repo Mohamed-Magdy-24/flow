@@ -88,7 +88,7 @@ export const __AutomationService_health: AutomationService['health'] = async fun
     if (published) {
       const granted = new Set(await this.repo.grantedTypeCodes(this.pool, workflow.actingUserId));
       for (const node of published.definition.nodes) {
-        const config = node.config as Record<string, unknown>;
+        const config = node.config as {[key: string]: unknown};
         if (node.kind !== 'action' || config.action !== 'create_paper') continue;
         const code = String(config.typeCode ?? '');
         // Asked about the type, not about the company: a grant on one type has to answer for that type,
@@ -103,14 +103,14 @@ export const __AutomationService_health: AutomationService['health'] = async fun
     return { ok: issues.length === 0, issues };
   };
 
-export const __AutomationService_receiveWebhook: AutomationService['receiveWebhook'] = async function(this: AutomationService, token: string, payload: unknown, headers: Record<string, string>, bodyBytes: number) {
+export const __AutomationService_receiveWebhook: AutomationService['receiveWebhook'] = async function(this: AutomationService, token: string, payload: unknown, headers: {[key: string]: string}, bodyBytes: number) {
     if (bodyBytes > this.webhookMaxBytes) throw invalid('The payload is larger than this installation accepts', { payload: 'payload_too_large' });
     const hash = createHash('sha256').update(token).digest('hex');
     const found = await this.repo.tokenWorkflow(this.pool, hash);
     if (!found) throw notFound('Unknown webhook token');
     if (!found.enabled) throw conflict('This workflow is not live', { workflow: 'workflow_archived' });
     if (!(await this.throttle.allow(hash))) throw tooBusy('Too many calls on this token; try again in a minute');
-    const body = (payload ?? {}) as Record<string, unknown>;
+    const body = (payload ?? {}) as {[key: string]: unknown};
     if (typeof body !== 'object' || Array.isArray(body)) throw invalid('The payload must be a JSON object', { payload: 'payload_invalid' });
     const key = String(body.idempotencyKey ?? headers['idempotency-key'] ?? '').slice(0, 200) || null;
     const eventId = await this.repo.insertEvent(this.pool, {

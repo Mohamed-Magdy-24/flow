@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-export type EtaReceiver = { type: 'B' | 'P' | 'F'; id: string; name: string; address: Record<string, string>; invoiceDate: string; paymentTerms: string };
+export type EtaReceiver = { type: 'B' | 'P' | 'F'; id: string; name: string; address: {[key: string]: string}; invoiceDate: string; paymentTerms: string };
 import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Input, Select, Textarea } from '../../design-system/components';
@@ -9,7 +9,7 @@ import { EMPTY_LINE } from './EtaPaperPage_parts/part_1';
 
 export function EtaReceiverCard({ receiver, setReceiver, errors, canEdit }: {
   receiver: EtaReceiver; setReceiver: Dispatch<SetStateAction<EtaReceiver>>;
-  errors: Record<string, string>; canEdit: boolean;
+  errors: {[key: string]: string}; canEdit: boolean;
 }) {
   const { t } = useTranslation();
   return (

@@ -36,7 +36,7 @@ export function RulesPage() {
     const needle = c.filter.trim().toLowerCase();
     return all.filter((r) => r.action.toLowerCase().includes(needle) || r.code.toLowerCase().includes(needle) || (r.note ?? '').toLowerCase().includes(needle));
   }, [catalog.data, manual, c.showGenerated, c.filter]);
-  const wordsOf = (snapshot: Record<string, unknown> | null) => snapshot ? String((snapshot as PayloadDto).code ?? '') : '';
+  const wordsOf = (snapshot: {[key: string]: unknown} | null) => snapshot ? String((snapshot as PayloadDto).code ?? '') : '';
   if (catalog.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (catalog.isError) return <QueryError onRetry={() => { void catalog.refetch(); }} />;
   const onEdit = (rule: AccessRule) => {

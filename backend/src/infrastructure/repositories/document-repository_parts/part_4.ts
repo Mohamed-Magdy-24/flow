@@ -84,7 +84,7 @@ export interface DocumentRow {
   amount: string | null;
   currency: string | null;
   summary: string;
-  payload: Record<string, unknown>;
+  payload: {[key: string]: unknown};
   version: number;
   revision: number;
   returnedComment: string | null;

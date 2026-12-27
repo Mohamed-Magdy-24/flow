@@ -6,13 +6,13 @@ import { ExperienceGate } from './ExperienceGate';
 import { GuidePage } from '../settings/GuidePage';
 
 const auth = vi.hoisted(() => ({
-  profile: null as null | Record<string, unknown>,
+  profile: null as null | {[key: string]: unknown},
   caps: [] as string[],
 }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, opts?: Record<string, unknown>) =>
+    t: (key: string, opts?: {[key: string]: unknown}) =>
       opts ? `${key} ${Object.values(opts).join(' ')}` : key,
     i18n: { language: 'en' },
   }),

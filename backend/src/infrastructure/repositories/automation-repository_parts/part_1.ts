@@ -26,7 +26,7 @@ export const __AutomationRepository_deliveriesOfWorkflow: AutomationRepository['
 export const __AutomationRepository_insertWorkflow: AutomationRepository['insertWorkflow'] = async function(this: AutomationRepository, db: Db, p: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; createdBy: string }) {
     return this.workflowRepo.insertWorkflow(db, p);
   };
-export const __AutomationRepository_insertEvent: AutomationRepository['insertEvent'] = async function(this: AutomationRepository, db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: Record<string, unknown>; dedupeKey: string }) {
+export const __AutomationRepository_insertEvent: AutomationRepository['insertEvent'] = async function(this: AutomationRepository, db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: {[key: string]: unknown}; dedupeKey: string }) {
     return this.runRepo.insertEvent(db, p);
   };
 export const __AutomationRepository_insertRun: AutomationRepository['insertRun'] = async function(this: AutomationRepository, db: Db, p: { workflowId: string; versionId: string; eventId: string; documentId: string | null; depth: number; parentRunId: string | null }) {
@@ -35,10 +35,10 @@ export const __AutomationRepository_insertRun: AutomationRepository['insertRun']
 export const __AutomationRepository_runs: AutomationRepository['runs'] = async function(this: AutomationRepository, db: Db, filter: { workflowId?: string; status?: string; documentId?: string; limit: number }) {
     return this.runRepo.runs(db, filter);
   };
-export const __AutomationRepository_insertStep: AutomationRepository['insertStep'] = async function(this: AutomationRepository, db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: Record<string, unknown> }) {
+export const __AutomationRepository_insertStep: AutomationRepository['insertStep'] = async function(this: AutomationRepository, db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: {[key: string]: unknown} }) {
     return this.runRepo.insertStep(db, p);
   };
-export const __AutomationRepository_succeedStep: AutomationRepository['succeedStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; output: Record<string, unknown> | null; durationMs: number }) {
+export const __AutomationRepository_succeedStep: AutomationRepository['succeedStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; output: {[key: string]: unknown} | null; durationMs: number }) {
     return this.runRepo.succeedStep(db, p);
   };
 export const __AutomationRepository_failStep: AutomationRepository['failStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }) {
@@ -47,7 +47,7 @@ export const __AutomationRepository_failStep: AutomationRepository['failStep'] =
 export const __AutomationRepository_recordDelivery: AutomationRepository['recordDelivery'] = async function(this: AutomationRepository, db: Db, p: { eventId: string; workflowId: string; outcome: 'run' | 'filtered' | 'failed'; reasonCode: AutomationReason | null; runId: string | null }) {
     return this.workflowRepo.recordDelivery(db, p);
   };
-export const __AutomationRepository_updateDocumentContent: AutomationRepository['updateDocumentContent'] = async function(this: AutomationRepository, db: Db, p: { id: string; amount?: string | null; currency?: string | null; summary?: string; payload?: Record<string, unknown> }) {
+export const __AutomationRepository_updateDocumentContent: AutomationRepository['updateDocumentContent'] = async function(this: AutomationRepository, db: Db, p: { id: string; amount?: string | null; currency?: string | null; summary?: string; payload?: {[key: string]: unknown} }) {
     return this.lookupRepo.updateDocumentContent(db, p);
   };
 export const __AutomationRepository_listWorkflows: AutomationRepository['listWorkflows'] = async function(this: AutomationRepository, db: Db, includeArchived = false) {
@@ -174,7 +174,7 @@ export const __AutomationRepository_claimStep: AutomationRepository['claimStep']
     return this.runRepo.claimStep(db, id, leaseSeconds);
   };
 
-export const __AutomationRepository_waitStep: AutomationRepository['waitStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; until: Date; durationMs: number; output: Record<string, unknown> | null }) {
+export const __AutomationRepository_waitStep: AutomationRepository['waitStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; until: Date; durationMs: number; output: {[key: string]: unknown} | null }) {
     return this.runRepo.waitStep(db, p);
   };
 

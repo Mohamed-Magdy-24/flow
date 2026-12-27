@@ -3,7 +3,7 @@ import { conflict, notFound } from '../../shared/errors.js';
 import { judgeOutboundUrl } from '../../domain/outbound-url.js';
 import { ODataSourceService } from './part_0.js';
 
-export const __ODataSourceService_authFor: ODataSourceService['authFor'] = function(this: ODataSourceService, source: Record<string, unknown>) {
+export const __ODataSourceService_authFor: ODataSourceService['authFor'] = function(this: ODataSourceService, source: {[key: string]: unknown}) {
     const secret = this.secrets.open((source.secret_cipher as string | null) ?? null);
     const stored = String(source.auth_mode ?? '');
     const mode: SourceAuthMode =
@@ -20,7 +20,7 @@ export const __ODataSourceService_authFor: ODataSourceService['authFor'] = funct
     };
   };
 
-export const __ODataSourceService_pullUrl: ODataSourceService['pullUrl'] = function(this: ODataSourceService, source: Record<string, unknown>, top?: number) {
+export const __ODataSourceService_pullUrl: ODataSourceService['pullUrl'] = function(this: ODataSourceService, source: {[key: string]: unknown}, top?: number) {
     const base = String(source.service_url).replace(/\/+$/, '');
     const url = new URL(`${base}/${String(source.entity_set)}`);
     url.searchParams.set('$top', String(top ?? source.top_limit ?? 10));
@@ -37,7 +37,7 @@ export const __ODataSourceService_load: ODataSourceService['load'] = async funct
     );
     if (r.rowCount === 0) throw notFound('Source not found');
     if (!r.rows[0].enabled) throw conflict('This integration is turned off');
-    return { source: r.rows[0] as Record<string, unknown> };
+    return { source: r.rows[0] as {[key: string]: unknown} };
   };
 
 export const sourceInput = z
@@ -129,7 +129,7 @@ export interface NavArchivePaper {
   title: string;
   date: string | null;
   type: string;
-  fields: Record<string, string>;
+  fields: {[key: string]: string};
 }
 
 export interface WriteBackResult {

@@ -56,7 +56,7 @@ async stepsOfRun(db: Db, runId: string): Promise<StepRow[]> {
     const r = await db.query(`SELECT ${stepColumns} FROM automation_steps WHERE run_id = $1 ORDER BY seq, loop_index, created_at`, [runId]);
     return r.rows.map(mapStep);
   }
-async waitStep(db: Db, p: { id: string; until: Date; durationMs: number; output: Record<string, unknown> | null }): Promise<void> {
+async waitStep(db: Db, p: { id: string; until: Date; durationMs: number; output: {[key: string]: unknown} | null }): Promise<void> {
     await db.query(
       `UPDATE automation_steps SET status = 'waiting', wait_until = $2, locked_until = NULL, duration_ms = $3, output = $4 WHERE id = $1`,
       [p.id, p.until, p.durationMs, p.output === null ? null : JSON.stringify(p.output)],
@@ -117,12 +117,12 @@ async cancelOpenSteps(db: Db, runId: string): Promise<number> {
   attemptsOfStep(db: Db, stepId: string): Promise<AttemptRow[]> { return __delegate_AutomationRunRepository_attemptsOfStep.call(this, db, stepId); }
   readySteps(db: Db, limit: number): Promise<string[]> { return __delegate_AutomationRunRepository_readySteps.call(this, db, limit); }
   runs(db: Db, filter: { workflowId?: string; status?: string; documentId?: string; limit: number }): Promise<RunRow[]> { return __delegate_AutomationRunRepository_runs.call(this, db, filter); }
-  insertEvent(db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: Record<string, unknown>; dedupeKey: string }): Promise<string | null> { return __delegate_AutomationRunRepository_insertEvent.call(this, db, p); }
+  insertEvent(db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: {[key: string]: unknown}; dedupeKey: string }): Promise<string | null> { return __delegate_AutomationRunRepository_insertEvent.call(this, db, p); }
   insertRun(db: Db, p: { workflowId: string; versionId: string; eventId: string; documentId: string | null; depth: number; parentRunId: string | null }): Promise<string | null> { return __delegate_AutomationRunRepository_insertRun.call(this, db, p); }
-  insertStep(db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: Record<string, unknown> }): Promise<StepRow> { return __delegate_AutomationRunRepository_insertStep.call(this, db, p); }
+  insertStep(db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: {[key: string]: unknown} }): Promise<StepRow> { return __delegate_AutomationRunRepository_insertStep.call(this, db, p); }
   claimStep(db: Db, id: string, leaseSeconds: number): Promise<StepRow | null> { return __delegate_AutomationRunRepository_claimStep.call(this, db, id, leaseSeconds); }
   failStep(db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_failStep.call(this, db, p); }
-  succeedStep(db: Db, p: { id: string; output: Record<string, unknown> | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_succeedStep.call(this, db, p); }
+  succeedStep(db: Db, p: { id: string; output: {[key: string]: unknown} | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_succeedStep.call(this, db, p); }
   reclaimStaleSteps(db: Db): Promise<string[]> { return __delegate_AutomationRunRepository_reclaimStaleSteps.call(this, db); }
   claimDueWaits(db: Db, leaseSeconds: number): Promise<{ id: string; runId: string }[]> { return __delegate_AutomationRunRepository_claimDueWaits.call(this, db, leaseSeconds); }
 }

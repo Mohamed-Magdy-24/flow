@@ -9,7 +9,7 @@ export interface IntegrationSource {
   orderBy: string | null;
   top: number;
   keyField: string;
-  headers: Record<string, string>;
+  headers: {[key: string]: string};
   authMode: 'none' | 'bearer' | 'basic' | 'ntlm';
   authUsername: string | null;
   authDomain: string | null;
@@ -95,8 +95,8 @@ export interface RuleHistoryEntry {
   at: string;
   actorName: string | null;
   action: string;
-  before: Record<string, unknown> | null;
-  after: Record<string, unknown> | null;
+  before: {[key: string]: unknown} | null;
+  after: {[key: string]: unknown} | null;
 }
 
 export interface RuleExplanationRow {

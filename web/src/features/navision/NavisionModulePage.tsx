@@ -12,7 +12,7 @@ export function NavisionModulePage() {
   const client = useQueryClient();
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState<{[key: string]: string}>({});
   const [notice, setNotice] = useState<string | null>(null);
   const params = new URLSearchParams({ page: '1', page_size: '50' });
   if (q.trim()) params.set('q', q.trim());
@@ -22,7 +22,7 @@ export function NavisionModulePage() {
     refetchInterval: 5000,
   });
   const write = useMutation({
-    mutationFn: (body: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, string> }) =>
+    mutationFn: (body: { action: 'create' | 'update' | 'delete'; key?: string; values?: {[key: string]: string} }) =>
       queries.navModuleWrite(integrationId, sourceId, body),
     onSuccess: (result) => {
       setNotice(t('navision.saved', { ms: result.latencyMs }));
@@ -40,7 +40,7 @@ export function NavisionModulePage() {
     <NavisionRecordView
       data={records.data} q={q} setQ={setQ} editing={editing} setEditing={setEditing}
       draft={draft} setDraft={setDraft} notice={notice}
-      startEdit={(key: string, fields: Record<string, string>) => { setEditing(key); setDraft({ ...fields }); setNotice(null); }}
+      startEdit={(key: string, fields: {[key: string]: string}) => { setEditing(key); setDraft({ ...fields }); setNotice(null); }}
       write={write}
     />
   );

@@ -156,7 +156,7 @@ export class RoleService {
   }
 }
 
-function auditView(role: RoleRecord): Record<string, unknown> {
+function auditView(role: RoleRecord): {[key: string]: unknown} {
   return {
     code: role.code, nameEn: role.nameEn, nameAr: role.nameAr, active: role.active,
     allSites: role.allSites, siteWideView: role.siteWideView, topApprover: role.topApprover,
