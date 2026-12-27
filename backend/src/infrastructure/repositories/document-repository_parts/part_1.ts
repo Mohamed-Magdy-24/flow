@@ -1,5 +1,5 @@
 import type { Db } from '../../db/pool.js';
-import { canActOnBehalf, canRelay, stepAuthorityDecision, visibleSiteIds, siteScope, type Principal, type StepContext } from '../../../domain/authorization.js';
+import { canActOnBehalf, canRelay, stepAuthorityDecision, visibleSiteIds, scopeIds, siteScope, type Principal, type StepContext } from '../../../domain/authorization.js';
 import { UserRepository } from '../user-repository.js';
 import { containsPattern } from '../../db/like.js';
 import { DocumentRepository } from './part_0.js';
@@ -26,7 +26,7 @@ export const __DocumentRepository_holderRows: DocumentRepository['holderRows'] =
     // Factories a manual factory.access allow opens count for holding too (hasSiteAccess),
     // even though visibleSiteIds does not name them.
     const siteIds = allSites ? [] : [...new Set([
-      ...vis,
+      ...scopeIds(vis),
       ...p.rules
         .filter((r) => r.effect === 'allow' && r.action === 'factory.access' && r.resource.kind === 'factory' && r.resource.siteId)
         .map((r) => r.resource.siteId as string),
