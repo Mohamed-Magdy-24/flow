@@ -7,24 +7,24 @@ extension _DocTypeEditorFormStateParts5Section5 on _DocTypeEditorFormState {
       child: Row(
         children: [
           Icon(
-            f['kind'] == 'signature' ? LucideIcons.penLine : LucideIcons.square,
+            f.value('kind') == 'signature' ? LucideIcons.penLine : LucideIcons.square,
             size: 16,
             color: Palette.muted,
           ),
           const SizedBox(width: Tk.s2),
           Expanded(
             child: Text(
-              '${f['label'] ?? f['key']}',
+              '${f.value('label') ?? f.value('key')}',
               style: flowText(Tk.tSm),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           Text(
-            t('pdfForm.kind.${f['kind']}'),
+            t('pdfForm.kind.${f.value('kind')}'),
             style: flowText(Tk.tXs, color: Palette.muted),
           ),
-          if (f['confidence'] is num)
+          if (f.value('confidence') is num)
             Text(
               ' · ${t('pdfForm.confidence').replaceAll('{percent}', '${((f.number('confidence')!) * 100).round()}')}',
               style: flowText(Tk.tXs, color: Palette.muted),

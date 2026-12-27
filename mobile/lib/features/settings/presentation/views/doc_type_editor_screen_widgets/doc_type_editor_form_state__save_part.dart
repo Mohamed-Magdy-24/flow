@@ -21,7 +21,7 @@ extension _DocTypeEditorFormStateParts3 on _DocTypeEditorFormState {
       'statuses': [
         for (final x in _statuses)
           if (x is Map)
-            {'code': x['code'], 'nameEn': x['nameEn'], 'nameAr': x['nameAr']},
+            {'code': x.value('code'), 'nameEn': x.value('nameEn'), 'nameAr': x.value('nameAr')},
       ],
       'fields': [
         for (final f in _fields)
@@ -46,13 +46,13 @@ extension _DocTypeEditorFormStateParts3 on _DocTypeEditorFormState {
       'steps': [
         for (final s in _steps)
           {
-            'roleCode': !s.hasValue('assigneeUserId') ? s['roleCode'] : null,
-            'assigneeUserId': s['assigneeUserId'],
+            'roleCode': !s.hasValue('assigneeUserId') ? s.value('roleCode') : null,
+            'assigneeUserId': s.value('assigneeUserId'),
             'resolver': !s.hasValue('assigneeUserId')
-                ? _DocTypeEditorFormState._resolver('${s['roleCode']}')
+                ? _DocTypeEditorFormState._resolver('${s.value('roleCode')}')
                 : 'fixed_role',
-            'actionKind': s['actionKind'],
-            'returnTo': s['returnTo'] ?? 'creator',
+            'actionKind': s.value('actionKind'),
+            'returnTo': s.value('returnTo') ?? 'creator',
             'requiresSignature': s.boolean('requiresSignature') == true,
           },
       ],

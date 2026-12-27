@@ -73,7 +73,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      '${d['delegatorName']}',
+                                      '${d.value('delegatorName')}',
                                       textDirection: t.isAr
                                           ? TextDirection.rtl
                                           : TextDirection.ltr,
@@ -92,7 +92,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
                                   ),
                                   Flexible(
                                     child: Text(
-                                      '${d['delegateName']}',
+                                      '${d.value('delegateName')}',
                                       textDirection: t.isAr
                                           ? TextDirection.rtl
                                           : TextDirection.ltr,
@@ -107,8 +107,8 @@ extension _DelegationsViewParts2 on _DelegationsView {
                             ),
                             Builder(
                               builder: (_) {
-                                final s = DateTime.tryParse('${d['startsAt']}'),
-                                    e = DateTime.tryParse('${d['endsAt']}');
+                                final s = DateTime.tryParse('${d.value('startsAt')}'),
+                                    e = DateTime.tryParse('${d.value('endsAt')}');
                                 final active =
                                     s != null &&
                                     e != null &&
@@ -141,7 +141,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
                               : TextDirection.ltr,
                           children: [
                             Text(
-                              _when(context, '${d['startsAt']}'),
+                              _when(context, '${d.value('startsAt')}'),
                               textDirection: t.isAr
                                   ? TextDirection.rtl
                                   : TextDirection.ltr,
@@ -153,7 +153,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
                               style: flowText(Tk.tXs, color: Palette.muted),
                             ),
                             Text(
-                              _when(context, '${d['endsAt']}'),
+                              _when(context, '${d.value('endsAt')}'),
                               textDirection: t.isAr
                                   ? TextDirection.rtl
                                   : TextDirection.ltr,
@@ -164,7 +164,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton(
-                            onPressed: () => cubit.delete('${d['id']}'),
+                            onPressed: () => cubit.delete('${d.value('id')}'),
                             child: Text(t('delete')),
                           ),
                         ),

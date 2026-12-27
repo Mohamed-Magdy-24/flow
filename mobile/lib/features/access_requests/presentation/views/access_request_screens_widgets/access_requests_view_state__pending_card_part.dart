@@ -2,17 +2,17 @@ part of '../access_request_screens.dart';
 
 extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
   Widget _pendingCard(PayloadDto r, AccessOptions opts) {
-    final u = PayloadDto.fromDynamic(r['requester']);
+    final u = PayloadDto.fromDynamic(r.value('requester'));
     final hasTopAsk =
-        ((r['roleCodes'] as List?) ?? const []).isNotEmpty ||
-        ((r['capabilityKeys'] as List?) ?? const []).isNotEmpty;
+        ((r.value('roleCodes') as List?) ?? const []).isNotEmpty ||
+        ((r.value('capabilityKeys') as List?) ?? const []).isNotEmpty;
     final needsTop = hasTopAsk && !_canRoles;
     final subtitle = [
-      '${u['jobTitle'] ?? ''}',
+      '${u.value('jobTitle') ?? ''}',
       if (u.hasValue('departmentId'))
-        '${t.isAr ? u['departmentNameAr'] : u['departmentNameEn']}',
-      ((u['siteCodes'] as List?) ?? const []).join(', '),
-      '${u['email'] ?? ''}',
+        '${t.isAr ? u.value('departmentNameAr') : u.value('departmentNameEn')}',
+      ((u.value('siteCodes') as List?) ?? const []).join(', '),
+      '${u.value('email') ?? ''}',
     ].where((x) => x.isNotEmpty).join(' · ');
     return FlowCard(
       child: Column(
@@ -25,7 +25,7 @@ extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${u['fullName'] ?? ''} · ${u['publicId'] ?? ''}',
+                      '${u.value('fullName') ?? ''} · ${u.value('publicId') ?? ''}',
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                     if (subtitle.isNotEmpty)
@@ -46,9 +46,9 @@ extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
           Text(t('req.current'), style: flowText(Tk.tXs, color: Palette.muted)),
           const SizedBox(height: Tk.s1),
           _badges(t, [
-            for (final x in (u['roleCodes'] as List? ?? const []))
+            for (final x in (u.value('roleCodes') as List? ?? const []))
               t('roles.$x'),
-            for (final x in (u['typeCodes'] as List? ?? const []))
+            for (final x in (u.value('typeCodes') as List? ?? const []))
               _typeLabel(t, opts, '$x'),
           ]),
           const SizedBox(height: Tk.s2),
@@ -60,7 +60,7 @@ extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
           _badges(t, _askedLabels(t, opts, r)),
           const SizedBox(height: Tk.s2),
           Text(
-            '${r['reason'] ?? ''}',
+            '${r.value('reason') ?? ''}',
             style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
           ),
           if (needsTop)
@@ -89,7 +89,7 @@ extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
                 onPressed: needsTop
                     ? null
                     : () => context.read<AccessRequestsCubit>().decide(
-                        '${r['id']}',
+                        '${r.value('id')}',
                         'approve',
                         PayloadDto({}),
                         'settings.saved',

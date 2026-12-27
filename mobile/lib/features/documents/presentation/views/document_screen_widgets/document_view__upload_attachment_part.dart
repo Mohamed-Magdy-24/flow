@@ -24,11 +24,11 @@ extension _DocumentViewParts3 on _DocumentView {
 
   Future<void> _downloadAttachment(BuildContext context, PayloadDto a) async {
     final cubit = _cubit(context);
-    final bytes = await cubit.attachmentBytes('${a['id']}');
+    final bytes = await cubit.attachmentBytes('${a.value('id')}');
     if (bytes == null) return;
     try {
       await fp.FilePicker.saveFile(
-        fileName: '${a['fileName']}',
+        fileName: '${a.value('fileName')}',
         bytes: Uint8List.fromList(bytes),
       );
     } catch (_) {
@@ -66,7 +66,7 @@ extension _DocumentViewParts3 on _DocumentView {
     final cubit = _cubit(context);
     final id = await pickPerson(context, title: t('g.reassignTitle'));
     if (id == null) return;
-    await cubit.reassign(doc['version'], id);
+    await cubit.reassign(doc.value('version'), id);
   }
 
   Future<void> _deleteDraft(BuildContext context, PayloadDto doc) async {
@@ -82,7 +82,7 @@ extension _DocumentViewParts3 on _DocumentView {
     )) {
       return;
     }
-    if (await cubit.deleteDraft(doc['version']) && context.mounted) {
+    if (await cubit.deleteDraft(doc.value('version')) && context.mounted) {
       context.safePop<Object?>();
     }
   }

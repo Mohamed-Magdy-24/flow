@@ -2,19 +2,19 @@ part of '../document_sections.dart';
 
 extension _TimelineSectionParts2 on TimelineSection {
   Widget _buildImpl(BuildContext context) {
-    final decided = _maps(doc['steps'])
+    final decided = _maps(doc.value('steps'))
         .where((s) => s.hasValue('decision'))
         .toList();
-    final pending = doc['status'] == 'IN_REVIEW' && doc.hasValue('currentStep')
+    final pending = doc.value('status') == 'IN_REVIEW' && doc.hasValue('currentStep')
         ? [
             <String, dynamic>{
-              'step_no': doc['currentStep'],
-              'revision': doc['revision'],
+              'step_no': doc.value('currentStep'),
+              'revision': doc.value('revision'),
               'decision': null,
               'comment': null,
               'decided_at': null,
-              'assignee_name': _maps(doc['pendingHolders'])
-                  .map((h) => Strings.iso('${h['name']}'))
+              'assignee_name': _maps(doc.value('pendingHolders'))
+                  .map((h) => Strings.iso('${h.value('name')}'))
                   .join(t('detailNameSep')),
               'signed': false,
             },
@@ -39,7 +39,7 @@ extension _TimelineSectionParts2 on TimelineSection {
               Row(
                 children: [
                   Text(
-                    Strings.ltr('${r['step_no']} · '),
+                    Strings.ltr('${r.value('step_no')} · '),
                     style: flowText(Tk.tSm, w: FontWeight.w600),
                   ),
                   Expanded(
@@ -51,7 +51,7 @@ extension _TimelineSectionParts2 on TimelineSection {
                   FlowBadge(
                     !PayloadDto.fromJson(r).hasValue('decision')
                         ? t('detailPendingDecision')
-                        : t('detailDecision.${r['decision']}'),
+                        : t('detailDecision.${r.value('decision')}'),
                     tone: !PayloadDto.fromJson(r).hasValue('decision') ? Tone.neutral : Tone.success,
                   ),
                 ],
@@ -60,24 +60,24 @@ extension _TimelineSectionParts2 on TimelineSection {
               Text(
                 !PayloadDto.fromJson(r).hasValue('decision')
                     ? (!PayloadDto.fromJson(r).hasValue('assignee_name') ||
-                              '${r['assignee_name']}'.isEmpty
+                              '${r.value('assignee_name')}'.isEmpty
                           ? t('detailNoHolder')
                           : t('detailWaitingFor')
-                                .replaceAll('{names}', '${r['assignee_name']}'))
-                    : '${r['assignee_name'] ?? ''}',
+                                .replaceAll('{names}', '${r.value('assignee_name')}'))
+                    : '${r.value('assignee_name') ?? ''}',
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
               if (PayloadDto.fromJson(r).hasValue('decided_at'))
                 Text(
-                  formatTimestamp('${r['decided_at']}', isAr: t.isAr),
+                  formatTimestamp('${r.value('decided_at')}', isAr: t.isAr),
                   textDirection: TextDirection.ltr,
                   style: flowText(Tk.tXs, color: Palette.subtle),
                 ),
-              if (PayloadDto.fromJson(r).hasValue('comment') && '${r['comment']}'.isNotEmpty)
+              if (PayloadDto.fromJson(r).hasValue('comment') && '${r.value('comment')}'.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s1),
                   child: Text(
-                    '${r['comment']}',
+                    '${r.value('comment')}',
                     style: flowText(Tk.tSm, height: 1.5),
                   ),
                 ),
@@ -105,7 +105,7 @@ extension _TimelineSectionParts2 on TimelineSection {
                             ),
                           ),
                           Text(
-                            '${r['signer_name'] ?? r['assignee_name'] ?? ''}',
+                            '${r.value('signer_name') ?? r.value('assignee_name') ?? ''}',
                             style: flowText(Tk.tXs, color: Palette.muted),
                           ),
                         ],

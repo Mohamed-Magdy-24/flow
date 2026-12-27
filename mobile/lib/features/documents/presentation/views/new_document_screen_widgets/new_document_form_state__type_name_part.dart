@@ -1,7 +1,7 @@
 part of '../new_document_screen.dart';
 
 extension _NewDocumentFormStateParts2 on _NewDocumentFormState {
-  String _typeName(PayloadDto x) => '${t.isAr ? x['nameAr'] : x['nameEn']}';
+  String _typeName(PayloadDto x) => '${t.isAr ? x.value('nameAr') : x.value('nameEn')}';
 
   /// Checks the form where the person can see it: every refusal lands under
   /// its own field, and the first one is scrolled into view. Numbers typed
@@ -17,7 +17,7 @@ extension _NewDocumentFormStateParts2 on _NewDocumentFormState {
     }
     final amount = normalizeNumerals(_amount.text.trim());
     final amountRequired =
-        PayloadDto.fromDynamic(type['formSchema'])['amountRequired'] == true;
+        PayloadDto.fromDynamic(type.value('formSchema'))['amountRequired'] == true;
     if (amount.isEmpty) {
       if (amountRequired) errors['amount'] = 'errors.field.required';
     } else if (!RegExp(r'^\d{1,16}(\.\d{1,2})?$').hasMatch(amount)) {
@@ -28,11 +28,11 @@ extension _NewDocumentFormStateParts2 on _NewDocumentFormState {
       errors['currency'] = 'errors.field.invalid';
     }
     for (final f in _fields) {
-      final key = '${f['key']}';
+      final key = '${f.value('key')}';
       final raw = (_values[key]?.text ?? '').trim();
       if (raw.isEmpty) {
         if (f.boolean('required') == true) errors[key] = 'errors.field.required';
-      } else if (f['type'] == 'number' && parseLocalizedNumber(raw) == null) {
+      } else if (f.value('type') == 'number' && parseLocalizedNumber(raw) == null) {
         errors[key] = 'errors.field.invalid';
       }
     }

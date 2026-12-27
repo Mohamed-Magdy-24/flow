@@ -57,16 +57,16 @@ class _PersonSheetState extends State<_PersonSheet> {
                 if (state is ResourceLoading<List<PayloadDto>>) return const FlowLoadingView(inCard: true);
                 if (state is ResourceFailed<List<PayloadDto>>) return FlowErrorView(message: state.failure.sentence(t));
                 final q = _q.text.trim().toLowerCase();
-                final rows = (state as ResourceLoaded<List<PayloadDto>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
+                final rows = (state as ResourceLoaded<List<PayloadDto>>).data.where((u) => q.isEmpty || '${u.value('fullName')}'.toLowerCase().contains(q)).toList();
                 return ListView.builder( itemCount: rows.length, itemBuilder: (context, index) { final u = rows[index]; return Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s2),
                       child: FlowCard(
                         padding: const EdgeInsets.all(Tk.s3),
-                        onTap: () => Navigator.pop(context, '${u['id']}'),
+                        onTap: () => Navigator.pop(context, '${u.value('id')}'),
                         child: Row(children: [
                           Icon(LucideIcons.user, size: 16, color: Palette.muted),
                           const SizedBox(width: Tk.s3),
-                          Expanded(child: Text(Strings.iso('${u['fullName']}'), style: flowText(Tk.tSm))),
+                          Expanded(child: Text(Strings.iso('${u.value('fullName')}'), style: flowText(Tk.tSm))),
                         ]),
                       ),
                     ); });

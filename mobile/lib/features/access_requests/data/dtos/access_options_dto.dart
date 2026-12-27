@@ -10,7 +10,7 @@ class AccessOptionsDto {
   });
 
   factory AccessOptionsDto.fromJson(PayloadDto json) => AccessOptionsDto(
-    roles: ((json['roles'] as List<dynamic>?) ?? const []).cast<String>(),
+    roles: ((json.value('roles') as List<dynamic>?) ?? const []).cast<String>(),
     types: json.list('types'),
     sites: json.list('sites'),
     capabilities: json.list('capabilities'),

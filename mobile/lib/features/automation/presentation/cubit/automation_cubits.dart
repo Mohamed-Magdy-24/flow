@@ -14,7 +14,7 @@ class RunsData {
   final List<PayloadDto> runs;
   final Map<String, PayloadDto> workflows;
 
-  PayloadDto? workflowOf(PayloadDto run) => workflows['${run['workflowId']}'];
+  PayloadDto? workflowOf(PayloadDto run) => workflows['${run.value('workflowId')}'];
 }
 
 /// The runs, and the status filter the web puts above them.
@@ -33,7 +33,7 @@ class RunsCubit extends ResourceCubit<RunsData> {
   ) async {
     final workflows = await repo.workflows();
     final runs = await repo.runs(status: status);
-    return RunsData(runs, {for (final w in workflows) '${w['id']}': w});
+    return RunsData(runs, {for (final w in workflows) '${w.value('id')}': w});
   }
 
   Future<void> filter(String value) async {

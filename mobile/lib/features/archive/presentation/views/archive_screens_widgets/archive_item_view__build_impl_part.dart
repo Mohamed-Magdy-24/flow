@@ -31,7 +31,7 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
             return FlowErrorView(message: state.failure.sentence(t));
           }
           final data = (state as ResourceLoaded<PayloadDto>).data;
-          final item = PayloadDto.fromDynamic(data['item']);
+          final item = PayloadDto.fromDynamic(data.value('item'));
           final files = data.list('files');
           final links = data.list('links');
           Widget row(String k, String v) => Padding(
@@ -57,7 +57,7 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
             children: [
               Text(
-                '${item['title']}',
+                '${item.value('title')}',
                 style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2),
               ),
               const SizedBox(height: Tk.s4),
@@ -65,13 +65,13 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    row(t('type'), '${item['typeCode']}'),
-                    row(t('archive.date'), '${item['docDate']}'),
-                    row(t('factory'), '${item['siteCode']}'),
+                    row(t('type'), '${item.value('typeCode')}'),
+                    row(t('archive.date'), '${item.value('docDate')}'),
+                    row(t('factory'), '${item.value('siteCode')}'),
                     if (item.hasValue('referenceNo'))
-                      row(t('archive.reference'), '${item['referenceNo']}'),
+                      row(t('archive.reference'), '${item.value('referenceNo')}'),
                     if (item.hasValue('notes'))
-                      row(t('archive.notes'), '${item['notes']}'),
+                      row(t('archive.notes'), '${item.value('notes')}'),
                   ],
                 ),
               ),
@@ -111,14 +111,14 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
                             const SizedBox(width: Tk.s2),
                             Expanded(
                               child: Text(
-                                '${f['fileName']}',
+                                '${f.value('fileName')}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textDirection: TextDirection.ltr,
                                 style: flowText(Tk.tSm),
                               ),
                             ),
-                            if (f['byteSize'] case final num bytes)
+                            if (f.value('byteSize') case final num bytes)
                               Text(
                                 fileSize(bytes.toInt()),
                                 textDirection: TextDirection.ltr,

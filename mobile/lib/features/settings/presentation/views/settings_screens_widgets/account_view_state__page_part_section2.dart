@@ -21,7 +21,7 @@ extension _AccountViewStateParts2Section2 on _AccountViewState {
           _accountViewStatePagePartSection1(avatar, cubit, me, photoBusy, t),
           _label(t('account.flowId')),
           Text(
-            '${me['publicId'] ?? ''}',
+            '${me.value('publicId') ?? ''}',
             textDirection: TextDirection.ltr,
             style: flowText(Tk.tMd, w: FontWeight.w600),
           ),
@@ -39,7 +39,7 @@ extension _AccountViewStateParts2Section2 on _AccountViewState {
           const SizedBox(height: Tk.s3),
           _label(t('account.email')),
           Text(
-            '${me['email'] ?? ''}',
+            '${me.value('email') ?? ''}',
             textDirection: TextDirection.ltr,
             style: flowText(Tk.tSm),
           ),

@@ -42,7 +42,7 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                   DropdownMenuItem(
                     value: m,
                     child: Text(
-                      '${m['name']} · ${m['entitySet']}',
+                      '${m.value('name')} · ${m.value('entitySet')}',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -65,7 +65,7 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                   _records.isEmpty
                       ? const PayloadDto.empty()
                       : PayloadDto.from(
-                          (_records.first['fields'] as Map).map(
+                          (_records.first.value('fields') as Map).map(
                             (k, v) => MapEntry('$k', ''),
                           ),
                         ),
@@ -79,10 +79,10 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      Strings.ltr('${r['key']}'),
+                      Strings.ltr('${r.value('key')}'),
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
-                    for (final e in (r['fields'] as Map).entries.take(6))
+                    for (final e in (r.value('fields') as Map).entries.take(6))
                       Text(
                         '${e.key}: ${e.value}',
                         style: flowText(Tk.tSm, color: Palette.muted),
@@ -94,8 +94,8 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                         children: [
                           TextButton(
                             onPressed: () => _edit(
-                              '${r['key']}',
-                              PayloadDto.fromDynamic(r['fields'] as Map),
+                              '${r.value('key')}',
+                              PayloadDto.fromDynamic(r.value('fields') as Map),
                             ),
                             child: Text(t('commonEdit')),
                           ),
@@ -103,7 +103,7 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                             onPressed: () => _write(
                               PayloadDto({
                                 'action': 'delete',
-                                'key': '${r['key']}',
+                                'key': '${r.value('key')}',
                               }),
                             ),
                             child: Text(t('delete')),

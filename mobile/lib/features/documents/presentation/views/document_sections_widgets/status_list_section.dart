@@ -9,19 +9,19 @@ class StatusListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statuses = _maps(doc['statuses']);
-    final current = PayloadDto.fromDynamic(doc['currentStatus']);
+    final statuses = _maps(doc.value('statuses'));
+    final current = PayloadDto.fromDynamic(doc.value('currentStatus'));
     if (statuses.isEmpty) return const SizedBox.shrink();
     String label(PayloadDto e) {
       final own = t.isAr
-          ? e['nameAr'] ?? e['nameEn']
-          : e['nameEn'] ?? e['nameAr'];
+          ? e.value('nameAr') ?? e.value('nameEn')
+          : e.value('nameEn') ?? e.value('nameAr');
       if (own != null && '$own'.isNotEmpty) return '$own';
       // A stage has no name of its own: it is "Stage 3", the words the web uses for it, never a code.
-      if (e['kind'] == 'stage' && e.hasValue('stepNo')) {
-        return t('docadmin.stage').replaceAll('{n}', '${e['stepNo']}');
+      if (e.value('kind') == 'stage' && e.hasValue('stepNo')) {
+        return t('docadmin.stage').replaceAll('{n}', '${e.value('stepNo')}');
       }
-      return t('${e['code']}');
+      return t('${e.value('code')}');
     }
 
     return _Section(t('detailStatusList'), LucideIcons.workflow, [
@@ -31,11 +31,11 @@ class StatusListSection extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                '${e['code']}' == '${current['code']}'
+                '${e.value('code')}' == '${current.value('code')}'
                     ? LucideIcons.circleDot
                     : LucideIcons.circle,
                 size: 14,
-                color: '${e['code']}' == '${current['code']}'
+                color: '${e.value('code')}' == '${current.value('code')}'
                     ? Palette.accent
                     : Palette.subtle,
               ),
@@ -45,7 +45,7 @@ class StatusListSection extends StatelessWidget {
                   label(e),
                   style: flowText(
                     Tk.tSm,
-                    w: '${e['code']}' == '${current['code']}'
+                    w: '${e.value('code')}' == '${current.value('code')}'
                         ? FontWeight.w600
                         : FontWeight.w400,
                   ),

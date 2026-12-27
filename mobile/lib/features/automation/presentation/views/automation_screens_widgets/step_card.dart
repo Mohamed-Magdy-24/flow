@@ -8,12 +8,12 @@ class _StepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = '${step['status'] ?? ''}';
+    final status = '${step.value('status') ?? ''}';
     final attempt = lastAttempt(step);
     final did = didLine(t, step, attempt);
     final back = returnedLine(attempt);
     final leftOut = leftOutLine(t, attempt);
-    final why = reasonSentence(t, step['reasonCode']);
+    final why = reasonSentence(t, step.value('reasonCode'));
     final isCall = RegExp(r'^(POST|PUT|PATCH|GET|DELETE) ').hasMatch(did);
     return FlowCard(
       child: Column(
@@ -23,7 +23,7 @@ class _StepCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${step['seq']} · ${nodeLabel(t, version, '${step['nodeId']}')}',
+                  '${step.value('seq')} · ${nodeLabel(t, version, '${step.value('nodeId')}')}',
                   style: flowText(Tk.tSm, w: FontWeight.w600),
                 ),
               ),
@@ -35,7 +35,7 @@ class _StepCard extends StatelessWidget {
           ),
           const SizedBox(height: Tk.s2),
           Text(
-            '${_sentence(t, 'automation.nodeKind', step['nodeKind'])} · ${t('automationRunsColumnsAttempt')} ${step['attempt']}',
+            '${_sentence(t, 'automation.nodeKind', step.value('nodeKind'))} · ${t('automationRunsColumnsAttempt')} ${step.value('attempt')}',
             style: flowText(Tk.tXs, color: Palette.muted),
           ),
           if (why.isNotEmpty) ...[

@@ -29,7 +29,7 @@ extension _DocumentViewParts5Section1 on _DocumentView {
               icon: LucideIcons.download,
               label: t('g.downloadAll'),
               onTap: () =>
-                  downloadZip(context, _cubit(context).id, '${doc['number']}'),
+                  downloadZip(context, _cubit(context).id, '${doc.value('number')}'),
             ),
           if (d.eff['tracking.transfer'] == true)
             ActionTile(
@@ -49,7 +49,7 @@ extension _DocumentViewParts5Section1 on _DocumentView {
             onTap: () => _downloadPdfForm(
               context,
               'full',
-              '${doc['number'] ?? doc['id']}',
+              '${doc.value('number') ?? doc.value('id')}',
             ),
           ),
           ActionTile(
@@ -58,7 +58,7 @@ extension _DocumentViewParts5Section1 on _DocumentView {
             onTap: () => _downloadPdfForm(
               context,
               'inputs',
-              '${doc['number'] ?? doc['id']}',
+              '${doc.value('number') ?? doc.value('id')}',
             ),
           ),
           if (actions.boolean('delete') == true)

@@ -7,14 +7,14 @@ class _WorkflowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = '${workflow['status'] ?? ''}';
-    final version = workflow['version'];
+    final status = '${workflow.value('status') ?? ''}';
+    final version = workflow.value('version');
     final versionNo = version is Map
-        ? '${version['versionNo'] ?? ''}'.trim()
+        ? '${version.value('versionNo') ?? ''}'.trim()
         : '';
-    final trigger = workflow['trigger'];
-    final triggerType = trigger is Map ? trigger['type'] : null;
-    final stats = workflow['stats'];
+    final trigger = workflow.value('trigger');
+    final triggerType = trigger is Map ? trigger.value('type') : null;
+    final stats = workflow.value('stats');
     final failed = stats is Map
         ? (PayloadDto.fromJson(stats).number('failed24h'))?.toInt() ?? 0
         : 0;

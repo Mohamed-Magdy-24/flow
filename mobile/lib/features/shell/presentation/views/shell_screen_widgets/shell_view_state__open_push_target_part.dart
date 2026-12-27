@@ -24,7 +24,7 @@ extension _ShellViewStateParts1 on _ShellViewState {
   void _checkGuideBadge() {
     final me = _me;
     if (me == null) return;
-    final signature = '${me['id']}:${me['roles']}';
+    final signature = '${me.value('id')}:${me.value('roles')}';
     if (_guideCheckedFor == signature) return;
     _guideCheckedFor = signature;
     context
@@ -33,7 +33,7 @@ extension _ShellViewStateParts1 on _ShellViewState {
         .then((guides) {
           if (!_isMounted) return;
           final pending =
-              (guides['pendingGuideRoles'] as List<dynamic>? ?? const [])
+              (guides.value('pendingGuideRoles') as List<dynamic>? ?? const [])
                   .length;
           if (pending != _guideBadge) _updateState(() => _guideBadge = pending);
         })

@@ -16,7 +16,7 @@ extension _PortalViewStateParts2 on _PortalViewState {
               ? state.data.list('items')
               : const <PayloadDto>[];
           if (_connectionId == null && connections.isNotEmpty) {
-            _connectionId = '${connections.first['id']}';
+            _connectionId = '${connections.first.value('id')}';
             WidgetsBinding.instance.addPostFrameCallback((_) => _loadPapers());
           }
           return ListView(
@@ -63,9 +63,9 @@ extension _PortalViewStateParts2 on _PortalViewState {
                   items: [
                     for (final c in connections)
                       DropdownMenuItem(
-                        value: '${c['id']}',
+                        value: '${c.value('id')}',
                         child: Text(
-                          '${c['companyName'] ?? c['username']} · ${c['taxRegistrationNo'] ?? ''}',
+                          '${c.value('companyName') ?? c.value('username')} · ${c.value('taxRegistrationNo') ?? ''}',
                         ),
                       ),
                   ],

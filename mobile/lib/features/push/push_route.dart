@@ -47,7 +47,7 @@ PushTarget parsePushTarget(Object? payload) {
     final target = _fromRoute(map[key]);
     if (target != null) return target;
   }
-  final nested = _asMap(map['data']);
+  final nested = _asMap(map.value('data'));
   if (nested != null && !identical(nested, map)) return parsePushTarget(nested);
   return const PushTarget();
 }

@@ -9,9 +9,9 @@ class ContactDto {
     this.roles = const [],
   });
   factory ContactDto.fromJson(PayloadDto json) => ContactDto(
-    id: '${json['id'] ?? ''}',
-    fullName: '${json['full_name'] ?? ''}',
-    roles: [for (final r in (json['roles'] as List? ?? const [])) '$r'],
+    id: '${json.value('id') ?? ''}',
+    fullName: '${json.value('full_name') ?? ''}',
+    roles: [for (final r in (json.value('roles') as List? ?? const [])) '$r'],
   );
   final String id;
   final String fullName;
@@ -28,7 +28,7 @@ class ConversationDto {
     this.unread = 0,
   });
   factory ConversationDto.fromJson(PayloadDto json) => ConversationDto(
-    peerName: '${json['peer_name'] ?? ''}',
+    peerName: '${json.value('peer_name') ?? ''}',
     documentNumber: json.string('document_number'),
     lastBody: json.string('last_body'),
     unread: (json.number('unread'))?.toInt() ?? 0,
@@ -42,8 +42,8 @@ class ConversationDto {
 class MessageDto {
   const MessageDto({required this.senderId, required this.body});
   factory MessageDto.fromJson(PayloadDto json) => MessageDto(
-    senderId: '${json['sender_id'] ?? ''}',
-    body: '${json['body'] ?? ''}',
+    senderId: '${json.value('sender_id') ?? ''}',
+    body: '${json.value('body') ?? ''}',
   );
   final String senderId;
   final String body;

@@ -12,8 +12,8 @@ class DocCard extends StatelessWidget {
   final VoidCallback onTap;
 
   Widget _amountRow(num? step, num? total) {
-    final amount = doc['amount'];
-    final currency = '${doc['currency'] ?? ''}';
+    final amount = doc.value('amount');
+    final currency = '${doc.value('currency') ?? ''}';
     return amount != null || step != null
         ? Row(
             children: [
@@ -48,8 +48,8 @@ class DocCard extends StatelessWidget {
     final status = doc.string('status')!;
     final step = doc.number('currentStep');
     final total =
-        (doc['workflowSteps'] as List?)?.length ?? (doc.number('stepTotal'));
-    final amount = doc['amount'];
+        (doc.value('workflowSteps') as List?)?.length ?? (doc.number('stepTotal'));
+    final amount = doc.value('amount');
     return FlowCard(
       onTap: onTap,
       padding: const EdgeInsets.all(Tk.s3),
@@ -63,7 +63,7 @@ class DocCard extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        '${doc['number'] ?? ''}',
+                        '${doc.value('number') ?? ''}',
                         textDirection: TextDirection.ltr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -83,7 +83,7 @@ class DocCard extends StatelessWidget {
           ),
           const SizedBox(height: Tk.s1),
           Text(
-            '${doc['summary']}',
+            '${doc.value('summary')}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: flowText(

@@ -6,8 +6,8 @@ part of '../automation_text.dart';
 
 /// A workflow's name in the reader's language, falling back to the other one rather than to blank.
 String automationName(Strings t, PayloadDto workflow) {
-  final ar = '${workflow['nameAr'] ?? ''}'.trim();
-  final en = '${workflow['nameEn'] ?? ''}'.trim();
+  final ar = '${workflow.value('nameAr') ?? ''}'.trim();
+  final en = '${workflow.value('nameEn') ?? ''}'.trim();
   final pick = t.isAr ? (ar.isEmpty ? en : ar) : (en.isEmpty ? ar : en);
   return pick.isEmpty ? t('automationWorkflowsName') : pick;
 }
@@ -27,27 +27,27 @@ String reasonSentence(Strings t, Object? code) {
 String nodeLabel(Strings t, PayloadDto? version, String nodeId) {
   final definition = version?['definition'];
   final nodes = definition is Map
-      ? (definition['nodes'] as List<dynamic>? ?? const [])
+      ? (definition.value('nodes') as List<dynamic>? ?? const [])
       : const <dynamic>[];
   for (final raw in nodes) {
     if (raw is! Map) continue;
-    if ('${raw['id']}' != nodeId) continue;
-    final ar = '${raw['labelAr'] ?? ''}'.trim();
-    final en = '${raw['labelEn'] ?? ''}'.trim();
+    if ('${raw.value('id')}' != nodeId) continue;
+    final ar = '${raw.value('labelAr') ?? ''}'.trim();
+    final en = '${raw.value('labelEn') ?? ''}'.trim();
     final pick = t.isAr ? (ar.isEmpty ? en : ar) : (en.isEmpty ? ar : en);
-    return pick.isEmpty ? '${raw['kind'] ?? ''}' : pick;
+    return pick.isEmpty ? '${raw.value('kind') ?? ''}' : pick;
   }
   return t('automationRunsNodeGone');
 }
 
 /// How long a run took, in the reader's units. A run still going is measured to now, like the web.
 String durationLine(Strings t, PayloadDto run) {
-  final started = DateTime.tryParse('${run['startedAt'] ?? ''}');
+  final started = DateTime.tryParse('${run.value('startedAt') ?? ''}');
   if (started == null) {
     return '—';
   }
   final finished =
-      DateTime.tryParse('${run['finishedAt'] ?? ''}') ?? DateTime.now();
+      DateTime.tryParse('${run.value('finishedAt') ?? ''}') ?? DateTime.now();
   final ms = finished.difference(started).inMilliseconds;
   String withValue(String key, int value) =>
       t(key).replaceAll('{value}', '$value');
@@ -65,27 +65,27 @@ String durationLine(Strings t, PayloadDto run) {
 String didLine(Strings t, PayloadDto step, PayloadDto? attempt) {
   final request = attempt?['request'];
   if (request is Map) {
-    final method = '${request['method'] ?? ''}'.trim();
-    final url = '${request['url'] ?? ''}'.trim();
+    final method = '${request.value('method') ?? ''}'.trim();
+    final url = '${request.value('url') ?? ''}'.trim();
     if (method.isNotEmpty || url.isNotEmpty) {
-      final body = request['body'];
+      final body = request.value('body');
       return '$method $url${body == null ? '' : ' ${jsonEncode(body)}'}'.trim();
     }
   }
-  if ('${step['nodeKind']}' == 'wait') {
+  if ('${step.value('nodeKind')}' == 'wait') {
     final request = attempt?['request'];
-    final requested = request is Map ? request['until'] : null;
-    final until = '${requested ?? step['waitUntil'] ?? ''}'.trim();
+    final requested = request is Map ? request.value('until') : null;
+    final until = '${requested ?? step.value('waitUntil') ?? ''}'.trim();
     return until.isEmpty
         ? t('automationRunsDidWaitShort')
         : t('automationRunsDidWait')
               .replaceAll('{until}', formatTimestamp(until, isAr: t.isAr));
   }
-  final output = step['output'];
-  if (output is Map && '${output['paperId'] ?? ''}'.isNotEmpty) {
+  final output = step.value('output');
+  if (output is Map && '${output.value('paperId') ?? ''}'.isNotEmpty) {
     return t('automationRunsDidRaisePaper');
   }
-  if ('${step['nodeKind']}' == 'trigger') {
+  if ('${step.value('nodeKind')}' == 'trigger') {
     return t('automationRunsDidStart');
   }
   return t('automationRunsDidNothing');
@@ -96,11 +96,11 @@ String returnedLine(PayloadDto? attempt) {
   if (attempt == null) {
     return '—';
   }
-  final status = attempt['responseStatus'];
+  final status = attempt.value('responseStatus');
   if (status != null) {
-    return '$status ${short('${attempt['responseBody'] ?? ''}')}'.trim();
+    return '$status ${short('${attempt.value('responseBody') ?? ''}')}'.trim();
   }
-  final error = '${attempt['error'] ?? ''}'.trim();
+  final error = '${attempt.value('error') ?? ''}'.trim();
   return error.isEmpty ? '—' : short(error);
 }
 
@@ -119,13 +119,13 @@ String leftOutLine(Strings t, PayloadDto? attempt) {
 
 /// The newest attempt that actually ran, which is the one that says what the step last did.
 PayloadDto? lastAttempt(PayloadDto step) {
-  final attempts = ((step['attempts'] as List<dynamic>?) ?? const [])
+  final attempts = ((step.value('attempts') as List<dynamic>?) ?? const [])
       .map(PayloadDto.fromDynamic)
       .toList();
   if (attempts.isEmpty) {
     return null;
   }
-  int no(PayloadDto a) => int.tryParse('${a['attemptNo'] ?? 0}') ?? 0;
+  int no(PayloadDto a) => int.tryParse('${a.value('attemptNo') ?? 0}') ?? 0;
   attempts.sort((a, b) => no(b).compareTo(no(a)));
   return attempts.first;
 }

@@ -55,7 +55,7 @@ extension _DocumentViewParts2 on _DocumentView {
       ),
     );
     if (to == null) return;
-    await cubit.returnDocument(doc['version'], comment.text.trim(), to);
+    await cubit.returnDocument(doc.value('version'), comment.text.trim(), to);
   }
 
   /// A picture of a signature instead of drawing one. The signature is

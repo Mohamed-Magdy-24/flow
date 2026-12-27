@@ -23,8 +23,8 @@ extension _NavisionArchiveScreenStateParts1 on _NavisionArchiveScreenState {
     if (source == null) return;
     try {
       final result = await context.read<ArchiveRepository>().navPapers(
-        '${source['integrationId']}',
-        '${source['sourceId']}',
+        '${source.value('integrationId')}',
+        '${source.value('sourceId')}',
         query: _q.text.trim().isEmpty ? null : _q.text.trim(),
         type: _type.text.trim().isEmpty ? null : _type.text.trim(),
         from: _from,

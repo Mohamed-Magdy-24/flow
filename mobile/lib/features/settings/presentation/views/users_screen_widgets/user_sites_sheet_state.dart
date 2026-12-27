@@ -4,7 +4,7 @@ part of '../users_screen.dart';
 
 class _UserSitesSheetState extends State<_UserSitesSheet> {
   late final Set<String> _sel = {
-    ...(widget.user['siteIds'] as List? ?? const []).cast<String>(),
+    ...(widget.user.value('siteIds') as List? ?? const []).cast<String>(),
   };
   bool _busy = false;
   Strings get t => context.read<LocaleCubit>().state;
@@ -23,7 +23,7 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${widget.user['fullName']} · ${t('settings.sites')}',
+            '${widget.user.value('fullName')} · ${t('settings.sites')}',
             style: flowText(Tk.tLg, w: FontWeight.w600),
           ),
           for (final si in widget.sites)
@@ -31,14 +31,14 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text(
-                '${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}',
+                '${si.value('code')} · ${t.isAr ? si.value('nameAr') : si.value('nameEn')}',
                 style: flowText(Tk.tSm),
               ),
-              value: _sel.contains('${si['id']}'),
+              value: _sel.contains('${si.value('id')}'),
               onChanged: (v) => setState(
                 () => v == true
-                    ? _sel.add('${si['id']}')
-                    : _sel.remove('${si['id']}'),
+                    ? _sel.add('${si.value('id')}')
+                    : _sel.remove('${si.value('id')}'),
               ),
             ),
           const SizedBox(height: Tk.s3),
@@ -58,7 +58,7 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
                         setState(() => _busy = true);
                         try {
                           await widget.cubit.setUserSites(
-                            '${widget.user['id']}',
+                            '${widget.user.value('id')}',
                             _sel.toList(),
                           );
                           if (!mounted) return;

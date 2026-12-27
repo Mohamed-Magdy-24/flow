@@ -10,7 +10,7 @@ extension _UsersScreenParts2 on UsersScreen {
         : AppConfig.fallbackRoleDetails;
     final grantOnly = {
       for (final r in details)
-        if (r.boolean('adminGrantOnly') == true) '${r['code']}',
+        if (r.boolean('adminGrantOnly') == true) '${r.value('code')}',
     };
     final roles = roleCatalog
         .where((r) => eff['users.delete'] == true || !grantOnly.contains(r))
@@ -78,23 +78,23 @@ extension _UsersScreenParts2 on UsersScreen {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${u['fullName']}',
+                                  '${u.value('fullName')}',
                                   style: flowText(Tk.tMd, w: FontWeight.w600),
                                 ),
                               ),
                               if (u.hasValue('status'))
                                 FlowBadge(
-                                  u['status'] == 'disabled'
+                                  u.value('status') == 'disabled'
                                       ? t('g.suspended')
                                       : t('g.active'),
-                                  tone: u['status'] == 'disabled'
+                                  tone: u.value('status') == 'disabled'
                                       ? Tone.danger
                                       : Tone.success,
                                 ),
                             ],
                           ),
                           Text(
-                            '${u['email']}',
+                            '${u.value('email')}',
                             textDirection: TextDirection.ltr,
                             style: flowText(Tk.tXs, color: Palette.muted),
                           ),
@@ -104,7 +104,7 @@ extension _UsersScreenParts2 on UsersScreen {
                             runSpacing: Tk.s1,
                             children: [
                               for (final r
-                                  in (u['roleCodes'] as List? ?? const []))
+                                  in (u.value('roleCodes') as List? ?? const []))
                                 FlowBadge(t('roles.$r'), tone: Tone.neutral),
                             ],
                           ),
@@ -147,7 +147,7 @@ extension _UsersScreenParts2 on UsersScreen {
                                 ),
                               ],
                             ),
-                          if (u['id'] != myId)
+                          if (u.value('id') != myId)
                             _usersScreenBuildImplPartSection1(
                               context,
                               t,

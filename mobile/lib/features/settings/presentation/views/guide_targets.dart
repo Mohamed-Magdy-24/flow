@@ -22,13 +22,13 @@ Widget? guideTargetScreen(String? target, PayloadDto me) => switch (target) {
   'locations' => const LocationsScreen(),
   'people' || 'users' => UsersScreen(
     myId: me.string('id'),
-    eff: PayloadDto.fromDynamic(me['effective']),
+    eff: PayloadDto.fromDynamic(me.value('effective')),
     roleCatalog:
-        ((PayloadDto.fromDynamic(me['catalog'])['roles'] as List<dynamic>?) ??
+        ((PayloadDto.fromDynamic(me.value('catalog'))['roles'] as List<dynamic>?) ??
                 AppConfig.fallbackRoles)
             .cast<String>(),
     roleDetails:
-        ((PayloadDto.fromDynamic(me['catalog'])['roleDetails']
+        ((PayloadDto.fromDynamic(me.value('catalog'))['roleDetails']
                     as List<dynamic>?) ??
                 AppConfig.fallbackRoleDetails)
             .cast<PayloadDto>(),
@@ -39,8 +39,8 @@ Widget? guideTargetScreen(String? target, PayloadDto me) => switch (target) {
   'integrations' => const IntegrationsScreen(),
   'delegations' => DelegationsScreen(
     myId: me.string('id'),
-    myName: '${me['fullName'] ?? ''}',
-    canManage: me['effective']?['manageDelegations'] == true,
+    myName: '${me.value('fullName') ?? ''}',
+    canManage: me.value('effective')?['manageDelegations'] == true,
   ),
   'audit' => const AuditScreen(),
   'portal' => const PortalScreen(),

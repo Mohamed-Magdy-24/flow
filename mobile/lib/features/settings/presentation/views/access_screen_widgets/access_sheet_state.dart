@@ -2,10 +2,10 @@ part of '../access_screen.dart';
 
 class _AccessSheetState extends State<_AccessSheet> {
   late final Set<String> _types = {
-    ...(widget.user['typeCodes'] as List? ?? const []).cast<String>(),
+    ...(widget.user.value('typeCodes') as List? ?? const []).cast<String>(),
   };
   late final Set<String> _sites = {
-    ...(widget.user['siteIds'] as List? ?? const []).cast<String>(),
+    ...(widget.user.value('siteIds') as List? ?? const []).cast<String>(),
   };
   String? _dept;
   bool _busy = false;
@@ -21,7 +21,7 @@ class _AccessSheetState extends State<_AccessSheet> {
     setState(() => _busy = true);
     try {
       await widget.cubit.saveAccess(
-        '${widget.user['id']}',
+        '${widget.user.value('id')}',
         PayloadDto({
           'typeCodes': _types.toList(),
           'siteIds': _sites.toList(),
@@ -84,7 +84,7 @@ class _AccessSheetState extends State<_AccessSheet> {
           children: [
             Text(
               t('access.editFor')
-                  .replaceAll('{name}', '${widget.user['fullName']}'),
+                  .replaceAll('{name}', '${widget.user.value('fullName')}'),
               style: flowText(Tk.tLg, w: FontWeight.w600),
             ),
             const SizedBox(height: Tk.s3),
@@ -92,16 +92,16 @@ class _AccessSheetState extends State<_AccessSheet> {
               t('access.types'),
               types,
               _types,
-              (m) => '${m['code']}',
-              (m) => '${m['code']} · ${t.isAr ? m['nameAr'] : m['nameEn']}',
+              (m) => '${m.value('code')}',
+              (m) => '${m.value('code')} · ${t.isAr ? m.value('nameAr') : m.value('nameEn')}',
             ),
             const SizedBox(height: Tk.s3),
             _checks(
               t('access.sites'),
               sites,
               _sites,
-              (m) => '${m['id']}',
-              (m) => '${m['code']} · ${t.isAr ? m['nameAr'] : m['nameEn']}',
+              (m) => '${m.value('id')}',
+              (m) => '${m.value('code')} · ${t.isAr ? m.value('nameAr') : m.value('nameEn')}',
             ),
             const SizedBox(height: Tk.s3),
             DropdownButton<String?>(
@@ -111,8 +111,8 @@ class _AccessSheetState extends State<_AccessSheet> {
               items: [
                 for (final d in depts)
                   DropdownMenuItem(
-                    value: '${d['id']}',
-                    child: Text(t.isAr ? '${d['nameAr']}' : '${d['nameEn']}'),
+                    value: '${d.value('id')}',
+                    child: Text(t.isAr ? '${d.value('nameAr')}' : '${d.value('nameEn')}'),
                   ),
               ],
               onChanged: (v) => setState(() => _dept = v),

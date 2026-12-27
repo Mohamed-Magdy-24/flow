@@ -11,7 +11,7 @@ extension _ArchiveListViewStateParts2Section1 on _ArchiveListViewState {
       child: FlowCard(
         onTap: () => context.pushNamed(
           FlowRoute.archiveItem.name,
-          pathParameters: {'id': '${r['id']}'},
+          pathParameters: {'id': '${r.value('id')}'},
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -20,24 +20,24 @@ extension _ArchiveListViewStateParts2Section1 on _ArchiveListViewState {
               children: [
                 Expanded(
                   child: Text(
-                    '${r['title']}',
+                    '${r.value('title')}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: flowText(Tk.tMd, w: FontWeight.w600),
                   ),
                 ),
-                FlowBadge('${r['typeCode']}', tone: Tone.neutral),
+                FlowBadge('${r.value('typeCode')}', tone: Tone.neutral),
               ],
             ),
             const SizedBox(height: Tk.s1),
             Text(
-              '${r['docDate']} · ${r['siteCode']}${!PayloadDto.fromJson(r).hasValue('referenceNo') ? '' : ' · ${r['referenceNo']}'}',
+              '${r.value('docDate')} · ${r.value('siteCode')}${!PayloadDto.fromJson(r).hasValue('referenceNo') ? '' : ' · ${r.value('referenceNo')}'}',
               textDirection: TextDirection.ltr,
               style: flowText(Tk.tXs, color: Palette.subtle),
             ),
             const SizedBox(height: Tk.s1),
             Text(
-              '${t('archive.files')}: ${r['fileCount']}',
+              '${t('archive.files')}: ${r.value('fileCount')}',
               style: flowText(Tk.tXs, color: Palette.muted),
             ),
           ],

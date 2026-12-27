@@ -25,7 +25,7 @@ extension _CapabilitiesScreenParts1 on CapabilitiesScreen {
     CapabilitiesState state,
     PayloadDto c,
   ) {
-    final cur = state.values[state.scope]?['${c['key']}'] ?? 'default';
+    final cur = state.values[state.scope]?['${c.value('key')}'] ?? 'default';
     Widget chip(String v, String label) {
       final on = cur == v;
       final tone = v == 'allow'
@@ -35,7 +35,7 @@ extension _CapabilitiesScreenParts1 on CapabilitiesScreen {
           : Palette.text;
       return Expanded(
         child: GestureDetector(
-          onTap: () => cubit.setValue('${c['key']}', v),
+          onTap: () => cubit.setValue('${c.value('key')}', v),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: Tk.s2),
             alignment: Alignment.center,
