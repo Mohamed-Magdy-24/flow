@@ -1,3 +1,7 @@
+import { __DocumentRepository_holderRows as __delegate_DocumentRepository_holderRows } from './part_1.js';
+import { __DocumentRepository_list as __delegate_DocumentRepository_list, __DocumentRepository_handlerClause as __delegate_DocumentRepository_handlerClause } from './part_2.js';
+import { __DocumentRepository_detail as __delegate_DocumentRepository_detail, __DocumentRepository_timeline as __delegate_DocumentRepository_timeline, __DocumentRepository_insertDraft as __delegate_DocumentRepository_insertDraft, __DocumentRepository_visibility as __delegate_DocumentRepository_visibility, __DocumentRepository_loadWorkflow as __delegate_DocumentRepository_loadWorkflow, __DocumentRepository_inbox as __delegate_DocumentRepository_inbox, __DocumentRepository_issueNumber as __delegate_DocumentRepository_issueNumber, __DocumentRepository_updateContent as __delegate_DocumentRepository_updateContent } from './part_3.js';
+import { __DocumentRepository_closeStepInstance as __delegate_DocumentRepository_closeStepInstance, __DocumentRepository_applyTransition as __delegate_DocumentRepository_applyTransition, __DocumentRepository_payment as __delegate_DocumentRepository_payment, __DocumentRepository_logHandover as __delegate_DocumentRepository_logHandover, __DocumentRepository_priorApproverIds as __delegate_DocumentRepository_priorApproverIds } from './part_4.js';
 import type { Db } from '../../db/pool.js';
 import { conflict } from '../../../shared/errors.js';
 import { type Principal } from '../../../domain/authorization.js';
@@ -8,7 +12,6 @@ import type { DocumentTypeRow, DocumentRow, ListFilters, PaymentRow } from './pa
 import { mapType } from './part_5.js';
 import type { ListItem, DetailNames } from './part_5.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class DocumentRepository {
 async listTypes(db: Db): Promise<DocumentTypeRow[]> {
     const r = await db.query('SELECT * FROM document_types WHERE enabled ORDER BY code');
@@ -93,17 +96,15 @@ async markReceived(db: Db, documentId: string, stepNo: number, revision: number,
     );
     return (r.rowCount ?? 0) > 0;
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface DocumentRepository {
-  holderRows(db: Db, p: Principal, opts: { activeSiteId?: string | undefined; typeCode?: string | undefined; q?: string | undefined }): Promise<{ id: string; onBehalf: boolean }[]>;
-  list(db: Db, p: Principal, f: ListFilters, page: { limit: number; offset: number; totalCap: number }, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }>;
-  handlerClause(params: unknown[], handlerId: string): string;
-  detail(db: Db, id: string): Promise<(DocumentRow & DetailNames) | null>;
+
+  holderRows(db: Db, p: Principal, opts: { activeSiteId?: string | undefined; typeCode?: string | undefined; q?: string | undefined }): Promise<{ id: string; onBehalf: boolean }[]> { return __delegate_DocumentRepository_holderRows.call(this, db, p, opts); }
+  list(db: Db, p: Principal, f: ListFilters, page: { limit: number; offset: number; totalCap: number }, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> { return __delegate_DocumentRepository_list.call(this, db, p, f, page, mineOnly); }
+  handlerClause(params: unknown[], handlerId: string): string { return __delegate_DocumentRepository_handlerClause.call(this, params, handlerId); }
+  detail(db: Db, id: string): Promise<(DocumentRow & DetailNames) | null> { return __delegate_DocumentRepository_detail.call(this, db, id); }
   timeline(db: Db, documentId: string): Promise<{
     steps: Record<string, unknown>[];
     handover: Record<string, unknown>[];
-  }>;
+  }> { return __delegate_DocumentRepository_timeline.call(this, db, documentId); }
   insertDraft(db: Db, p: {
       type: DocumentTypeRow;
       siteId: string;
@@ -115,15 +116,16 @@ export interface DocumentRepository {
       payload: Record<string, unknown>;
       /** Set when an automation raises the paper; the unique column makes one paper per step. */
       automationStepId?: string | undefined;
-    }): Promise<DocumentRow>;
-  visibility(p: Principal, params: unknown[], holderIds?: readonly string[]): string;
-  loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition>;
-  inbox(db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }>;
-  issueNumber(db: Db, type: DocumentTypeRow, siteId: string, siteCode: string, year: number): Promise<string>;
-  updateContent(db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> }): Promise<void>;
-  closeStepInstance(db: Db, p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined; branchSide?: 'true' | 'false' | null | undefined }): Promise<boolean>;
-  applyTransition(db: Db, id: string, t: Transition, opts?: { returnedComment?: string | null; submittedAt?: boolean }): Promise<void>;
-  payment(db: Db, documentId: string): Promise<PaymentRow | null>;
-  logHandover(db: Db, p: { documentId: string; stepNo: number | null; kind: string; actorId: string; reason?: string | undefined }): Promise<void>;
-  priorApproverIds(db: Db, documentId: string, revision: number): Promise<string[]>;
+    }): Promise<DocumentRow> { return __delegate_DocumentRepository_insertDraft.call(this, db, p); }
+  visibility(p: Principal, params: unknown[], holderIds?: readonly string[]): string { return __delegate_DocumentRepository_visibility.call(this, p, params, holderIds); }
+  loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> { return __delegate_DocumentRepository_loadWorkflow.call(this, db, workflowId); }
+  inbox(db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> { return __delegate_DocumentRepository_inbox.call(this, db, p, activeSiteId, page); }
+  issueNumber(db: Db, type: DocumentTypeRow, siteId: string, siteCode: string, year: number): Promise<string> { return __delegate_DocumentRepository_issueNumber.call(this, db, type, siteId, siteCode, year); }
+  updateContent(db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> }): Promise<void> { return __delegate_DocumentRepository_updateContent.call(this, db, id, p); }
+  closeStepInstance(db: Db, p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined; branchSide?: 'true' | 'false' | null | undefined }): Promise<boolean> { return __delegate_DocumentRepository_closeStepInstance.call(this, db, p); }
+  applyTransition(db: Db, id: string, t: Transition, opts?: { returnedComment?: string | null; submittedAt?: boolean }): Promise<void> { return __delegate_DocumentRepository_applyTransition.call(this, db, id, t, opts); }
+  payment(db: Db, documentId: string): Promise<PaymentRow | null> { return __delegate_DocumentRepository_payment.call(this, db, documentId); }
+  logHandover(db: Db, p: { documentId: string; stepNo: number | null; kind: string; actorId: string; reason?: string | undefined }): Promise<void> { return __delegate_DocumentRepository_logHandover.call(this, db, p); }
+  priorApproverIds(db: Db, documentId: string, revision: number): Promise<string[]> { return __delegate_DocumentRepository_priorApproverIds.call(this, db, documentId, revision); }
 }
+

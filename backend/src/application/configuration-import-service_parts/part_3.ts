@@ -7,7 +7,7 @@ import type { TransferChange, TransferEntity } from '../../infrastructure/reposi
 import { GLOBAL_SITE } from '../../shared/constants.js';
 import { ConfigurationImportService } from './part_0.js';
 
-const __proto_ConfigurationImportService_applyAccounts: ConfigurationImportService['applyAccounts'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { factories: Map<string, { id: string }>; departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[], accountsNeedingPassword: string[]) {
+export const __ConfigurationImportService_applyAccounts: ConfigurationImportService['applyAccounts'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { factories: Map<string, { id: string }>; departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[], accountsNeedingPassword: string[]) {
     const users = new Map<string, { id: string; fullName: string; locale: string; departmentId: string | null }>();
     for (const x of (await tx.query(`SELECT id, lower(email) AS email, full_name, locale, department_id FROM users WHERE status <> 'deleted'`)).rows) {
       users.set(x.email as string, { id: x.id as string, fullName: x.full_name as string, locale: x.locale as string, departmentId: (x.department_id as string | null) ?? null });
@@ -53,9 +53,8 @@ const __proto_ConfigurationImportService_applyAccounts: ConfigurationImportServi
       await this.applyCapabilities(tx, p, account, userId, refs, record, warnings);
     }
   };
-try { ConfigurationImportService.prototype.applyAccounts = __proto_ConfigurationImportService_applyAccounts; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyAccounts = __proto_ConfigurationImportService_applyAccounts; }); }
 
-const __proto_ConfigurationImportService_applyCapabilities: ConfigurationImportService['applyCapabilities'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, refs: { factories: Map<string, { id: string }>; departments: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
+export const __ConfigurationImportService_applyCapabilities: ConfigurationImportService['applyCapabilities'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, refs: { factories: Map<string, { id: string }>; departments: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
     for (const override of account.capabilities) {
       if (!capabilityMap.has(override.capability)) {
         warnings.push(`${account.email}: the permission ${override.capability} does not exist in this version and was skipped`);
@@ -93,9 +92,8 @@ const __proto_ConfigurationImportService_applyCapabilities: ConfigurationImportS
       record('access', `${account.email} permission ${override.capability}`, r.rowCount === 1 ? 'updated' : 'unchanged');
     }
   };
-try { ConfigurationImportService.prototype.applyCapabilities = __proto_ConfigurationImportService_applyCapabilities; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyCapabilities = __proto_ConfigurationImportService_applyCapabilities; }); }
 
-const __proto_ConfigurationImportService_applyBudgets: ConfigurationImportService['applyBudgets'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
+export const __ConfigurationImportService_applyBudgets: ConfigurationImportService['applyBudgets'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
     for (const budget of file.budgets) {
       const key = `${departmentKey(budget.siteCode, budget.departmentNameEn)} ${budget.typeCode} ${budget.fiscalYear}`;
       const departmentId = refs.departments.get(departmentKey(budget.siteCode, budget.departmentNameEn));
@@ -134,4 +132,3 @@ const __proto_ConfigurationImportService_applyBudgets: ConfigurationImportServic
       record('budget', key, 'unchanged');
     }
   };
-try { ConfigurationImportService.prototype.applyBudgets = __proto_ConfigurationImportService_applyBudgets; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyBudgets = __proto_ConfigurationImportService_applyBudgets; }); }

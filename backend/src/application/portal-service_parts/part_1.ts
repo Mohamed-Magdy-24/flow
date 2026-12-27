@@ -5,7 +5,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { PortalRefused, type PortalEnvironment, type PortalPaper, type PortalSearch } from '../../infrastructure/eta/portal-client.js';
 import { PortalService } from './part_0.js';
 
-const __proto_PortalService_act: PortalService['act'] = async function(this: PortalService, p: Principal, id: string, uuid: string, input: PortalActionInput) {
+export const __PortalService_act: PortalService['act'] = async function(this: PortalService, p: Principal, id: string, uuid: string, input: PortalActionInput) {
     this.require(p);
     const row = await this.loadOwn(p, id);
     const token = await this.tokenFor(row);
@@ -41,9 +41,8 @@ const __proto_PortalService_act: PortalService['act'] = async function(this: Por
     });
     return { ...result, action: input.action };
   };
-try { PortalService.prototype.act = __proto_PortalService_act; } catch { queueMicrotask(() => { PortalService.prototype.act = __proto_PortalService_act; }); }
 
-const __proto_PortalService_papers: PortalService['papers'] = async function(this: PortalService, p: Principal, id: string, search: PortalSearch) {
+export const __PortalService_papers: PortalService['papers'] = async function(this: PortalService, p: Principal, id: string, search: PortalSearch) {
     this.require(p);
     const row = await this.loadOwn(p, id);
     const token = await this.tokenFor(row);
@@ -73,7 +72,6 @@ const __proto_PortalService_papers: PortalService['papers'] = async function(thi
     });
     return { ...result, companyName: row.company_name, taxRegistrationNo: row.tax_registration_no };
   };
-try { PortalService.prototype.papers = __proto_PortalService_papers; } catch { queueMicrotask(() => { PortalService.prototype.papers = __proto_PortalService_papers; }); }
 
 export const portalConnectInput = z
   .object({

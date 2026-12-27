@@ -8,7 +8,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { RulesService } from './part_0.js';
 import { snapshotOfRow, snapshotOfInput } from './part_3.js';
 
-const __proto_RulesService_whoOnPaper: RulesService['whoOnPaper'] = async function(this: RulesService, p: Principal, documentId: string) {
+export const __RulesService_whoOnPaper: RulesService['whoOnPaper'] = async function(this: RulesService, p: Principal, documentId: string) {
     this.assertReader(p);
     const paper = await this.paperFacts(documentId);
     const people = await this.pool.query(
@@ -44,9 +44,8 @@ const __proto_RulesService_whoOnPaper: RulesService['whoOnPaper'] = async functi
       people: out,
     };
   };
-try { RulesService.prototype.whoOnPaper = __proto_RulesService_whoOnPaper; } catch { queueMicrotask(() => { RulesService.prototype.whoOnPaper = __proto_RulesService_whoOnPaper; }); }
 
-const __proto_RulesService_whoFor: RulesService['whoFor'] = async function(this: RulesService, p: Principal, userId: string) {
+export const __RulesService_whoFor: RulesService['whoFor'] = async function(this: RulesService, p: Principal, userId: string) {
     this.assertReader(p);
     const principal = await this.principalOf(userId);
     const rules = await this.rules.loadFor(this.pool, principal);
@@ -76,9 +75,8 @@ const __proto_RulesService_whoFor: RulesService['whoFor'] = async function(this:
     if (!who) throw notFound('User not found');
     return { person: { id: userId, name: who.full_name as string, roles: who.roles as string[], siteCodes: who.site_codes as string[] }, rows };
   };
-try { RulesService.prototype.whoFor = __proto_RulesService_whoFor; } catch { queueMicrotask(() => { RulesService.prototype.whoFor = __proto_RulesService_whoFor; }); }
 
-const __proto_RulesService_update: RulesService['update'] = async function(this: RulesService, p: Principal, id: string, input: RuleInput) {
+export const __RulesService_update: RulesService['update'] = async function(this: RulesService, p: Principal, id: string, input: RuleInput) {
     this.assertWriter(p);
     const columns = this.normalise(input);
     await withTransaction(this.pool, async (tx) => {
@@ -107,7 +105,6 @@ const __proto_RulesService_update: RulesService['update'] = async function(this:
       });
     });
   };
-try { RulesService.prototype.update = __proto_RulesService_update; } catch { queueMicrotask(() => { RulesService.prototype.update = __proto_RulesService_update; }); }
 
 export interface RuleInput {
   readonly subject: { kind: SubjectKind; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };

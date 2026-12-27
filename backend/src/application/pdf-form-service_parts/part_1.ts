@@ -6,7 +6,7 @@ import { invalid } from '../../shared/errors.js';
 import { validateSignatureImage } from '../../domain/signature.js';
 import { PdfFormService } from './part_0.js';
 
-const __proto_PdfFormService_renderPaper: PdfFormService['renderPaper'] = async function(this: PdfFormService, p: Principal, documentId: string, mode: 'full' | 'inputs') {
+export const __PdfFormService_renderPaper: PdfFormService['renderPaper'] = async function(this: PdfFormService, p: Principal, documentId: string, mode: 'full' | 'inputs') {
     const doc = await this.documents.detail(p, documentId);
     const typeResult = await this.pool.query(
       `SELECT t.pdf_template_key, t.pdf_fields, t.pdf_print_offset_x, t.pdf_print_offset_y
@@ -50,7 +50,6 @@ const __proto_PdfFormService_renderPaper: PdfFormService['renderPaper'] = async 
     });
     return { fileName: `${doc.number ?? documentId}-${mode}.pdf`, bytes };
   };
-try { PdfFormService.prototype.renderPaper = __proto_PdfFormService_renderPaper; } catch { queueMicrotask(() => { PdfFormService.prototype.renderPaper = __proto_PdfFormService_renderPaper; }); }
 
 export const pdfFieldInput = z.object({
   key: z.string().regex(/^[a-z][a-zA-Z0-9]*$/),

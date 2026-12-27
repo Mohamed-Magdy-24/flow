@@ -2,7 +2,7 @@ import type { Db } from '../../db/pool.js';
 import { mapWorkflow, workflowColumns } from '../automation-rows.js';
 import { AutomationWorkflowRepository } from './part_0.js';
 
-const __proto_AutomationWorkflowRepository_deliveriesOfWorkflow: AutomationWorkflowRepository['deliveriesOfWorkflow'] = async function(this: AutomationWorkflowRepository, db: Db, workflowId: string, limit: number) {
+export const __AutomationWorkflowRepository_deliveriesOfWorkflow: AutomationWorkflowRepository['deliveriesOfWorkflow'] = async function(this: AutomationWorkflowRepository, db: Db, workflowId: string, limit: number) {
     const r = await db.query(
       `SELECT d.event_id, e.type, d.outcome, d.reason_code, d.run_id, d.created_at
          FROM automation_event_deliveries d JOIN automation_events e ON e.id = d.event_id
@@ -18,9 +18,8 @@ const __proto_AutomationWorkflowRepository_deliveriesOfWorkflow: AutomationWorkf
       at: x.created_at as Date,
     }));
   };
-try { AutomationWorkflowRepository.prototype.deliveriesOfWorkflow = __proto_AutomationWorkflowRepository_deliveriesOfWorkflow; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.deliveriesOfWorkflow = __proto_AutomationWorkflowRepository_deliveriesOfWorkflow; }); }
 
-const __proto_AutomationWorkflowRepository_overview: AutomationWorkflowRepository['overview'] = async function(this: AutomationWorkflowRepository, db: Db) {
+export const __AutomationWorkflowRepository_overview: AutomationWorkflowRepository['overview'] = async function(this: AutomationWorkflowRepository, db: Db) {
     const r = await db.query(
       `SELECT
          (SELECT count(*)::int FROM automation_workflows WHERE archived_at IS NULL) AS workflows,
@@ -38,9 +37,8 @@ const __proto_AutomationWorkflowRepository_overview: AutomationWorkflowRepositor
       deadSteps: row.dead_steps as number,
     };
   };
-try { AutomationWorkflowRepository.prototype.overview = __proto_AutomationWorkflowRepository_overview; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.overview = __proto_AutomationWorkflowRepository_overview; }); }
 
-const __proto_AutomationWorkflowRepository_updateWorkflow: AutomationWorkflowRepository['updateWorkflow'] = async function(this: AutomationWorkflowRepository, db: Db, id: string, p: { nameEn?: string; nameAr?: string; siteId?: string | null; ownerUserId?: string; actingUserId?: string }) {
+export const __AutomationWorkflowRepository_updateWorkflow: AutomationWorkflowRepository['updateWorkflow'] = async function(this: AutomationWorkflowRepository, db: Db, id: string, p: { nameEn?: string; nameAr?: string; siteId?: string | null; ownerUserId?: string; actingUserId?: string }) {
     await db.query(
       `UPDATE automation_workflows SET
          name_en = COALESCE($2, name_en),
@@ -53,9 +51,8 @@ const __proto_AutomationWorkflowRepository_updateWorkflow: AutomationWorkflowRep
       [id, p.nameEn ?? null, p.nameAr ?? null, p.siteId !== undefined, p.siteId ?? null, p.ownerUserId ?? null, p.actingUserId ?? null],
     );
   };
-try { AutomationWorkflowRepository.prototype.updateWorkflow = __proto_AutomationWorkflowRepository_updateWorkflow; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.updateWorkflow = __proto_AutomationWorkflowRepository_updateWorkflow; }); }
 
-const __proto_AutomationWorkflowRepository_tokens: AutomationWorkflowRepository['tokens'] = async function(this: AutomationWorkflowRepository, db: Db, workflowId: string) {
+export const __AutomationWorkflowRepository_tokens: AutomationWorkflowRepository['tokens'] = async function(this: AutomationWorkflowRepository, db: Db, workflowId: string) {
     const r = await db.query(
       'SELECT id, label, created_at, last_used_at, revoked_at FROM automation_webhook_tokens WHERE workflow_id = $1 ORDER BY created_at DESC',
       [workflowId],
@@ -68,9 +65,8 @@ const __proto_AutomationWorkflowRepository_tokens: AutomationWorkflowRepository[
       revokedAt: (x.revoked_at as Date | null) ?? null,
     }));
   };
-try { AutomationWorkflowRepository.prototype.tokens = __proto_AutomationWorkflowRepository_tokens; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.tokens = __proto_AutomationWorkflowRepository_tokens; }); }
 
-const __proto_AutomationWorkflowRepository_insertWorkflow: AutomationWorkflowRepository['insertWorkflow'] = async function(this: AutomationWorkflowRepository, db: Db, p: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; createdBy: string }) {
+export const __AutomationWorkflowRepository_insertWorkflow: AutomationWorkflowRepository['insertWorkflow'] = async function(this: AutomationWorkflowRepository, db: Db, p: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; createdBy: string }) {
     const r = await db.query(
       `INSERT INTO automation_workflows (name_en, name_ar, site_id, owner_user_id, acting_user_id, created_by)
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${workflowColumns}`,
@@ -78,4 +74,3 @@ const __proto_AutomationWorkflowRepository_insertWorkflow: AutomationWorkflowRep
     );
     return mapWorkflow(r.rows[0]!);
   };
-try { AutomationWorkflowRepository.prototype.insertWorkflow = __proto_AutomationWorkflowRepository_insertWorkflow; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.insertWorkflow = __proto_AutomationWorkflowRepository_insertWorkflow; }); }

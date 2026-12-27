@@ -1,3 +1,4 @@
+import { __TrackingService_workload as __delegate_TrackingService_workload, __TrackingService_trail as __delegate_TrackingService_trail, __TrackingService_setPaper as __delegate_TrackingService_setPaper, __TrackingService_stuck as __delegate_TrackingService_stuck, __TrackingService_receiveFromFactory as __delegate_TrackingService_receiveFromFactory, __TrackingService_paperFacts as __delegate_TrackingService_paperFacts } from './part_1.js';
 import type pg from 'pg';
 import type { Principal } from '../../domain/authorization.js';
 import { hasSiteAccess, visibleSiteIds } from '../../domain/authorization.js';
@@ -16,7 +17,6 @@ import type { NotificationRepository } from '../../infrastructure/repositories/n
 import type { PaperState, StuckRow } from './part_1.js';
 import type { MovementTargets, HolderLoad, TrailEvent } from './part_2.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class TrackingService {
 constructor(
      readonly pool: pg.Pool,
@@ -117,19 +117,18 @@ async remind(p: Principal, documentId: string): Promise<{ sent: number }> {
     });
     return { sent: h.holderIds.length };
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface TrackingService {
-  transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState>;
-  workload(p: Principal, opts: { siteId?: string | null }): Promise<HolderLoad[]>;
-  trail(p: Principal, documentId: string): Promise<TrailEvent[]>;
-  setPaper(p: Principal, documentId: string, input: { holder: string | null; location: string | null }): Promise<PaperState>;
-  stuck(p: Principal, opts: { minHours: number; siteId?: string | null }): Promise<StuckRow[]>;
-  receiveFromFactory(p: Principal, documentId: string, movementId: string): Promise<void>;
-  paperFacts(documentId: string): Promise<PaperFacts | null>;
+
+  transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState> { return __TrackingService_transferPaper.call(this, p, documentId, toUserId); }
+  workload(p: Principal, opts: { siteId?: string | null }): Promise<HolderLoad[]> { return __delegate_TrackingService_workload.call(this, p, opts); }
+  trail(p: Principal, documentId: string): Promise<TrailEvent[]> { return __delegate_TrackingService_trail.call(this, p, documentId); }
+  setPaper(p: Principal, documentId: string, input: { holder: string | null; location: string | null }): Promise<PaperState> { return __delegate_TrackingService_setPaper.call(this, p, documentId, input); }
+  stuck(p: Principal, opts: { minHours: number; siteId?: string | null }): Promise<StuckRow[]> { return __delegate_TrackingService_stuck.call(this, p, opts); }
+  receiveFromFactory(p: Principal, documentId: string, movementId: string): Promise<void> { return __delegate_TrackingService_receiveFromFactory.call(this, p, documentId, movementId); }
+  paperFacts(documentId: string): Promise<PaperFacts | null> { return __delegate_TrackingService_paperFacts.call(this, documentId); }
 }
 
-const __proto_TrackingService_transferPaper: TrackingService['transferPaper'] = async function(this: TrackingService, p: Principal, documentId: string, toUserId: string) {
+
+export const __TrackingService_transferPaper: TrackingService['transferPaper'] = async function(this: TrackingService, p: Principal, documentId: string, toUserId: string) {
     // Handing a paper on is everyone's capability, so it is gated on reaching the factory
     // the paper is in — not on tracking.view, which only managers hold.
     const place = await this.movementRepo.place(this.pool, documentId);
@@ -177,4 +176,3 @@ const __proto_TrackingService_transferPaper: TrackingService['transferPaper'] = 
     });
     return this.paperState(place, documentId);
   };
-try { TrackingService.prototype.transferPaper = __proto_TrackingService_transferPaper; } catch { queueMicrotask(() => { TrackingService.prototype.transferPaper = __proto_TrackingService_transferPaper; }); }

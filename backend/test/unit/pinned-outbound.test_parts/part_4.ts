@@ -3,81 +3,38 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { pinnedRequest, OutboundRefused } from '../../../src/shared/pinned-outbound.js';
 import { scriptedFetch, redirectTo, PUBLIC_IP, resolvePublic } from './part_0.js';
-describe('pinned outbound (DNS rebinding closure)', () => {
-let server: Server | null = null;
-afterEach(async () => {
-    if (server) {
-      server.closeAllConnections();
+describe('pinned outbound (DNS rebinding closure)', () => { let server: Server | null = null;
+afterEach(async () => { if (server) { server.closeAllConnections();
       await new Promise<void>((resolve) => server!.close(() => resolve()));
     }
     server = null;
   });
 async function listen(
-    handler: (req: IncomingMessage, res: ServerResponse) => void = (req, res) => {
-      res.writeHead(200, { 'content-type': 'application/json' });
+    handler: (req: IncomingMessage, res: ServerResponse) => void = (req, res) => { res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ host: req.headers.host ?? null, url: req.url ?? null }));
-    },
-    host = '127.0.0.1',
-  ): Promise<number> {
-    server = createServer(handler);
+    }, host = '127.0.0.1', ): Promise<number> { server = createServer(handler);
     await new Promise<void>((resolve) => server!.listen(0, host, resolve));
     return (server.address() as AddressInfo).port;
   }
-describe('redirects', () => {
-    it('follows a same-origin redirect, keeping Authorization, re-resolving the hop', async () => {
-      const resolvedHosts: string[] = [];
+describe('redirects', () => { it('follows a same-origin redirect, keeping Authorization, re-resolving the hop', async () => { const resolvedHosts: string[] = [];
       const { fetchImpl, calls } = scriptedFetch([redirectTo(302, '/landed'), new Response('done')]);
-      const res = await pinnedRequest('https://eta.example.test/start', {
-        policy: 'public',
-        headers: { authorization: 'Bearer token' },
-        fetchImpl,
-        resolveHost: async (host) => {
-          resolvedHosts.push(host);
+      const res = await pinnedRequest('https://eta.example.test/start', { policy: 'public', headers: { authorization: 'Bearer token' }, fetchImpl, resolveHost: async (host) => { resolvedHosts.push(host);
           return [PUBLIC_IP];
-        },
-      });
+        }, });
       expect(res.text).toBe('done');
       expect(calls.map((c) => c.url)).toEqual(['https://eta.example.test/start', 'https://eta.example.test/landed']);
       expect(calls[1]!.headers).toEqual({ authorization: 'Bearer token' });
       expect(resolvedHosts).toEqual(['eta.example.test', 'eta.example.test']);
     });
-    it('drops Authorization and every custom/secret header cross-origin, keeping only the safe allowlist', async () => {
-      const { fetchImpl, calls } = scriptedFetch([
-        redirectTo(302, 'https://other.example.test/landed'),
-        new Response('done'),
-      ]);
-      await pinnedRequest('https://eta.example.test/start', {
-        policy: 'public',
-        headers: {
-          Authorization: 'Bearer token',
-          'x-api-key': 'secret-key',
-          cookie: 'session=secret',
-          'x-trace': 'custom',
-          accept: 'application/json',
-          'Accept-Language': 'ar-EG',
-          'user-agent': 'flow/1.5',
-        },
-        fetchImpl,
-        resolveHost: resolvePublic,
-      });
+    it('drops Authorization and every custom/secret header cross-origin, keeping only the safe allowlist', async () => { const { fetchImpl, calls } = scriptedFetch([
+        redirectTo(302, 'https://other.example.test/landed'), new Response('done'), ]);
+      await pinnedRequest('https://eta.example.test/start', { policy: 'public', headers: { Authorization: 'Bearer token', 'x-api-key': 'secret-key', cookie: 'session=secret', 'x-trace': 'custom', accept: 'application/json', 'Accept-Language': 'ar-EG', 'user-agent': 'flow/1.5', }, fetchImpl, resolveHost: resolvePublic, });
       expect(calls[1]!.url).toBe('https://other.example.test/landed');
-      expect(calls[1]!.headers).toEqual({
-        accept: 'application/json',
-        'Accept-Language': 'ar-EG',
-        'user-agent': 'flow/1.5',
-      });
+      expect(calls[1]!.headers).toEqual({ accept: 'application/json', 'Accept-Language': 'ar-EG', 'user-agent': 'flow/1.5', });
     });
-    it.each([307, 308])('%i cross-origin keeps the method but strips body and trusted headers', async (status) => {
-      const { fetchImpl, calls } = scriptedFetch([
-        redirectTo(status, 'https://other.example.test/landed'),
-        new Response('done'),
-      ]);
-      await pinnedRequest('https://eta.example.test/submit', {
-        policy: 'public',
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer token',
-          'x-api-key': 'secret-key',
+    it.each([307, 308])('%i cross-origin keeps the method but strips body and trusted headers', async (status) => { const { fetchImpl, calls } = scriptedFetch([
+        redirectTo(status, 'https://other.example.test/landed'), new Response('done'), ]);
+      await pinnedRequest('https://eta.example.test/submit', { policy: 'public', method: 'POST', headers: { authorization: 'Bearer token', 'x-api-key': 'secret-key',
           'content-type': 'application/json',
           accept: 'application/json',
         },

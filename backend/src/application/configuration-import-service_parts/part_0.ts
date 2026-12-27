@@ -1,3 +1,7 @@
+import { __ConfigurationImportService_applyDocumentTypes as __delegate_ConfigurationImportService_applyDocumentTypes } from './part_1.js';
+import { __ConfigurationImportService_applyAccess as __delegate_ConfigurationImportService_applyAccess, __ConfigurationImportService_applyCycles as __delegate_ConfigurationImportService_applyCycles } from './part_2.js';
+import { __ConfigurationImportService_applyAccounts as __delegate_ConfigurationImportService_applyAccounts, __ConfigurationImportService_applyCapabilities as __delegate_ConfigurationImportService_applyCapabilities, __ConfigurationImportService_applyBudgets as __delegate_ConfigurationImportService_applyBudgets } from './part_3.js';
+import { __ConfigurationImportService_run as __delegate_ConfigurationImportService_run, __ConfigurationImportService_applyFactories as __delegate_ConfigurationImportService_applyFactories, __ConfigurationImportService_applyDepartments as __delegate_ConfigurationImportService_applyDepartments } from './part_4.js';
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { invalid } from '../../shared/errors.js';
@@ -14,7 +18,6 @@ import { CONFIG_TRANSFER_REPORT_LIMIT } from '../../shared/constants.js';
 import { ENTITIES } from './part_4.js';
 import type { ImportReport } from './part_4.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class ConfigurationImportService {
 constructor(
      readonly pool: pg.Pool,
@@ -120,16 +123,15 @@ async apply(p: Principal, body: unknown): Promise<ImportReport> {
       return { ok: false };
     }
   }
+
+  applyDocumentTypes(tx: pg.PoolClient, file: ConfigurationFile, cycles: Map<string, { id: string; steps: ConfigCycle['steps'] }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<Map<string, string>> { return __delegate_ConfigurationImportService_applyDocumentTypes.call(this, tx, file, cycles, record, warnings); }
+  applyAccess(tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, ctx: { siteIds: string[]; departmentId: string | null; canTopRoles: boolean; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<void> { return __delegate_ConfigurationImportService_applyAccess.call(this, tx, p, account, userId, ctx, record, warnings); }
+  applyCycles(tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void): Promise<Map<string, { id: string; steps: ConfigCycle['steps'] }>> { return __delegate_ConfigurationImportService_applyCycles.call(this, tx, file, record); }
+  applyAccounts(tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { factories: Map<string, { id: string }>; departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[], accountsNeedingPassword: string[]): Promise<void> { return __delegate_ConfigurationImportService_applyAccounts.call(this, tx, p, file, refs, record, warnings, accountsNeedingPassword); }
+  applyCapabilities(tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, refs: { factories: Map<string, { id: string }>; departments: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<void> { return __delegate_ConfigurationImportService_applyCapabilities.call(this, tx, p, account, userId, refs, record, warnings); }
+  applyBudgets(tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<void> { return __delegate_ConfigurationImportService_applyBudgets.call(this, tx, p, file, refs, record, warnings); }
+  run(p: Principal, body: unknown, dryRun: boolean): Promise<ImportReport> { return __delegate_ConfigurationImportService_run.call(this, p, body, dryRun); }
+  applyFactories(tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void): Promise<Map<string, { id: string; nameEn: string; nameAr: string; address: string | null; active: boolean }>> { return __delegate_ConfigurationImportService_applyFactories.call(this, tx, file, record); }
+  applyDepartments(tx: pg.PoolClient, file: ConfigurationFile, factories: Map<string, { id: string }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<Map<string, string>> { return __delegate_ConfigurationImportService_applyDepartments.call(this, tx, file, factories, record, warnings); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface ConfigurationImportService {
-  applyDocumentTypes(tx: pg.PoolClient, file: ConfigurationFile, cycles: Map<string, { id: string; steps: ConfigCycle['steps'] }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<Map<string, string>>;
-  applyAccess(tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, ctx: { siteIds: string[]; departmentId: string | null; canTopRoles: boolean; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<void>;
-  applyCycles(tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void): Promise<Map<string, { id: string; steps: ConfigCycle['steps'] }>>;
-  applyAccounts(tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { factories: Map<string, { id: string }>; departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[], accountsNeedingPassword: string[]): Promise<void>;
-  applyCapabilities(tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, refs: { factories: Map<string, { id: string }>; departments: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<void>;
-  applyBudgets(tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<void>;
-  run(p: Principal, body: unknown, dryRun: boolean): Promise<ImportReport>;
-  applyFactories(tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void): Promise<Map<string, { id: string; nameEn: string; nameAr: string; address: string | null; active: boolean }>>;
-  applyDepartments(tx: pg.PoolClient, file: ConfigurationFile, factories: Map<string, { id: string }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]): Promise<Map<string, string>>;
-}
+

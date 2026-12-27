@@ -1,3 +1,5 @@
+import { __RulesService_normalise as __delegate_RulesService_normalise, __RulesService_create as __delegate_RulesService_create, __RulesService_why as __delegate_RulesService_why } from './part_1.js';
+import { __RulesService_whoOnPaper as __delegate_RulesService_whoOnPaper, __RulesService_whoFor as __delegate_RulesService_whoFor, __RulesService_update as __delegate_RulesService_update } from './part_2.js';
 import type pg from 'pg';
 import { invalid, notFound } from '../../shared/errors.js';
 import { can, capabilityRefusal } from '../../domain/capabilities.js';
@@ -12,7 +14,6 @@ import type { UserRepository } from '../../infrastructure/repositories/user-repo
 import type { RuleView, HistoryEntry, RuleInput, WhyRow, PersonAccessRow } from './part_2.js';
 import { toView, compareViews, snapshotOfRow } from './part_3.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class RulesService {
 constructor(
      readonly pool: pg.Pool,
@@ -114,9 +115,7 @@ async history(p: Principal, ruleCode?: string): Promise<HistoryEntry[]> {
     const r = await this.pool.query('SELECT code FROM sites WHERE id = $1', [id]);
     return (r.rows[0]?.code as string | undefined) ?? '?';
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface RulesService {
+
   normalise(input: RuleInput): {
     subject_kind: SubjectKind;
     subject_user_id: string | null;
@@ -138,17 +137,18 @@ export interface RulesService {
     priority: number;
     expires_at: string | null;
     note: string | null;
-  };
-  create(p: Principal, input: RuleInput): Promise<{ id: string; code: string }>;
+  } { return __delegate_RulesService_normalise.call(this, input); }
+  create(p: Principal, input: RuleInput): Promise<{ id: string; code: string }> { return __delegate_RulesService_create.call(this, p, input); }
   why(p: Principal, input: { userId: string; documentId?: string | null; action?: string | null }): Promise<{
     person: { id: string; name: string; roles: string[] };
     paper: { id: string; number: string | null; typeCode: string; siteCode: string } | null;
     rows: WhyRow[];
-  }>;
+  }> { return __delegate_RulesService_why.call(this, p, input); }
   whoOnPaper(p: Principal, documentId: string): Promise<{
     paper: { id: string; number: string | null; siteCode: string; typeCode: string; status: string; amount: number | null };
     people: { id: string; name: string; roles: string[]; mayOpen: boolean; actions: PersonAccessRow[] }[];
-  }>;
-  whoFor(p: Principal, userId: string): Promise<{ person: { id: string; name: string; roles: string[]; siteCodes: string[] }; rows: PersonAccessRow[] }>;
-  update(p: Principal, id: string, input: RuleInput): Promise<void>;
+  }> { return __delegate_RulesService_whoOnPaper.call(this, p, documentId); }
+  whoFor(p: Principal, userId: string): Promise<{ person: { id: string; name: string; roles: string[]; siteCodes: string[] }; rows: PersonAccessRow[] }> { return __delegate_RulesService_whoFor.call(this, p, userId); }
+  update(p: Principal, id: string, input: RuleInput): Promise<void> { return __delegate_RulesService_update.call(this, p, id, input); }
 }
+

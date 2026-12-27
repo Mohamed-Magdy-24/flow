@@ -7,7 +7,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { ODataSourceService } from './part_0.js';
 import type { SourceTestResult } from './part_5.js';
 
-const __proto_ODataSourceService_test: ODataSourceService['test'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string) {
+export const __ODataSourceService_test: ODataSourceService['test'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string) {
     await this.integrations.assertOwnerOf(p, integrationId);
     const loaded = await this.load(integrationId, sourceId);
     const url = this.pullUrl(loaded.source, 1);
@@ -62,9 +62,8 @@ const __proto_ODataSourceService_test: ODataSourceService['test'] = async functi
     });
     return result;
   };
-try { ODataSourceService.prototype.test = __proto_ODataSourceService_test; } catch { queueMicrotask(() => { ODataSourceService.prototype.test = __proto_ODataSourceService_test; }); }
 
-const __proto_ODataSourceService_moduleWrite: ODataSourceService['moduleWrite'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> }) {
+export const __ODataSourceService_moduleWrite: ODataSourceService['moduleWrite'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> }) {
     this.assertModuleRole(p);
     const usable = await this.integrations.assertUsable(p, integrationId);
     if (!usable.mine && !can(p, 'admin.integrations')) {
@@ -109,9 +108,8 @@ const __proto_ODataSourceService_moduleWrite: ODataSourceService['moduleWrite'] 
     });
     return { ok: answer.ok, status: answer.status, body: answer.body, latencyMs };
   };
-try { ODataSourceService.prototype.moduleWrite = __proto_ODataSourceService_moduleWrite; } catch { queueMicrotask(() => { ODataSourceService.prototype.moduleWrite = __proto_ODataSourceService_moduleWrite; }); }
 
-const __proto_ODataSourceService_list: ODataSourceService['list'] = async function(this: ODataSourceService, p: Principal, integrationId: string) {
+export const __ODataSourceService_list: ODataSourceService['list'] = async function(this: ODataSourceService, p: Principal, integrationId: string) {
     // The source list carries the service address, headers and sign-in name:
     // the owner's alone, as before. A share grants browsing the archive
     // through a company connection, not its configuration. The usable
@@ -150,4 +148,3 @@ const __proto_ODataSourceService_list: ODataSourceService['list'] = async functi
       })(),
     }));
   };
-try { ODataSourceService.prototype.list = __proto_ODataSourceService_list; } catch { queueMicrotask(() => { ODataSourceService.prototype.list = __proto_ODataSourceService_list; }); }

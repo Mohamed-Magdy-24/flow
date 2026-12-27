@@ -7,7 +7,7 @@ import type { Canvas, CanvasNode } from './part_3.js';
 import { spawnsOf } from './part_4.js';
 import type { CanvasInput } from './part_4.js';
 
-const __proto_CanvasService_writeCanvas: CanvasService['writeCanvas'] = async function(this: CanvasService, tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput) {
+export const __CanvasService_writeCanvas: CanvasService['writeCanvas'] = async function(this: CanvasService, tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput) {
     const nodeTable = which === 'cycle' ? 'cycle_nodes' : 'type_nodes';
     const edgeTable = which === 'cycle' ? 'cycle_edges' : 'type_edges';
     const ownerColumn = which === 'cycle' ? 'workflow_id' : 'doc_type_id';
@@ -59,9 +59,8 @@ const __proto_CanvasService_writeCanvas: CanvasService['writeCanvas'] = async fu
       }
     }
   };
-try { CanvasService.prototype.writeCanvas = __proto_CanvasService_writeCanvas; } catch { queueMicrotask(() => { CanvasService.prototype.writeCanvas = __proto_CanvasService_writeCanvas; }); }
 
-const __proto_CanvasService_listCycles: CanvasService['listCycles'] = async function(this: CanvasService, p: Principal) {
+export const __CanvasService_listCycles: CanvasService['listCycles'] = async function(this: CanvasService, p: Principal) {
     this.requireManager(p);
     // The cycle's name comes from the document type it runs, in both languages, so an Arabic board
     // never shows an English cycle name.
@@ -101,9 +100,8 @@ const __proto_CanvasService_listCycles: CanvasService['listCycles'] = async func
     }
     return out;
   };
-try { CanvasService.prototype.listCycles = __proto_CanvasService_listCycles; } catch { queueMicrotask(() => { CanvasService.prototype.listCycles = __proto_CanvasService_listCycles; }); }
 
-const __proto_CanvasService_ensureCycleCanvas: CanvasService['ensureCycleCanvas'] = async function(this: CanvasService, workflowId: string) {
+export const __CanvasService_ensureCycleCanvas: CanvasService['ensureCycleCanvas'] = async function(this: CanvasService, workflowId: string) {
     const have = await this.pool.query('SELECT 1 FROM cycle_nodes WHERE workflow_id = $1 LIMIT 1', [workflowId]);
     if ((have.rowCount ?? 0) > 0) return;
     const steps = await this.pool.query('SELECT ws.step_no, ws.role_code, ws.assignee_user_id, u.full_name AS assignee_name FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id WHERE ws.workflow_id = $1 ORDER BY ws.step_no', [workflowId]);
@@ -132,9 +130,8 @@ const __proto_CanvasService_ensureCycleCanvas: CanvasService['ensureCycleCanvas'
       }
     });
   };
-try { CanvasService.prototype.ensureCycleCanvas = __proto_CanvasService_ensureCycleCanvas; } catch { queueMicrotask(() => { CanvasService.prototype.ensureCycleCanvas = __proto_CanvasService_ensureCycleCanvas; }); }
 
-const __proto_CanvasService_loadCycle: CanvasService['loadCycle'] = async function(this: CanvasService, db: pg.Pool | pg.PoolClient, workflowId: string) {
+export const __CanvasService_loadCycle: CanvasService['loadCycle'] = async function(this: CanvasService, db: pg.Pool | pg.PoolClient, workflowId: string) {
     const nodes = await db.query('SELECT cn.*, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y', [workflowId]);
     const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
     const runtimeSteps = await db.query<{ id: string; step_no: number }>('SELECT id, step_no FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
@@ -163,4 +160,3 @@ const __proto_CanvasService_loadCycle: CanvasService['loadCycle'] = async functi
     };
     return this.withStageGrants(db, canvas, stepByNo);
   };
-try { CanvasService.prototype.loadCycle = __proto_CanvasService_loadCycle; } catch { queueMicrotask(() => { CanvasService.prototype.loadCycle = __proto_CanvasService_loadCycle; }); }

@@ -1,3 +1,6 @@
+import { __AutomationService_validate as __delegate_AutomationService_validate, __AutomationService_runForPaper as __delegate_AutomationService_runForPaper } from './part_1.js';
+import { __AutomationService_saveDefinition as __delegate_AutomationService_saveDefinition, __AutomationService_publish as __delegate_AutomationService_publish, __AutomationService_health as __delegate_AutomationService_health, __AutomationService_receiveWebhook as __delegate_AutomationService_receiveWebhook, __AutomationService_detail as __delegate_AutomationService_detail, __AutomationService_list as __delegate_AutomationService_list } from './part_2.js';
+import { __AutomationService_create as __delegate_AutomationService_create } from './part_3.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -16,7 +19,6 @@ import type { AutomationEngine } from '../automation-engine.js';
 import { workflowInput } from './part_3.js';
 import type { WorkflowHealth } from './part_3.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AutomationService {
 constructor(
      readonly pool: pg.Pool,
@@ -110,16 +112,15 @@ async deliveries(p: Principal, workflowId: string, limit = 50) {
     if (!(await this.repo.accountExists(this.pool, ownerUserId))) throw invalid('The account that owns this workflow does not exist', { ownerUserId: 'account_unknown' });
     if (!(await this.repo.accountExists(this.pool, actingUserId))) throw invalid('The account this workflow acts as does not exist', { actingUserId: 'account_unknown' });
   }
+
+  validate(definition: AutomationDefinition, workflow: WorkflowRow): Promise<DefinitionIssue[]> { return __delegate_AutomationService_validate.call(this, definition, workflow); }
+  runForPaper(p: Principal, runId: string): Promise<{ id: string; status: import("../../infrastructure/repositories/automation-rows.js").RunStatus; reasonCode: string | null; error: string | null; createdAt: Date; startedAt: Date | null; finishedAt: Date | null; paper: { id: string; number: string | null; }; steps: { nodeId: string; nodeKind: string; status: import("../../infrastructure/repositories/automation-rows.js").StepStatus; attempt: number; error: string | null; }[]; }> { return __delegate_AutomationService_runForPaper.call(this, p, runId); }
+  saveDefinition(p: Principal, id: string, raw: unknown): Promise<{ versionId: string; versionNo: number; issues: DefinitionIssue[] }> { return __delegate_AutomationService_saveDefinition.call(this, p, id, raw); }
+  publish(p: Principal, id: string, versionId?: string): Promise<{ versionId: string; versionNo: number }> { return __delegate_AutomationService_publish.call(this, p, id, versionId); }
+  health(workflow: WorkflowRow, version: VersionRow | null): Promise<WorkflowHealth> { return __delegate_AutomationService_health.call(this, workflow, version); }
+  receiveWebhook(token: string, payload: unknown, headers: Record<string, string>, bodyBytes: number): Promise<{ status: 'accepted' | 'duplicate'; eventId: string | null }> { return __delegate_AutomationService_receiveWebhook.call(this, token, payload, headers, bodyBytes); }
+  detail(p: Principal, id: string): Promise<{ versions: { id: string; versionNo: number; status: import("../../infrastructure/repositories/automation-rows.js").VersionStatus; createdAt: Date; publishedAt: Date | null; publishedBy: string | null; }[]; current: { id: string; versionNo: number; definition: AutomationDefinition; } | null; draft: { id: string; versionNo: number; definition: AutomationDefinition; } | null; tokens: { id: string; label: string; createdAt: Date; lastUsedAt: Date | null; revokedAt: Date | null; }[]; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../infrastructure/repositories/automation-rows.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }> { return __delegate_AutomationService_detail.call(this, p, id); }
+  list(p: Principal): Promise<{ version: { id: string; versionNo: number; publishedAt: Date | null; } | null; trigger: { type: string; labelEn: string; labelAr: string; } | null; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../infrastructure/repositories/automation-rows.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }[]> { return __delegate_AutomationService_list.call(this, p); }
+  create(p: Principal, input: z.infer<typeof workflowInput>): Promise<{ id: string }> { return __delegate_AutomationService_create.call(this, p, input); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AutomationService {
-  validate(definition: AutomationDefinition, workflow: WorkflowRow): Promise<DefinitionIssue[]>;
-  runForPaper(p: Principal, runId: string): Promise<{ id: string; status: import("../../infrastructure/repositories/automation-rows.js").RunStatus; reasonCode: string | null; error: string | null; createdAt: Date; startedAt: Date | null; finishedAt: Date | null; paper: { id: string; number: string | null; }; steps: { nodeId: string; nodeKind: string; status: import("../../infrastructure/repositories/automation-rows.js").StepStatus; attempt: number; error: string | null; }[]; }>;
-  saveDefinition(p: Principal, id: string, raw: unknown): Promise<{ versionId: string; versionNo: number; issues: DefinitionIssue[] }>;
-  publish(p: Principal, id: string, versionId?: string): Promise<{ versionId: string; versionNo: number }>;
-  health(workflow: WorkflowRow, version: VersionRow | null): Promise<WorkflowHealth>;
-  receiveWebhook(token: string, payload: unknown, headers: Record<string, string>, bodyBytes: number): Promise<{ status: 'accepted' | 'duplicate'; eventId: string | null }>;
-  detail(p: Principal, id: string): Promise<{ versions: { id: string; versionNo: number; status: import("../../infrastructure/repositories/automation-rows.js").VersionStatus; createdAt: Date; publishedAt: Date | null; publishedBy: string | null; }[]; current: { id: string; versionNo: number; definition: AutomationDefinition; } | null; draft: { id: string; versionNo: number; definition: AutomationDefinition; } | null; tokens: { id: string; label: string; createdAt: Date; lastUsedAt: Date | null; revokedAt: Date | null; }[]; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../infrastructure/repositories/automation-rows.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }>;
-  list(p: Principal): Promise<{ version: { id: string; versionNo: number; publishedAt: Date | null; } | null; trigger: { type: string; labelEn: string; labelAr: string; } | null; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../infrastructure/repositories/automation-rows.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }[]>;
-  create(p: Principal, input: z.infer<typeof workflowInput>): Promise<{ id: string }>;
-}
+

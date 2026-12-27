@@ -1,3 +1,6 @@
+import { __CanvasService_deriveSteps as __delegate_CanvasService_deriveSteps, __CanvasService_saveCycle as __delegate_CanvasService_saveCycle } from './part_1.js';
+import { __CanvasService_writeCanvas as __delegate_CanvasService_writeCanvas, __CanvasService_listCycles as __delegate_CanvasService_listCycles, __CanvasService_ensureCycleCanvas as __delegate_CanvasService_ensureCycleCanvas, __CanvasService_loadCycle as __delegate_CanvasService_loadCycle } from './part_2.js';
+import { __CanvasService_ensureTypeCanvas as __delegate_CanvasService_ensureTypeCanvas, __CanvasService_checkKinds as __delegate_CanvasService_checkKinds, __CanvasService_syncTypeFromCanvas as __delegate_CanvasService_syncTypeFromCanvas, __CanvasService_stepsSignature as __delegate_CanvasService_stepsSignature } from './part_3.js';
 import type pg from 'pg';
 import { forbidden, notFound } from '../../shared/errors.js';
 import type { Principal } from '../../domain/authorization.js';
@@ -11,7 +14,6 @@ import type { Canvas } from './part_3.js';
 import { TYPE_KINDS } from './part_4.js';
 import type { CanvasInput } from './part_4.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class CanvasService {
 constructor(
      readonly pool: pg.Pool,
@@ -101,17 +103,16 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
       edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: null })),
     };
   }
+
+  deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void> { return __delegate_CanvasService_deriveSteps.call(this, tx, workflowId); }
+  saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas> { return __delegate_CanvasService_saveCycle.call(this, p, workflowId, input); }
+  writeCanvas(tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput): Promise<void> { return __delegate_CanvasService_writeCanvas.call(this, tx, which, ownerId, input); }
+  listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null; inUse: boolean }>> { return __delegate_CanvasService_listCycles.call(this, p); }
+  ensureCycleCanvas(workflowId: string): Promise<void> { return __delegate_CanvasService_ensureCycleCanvas.call(this, workflowId); }
+  loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas> { return __delegate_CanvasService_loadCycle.call(this, db, workflowId); }
+  ensureTypeCanvas(docTypeId: string): Promise<void> { return __delegate_CanvasService_ensureTypeCanvas.call(this, docTypeId); }
+  checkKinds(input: CanvasInput, allowed: string[], which: 'cycle' | 'type'): void { return __delegate_CanvasService_checkKinds.call(this, input, allowed, which); }
+  syncTypeFromCanvas(tx: pg.PoolClient, docTypeId: string): Promise<void> { return __delegate_CanvasService_syncTypeFromCanvas.call(this, tx, docTypeId); }
+  stepsSignature(tx: pg.PoolClient, workflowId: string): Promise<string> { return __delegate_CanvasService_stepsSignature.call(this, tx, workflowId); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface CanvasService {
-  deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void>;
-  saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas>;
-  writeCanvas(tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput): Promise<void>;
-  listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null; inUse: boolean }>>;
-  ensureCycleCanvas(workflowId: string): Promise<void>;
-  loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas>;
-  ensureTypeCanvas(docTypeId: string): Promise<void>;
-  checkKinds(input: CanvasInput, allowed: string[], which: 'cycle' | 'type'): void;
-  syncTypeFromCanvas(tx: pg.PoolClient, docTypeId: string): Promise<void>;
-  stepsSignature(tx: pg.PoolClient, workflowId: string): Promise<string>;
-}
+

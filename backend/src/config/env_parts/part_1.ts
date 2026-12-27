@@ -2,53 +2,30 @@ import { z } from 'zod';
 import { CURRENCY_CODE, DEFAULT_INSTALLATION_CURRENCY, normalizeCurrencyCode } from '../../domain/currency.js';
 import { PUSH_DEFAULTS } from '../push-config.js';
 import { POOL_DEFAULTS, LIMIT_DEFAULTS, ARGON2_DEFAULTS, optionalInt } from './part_0.js';
-export const baseSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive(),
-  /** Interface the API listens on. 0.0.0.0 suits containers; set 127.0.0.1 to keep it on the host only. */
-  HOST: z.string().min(1).default('0.0.0.0'),
-  DATABASE_URL: z.string().url(),
-  /**
+export const baseSchema = z.object({ NODE_ENV: z.enum(['development', 'test', 'production']).default('development'), PORT: z.coerce.number().int().positive(), /** Interface the API listens on. 0.0.0.0 suits containers; set 127.0.0.1 to keep it on the host only. */
+  HOST: z.string().min(1).default('0.0.0.0'), DATABASE_URL: z.string().url(), /**
    * Optional: a direct connection to Postgres, bypassing any transaction pooler (PgBouncer) that
    * DATABASE_URL points at. Session state does not survive transaction pooling, so the realtime
    * LISTEN connection, the scheduled-job advisory locks and migrations use this address. Unset:
    * DATABASE_URL itself, which is correct for the bundled single-container deployment.
    */
-  DATABASE_DIRECT_URL: z.string().url().optional(),
-  /** Optional: the database password on its own, so it does not have to be URL-encoded in DATABASE_URL. */
-  DB_PASSWORD: z.string().min(1).optional(),
-  /** Optional: where the first-run setup code is written (mode 0600). Required in production, where the code is never logged. */
-  SETUP_CODE_FILE: z.string().min(1).optional(),
-  /**
+  DATABASE_DIRECT_URL: z.string().url().optional(), /** Optional: the database password on its own, so it does not have to be URL-encoded in DATABASE_URL. */
+  DB_PASSWORD: z.string().min(1).optional(), /** Optional: where the first-run setup code is written (mode 0600). Required in production, where the code is never logged. */
+  SETUP_CODE_FILE: z.string().min(1).optional(), /**
    * Operator alert webhook (chat/pager bridge accepting a JSON POST). Unset
    * disables alerting. HTTPS only, except loopback for a local bridge.
    */
-  ALERT_WEBHOOK_URL: z.string().url().refine((value) => {
-    const url = new URL(value);
+  ALERT_WEBHOOK_URL: z.string().url().refine((value) => { const url = new URL(value);
     return url.protocol === 'https:' || url.hostname === '127.0.0.1' || url.hostname === 'localhost';
-  }, 'ALERT_WEBHOOK_URL must be https (loopback http allowed)').optional(),
-  /** Server errors (5xx) inside five minutes that raise one alert. */
-  ALERT_SERVER_ERROR_THRESHOLD: z.coerce.number().int().min(1).max(10_000).default(10),
-  /** Failed sign-ins inside five minutes that raise one unusual-activity alert. */
-  ALERT_AUTH_FAILURE_THRESHOLD: z.coerce.number().int().min(1).max(10_000).default(20),
-  DB_POOL_MAX: z.coerce.number().int().positive().default(POOL_DEFAULTS.max),
-  DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs),
-  /** Longest one database statement may run for the API server. */
-  DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.statementTimeoutMs),
-  /** Longest a request waits for a free pooled connection before failing fast instead of queueing without bound. */
-  DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.connectTimeoutMs),
-  JWT_ACCESS_SECRET: z.string().min(32),
-  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
-  REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
-  CORS_ORIGINS: z.string().min(1),
-  /** Failures for one (email, address) pair before that pair is locked. */
-  LOGIN_MAX_FAILURES: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginMaxFailures),
-  /**
-   * Backstop: failures for one account from any mix of addresses before the whole account is locked. It must be above the pair limit,
-   * so one address cannot lock a user out by itself. It only stops attacks spread across many addresses.
+  }, 'ALERT_WEBHOOK_URL must be https (loopback http allowed)').optional(), /** Server errors (5xx) inside five minutes that raise one alert. */
+  ALERT_SERVER_ERROR_THRESHOLD: z.coerce.number().int().min(1).max(10_000).default(10), /** Failed sign-ins inside five minutes that raise one unusual-activity alert. */
+  ALERT_AUTH_FAILURE_THRESHOLD: z.coerce.number().int().min(1).max(10_000).default(20), DB_POOL_MAX: z.coerce.number().int().positive().default(POOL_DEFAULTS.max), DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs), /** Longest one database statement may run for the API server. */
+  DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.statementTimeoutMs), /** Longest a request waits for a free pooled connection before failing fast instead of queueing without bound. */
+  DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.connectTimeoutMs), JWT_ACCESS_SECRET: z.string().min(32), JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(), REFRESH_TTL_DAYS: z.coerce.number().int().positive(), CORS_ORIGINS: z.string().min(1), /** Failures for one (email, address) pair before that pair is locked. */
+  LOGIN_MAX_FAILURES: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginMaxFailures), /**
+   * Backstop: failures for one account from any mix of addresses before the whole account is locked. It must be above the pair limit, * so one address cannot lock a user out by itself. It only stops attacks spread across many addresses.
    */
-  LOGIN_ACCOUNT_MAX_FAILURES: z.coerce.number().int().positive().default(100),
-  /** Failures from one client address across any accounts before that address is locked. */
+  LOGIN_ACCOUNT_MAX_FAILURES: z.coerce.number().int().positive().default(100), /** Failures from one client address across any accounts before that address is locked. */
   LOGIN_IP_MAX_FAILURES: z.coerce.number().int().positive().default(50),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginLockMinutes),
   ARGON2_MEMORY_KIB: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.memoryKib),

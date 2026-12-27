@@ -9,7 +9,7 @@ import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../../domain
 import { DocumentLifecycleService } from './part_0.js';
 import type { IdempotentCreate } from './part_4.js';
 
-const __proto_DocumentLifecycleService_createDraftOnce: DocumentLifecycleService['createDraftOnce'] = async function(this: DocumentLifecycleService, p: Principal, input: DraftInput, idem: IdempotentCreate | null) {
+export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleService['createDraftOnce'] = async function(this: DocumentLifecycleService, p: Principal, input: DraftInput, idem: IdempotentCreate | null) {
     // The hash covers the request as sent, before validation normalises the
     // payload: a retry sends the same body, so it hashes the same.
     const requestHash = idem
@@ -112,4 +112,3 @@ const __proto_DocumentLifecycleService_createDraftOnce: DocumentLifecycleService
       throw err;
     }
   };
-try { DocumentLifecycleService.prototype.createDraftOnce = __proto_DocumentLifecycleService_createDraftOnce; } catch { queueMicrotask(() => { DocumentLifecycleService.prototype.createDraftOnce = __proto_DocumentLifecycleService_createDraftOnce; }); }

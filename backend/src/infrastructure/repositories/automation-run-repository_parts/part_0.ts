@@ -1,8 +1,8 @@
+import { __AutomationRunRepository_attemptsOfStep as __delegate_AutomationRunRepository_attemptsOfStep, __AutomationRunRepository_readySteps as __delegate_AutomationRunRepository_readySteps, __AutomationRunRepository_runs as __delegate_AutomationRunRepository_runs, __AutomationRunRepository_insertEvent as __delegate_AutomationRunRepository_insertEvent, __AutomationRunRepository_insertRun as __delegate_AutomationRunRepository_insertRun, __AutomationRunRepository_insertStep as __delegate_AutomationRunRepository_insertStep, __AutomationRunRepository_claimStep as __delegate_AutomationRunRepository_claimStep, __AutomationRunRepository_failStep as __delegate_AutomationRunRepository_failStep, __AutomationRunRepository_succeedStep as __delegate_AutomationRunRepository_succeedStep, __AutomationRunRepository_reclaimStaleSteps as __delegate_AutomationRunRepository_reclaimStaleSteps, __AutomationRunRepository_claimDueWaits as __delegate_AutomationRunRepository_claimDueWaits } from './part_1.js';
 import type { Db } from '../../db/pool.js';
 import type { AutomationReason } from '../../../domain/automation-policy.js';
 import { eventColumns, mapEvent, mapRun, mapStep, runColumns, runFrom, stepColumns, type AttemptRow, type EventRow, type RunCursor, type RunRow, type RunStatus, type StepRow } from '../automation-rows.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AutomationRunRepository {
   // ---------------------------------------------------------------- events
 
@@ -100,9 +100,7 @@ async cancelOpenSteps(db: Db, runId: string): Promise<number> {
     );
     return r.rowCount ?? 0;
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AutomationRunRepository {
+
   recordAttempt(db: Db, p: {
       stepId: string;
       outcome: 'succeeded' | 'failed' | 'timeout' | 'refused';
@@ -115,21 +113,22 @@ export interface AutomationRunRepository {
       durationMs: number;
       /** Keys the body would have carried but did not, because the value behind them was not there. */
       droppedFields?: readonly string[];
-    }): Promise<void>;
-  attemptsOfStep(db: Db, stepId: string): Promise<AttemptRow[]>;
-  readySteps(db: Db, limit: number): Promise<string[]>;
-  runs(db: Db, filter: { workflowId?: string; status?: string; documentId?: string; limit: number }): Promise<RunRow[]>;
-  insertEvent(db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: Record<string, unknown>; dedupeKey: string }): Promise<string | null>;
-  insertRun(db: Db, p: { workflowId: string; versionId: string; eventId: string; documentId: string | null; depth: number; parentRunId: string | null }): Promise<string | null>;
-  insertStep(db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: Record<string, unknown> }): Promise<StepRow>;
-  claimStep(db: Db, id: string, leaseSeconds: number): Promise<StepRow | null>;
-  failStep(db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void>;
-  succeedStep(db: Db, p: { id: string; output: Record<string, unknown> | null; durationMs: number }): Promise<void>;
-  reclaimStaleSteps(db: Db): Promise<string[]>;
-  claimDueWaits(db: Db, leaseSeconds: number): Promise<{ id: string; runId: string }[]>;
+    }): Promise<void> { return __AutomationRunRepository_recordAttempt.call(this, db, p); }
+  attemptsOfStep(db: Db, stepId: string): Promise<AttemptRow[]> { return __delegate_AutomationRunRepository_attemptsOfStep.call(this, db, stepId); }
+  readySteps(db: Db, limit: number): Promise<string[]> { return __delegate_AutomationRunRepository_readySteps.call(this, db, limit); }
+  runs(db: Db, filter: { workflowId?: string; status?: string; documentId?: string; limit: number }): Promise<RunRow[]> { return __delegate_AutomationRunRepository_runs.call(this, db, filter); }
+  insertEvent(db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: Record<string, unknown>; dedupeKey: string }): Promise<string | null> { return __delegate_AutomationRunRepository_insertEvent.call(this, db, p); }
+  insertRun(db: Db, p: { workflowId: string; versionId: string; eventId: string; documentId: string | null; depth: number; parentRunId: string | null }): Promise<string | null> { return __delegate_AutomationRunRepository_insertRun.call(this, db, p); }
+  insertStep(db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: Record<string, unknown> }): Promise<StepRow> { return __delegate_AutomationRunRepository_insertStep.call(this, db, p); }
+  claimStep(db: Db, id: string, leaseSeconds: number): Promise<StepRow | null> { return __delegate_AutomationRunRepository_claimStep.call(this, db, id, leaseSeconds); }
+  failStep(db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_failStep.call(this, db, p); }
+  succeedStep(db: Db, p: { id: string; output: Record<string, unknown> | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_succeedStep.call(this, db, p); }
+  reclaimStaleSteps(db: Db): Promise<string[]> { return __delegate_AutomationRunRepository_reclaimStaleSteps.call(this, db); }
+  claimDueWaits(db: Db, leaseSeconds: number): Promise<{ id: string; runId: string }[]> { return __delegate_AutomationRunRepository_claimDueWaits.call(this, db, leaseSeconds); }
 }
 
-const __proto_AutomationRunRepository_recordAttempt: AutomationRunRepository['recordAttempt'] = async function(this: AutomationRunRepository, db: Db, p: {
+
+export const __AutomationRunRepository_recordAttempt: AutomationRunRepository['recordAttempt'] = async function(this: AutomationRunRepository, db: Db, p: {
       stepId: string;
       outcome: 'succeeded' | 'failed' | 'timeout' | 'refused';
       request: unknown;
@@ -159,4 +158,3 @@ const __proto_AutomationRunRepository_recordAttempt: AutomationRunRepository['re
       ],
     );
   };
-try { AutomationRunRepository.prototype.recordAttempt = __proto_AutomationRunRepository_recordAttempt; } catch { queueMicrotask(() => { AutomationRunRepository.prototype.recordAttempt = __proto_AutomationRunRepository_recordAttempt; }); }

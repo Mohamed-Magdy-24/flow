@@ -5,7 +5,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { EtaEnvironment } from '../eta-ports.js';
 import { EtaSettingsService } from './part_0.js';
 
-const __proto_EtaSettingsService_saveProfile: EtaSettingsService['saveProfile'] = async function(this: EtaSettingsService, p: Principal, siteId: string, input: IssuerProfileInput) {
+export const __EtaSettingsService_saveProfile: EtaSettingsService['saveProfile'] = async function(this: EtaSettingsService, p: Principal, siteId: string, input: IssuerProfileInput) {
     this.requireAdmin(p, siteId);
     const before = await this.eta.profile(this.pool, siteId);
 
@@ -65,7 +65,6 @@ const __proto_EtaSettingsService_saveProfile: EtaSettingsService['saveProfile'] 
       });
     });
   };
-try { EtaSettingsService.prototype.saveProfile = __proto_EtaSettingsService_saveProfile; } catch { queueMicrotask(() => { EtaSettingsService.prototype.saveProfile = __proto_EtaSettingsService_saveProfile; }); }
 
 export const address = z
   .object({

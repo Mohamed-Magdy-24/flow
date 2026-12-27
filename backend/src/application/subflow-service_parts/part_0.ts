@@ -1,3 +1,4 @@
+import { __DocumentSubflowCore_enterSubflow as __delegate_DocumentSubflowCore_enterSubflow } from './part_1.js';
 import { conflict } from '../../shared/errors.js';
 import { MAX_SUBFLOW_DEPTH, subflowOutcome } from '../../domain/subflow.js';
 import type { WorkflowDefinition, WorkflowStep } from '../../domain/workflow.js';
@@ -5,7 +6,6 @@ import type { DocumentRow } from '../../infrastructure/repositories/document-rep
 import { DocumentCore } from '../document-core.js';
 import type { Tx } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export abstract class DocumentSubflowCore extends DocumentCore {
   /** A subflow stage is decided by its linked paper, never by a person acting on the stage. */
  guardSubflowStep(step: WorkflowStep): void {
@@ -126,8 +126,7 @@ export abstract class DocumentSubflowCore extends DocumentCore {
       dedupeKey: `paper_status:${parent.id}:${parent.revision}:${status}:${stepNo}:${outcome}`,
     });
   }
+
+  enterSubflow(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, actorId: string): Promise<boolean> { return __delegate_DocumentSubflowCore_enterSubflow.call(this, tx, doc, wf, actorId); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface DocumentSubflowCore {
-  enterSubflow(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, actorId: string): Promise<boolean>;
-}
+

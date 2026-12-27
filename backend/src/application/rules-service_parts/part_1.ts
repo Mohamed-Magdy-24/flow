@@ -10,7 +10,7 @@ import { RulesService } from './part_0.js';
 import type { RuleInput, WhyRow } from './part_2.js';
 import { snapshotOfInput } from './part_3.js';
 
-const __proto_RulesService_normalise: RulesService['normalise'] = function(this: RulesService, input: RuleInput) {
+export const __RulesService_normalise: RulesService['normalise'] = function(this: RulesService, input: RuleInput) {
     const { subject, resource } = input;
     if (input.action !== '*' && !isKnownAction(input.action)) throw invalid('Unknown action', { action: 'unknown' });
     if (input.effect !== 'allow' && input.effect !== 'deny') throw invalid('Effect must be allow or deny', { effect: 'unknown' });
@@ -66,9 +66,8 @@ const __proto_RulesService_normalise: RulesService['normalise'] = function(this:
       note: input.note ?? null,
     };
   };
-try { RulesService.prototype.normalise = __proto_RulesService_normalise; } catch { queueMicrotask(() => { RulesService.prototype.normalise = __proto_RulesService_normalise; }); }
 
-const __proto_RulesService_create: RulesService['create'] = async function(this: RulesService, p: Principal, input: RuleInput) {
+export const __RulesService_create: RulesService['create'] = async function(this: RulesService, p: Principal, input: RuleInput) {
     this.assertWriter(p);
     const columns = this.normalise(input);
     const code = `manual:${columns.action}:${columns.subject_kind}:${randomUUID().slice(0, 8)}`;
@@ -112,9 +111,8 @@ const __proto_RulesService_create: RulesService['create'] = async function(this:
       return { id, code };
     });
   };
-try { RulesService.prototype.create = __proto_RulesService_create; } catch { queueMicrotask(() => { RulesService.prototype.create = __proto_RulesService_create; }); }
 
-const __proto_RulesService_why: RulesService['why'] = async function(this: RulesService, p: Principal, input: { userId: string; documentId?: string | null; action?: string | null }) {
+export const __RulesService_why: RulesService['why'] = async function(this: RulesService, p: Principal, input: { userId: string; documentId?: string | null; action?: string | null }) {
     this.assertReader(p);
     const person = await this.pool.query(
       `SELECT u.id, u.full_name, COALESCE(array_agg(r.code) FILTER (WHERE r.code IS NOT NULL), '{}') AS roles
@@ -152,4 +150,3 @@ const __proto_RulesService_why: RulesService['why'] = async function(this: Rules
       rows,
     };
   };
-try { RulesService.prototype.why = __proto_RulesService_why; } catch { queueMicrotask(() => { RulesService.prototype.why = __proto_RulesService_why; }); }

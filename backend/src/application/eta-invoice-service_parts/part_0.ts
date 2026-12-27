@@ -1,3 +1,5 @@
+import { __EtaInvoiceService_generate as __delegate_EtaInvoiceService_generate } from './part_1.js';
+import { __EtaInvoiceService_saveData as __delegate_EtaInvoiceService_saveData } from './part_2.js';
 import type pg from 'pg';
 import { conflict, forbidden, notFound } from '../../shared/errors.js';
 import { can, capabilityRefusal } from '../../domain/capabilities.js';
@@ -11,7 +13,6 @@ import type { EtaRepository } from '../../infrastructure/repositories/eta-reposi
 import { factsOf, toPaper } from './part_2.js';
 import type { EtaPaper, InvoiceDataInput } from './part_2.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class EtaInvoiceService {
 constructor(
      readonly pool: pg.Pool,
@@ -70,9 +71,8 @@ async read(p: Principal, documentId: string) {
         : null,
     };
   }
+
+  generate(p: Principal, documentId: string, now?: Date): Promise<{ internalUuid: string; status: "generated"; environment: "preproduction" | "production"; canonicalHash: string; total: string; taxTotals: { taxType: string; amount: string; }[]; violations: never[]; qr: import("../../domain/eta/qr.js").QrPayload; }> { return __delegate_EtaInvoiceService_generate.call(this, p, documentId, now); }
+  saveData(p: Principal, documentId: string, input: InvoiceDataInput): Promise<void> { return __delegate_EtaInvoiceService_saveData.call(this, p, documentId, input); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface EtaInvoiceService {
-  generate(p: Principal, documentId: string, now?: Date): Promise<{ internalUuid: string; status: "generated"; environment: "preproduction" | "production"; canonicalHash: string; total: string; taxTotals: { taxType: string; amount: string; }[]; violations: never[]; qr: import("../../domain/eta/qr.js").QrPayload; }>;
-  saveData(p: Principal, documentId: string, input: InvoiceDataInput): Promise<void>;
-}
+

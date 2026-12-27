@@ -5,7 +5,7 @@ import { can } from '../../domain/capabilities.js';
 import { CALL_STOPPED_BY_REVOKED_CONNECTION, CALL_STOPPED_BY_REVOKED_SHARE, type CallRecord } from '../integration-core.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-const __proto_IntegrationDispatchService_enqueue: IntegrationDispatchService['enqueue'] = async function(this: IntegrationDispatchService, event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>, nodeId?: string | null, actor?: Principal) {
+export const __IntegrationDispatchService_enqueue: IntegrationDispatchService['enqueue'] = async function(this: IntegrationDispatchService, event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>, nodeId?: string | null, actor?: Principal) {
     // The automation engine carries the same fields the person who caused the event may see.
     const body = documentId && actor ? await this.automationPayload(documentId, actor, payload) : payload;
     // No person, no connection: the queue is fed only by the connections somebody may use.
@@ -44,9 +44,8 @@ const __proto_IntegrationDispatchService_enqueue: IntegrationDispatchService['en
     }
     return queued;
   };
-try { IntegrationDispatchService.prototype.enqueue = __proto_IntegrationDispatchService_enqueue; } catch { queueMicrotask(() => { IntegrationDispatchService.prototype.enqueue = __proto_IntegrationDispatchService_enqueue; }); }
 
-const __proto_IntegrationDispatchService_calls: IntegrationDispatchService['calls'] = async function(this: IntegrationDispatchService, p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }) {
+export const __IntegrationDispatchService_calls: IntegrationDispatchService['calls'] = async function(this: IntegrationDispatchService, p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }) {
     const admin = can(p, 'admin.integrations');
     const r = await this.pool.query(
       `SELECT c.id, c.integration_id, i.code AS connection_code, c.direction, c.event, c.endpoint_url, c.document_id,
@@ -92,7 +91,6 @@ const __proto_IntegrationDispatchService_calls: IntegrationDispatchService['call
       };
     });
   };
-try { IntegrationDispatchService.prototype.calls = __proto_IntegrationDispatchService_calls; } catch { queueMicrotask(() => { IntegrationDispatchService.prototype.calls = __proto_IntegrationDispatchService_calls; }); }
 
 export function renderTemplate(template: string, values: Record<string, unknown>): Record<string, unknown> {
   return renderJsonTemplate(template, (path) => resolveOwnPath(values, path), { dropMissingExact: false });

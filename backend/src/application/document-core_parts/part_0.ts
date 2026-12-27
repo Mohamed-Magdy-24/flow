@@ -1,3 +1,5 @@
+import { __DocumentCore_runIdempotentAction as __delegate_DocumentCore_runIdempotentAction, __DocumentCore_stepAuthority as __delegate_DocumentCore_stepAuthority, __DocumentCore_assertRouteCanBeHeld as __delegate_DocumentCore_assertRouteCanBeHeld, __DocumentCore_nextStage as __delegate_DocumentCore_nextStage, __DocumentCore_stepContext as __delegate_DocumentCore_stepContext, __DocumentCore_notifyStepHolders as __delegate_DocumentCore_notifyStepHolders, __DocumentCore_automationSnapshot as __delegate_DocumentCore_automationSnapshot, __DocumentCore_openStepDeadline as __delegate_DocumentCore_openStepDeadline, __DocumentCore_notifyRole as __delegate_DocumentCore_notifyRole, __DocumentCore_openReturnDeadline as __delegate_DocumentCore_openReturnDeadline } from './part_1.js';
+import { __DocumentCore_validatePayload as __delegate_DocumentCore_validatePayload, __DocumentCore_requireStepAuthority as __delegate_DocumentCore_requireStepAuthority, __DocumentCore_emptyStageMessage as __delegate_DocumentCore_emptyStageMessage, __DocumentCore_currentStepHolderIds as __delegate_DocumentCore_currentStepHolderIds, __DocumentCore_stepHolderIds as __delegate_DocumentCore_stepHolderIds, __DocumentCore_inheritReferenceValues as __delegate_DocumentCore_inheritReferenceValues, __DocumentCore_lockInReview as __delegate_DocumentCore_lockInReview, __DocumentCore_lockOwned as __delegate_DocumentCore_lockOwned, __DocumentCore_requireType as __delegate_DocumentCore_requireType } from './part_2.js';
 import type pg from 'pg';
 import { invalid, notFound } from '../../shared/errors.js';
 import { type Principal, type StepContext } from '../../domain/authorization.js';
@@ -24,7 +26,6 @@ import type { ReferenceService } from '../reference-service.js';
 import type { AutomationEvents, AutomationEventInput, PaperSnapshot } from '../automation-events.js';
 import type { DocumentCoreDeps, Tx, IdempotentRequest } from './part_2.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export abstract class DocumentCore {
  readonly pool: pg.Pool;
  readonly docs: DocumentRepository;
@@ -84,32 +85,31 @@ constructor(deps: DocumentCoreDeps) {
  notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string, extra: Record<string, unknown> = {}): Promise<{ id: string; userId: string }[]> {
     return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode, ...extra } }]);
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface DocumentCore {
-  assertStageHasHolder(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null): Promise<void>;
-  runIdempotentAction(p: Principal, documentId: string, idem: IdempotentRequest | null | undefined, body: unknown, work: (tx: Tx) => Promise<void>): Promise<boolean>;
-  stepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options?: { ignoreAssignee?: boolean }): Promise<string | null>;
-  assertRouteCanBeHeld(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number): Promise<void>;
-  nextStage(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, branchOverride?: 'true' | 'false'): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }>;
-  stepContext(db: pg.Pool | Tx, doc: DocumentRow): Promise<StepContext>;
-  notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra?: Record<string, unknown>): Promise<void>;
-  automationSnapshot(doc: DocumentRow, typeCode: string | null): PaperSnapshot;
-  openStepDeadline(tx: Tx, p: { documentId: string; revision: number; workflowId: string }, stepNo: number): Promise<Date | null>;
-  notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra?: Record<string, unknown>): Promise<void>;
-  openReturnDeadline(tx: Tx, p: { documentId: string; revision: number }): Promise<Date>;
-  validatePayload(type: DocumentTypeRow, payload: Record<string, unknown>): Record<string, unknown>;
-  requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options?: { ignoreAssignee?: boolean }): Promise<void>;
-  emptyStageMessage(step: WorkflowStep): string;
-  currentStepHolderIds(db: pg.Pool | Tx, documentId: string, options?: { ignoreAssignee?: boolean }): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null>;
-  stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep, ignoreAssignee?: boolean): Promise<string[]>;
-  inheritReferenceValues(tx: Tx, parentId: string, childId: string, type: DocumentTypeRow): Promise<void>;
-  lockInReview(tx: Tx, id: string, version: number): Promise<{ doc: DocumentRow; wf: WorkflowDefinition; step: WorkflowStep; }>;
-  lockOwned(tx: Tx, id: string, version: number): Promise<DocumentRow>;
-  requireType(code: string): Promise<DocumentTypeRow>;
+
+  assertStageHasHolder(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null): Promise<void> { return __DocumentCore_assertStageHasHolder.call(this, tx, doc, wf, status, stepNo); }
+  runIdempotentAction(p: Principal, documentId: string, idem: IdempotentRequest | null | undefined, body: unknown, work: (tx: Tx) => Promise<void>): Promise<boolean> { return __delegate_DocumentCore_runIdempotentAction.call(this, p, documentId, idem, body, work); }
+  stepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options?: { ignoreAssignee?: boolean }): Promise<string | null> { return __delegate_DocumentCore_stepAuthority.call(this, tx, p, doc, step, options); }
+  assertRouteCanBeHeld(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number): Promise<void> { return __delegate_DocumentCore_assertRouteCanBeHeld.call(this, tx, doc, wf, fromStepNo); }
+  nextStage(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, branchOverride?: 'true' | 'false'): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }> { return __delegate_DocumentCore_nextStage.call(this, tx, doc, wf, stepNo, branchOverride); }
+  stepContext(db: pg.Pool | Tx, doc: DocumentRow): Promise<StepContext> { return __delegate_DocumentCore_stepContext.call(this, db, doc); }
+  notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra?: Record<string, unknown>): Promise<void> { return __delegate_DocumentCore_notifyStepHolders.call(this, tx, doc, wf, stepNo, typeCode, extra); }
+  automationSnapshot(doc: DocumentRow, typeCode: string | null): PaperSnapshot { return __delegate_DocumentCore_automationSnapshot.call(this, doc, typeCode); }
+  openStepDeadline(tx: Tx, p: { documentId: string; revision: number; workflowId: string }, stepNo: number): Promise<Date | null> { return __delegate_DocumentCore_openStepDeadline.call(this, tx, p, stepNo); }
+  notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra?: Record<string, unknown>): Promise<void> { return __delegate_DocumentCore_notifyRole.call(this, tx, doc, role, event, typeCode, extra); }
+  openReturnDeadline(tx: Tx, p: { documentId: string; revision: number }): Promise<Date> { return __delegate_DocumentCore_openReturnDeadline.call(this, tx, p); }
+  validatePayload(type: DocumentTypeRow, payload: Record<string, unknown>): Record<string, unknown> { return __delegate_DocumentCore_validatePayload.call(this, type, payload); }
+  requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options?: { ignoreAssignee?: boolean }): Promise<void> { return __delegate_DocumentCore_requireStepAuthority.call(this, tx, p, doc, step, options); }
+  emptyStageMessage(step: WorkflowStep): string { return __delegate_DocumentCore_emptyStageMessage.call(this, step); }
+  currentStepHolderIds(db: pg.Pool | Tx, documentId: string, options?: { ignoreAssignee?: boolean }): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> { return __delegate_DocumentCore_currentStepHolderIds.call(this, db, documentId, options); }
+  stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep, ignoreAssignee?: boolean): Promise<string[]> { return __delegate_DocumentCore_stepHolderIds.call(this, db, doc, step, ignoreAssignee); }
+  inheritReferenceValues(tx: Tx, parentId: string, childId: string, type: DocumentTypeRow): Promise<void> { return __delegate_DocumentCore_inheritReferenceValues.call(this, tx, parentId, childId, type); }
+  lockInReview(tx: Tx, id: string, version: number): Promise<{ doc: DocumentRow; wf: WorkflowDefinition; step: WorkflowStep; }> { return __delegate_DocumentCore_lockInReview.call(this, tx, id, version); }
+  lockOwned(tx: Tx, id: string, version: number): Promise<DocumentRow> { return __delegate_DocumentCore_lockOwned.call(this, tx, id, version); }
+  requireType(code: string): Promise<DocumentTypeRow> { return __delegate_DocumentCore_requireType.call(this, code); }
 }
 
-const __proto_DocumentCore_assertStageHasHolder: DocumentCore['assertStageHasHolder'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null) {
+
+export const __DocumentCore_assertStageHasHolder: DocumentCore['assertStageHasHolder'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null) {
     if (status !== 'IN_REVIEW' || stepNo === null) return;
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
@@ -163,4 +163,3 @@ const __proto_DocumentCore_assertStageHasHolder: DocumentCore['assertStageHasHol
       ...(step.resolver === 'creator_department_manager' ? { reason: 'manager_unset' } : {}),
     });
   };
-try { DocumentCore.prototype.assertStageHasHolder = __proto_DocumentCore_assertStageHasHolder; } catch { queueMicrotask(() => { DocumentCore.prototype.assertStageHasHolder = __proto_DocumentCore_assertStageHasHolder; }); }

@@ -1,10 +1,13 @@
+import { __IntegrationDispatchService_applyMapping as __delegate_IntegrationDispatchService_applyMapping } from './part_1.js';
+import { __IntegrationDispatchService_dispatchDue as __delegate_IntegrationDispatchService_dispatchDue } from './part_2.js';
+import { __IntegrationDispatchService_receiveWebhook as __delegate_IntegrationDispatchService_receiveWebhook, __IntegrationDispatchService_send as __delegate_IntegrationDispatchService_send } from './part_3.js';
+import { __IntegrationDispatchService_enqueue as __delegate_IntegrationDispatchService_enqueue, __IntegrationDispatchService_calls as __delegate_IntegrationDispatchService_calls } from './part_4.js';
 import { automationBody, maySeeAmount, visibleFieldKeys } from '../../domain/rules/fields.js';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { type Principal } from '../../domain/authorization.js';
 import { mayUseBoundConnection, paperMatchesConnection } from '../../domain/factory-binding.js';
 import { IntegrationCore, type CallRecord } from '../integration-core.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class IntegrationDispatchService extends IntegrationCore {
   // ---------------------------------------------------------------- inbound
 
@@ -66,13 +69,12 @@ async replay(p: Principal, callId: string): Promise<void> {
     await this.pool.query(`UPDATE integration_calls SET state = 'pending', attempt = 1, next_attempt_at = now(), error = NULL, updated_at = now() WHERE id = $1`, [callId]);
     await this.audit.append(this.pool, { actorId: p.id, entity: 'integration_call', entityId: callId, action: 'replay', before: null, after: { state: 'pending' } });
   }
+
+  applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId?: string | null): Promise<string | null> { return __delegate_IntegrationDispatchService_applyMapping.call(this, map, body, tokenId, integrationId, callId); }
+  dispatchDue(limit?: number): Promise<{ sent: number; failed: number; dead: number; stopped: number }> { return __delegate_IntegrationDispatchService_dispatchDue.call(this, limit); }
+  receiveWebhook(token: string, payload: unknown, headers: Record<string, string>): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> { return __delegate_IntegrationDispatchService_receiveWebhook.call(this, token, payload, headers); }
+  send(p: Principal, integrationId: string, paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null }): Promise<{ queued: number }> { return __delegate_IntegrationDispatchService_send.call(this, p, integrationId, paper); }
+  enqueue(event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>, nodeId?: string | null, actor?: Principal): Promise<number> { return __delegate_IntegrationDispatchService_enqueue.call(this, event, integrationId, documentId, payload, nodeId, actor); }
+  calls(p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }): Promise<CallRecord[]> { return __delegate_IntegrationDispatchService_calls.call(this, p, filter); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface IntegrationDispatchService {
-  applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId?: string | null): Promise<string | null>;
-  dispatchDue(limit?: number): Promise<{ sent: number; failed: number; dead: number; stopped: number }>;
-  receiveWebhook(token: string, payload: unknown, headers: Record<string, string>): Promise<{ status: 'accepted' | 'duplicate'; callId: string }>;
-  send(p: Principal, integrationId: string, paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null }): Promise<{ queued: number }>;
-  enqueue(event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>, nodeId?: string | null, actor?: Principal): Promise<number>;
-  calls(p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }): Promise<CallRecord[]>;
-}
+

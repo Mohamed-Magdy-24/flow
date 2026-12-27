@@ -6,7 +6,7 @@ import { type Principal } from '../../domain/authorization.js';
 import { ODataSourceService } from './part_0.js';
 import type { WriteBackInput } from './part_5.js';
 
-const __proto_ODataSourceService_rawRequest: ODataSourceService['rawRequest'] = function(this: ODataSourceService, url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent) {
+export const __ODataSourceService_rawRequest: ODataSourceService['rawRequest'] = function(this: ODataSourceService, url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent) {
     const parsed = new URL(url);
     const send = parsed.protocol === 'https:' ? httpsRequest : httpRequest;
     return new Promise((resolve, reject) => {
@@ -39,9 +39,8 @@ const __proto_ODataSourceService_rawRequest: ODataSourceService['rawRequest'] = 
       req.end();
     });
   };
-try { ODataSourceService.prototype.rawRequest = __proto_ODataSourceService_rawRequest; } catch { queueMicrotask(() => { ODataSourceService.prototype.rawRequest = __proto_ODataSourceService_rawRequest; }); }
 
-const __proto_ODataSourceService_usableSources: ODataSourceService['usableSources'] = async function(this: ODataSourceService, p: Principal) {
+export const __ODataSourceService_usableSources: ODataSourceService['usableSources'] = async function(this: ODataSourceService, p: Principal) {
     const connections = await this.integrations.usable(p);
     if (connections.length === 0) return [];
     const r = await this.pool.query(
@@ -72,9 +71,8 @@ const __proto_ODataSourceService_usableSources: ODataSourceService['usableSource
       siteNameAr: (x.site_name_ar as string | null) ?? null,
     }));
   };
-try { ODataSourceService.prototype.usableSources = __proto_ODataSourceService_usableSources; } catch { queueMicrotask(() => { ODataSourceService.prototype.usableSources = __proto_ODataSourceService_usableSources; }); }
 
-const __proto_ODataSourceService_writeBack: ODataSourceService['writeBack'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, input: WriteBackInput) {
+export const __ODataSourceService_writeBack: ODataSourceService['writeBack'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, input: WriteBackInput) {
     await this.integrations.assertOwnerOf(p, integrationId);
     const loaded = await this.load(integrationId, sourceId);
     const base = String(loaded.source.service_url).replace(/\/+$/, '');
@@ -104,9 +102,8 @@ const __proto_ODataSourceService_writeBack: ODataSourceService['writeBack'] = as
     const callId = await this.recordCall(integrationId, url, 'odata.write', null, { key: input.key, values: input.values }, status || null, failure ? 'dead' : 'delivered', failure, Date.now() - started, text.slice(0, 2000), { actorId: p.id, ownerId: p.id, shareId: null });
     return { url, status, ok: failure === null, body: text.slice(0, 2000), callId };
   };
-try { ODataSourceService.prototype.writeBack = __proto_ODataSourceService_writeBack; } catch { queueMicrotask(() => { ODataSourceService.prototype.writeBack = __proto_ODataSourceService_writeBack; }); }
 
-const __proto_ODataSourceService_recordCall: ODataSourceService['recordCall'] = async function(this: ODataSourceService, integrationId: string, url: string, event: string, idempotencyKey: string | null, request: unknown, responseStatus: number | null, state: 'pending' | 'delivered' | 'failed' | 'dead', error: string | null, latencyMs: number | null, responseBody: string | null, attribution?: { actorId: string; ownerId: string | null; shareId: string | null }) {
+export const __ODataSourceService_recordCall: ODataSourceService['recordCall'] = async function(this: ODataSourceService, integrationId: string, url: string, event: string, idempotencyKey: string | null, request: unknown, responseStatus: number | null, state: 'pending' | 'delivered' | 'failed' | 'dead', error: string | null, latencyMs: number | null, responseBody: string | null, attribution?: { actorId: string; ownerId: string | null; shareId: string | null }) {
     try {
       const r = await this.pool.query(
         `INSERT INTO integration_calls (integration_id, direction, event, endpoint_url, idempotency_key, request, response_status, response_body, latency_ms, state, error, actor_user_id, owner_user_id, share_id)
@@ -119,9 +116,8 @@ const __proto_ODataSourceService_recordCall: ODataSourceService['recordCall'] = 
       throw err;
     }
   };
-try { ODataSourceService.prototype.recordCall = __proto_ODataSourceService_recordCall; } catch { queueMicrotask(() => { ODataSourceService.prototype.recordCall = __proto_ODataSourceService_recordCall; }); }
 
-const __proto_ODataSourceService_send: ODataSourceService['send'] = async function(this: ODataSourceService, source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }) {
+export const __ODataSourceService_send: ODataSourceService['send'] = async function(this: ODataSourceService, source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
     let status = 0;
@@ -144,9 +140,8 @@ const __proto_ODataSourceService_send: ODataSourceService['send'] = async functi
     }
     return { url: request.url, status, ok: failure === null, body: text.slice(0, 4000), failure };
   };
-try { ODataSourceService.prototype.send = __proto_ODataSourceService_send; } catch { queueMicrotask(() => { ODataSourceService.prototype.send = __proto_ODataSourceService_send; }); }
 
-const __proto_ODataSourceService_headersFor: ODataSourceService['headersFor'] = function(this: ODataSourceService, source: Record<string, unknown>) {
+export const __ODataSourceService_headersFor: ODataSourceService['headersFor'] = function(this: ODataSourceService, source: Record<string, unknown>) {
     // A configured Authorization header is dropped: the auth mode owns that
     // header, so a stale pasted token can never shadow the real credential.
     // Configured headers may not impersonate the transport or an internal
@@ -166,4 +161,3 @@ const __proto_ODataSourceService_headersFor: ODataSourceService['headersFor'] = 
     }
     return headers;
   };
-try { ODataSourceService.prototype.headersFor = __proto_ODataSourceService_headersFor; } catch { queueMicrotask(() => { ODataSourceService.prototype.headersFor = __proto_ODataSourceService_headersFor; }); }

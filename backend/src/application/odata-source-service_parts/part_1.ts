@@ -5,7 +5,7 @@ import { can } from '../../domain/capabilities.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { ODataSourceService } from './part_0.js';
 
-const __proto_ODataSourceService_pull: ODataSourceService['pull'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string) {
+export const __ODataSourceService_pull: ODataSourceService['pull'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string) {
     // A pull is a write: it raises papers under the connection owner's
     // credentials and mapping, so it stays the owner's alone, as before.
     // A share grants browsing the archive, never pulling.
@@ -83,9 +83,8 @@ const __proto_ODataSourceService_pull: ODataSourceService['pull'] = async functi
     }
     return { url, status, records: records.length, created: created.length, skipped, documents: created };
   };
-try { ODataSourceService.prototype.pull = __proto_ODataSourceService_pull; } catch { queueMicrotask(() => { ODataSourceService.prototype.pull = __proto_ODataSourceService_pull; }); }
 
-const __proto_ODataSourceService_moduleRecords: ODataSourceService['moduleRecords'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; limit: number; offset: number }) {
+export const __ODataSourceService_moduleRecords: ODataSourceService['moduleRecords'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; limit: number; offset: number }) {
     this.assertModuleRole(p);
     const usable = await this.integrations.assertUsable(p, integrationId);
     if (!can(p, 'archive.view', usable.siteId ?? undefined) && !usable.mine && !can(p, 'admin.integrations')) {
@@ -149,4 +148,3 @@ const __proto_ODataSourceService_moduleRecords: ODataSourceService['moduleRecord
       latencyMs: Date.now() - started,
     };
   };
-try { ODataSourceService.prototype.moduleRecords = __proto_ODataSourceService_moduleRecords; } catch { queueMicrotask(() => { ODataSourceService.prototype.moduleRecords = __proto_ODataSourceService_moduleRecords; }); }

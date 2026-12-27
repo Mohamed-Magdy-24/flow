@@ -6,7 +6,7 @@ import type { RunRow, StepRow, VersionRow } from '../../infrastructure/repositor
 import { type NodeResult } from '../automation-engine-core.js';
 import { AutomationRunner } from './part_0.js';
 
-const __proto_AutomationRunner_runDetail: AutomationRunner['runDetail'] = async function(this: AutomationRunner, runId: string) {
+export const __AutomationRunner_runDetail: AutomationRunner['runDetail'] = async function(this: AutomationRunner, runId: string) {
     const run = await this.repo.run(this.pool, runId);
     if (!run) throw notFound('Run not found');
     const [workflow, version, event, steps] = await Promise.all([
@@ -33,9 +33,8 @@ const __proto_AutomationRunner_runDetail: AutomationRunner['runDetail'] = async 
       actorName,
     };
   };
-try { AutomationRunner.prototype.runDetail = __proto_AutomationRunner_runDetail; } catch { queueMicrotask(() => { AutomationRunner.prototype.runDetail = __proto_AutomationRunner_runDetail; }); }
 
-const __proto_AutomationRunner_recordSuccess: AutomationRunner['recordSuccess'] = async function(this: AutomationRunner, input: { step: StepRow; run: RunRow; node: DefinitionNode; version: VersionRow; result: NodeResult; startedAt: Date }) {
+export const __AutomationRunner_recordSuccess: AutomationRunner['recordSuccess'] = async function(this: AutomationRunner, input: { step: StepRow; run: RunRow; node: DefinitionNode; version: VersionRow; result: NodeResult; startedAt: Date }) {
     const { step, node, version, result, startedAt } = input;
     const durationMs = this.now().getTime() - startedAt.getTime();
     await withTransaction(this.pool, async (tx) => {
@@ -70,4 +69,3 @@ const __proto_AutomationRunner_recordSuccess: AutomationRunner['recordSuccess'] 
       await this.repo.setRunStatus(tx, run.id, 'running');
     });
   };
-try { AutomationRunner.prototype.recordSuccess = __proto_AutomationRunner_recordSuccess; } catch { queueMicrotask(() => { AutomationRunner.prototype.recordSuccess = __proto_AutomationRunner_recordSuccess; }); }

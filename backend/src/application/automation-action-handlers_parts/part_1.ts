@@ -9,7 +9,7 @@ import type { EventRow, RunRow, StepRow } from '../../infrastructure/repositorie
 import { StepFailure, isUniqueViolation, refusal } from '../automation-engine-core.js';
 import { AutomationActionHandlers } from './part_0.js';
 
-const __proto_AutomationActionHandlers_setField: AutomationActionHandlers['setField'] = async function(this: AutomationActionHandlers, args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'set_field' }>) {
+export const __AutomationActionHandlers_setField: AutomationActionHandlers['setField'] = async function(this: AutomationActionHandlers, args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'set_field' }>) {
     return withTransaction(this.pool, async (tx) => {
       const doc = await this.paperFor(config.target, args, tx);
       const type = await this.repo.documentTypeById(tx, doc.docTypeId);
@@ -101,9 +101,8 @@ const __proto_AutomationActionHandlers_setField: AutomationActionHandlers['setFi
       return { kind: 'continue', output: { paperId: doc.id, field: config.field } };
     });
   };
-try { AutomationActionHandlers.prototype.setField = __proto_AutomationActionHandlers_setField; } catch { queueMicrotask(() => { AutomationActionHandlers.prototype.setField = __proto_AutomationActionHandlers_setField; }); }
 
-const __proto_AutomationActionHandlers_createPaper: AutomationActionHandlers['createPaper'] = async function(this: AutomationActionHandlers, args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'create_paper' }>) {
+export const __AutomationActionHandlers_createPaper: AutomationActionHandlers['createPaper'] = async function(this: AutomationActionHandlers, args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'create_paper' }>) {
     const type = await this.repo.documentTypeByCode(this.pool, config.typeCode);
     if (!type) throw new StepFailure('type_unknown', false, `document type ${config.typeCode} does not exist`);
     const siteId = config.siteFrom === 'trigger' ? String(args.context.paper?.siteId ?? '') : String(config.siteId ?? '');
@@ -160,4 +159,3 @@ const __proto_AutomationActionHandlers_createPaper: AutomationActionHandlers['cr
     }
     return { kind: 'continue', output: { paperId: documentId, submitted: config.submit }, vars: { createdPaperId: documentId } };
   };
-try { AutomationActionHandlers.prototype.createPaper = __proto_AutomationActionHandlers_createPaper; } catch { queueMicrotask(() => { AutomationActionHandlers.prototype.createPaper = __proto_AutomationActionHandlers_createPaper; }); }

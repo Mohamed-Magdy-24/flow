@@ -9,7 +9,7 @@ import { passwordProblems } from '../../domain/password-policy.js';
 import { newRecoveryCode, normalizeRecoveryCode } from '../../domain/totp.js';
 import { AuthService } from './part_0.js';
 
-const __proto_AuthService_changePassword: AuthService['changePassword'] = async function(this: AuthService, userId: string, currentPassword: string, newPassword: string) {
+export const __AuthService_changePassword: AuthService['changePassword'] = async function(this: AuthService, userId: string, currentPassword: string, newPassword: string) {
     return withTransaction(this.pool, async (tx) => {
       const current = await this.users.passwordHashFor(tx, userId);
       if (!current) throw unauthorized('Invalid credentials');
@@ -25,9 +25,8 @@ const __proto_AuthService_changePassword: AuthService['changePassword'] = async 
       return this.issue(userId, randomUUID(), tx);
     });
   };
-try { AuthService.prototype.changePassword = __proto_AuthService_changePassword; } catch { queueMicrotask(() => { AuthService.prototype.changePassword = __proto_AuthService_changePassword; }); }
 
-const __proto_AuthService_adminResetPassword: AuthService['adminResetPassword'] = async function(this: AuthService, p: Principal, userId: string) {
+export const __AuthService_adminResetPassword: AuthService['adminResetPassword'] = async function(this: AuthService, p: Principal, userId: string) {
     if (!can(p, 'users.resetPassword')) throw forbidden('Resetting passwords is not allowed for this account');
     if (userId === p.id) throw forbidden('Use the change-password flow for your own account');
     await assertUserInScope(this.pool, p, userId);
@@ -42,9 +41,8 @@ const __proto_AuthService_adminResetPassword: AuthService['adminResetPassword'] 
     });
     return { temporaryPassword: temp };
   };
-try { AuthService.prototype.adminResetPassword = __proto_AuthService_adminResetPassword; } catch { queueMicrotask(() => { AuthService.prototype.adminResetPassword = __proto_AuthService_adminResetPassword; }); }
 
-const __proto_AuthService_provePasswordAndCode: AuthService['provePasswordAndCode'] = async function(this: AuthService, tx: pg.PoolClient, userId: string, password: string, code: string) {
+export const __AuthService_provePasswordAndCode: AuthService['provePasswordAndCode'] = async function(this: AuthService, tx: pg.PoolClient, userId: string, password: string, code: string) {
     const second = await this.totp.find(tx, userId);
     if (!second?.enabledAt) throw conflict('Two-factor authentication is not on for this account');
     const current = await this.users.passwordHashFor(tx, userId);
@@ -54,9 +52,8 @@ const __proto_AuthService_provePasswordAndCode: AuthService['provePasswordAndCod
     if (!(await this.spendCode(tx, userId, second, code))) throw invalid('The code is wrong', { code: 'wrong' });
     return second;
   };
-try { AuthService.prototype.provePasswordAndCode = __proto_AuthService_provePasswordAndCode; } catch { queueMicrotask(() => { AuthService.prototype.provePasswordAndCode = __proto_AuthService_provePasswordAndCode; }); }
 
-const __proto_AuthService_disableTotp: AuthService['disableTotp'] = async function(this: AuthService, userId: string, password: string, code: string, currentRefreshToken: string | null) {
+export const __AuthService_disableTotp: AuthService['disableTotp'] = async function(this: AuthService, userId: string, password: string, code: string, currentRefreshToken: string | null) {
     const currentFamily = await this.familyOf(currentRefreshToken);
     await withTransaction(this.pool, async (tx) => {
       await this.provePasswordAndCode(tx, userId, password, code);
@@ -68,9 +65,8 @@ const __proto_AuthService_disableTotp: AuthService['disableTotp'] = async functi
       });
     });
   };
-try { AuthService.prototype.disableTotp = __proto_AuthService_disableTotp; } catch { queueMicrotask(() => { AuthService.prototype.disableTotp = __proto_AuthService_disableTotp; }); }
 
-const __proto_AuthService_regenerateRecoveryCodes: AuthService['regenerateRecoveryCodes'] = async function(this: AuthService, userId: string, password: string, code: string) {
+export const __AuthService_regenerateRecoveryCodes: AuthService['regenerateRecoveryCodes'] = async function(this: AuthService, userId: string, password: string, code: string) {
     return withTransaction(this.pool, async (tx) => {
       await this.provePasswordAndCode(tx, userId, password, code);
       const recoveryCodes = await this.issueRecoveryCodes(tx, userId);
@@ -81,9 +77,8 @@ const __proto_AuthService_regenerateRecoveryCodes: AuthService['regenerateRecove
       return { recoveryCodes };
     });
   };
-try { AuthService.prototype.regenerateRecoveryCodes = __proto_AuthService_regenerateRecoveryCodes; } catch { queueMicrotask(() => { AuthService.prototype.regenerateRecoveryCodes = __proto_AuthService_regenerateRecoveryCodes; }); }
 
-const __proto_AuthService_totpStatus: AuthService['totpStatus'] = async function(this: AuthService, userId: string) {
+export const __AuthService_totpStatus: AuthService['totpStatus'] = async function(this: AuthService, userId: string) {
     const second = await this.totp.find(this.pool, userId);
     return {
       enabled: Boolean(second?.enabledAt),
@@ -92,9 +87,8 @@ const __proto_AuthService_totpStatus: AuthService['totpStatus'] = async function
       enrollmentPending: Boolean(second?.pendingSecretSealed && second.pendingExpiresAt && second.pendingExpiresAt > new Date()),
     };
   };
-try { AuthService.prototype.totpStatus = __proto_AuthService_totpStatus; } catch { queueMicrotask(() => { AuthService.prototype.totpStatus = __proto_AuthService_totpStatus; }); }
 
-const __proto_AuthService_issueRecoveryCodes: AuthService['issueRecoveryCodes'] = async function(this: AuthService, tx: pg.PoolClient, userId: string) {
+export const __AuthService_issueRecoveryCodes: AuthService['issueRecoveryCodes'] = async function(this: AuthService, tx: pg.PoolClient, userId: string) {
     const codes = Array.from({ length: this.config.totp.recoveryCodeCount }, () => newRecoveryCode());
     await this.totp.replaceRecoveryCodes(
       tx,
@@ -103,7 +97,6 @@ const __proto_AuthService_issueRecoveryCodes: AuthService['issueRecoveryCodes'] 
     );
     return codes;
   };
-try { AuthService.prototype.issueRecoveryCodes = __proto_AuthService_issueRecoveryCodes; } catch { queueMicrotask(() => { AuthService.prototype.issueRecoveryCodes = __proto_AuthService_issueRecoveryCodes; }); }
 
 export interface TokenPair {
   accessToken: string;
