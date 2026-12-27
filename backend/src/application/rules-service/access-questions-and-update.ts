@@ -8,7 +8,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { RulesService } from './rules-service.js';
 import { snapshotOfRow, snapshotOfInput, ruleSnapshotOfRow, ruleSnapshotOfColumns, ruleBaseOfRow } from './rule-snapshots.js';
 import type pg from 'pg';
-import { PrivilegeOutcomeStatus } from '../privilege-outcome.js';
+import { PrivilegeOutcomeStatus, type PendingPrivilegeOutcome } from '../privilege-outcome.js';
 
 export const __RulesService_whoOnPaper: RulesService['whoOnPaper'] = async function(this: RulesService, p: Principal, documentId: string) {
     this.assertReader(p);
@@ -121,7 +121,7 @@ export const __RulesService_applyUpdate: RulesService['applyUpdate'] = async fun
 
 export type RuleChangeOutcome =
   | { status: typeof PrivilegeOutcomeStatus.Applied; id?: string; code?: string }
-  | { status: typeof PrivilegeOutcomeStatus.Pending; privilegeChangeRequestId: string; classification: string; reasons: readonly string[]; selfBenefit: boolean; lockoutRisk: boolean };
+  | PendingPrivilegeOutcome;
 
 export interface RuleInput {
   readonly subject: { kind: SubjectKind; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };

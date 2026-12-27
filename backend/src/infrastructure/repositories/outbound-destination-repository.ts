@@ -104,22 +104,32 @@ export class OutboundDestinationRepository {
     purpose: DestinationPurpose,
     requestedByUserId: string | null,
     db?: Db,
+    note?: string | null,
   ): Promise<DestinationRow> {
     const wanted = destinationFromUrl(url, 'registry', { status: DestinationStatus.Pending });
     return this.run(db, async (tx) => {
       const existing = await this.forHost(wanted.host, tx);
       const governing = longestContaining(existing, url);
       if (governing && governing.basePath === wanted.basePath
-        && governing.scheme === wanted.scheme && governing.port === wanted.port) return governing;
+        && governing.scheme === wanted.scheme && governing.port === wanted.port) {
+        // The requester's note is what the approver reads; a re-request of the
+        // exact destination refreshes it instead of silently dropping it.
+        if (note && note !== governing.note) {
+          await tx.query('UPDATE outbound_destinations SET note = $2, updated_at = now() WHERE id = $1', [governing.id, note]);
+          return (await this.byId(governing.id, tx))!;
+        }
+        return governing;
+      }
       if (governing?.status === 'approved') return governing;
       const r = await tx.query<RawRow>(
         `INSERT INTO outbound_destinations
-           (scheme, host, port, base_path, status, purpose, allow_private, requested_by_user_id)
-         VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7)
-         ON CONFLICT (scheme, host, port, base_path) DO UPDATE SET updated_at = now()
+           (scheme, host, port, base_path, status, purpose, allow_private, requested_by_user_id, note)
+         VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7, $8)
+         ON CONFLICT (scheme, host, port, base_path)
+           DO UPDATE SET updated_at = now(), note = COALESCE(EXCLUDED.note, outbound_destinations.note)
          RETURNING id`,
         [wanted.scheme, wanted.host, wanted.port, wanted.basePath, purpose,
-         wanted.allowPrivate, requestedByUserId],
+         wanted.allowPrivate, requestedByUserId, note ?? null],
       );
       const row = await this.byId(r.rows[0]!.id, tx);
       return row!;

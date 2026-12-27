@@ -16,7 +16,7 @@ import { toView, compareViews, snapshotOfRow, ruleSnapshotOfRow, ruleBaseOfRow }
 import { classifyPrivilegeChange, CHECKER_CAPABILITIES, type RuleSnapshot } from '../../domain/privilege-change/classify.js';
 import type { PrivilegeApplier, PrivilegeChangeService } from '../privilege-change-service.js';
 import type { PrivilegeChangeRow } from '../../infrastructure/repositories/privilege-change-repository.js';
-import { PrivilegeOutcomeStatus } from '../privilege-outcome.js';
+import { PrivilegeOutcomeStatus, pendingOutcome } from '../privilege-outcome.js';
 
 export class RulesService {
 constructor(
@@ -82,7 +82,7 @@ async remove(p: Principal, id: string): Promise<RuleChangeOutcome> {
     if (classification.decision === 'immediate') return null;
     const subject = (after ?? before)!.subject;
     const requestId = await this.privilege.proposeTx(tx, { kind: 'rules', operation, makerId: p.id, targetId, classification, payload, baseSnapshot, beneficiaryUserId: classification.beneficiaryUserIds[0] ?? null, subject: { kind: subject.kind, userId: subject.userId, roleCode: subject.roleCode, siteId: subject.siteId, departmentId: subject.departmentId } });
-    return { status: PrivilegeOutcomeStatus.Pending, privilegeChangeRequestId: requestId, classification: classification.classification, reasons: classification.reasons, selfBenefit: classification.selfBenefit, lockoutRisk: classification.lockoutRisk };
+    return pendingOutcome(requestId, classification);
   }
  async assertCheckerSurvives(tx: pg.PoolClient, before: RuleSnapshot | null, after: RuleSnapshot | null): Promise<void> {
     const touches = [before, after].some((r) => r && (r.action === '*' || CHECKER_CAPABILITIES.includes(r.action)));

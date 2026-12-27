@@ -95,6 +95,23 @@ describe('the outbound destination registry', () => {
     expect(ctx.hits).toBe(before + 1);
   });
 
+  it('a manual request keeps its note for the approver, and a re-request refreshes it', async () => {
+    const made = await ctx.h.call('POST', '/outbound-destinations', {
+      token: tokens.employee!, keepDestinationsPending: true,
+      body: { url: `${ctx.base}/manual-note`, purpose: 'manual', note: 'NAV test server' },
+    });
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({ status: 'pending', purpose: 'manual', note: 'NAV test server' });
+    const again = await ctx.h.call('POST', '/outbound-destinations', {
+      token: tokens.employee!, keepDestinationsPending: true,
+      body: { url: `${ctx.base}/manual-note`, purpose: 'manual', note: 'NAV test server, port confirmed' },
+    });
+    expect(again.body.id).toBe(made.body.id);
+    expect(again.body.note).toBe('NAV test server, port confirmed');
+    const list = await ctx.h.call('GET', '/outbound-destinations?status=pending', { token: tokens.cfo! });
+    expect(list.body.items.find((d: { id: string }) => d.id === made.body.id)?.note).toBe('NAV test server, port confirmed');
+  });
+
   it('a mapping targetEntitySet cannot smuggle a path', async () => {
     const bad = await ctx.h.call('POST', `/integrations/${ctx.integrationId}/mappings`, {
       token: tokens.cfo!,
