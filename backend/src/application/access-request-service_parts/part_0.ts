@@ -3,7 +3,7 @@ import { ACCESS_REQUESTS_REVIEW_LIMIT, MY_ACCESS_REQUESTS_LIMIT } from '../../sh
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { can, CAPABILITIES } from '../../domain/capabilities.js';
-import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
+import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertUserInScope } from '../user-scope.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
@@ -89,9 +89,9 @@ async cancel(p: Principal, id: string): Promise<void> {
   }
 async list(p: Principal, status?: string): Promise<{ items: AccessRequestView[]; pending: number }> {
     this.requireApprover(p);
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     const scope = `($1::bool OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = ar.user_id AND us.site_id = ANY($2::uuid[])) OR EXISTS (SELECT 1 FROM departments d JOIN users ru ON ru.department_id = d.id WHERE ru.id = ar.user_id AND d.site_id = ANY($2::uuid[])))`;
-    const params: unknown[] = [vis === 'all', vis === 'all' ? [] : [...vis]];
+    const params: unknown[] = [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)]];
     const r = await this.pool.query(
       `SELECT ar.*, u.id AS requester_id, u.public_id AS requester_public_id, u.full_name AS requester_name, u.email AS requester_email, u.department_id AS requester_department_id,
          u.job_title AS requester_job_title, u.avatar IS NOT NULL AS requester_has_avatar,

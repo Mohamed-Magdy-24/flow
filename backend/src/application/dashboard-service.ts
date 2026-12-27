@@ -1,7 +1,7 @@
 import { NO_MATCH_ID } from '../shared/constants.js';
 import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
-import { hasAnyRole, hasRole, visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { hasAnyRole, hasRole, visibleSiteIds, siteScope, type Principal } from '../domain/authorization.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { LruCache } from '../shared/lru-cache.js';
@@ -62,8 +62,8 @@ export class DashboardService {
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
     if (!can(p, 'reports.dashboards') || !can(p, 'reports.view.summary')) throw forbidden('No access to dashboards');
     // Scope: all factories when the account holds visibility.otherFactories; otherwise the factories it can see.
-    const vis = visibleSiteIds(p);
-    const siteIds = vis === 'all' ? null : vis;
+    const vis = siteScope(p);
+    const siteIds = vis.kind==='all' ? null : vis;
     const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && siteIds !== null ? p.managedDepartmentIds : null;
     const key = JSON.stringify({ s: siteIds, d: deptIds, f });
     const hit = this.cache.get(key);

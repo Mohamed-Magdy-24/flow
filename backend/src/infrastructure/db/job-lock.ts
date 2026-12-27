@@ -1,3 +1,4 @@
+import { isScaleOwner } from '../../domain/slice-b.js';
 import type pg from 'pg';
 
 /**
@@ -8,7 +9,7 @@ import type pg from 'pg';
  *
  * Returns false when another replica holds the lock (the job did not run), true when the job ran.
  */
-export async function runExclusive(pool: Pick<pg.Pool, 'connect'>, lockKey: bigint, job: () => Promise<void>): Promise<boolean> {
+export async function runExclusive(pool: Pick<pg.Pool, 'connect'>, lockKey: bigint, job: () => Promise<void>): Promise<boolean> { if(!isScaleOwner(process.env)) return false;
   const client = await pool.connect();
   let unlockFailed = false;
   try {

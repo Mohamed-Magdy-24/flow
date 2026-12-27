@@ -6,7 +6,7 @@ import type { RoleRecord } from '../../domain/roles.js';
 import { claimScopeFor, isClaimedScope } from '../../domain/role-claims.js';
 import { RoleRepository } from '../../infrastructure/repositories/role-repository.js';
 import type { RoleClaimRepository } from '../../infrastructure/repositories/role-claim-repository.js';
-import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
+import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertSitesInScope } from '../user-scope.js';
 import { can } from '../../domain/capabilities.js';
 import { normalizeEmail, normalizeFullName } from '../../domain/identity-text.js';
@@ -28,21 +28,21 @@ constructor(
   ) {}
 async list(p: Principal): Promise<SiteRow[]> {
     if (!can(p, 'sites.viewDirectory')) return (await this.sites.listForUser(this.pool, p.id, false));
-    const vis = visibleSiteIds(p);
-    if (vis === 'all') return this.sites.listAll(this.pool);
+    const vis = siteScope(p);
+    if (vis.kind==='all') return this.sites.listAll(this.pool);
     const mine = await this.sites.listForUser(this.pool, p.id, false);
-    const extra = vis.filter((id) => !mine.some((s) => s.id === id));
+    const extra = scopeIds(vis).filter((id) => !mine.some((s) => s.id === id));
     if (!extra.length) return mine;
     const all = await this.sites.listAll(this.pool);
-    return all.filter((s) => vis.includes(s.id));
+    return all.filter((s) => scopeAllowsSite(vis,s.id));
   }
 async listUsers(p: Principal, includeDisabled = false) {
     if (!can(p, 'admin.userRoles') && !can(p, 'users.suspend') && !can(p, 'users.resetPassword') && !can(p, 'security.sessions') && !can(p, 'security.resetTwoFactor')) throw forbidden('Not allowed to list accounts');
     const all = await this.sites.listUsersWithSites(this.pool, includeDisabled && can(p, 'users.suspend'));
-    const vis = visibleSiteIds(p);
-    if (vis === 'all') return all;
+    const vis = siteScope(p);
+    if (vis.kind==='all') return all;
     const deptSite = new Map((await this.sites.listDepartments(this.pool)).map((d) => [d.id, d.siteId]));
-    return all.filter((u) => u.id === p.id || u.siteIds.some((s) => vis.includes(s)) || (u.departmentId !== null && vis.includes(deptSite.get(u.departmentId) ?? '')));
+    return all.filter((u) => u.id === p.id || u.siteIds.some((s) => scopeAllowsSite(vis,s)) || (u.departmentId !== null && scopeAllowsSite(vis,deptSite.get(u.departmentId) ?? '')));
   }
 async update(
     p: Principal,
@@ -65,8 +65,8 @@ async update(
 async listDepartments(p: Principal) {
     this.requireUserAdmin(p);
     const all = await this.sites.listDepartments(this.pool);
-    const vis = visibleSiteIds(p);
-    return vis === 'all' ? all : all.filter((d) => vis.includes(d.siteId));
+    const vis = siteScope(p);
+    return vis.kind==='all' ? all : all.filter((d) => scopeAllowsSite(vis,d.siteId));
   }
 async createDepartment(
     p: Principal,

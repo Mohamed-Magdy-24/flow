@@ -1,7 +1,7 @@
 import { __TrackingService_workload as __delegate_TrackingService_workload, __TrackingService_trail as __delegate_TrackingService_trail, __TrackingService_setPaper as __delegate_TrackingService_setPaper, __TrackingService_stuck as __delegate_TrackingService_stuck, __TrackingService_receiveFromFactory as __delegate_TrackingService_receiveFromFactory, __TrackingService_paperFacts as __delegate_TrackingService_paperFacts } from './part_1.js';
 import type pg from 'pg';
 import type { Principal } from '../../domain/authorization.js';
-import { hasSiteAccess, visibleSiteIds } from '../../domain/authorization.js';
+import { hasSiteAccess, visibleSiteIds, scopeIds, siteScope } from '../../domain/authorization.js';
 import { assertCanSend, cleanMovementNote } from '../../domain/movement.js';
 import { can } from '../../domain/capabilities.js';
 import type { PaperFacts } from '../../domain/rules/condition.js';
@@ -28,10 +28,10 @@ constructor(
   ) {}
  scope(p: Principal): string[] | null {
     if (!can(p, 'tracking.view')) throw forbidden('Paper tracking is not enabled for your account');
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     // Other factories need tracking.crossSite; without it the view stays on the account's own factories.
-    if (!can(p, 'tracking.crossSite')) return vis === 'all' ? [...p.siteIds] : vis.filter((id) => p.siteIds.includes(id));
-    return vis === 'all' ? null : [...vis];
+    if (!can(p, 'tracking.crossSite')) return vis.kind==='all' ? [...p.siteIds] : scopeIds(vis).filter((id) => p.siteIds.includes(id));
+    return vis.kind==='all' ? null : [...scopeIds(vis)];
   }
  async documentSite(p: Principal, documentId: string): Promise<string> {
     const sites = this.scope(p);

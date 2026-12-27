@@ -3,7 +3,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { RoleRecord } from '../../domain/roles.js';
 import { isClaimedScope } from '../../domain/role-claims.js';
 import { RoleRepository } from '../../infrastructure/repositories/role-repository.js';
-import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
+import { visibleSiteIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from '../user-scope.js';
 import { can } from '../../domain/capabilities.js';
 import { markGuidesPending } from '../guide-state.js';
@@ -75,8 +75,8 @@ export const __SiteService_assignUserSites: SiteService['assignUserSites'] = asy
       const before = await this.sites.siteIdsOf(tx, userId);
       // A scoped administrator replaces only the locations in their scope;
       // grants in locations they do not administer are preserved, not stripped.
-      const vis = visibleSiteIds(p);
-      const preserved = vis === 'all' ? [] : before.filter((s) => !vis.includes(s));
+      const vis = siteScope(p);
+      const preserved = vis.kind==='all' ? [] : before.filter((s) => !scopeAllowsSite(vis,s));
       const effective = [...new Set([...unique, ...preserved])];
       await this.sites.replaceUserSites(tx, userId, effective, p.id);
       const stoppedBoundCalls = await stopBoundCallsForRemovedSites(tx, userId, before.filter((s) => !effective.includes(s)));
@@ -93,8 +93,8 @@ export const __SiteService_create: SiteService['create'] = async function(this: 
       // made: assign them to it. Cross-location accounts already reach it and
       // are not assigned, so their own location list stays clean. Locations
       // are data — any code, any count; nothing here names one.
-      const vis = visibleSiteIds(p);
-      const assignedCreator = vis !== 'all';
+      const vis = siteScope(p);
+      const assignedCreator = vis.kind!=='all';
       if (assignedCreator) {
         const mine = await this.sites.siteIdsOf(tx, p.id);
         await this.sites.replaceUserSites(tx, p.id, [...new Set([...mine, site.id])], p.id);
