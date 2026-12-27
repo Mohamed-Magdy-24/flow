@@ -1,5 +1,4 @@
 import { z } from 'zod';
-
 /**
  * A rule condition: a fact the rule reads, an operator, and the value it compares against.
  * Conditions are what make a rule about a paper instead of about a permission: an approval
@@ -22,15 +21,10 @@ export const CONDITION_FACTS = [
   'person.factory',
   'now',
 ] as const;
-
 export type ConditionFact = (typeof CONDITION_FACTS)[number];
-
 export const CONDITION_OPS = ['eq', 'neq', 'lt', 'lte', 'gt', 'gte', 'in', 'notIn', 'isNull', 'notNull'] as const;
-
 export type ConditionOp = (typeof CONDITION_OPS)[number];
-
 export type ConditionValue = string | number | readonly (string | number)[];
-
 export interface ConditionLeaf {
   readonly fact: ConditionFact;
   readonly op: ConditionOp;

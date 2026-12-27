@@ -1,12 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Principal } from '../../src/domain/authorization.js';
 import { startHarness, type Harness } from './harness.js';
-
 let h: Harness;
 const tokens: Record<string, string> = {};
 let integrationId = '';
 let cfoPrincipal: Principal;
-
 /**
  * The integration layer: an external system is configuration. An inbound call is authenticated by its
  * token, the same event twice makes one paper, an outbound call is retried and then kept as a dead
@@ -24,11 +22,9 @@ beforeAll(async () => {
   // The connection belongs to the CFO, who created it, so a direct enqueue acts as them.
   cfoPrincipal = (await h.services.users.loadPrincipal(h.pool, h.ids.cfo!))!;
 }, 180_000);
-
 afterAll(async () => {
   await h?.stop();
 });
-
 describe('configuring an integration', () => {
   it('keeps a secret out of the database and never returns it', async () => {
     const added = await h.call('POST', `/integrations/${integrationId}/endpoints`, {
@@ -43,7 +39,6 @@ describe('configuring an integration', () => {
     const stored = await h.pool.query('SELECT secret_cipher FROM integration_endpoints WHERE id = $1', [endpoint.id]);
     expect(stored.rows[0].secret_cipher).not.toContain('super-secret-value');
   });
-
   it('makes its own sealing key when the environment has none, and keeps it for the next start', async () => {
     const other = await startHarness({ INTEGRATION_SECRET_KEY_FILE: `${process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments'}/generated-once.key` });
     try {
@@ -70,7 +65,6 @@ describe('configuring an integration', () => {
     }
   }, 180_000);
 });
-
 describe('an inbound webhook', () => {
   it('accepts a payload once and never makes a second paper from the same event', async () => {
     const mapping = await h.call('POST', `/integrations/${integrationId}/mappings`, {
@@ -81,18 +75,15 @@ describe('an inbound webhook', () => {
     const issued = await h.call('POST', `/integrations/${integrationId}/tokens`, { token: tokens.cfo!, body: { label: 'NAV production' } });
     expect(issued.status).toBe(201);
     const token = issued.body.token as string;
-
     const first = await h.call('POST', `/integrations/webhook/${token}`, { body: { eventId: 'evt-1', summary: 'Invoice from NAV' } });
     expect(first.status).toBe(202);
     expect(first.body.status).toBe('accepted');
     const second = await h.call('POST', `/integrations/webhook/${token}`, { body: { eventId: 'evt-1', summary: 'Invoice from NAV' } });
     expect(second.status).toBe(200);
     expect(second.body.status).toBe('duplicate');
-
     const papers = await h.pool.query(`SELECT count(*)::int AS n FROM documents WHERE summary = 'Invoice from NAV'`);
     expect(papers.rows[0].n).toBe(1);
   });
-
   it('refuses a payload that is missing a required field, and records the refusal', async () => {
     const detail = await h.call('GET', `/integrations/${integrationId}`, { token: tokens.cfo! });
     const token = (await h.call('POST', `/integrations/${integrationId}/tokens`, { token: tokens.cfo!, body: { label: 'second' } })).body.token as string;
@@ -103,13 +94,11 @@ describe('an inbound webhook', () => {
     expect(calls.body.items.length).toBeGreaterThan(0);
     expect(detail.status).toBe(200);
   });
-
   it('refuses an unknown token', async () => {
     const refused = await h.call('POST', '/integrations/webhook/flow_thisIsNotARealToken', { body: { eventId: 'x' } });
     expect(refused.status).toBe(404);
   });
 });
-
 describe('an outbound call', () => {
   it('is retried, then kept as a dead letter with the real error, and can be replayed', async () => {
     // Nothing is listening at the .invalid address, so every attempt fails with the network error itself.
@@ -117,11 +106,9 @@ describe('an outbound call', () => {
     expect(queued).toBe(1);
     const first = await h.services.integrations.dispatchDue();
     expect(first.failed + first.dead).toBeGreaterThan(0);
-
     const failedRow = await h.pool.query(`SELECT id, state, attempt, error FROM integration_calls WHERE direction = 'outbound' ORDER BY created_at DESC LIMIT 1`);
     expect(failedRow.rows[0].state).toBe('failed');
     expect(String(failedRow.rows[0].error).length).toBeGreaterThan(0);
-
     // Force the call to its last attempt and dispatch again: it becomes a dead letter, not silence.
     await h.pool.query(`UPDATE integration_calls SET attempt = 5, next_attempt_at = now() WHERE id = $1`, [failedRow.rows[0].id]);
     const last = await h.services.integrations.dispatchDue();
@@ -129,14 +116,12 @@ describe('an outbound call', () => {
     const dead = await h.pool.query('SELECT state, error, request FROM integration_calls WHERE id = $1', [failedRow.rows[0].id]);
     expect(dead.rows[0].state).toBe('dead');
     expect(dead.rows[0].request).toBeTruthy();
-
     const replayed = await h.call('POST', `/integrations/calls/${failedRow.rows[0].id}/replay`, { token: tokens.cfo! });
     expect(replayed.status).toBe(204);
     const after = await h.pool.query('SELECT state, attempt FROM integration_calls WHERE id = $1', [failedRow.rows[0].id]);
     expect(after.rows[0].state).toBe('pending');
     expect(after.rows[0].attempt).toBe(1);
   });
-
   it('is listed in the log with direction, endpoint, attempt and error', async () => {
     const log = await h.call('GET', '/integrations/calls?direction=outbound', { token: tokens.cfo! });
     expect(log.status).toBe(200);

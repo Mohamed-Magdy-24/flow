@@ -1,7 +1,6 @@
 import type { EtaApiPort, EtaEnvironment, EtaSubmitInput, EtaSubmitResult } from '../../application/eta-ports.js';
 import { CircuitBreakers, CircuitOpenError, isDependencyFailureStatus, type CircuitBreakerOptions } from '../../shared/circuit-breaker.js';
 import { pinnedRequest } from '../../shared/pinned-outbound.js';
-
 /**
  * ETA's eInvoicing API, as ETA documents it (sdk.invoicing.eta.gov.eg/api/, retrieved 2026-12-14).
  *
@@ -20,16 +19,13 @@ export const ETA_ENDPOINTS: Readonly<Record<EtaEnvironment, { identityBaseUrl: s
   preproduction: { identityBaseUrl: 'https://id.preprod.eta.gov.eg', apiBaseUrl: 'https://api.preprod.invoicing.eta.gov.eg' },
   production: { identityBaseUrl: 'https://id.eta.gov.eg', apiBaseUrl: 'https://api.invoicing.eta.gov.eg' },
 };
-
 const TOKEN_SCOPE = 'InvoicingAPI';
 /** Renew this many seconds before ETA's expiry, so a slow submission never carries a dead token. */
 const TOKEN_EARLY_RENEWAL_SECONDS = 60;
-
 interface CachedToken {
   token: string;
   expiresAtMs: number;
 }
-
 export interface EtaApiClientOptions {
   /** Overrides the published endpoints, for a test server. Production use leaves this unset. */
   readonly endpoints?: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
@@ -40,7 +36,6 @@ export interface EtaApiClientOptions {
   /** Breaker tuning for ETA outages; defaults fail fast after 5 consecutive failures for 30 s. */
   readonly circuitBreaker?: CircuitBreakerOptions;
 }
-
 /** Removes a secret from anything that might be shown or stored. */
 export function redactSecrets(text: string, secrets: readonly string[]): string {
   let out = text;
@@ -50,7 +45,6 @@ export function redactSecrets(text: string, secrets: readonly string[]): string 
   }
   return out;
 }
-
 export class EtaApiClient implements EtaApiPort {
   private readonly endpoints: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   private readonly timeoutMs: number;
@@ -60,7 +54,6 @@ export class EtaApiClient implements EtaApiPort {
   private readonly tokens = new Map<string, CachedToken>();
   /** One breaker per ETA origin: the identity service and the invoicing API fail independently. */
   private readonly breakers: CircuitBreakers;
-
   constructor(options: EtaApiClientOptions = {}) {
     this.endpoints = options.endpoints ?? ETA_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
@@ -69,12 +62,10 @@ export class EtaApiClient implements EtaApiPort {
     this.customEndpoints = options.endpoints !== undefined;
     this.breakers = new CircuitBreakers(options.circuitBreaker);
   }
-
   private async token(environment: EtaEnvironment, clientId: string, clientSecret: string): Promise<string> {
     const cacheKey = `${environment}:${clientId}`;
     const cached = this.tokens.get(cacheKey);
     if (cached && cached.expiresAtMs - TOKEN_EARLY_RENEWAL_SECONDS * 1000 > Date.now()) return cached.token;
-
     const { identityBaseUrl } = this.endpoints[environment];
     const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: clientSecret, scope: TOKEN_SCOPE });
     const response = await this.request(`${identityBaseUrl}/connect/token`, {
@@ -82,13 +73,10 @@ export class EtaApiClient implements EtaApiPort {
       headers: {
         'content-type': 'application/x-www-form-urlencoded',
         accept: 'application/json',
-        // ETA documents Basic authentication with the same client id and secret; both are sent
-        // because the published Postman collection sends them in the body and the API accepts either.
         authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`, 'utf8').toString('base64')}`,
       },
       body: body.toString(),
     }, [clientSecret]);
-
     if (!response.ok) {
       throw new Error(`ETA refused the sign-in with HTTP ${response.status}${response.errorCode ? ` (${response.errorCode})` : ''}`);
     }
@@ -99,7 +87,6 @@ export class EtaApiClient implements EtaApiPort {
     this.tokens.set(cacheKey, { token: accessToken, expiresAtMs: Date.now() + expiresIn * 1000 });
     return accessToken;
   }
-
   private async request(
     url: string,
     init: RequestInit,
@@ -153,12 +140,10 @@ export class EtaApiClient implements EtaApiPort {
       correlationId,
     };
   }
-
   async submit(input: EtaSubmitInput): Promise<EtaSubmitResult> {
     const secrets = [input.clientSecret];
     const accessToken = await this.token(input.environment, input.clientId, input.clientSecret);
     const { apiBaseUrl } = this.endpoints[input.environment];
-
     const response = await this.request(
       `${apiBaseUrl}/api/v1/documentsubmissions`,
       {
@@ -173,7 +158,6 @@ export class EtaApiClient implements EtaApiPort {
       },
       secrets,
     );
-
     const body = response.json as
       | {
           submissionUUID?: unknown;
@@ -181,7 +165,6 @@ export class EtaApiClient implements EtaApiPort {
           rejectedDocuments?: { internalId?: unknown; error?: { code?: unknown; message?: unknown } }[];
         }
       | null;
-
     const accepted = (body?.acceptedDocuments ?? [])
       .map((d) => ({
         internalId: typeof d.internalId === 'string' ? d.internalId : '',
@@ -189,13 +172,11 @@ export class EtaApiClient implements EtaApiPort {
         longId: typeof d.longId === 'string' ? d.longId : '',
       }))
       .filter((d) => d.internalId.length > 0 && d.uuid.length > 0);
-
     const rejected = (body?.rejectedDocuments ?? []).map((d) => ({
       internalId: typeof d.internalId === 'string' ? d.internalId : '',
       code: typeof d.error?.code === 'string' ? d.error.code : null,
       message: typeof d.error?.message === 'string' ? redactSecrets(d.error.message, secrets) : null,
     }));
-
     // A 2xx that carries no submission is not an acceptance. ETA documents a submissionUUID on every
     // accepted call, so anything else (a proxy page, an HTML error page, a truncated body) is a
     // failure that has to be written down as one rather than left looking like a submission.
@@ -205,7 +186,6 @@ export class EtaApiClient implements EtaApiPort {
       ? redactSecrets(`ETA answered HTTP ${response.status} with no submission: the response could not be read`, secrets)
       : (response.errorMessage ??
         (response.ok ? null : redactSecrets(`ETA answered HTTP ${response.status} with no readable error`, secrets)));
-
     return {
       httpStatus: response.status,
       submissionUuid: typeof body?.submissionUUID === 'string' ? body.submissionUUID : null,

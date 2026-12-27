@@ -1,20 +1,16 @@
 import { invalid } from '../shared/errors.js';
-
 /** Signature images are stored as the drawn or extracted picture; nothing else is accepted. */
 export const SIGNATURE_MIME = ['image/png', 'image/jpeg'] as const;
 export type SignatureMime = (typeof SIGNATURE_MIME)[number];
-
 export interface SignaturePayload {
   readonly mime: string;
   /** Base64, with or without a data: prefix. */
   readonly data: string;
 }
-
 export interface DecodedSignature {
   readonly mime: SignatureMime;
   readonly bytes: Buffer;
 }
-
 /**
  * A signature is a mark, not a photograph archive: the byte limit is the
  * operator's, and these dimension limits stop a small file that expands to
@@ -23,16 +19,13 @@ export interface DecodedSignature {
  */
 export const SIGNATURE_MAX_DIMENSION = 8192;
 export const SIGNATURE_MAX_PIXELS = 16_777_216;
-
 const badContent = () => invalid('The signature image does not match its type', { signature: 'content' });
-
 function checkDimensions(width: number, height: number): void {
   if (width < 1 || height < 1 || width > SIGNATURE_MAX_DIMENSION || height > SIGNATURE_MAX_DIMENSION) throw badContent();
   if (width * height > SIGNATURE_MAX_PIXELS) {
     throw invalid('The signature image is too large', { signature: 'size' });
   }
 }
-
 const CRC_TABLE = (() => {
   const table = new Int32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -42,13 +35,11 @@ const CRC_TABLE = (() => {
   }
   return table;
 })();
-
 function crc32(bytes: Buffer, start: number, end: number): number {
   let crc = 0xffffffff;
   for (let i = start; i < end; i++) crc = CRC_TABLE[(crc ^ bytes[i]!) & 0xff]! ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
 }
-
 /**
  * A real PNG, not a PNG header with filler behind it: every chunk is inside
  * the file and checksummed, the header names sane dimensions, image data is
@@ -92,7 +83,6 @@ function validatePng(bytes: Buffer): void {
     offset = dataEnd + 4;
   }
 }
-
 /**
  * A real JPEG: markers walk cleanly to a frame with sane dimensions, a scan
  * follows, and the entropy data ends at EOI at the very end of the file.

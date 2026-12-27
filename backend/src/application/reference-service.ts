@@ -3,7 +3,6 @@ import { conflict } from '../shared/errors.js';
 import type { Db } from '../infrastructure/db/pool.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-
 /** One value an external system wrote onto a paper, with where it came from and when. */
 export interface ReferenceValue {
   fieldKey: string;
@@ -14,7 +13,6 @@ export interface ReferenceValue {
   connectionNameEn: string | null;
   connectionNameAr: string | null;
 }
-
 export interface ReferenceWrite {
   documentId: string;
   fieldKey: string;
@@ -22,10 +20,8 @@ export interface ReferenceWrite {
   integrationId: string | null;
   callId: string | null;
 }
-
 /** What a write did: the first value for this field, or the same value arriving again. */
 export type ReferenceWriteOutcome = 'written' | 'unchanged';
-
 /**
  * The values an external system writes onto papers. A value lives in its own table, never in the payload
  * an approver decided on, so a code that arrives after the last approval changes nothing anyone saw.
@@ -37,7 +33,6 @@ export class ReferenceService {
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
   ) {}
-
   async list(documentId: string): Promise<ReferenceValue[]> {
     const r = await this.pool.query(
       `SELECT v.field_key, v.value, v.written_at, v.integration_id, i.code, i.name_en, i.name_ar
@@ -55,12 +50,10 @@ export class ReferenceService {
       connectionNameAr: (x.name_ar as string | null) ?? null,
     }));
   }
-
   /** The values of one paper, keyed by field, for the paper's own view. */
   async byField(documentId: string): Promise<Map<string, ReferenceValue>> {
     return new Map((await this.list(documentId)).map((v) => [v.fieldKey, v]));
   }
-
   /**
    * Writes a value onto a paper. The row, the timeline entry and the audit entry commit together, so a
    * code is never visible on a paper without the record of who put it there.
@@ -90,7 +83,6 @@ export class ReferenceService {
       return 'written';
     });
   }
-
   /**
    * The code belongs to the work, not to one sheet of it. A dependent paper raised from this one —
    * spawned by a stage or invoked as a subflow — carries the same Navision serial when its type

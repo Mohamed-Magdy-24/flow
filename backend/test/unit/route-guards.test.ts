@@ -25,7 +25,7 @@ const PUBLIC = new Set([
 describe('every route is behind the session guard unless it is on the public list', () => {
   it('finds no unguarded route outside the list', () => {
     const unguarded: string[] = [];
-    for (const file of readdirSync(ROUTES).filter((f) => f.endsWith('.ts'))) {
+    for (const file of (readdirSync(ROUTES, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts'))) {
       const text = readFileSync(join(ROUTES, file), 'utf8');
       for (const m of text.matchAll(/app\.(get|post|put|patch|delete)\(\s*(['`])([^'`]+)\2([^\n]*)/g)) {
         const [, verb, , path, rest] = m;
@@ -38,7 +38,7 @@ describe('every route is behind the session guard unless it is on the public lis
 
   it('the public list has no stale entries', () => {
     const all = new Set<string>();
-    for (const file of readdirSync(ROUTES).filter((f) => f.endsWith('.ts'))) {
+    for (const file of (readdirSync(ROUTES, { recursive: true }) as string[]).filter((f) => f.endsWith('.ts'))) {
       for (const m of readFileSync(join(ROUTES, file), 'utf8').matchAll(/app\.(get|post|put|patch|delete)\(\s*(['`])([^'`]+)\2/g)) all.add(`${m[1]} ${m[3]}`);
     }
     for (const entry of PUBLIC) expect(all.has(entry), entry).toBe(true);
