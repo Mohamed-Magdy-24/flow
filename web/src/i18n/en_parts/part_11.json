@@ -1,0 +1,83 @@
+{
+  "flow": {
+    "title": "The flow",
+    "eyebrow": "Where this paper is",
+    "month": "Month",
+    "year": "Year",
+    "date": "Date",
+    "type": "Type",
+    "number": "Number",
+    "section": "Section",
+    "noSection": "No section",
+    "stage": "Stage {{n}}",
+    "approvedBy": "Approved by {{name}} on <date/>",
+    "returned": "Returned",
+    "waiting": "Waiting here now",
+    "notReached": "Not reached yet",
+    "needsSignature": "Signature",
+    "viaAccounts": "Returns via Accounts",
+    "done": "Done",
+    "paper": "Paper",
+    "dotsLabel": "The path the paper has covered, stage by stage",
+    "graphLabel": "The stages as a network",
+    "timelineLabel": "The paper walking its stages",
+    "projected": "Still to come",
+    "stagesApproved": "Stages approved",
+    "ofTotal": "{{done}} of {{total}} stages",
+    "daysInCycle": "Days in the cycle",
+    "amount": "Amount",
+    "daysAtStage": "Days at this stage",
+    "approvers": "Who has approved",
+    "approvedByNoDate": "Approved by {{name}}",
+    "cycleTitle": "The cycle this paper walks",
+    "stageOf": "Stage {{n}} of {{total}}",
+    "holdingNow": "Holding it now",
+    "signs": "Signs",
+    "returnsToAccounts": "A return taken here goes back to the accounts admin",
+    "returnsShort": "return",
+    "graphCurrent": "Here now",
+    "graphCompleted": "Completed",
+    "graphUpcoming": "Still ahead",
+    "graphNotTaken": "Branch not taken",
+    "graphHint": "Drag to move the graph, scroll with Ctrl held to zoom"
+  },
+  "theme": {
+    "title": "Appearance",
+    "hint": "The look you see on every screen. It follows your account, on the web and on the phone.",
+    "saved": "Appearance saved",
+    "appearance": "Theme",
+    "accent": "Accent",
+    "accentHint": "The one colour the product uses for what is live: the active tab, the button a screen exists for, the paper moving on its cycle.",
+    "name": {
+      "light": "Paper",
+      "dark": "Nightshift",
+      "reference": "Cream"
+    },
+    "note": {
+      "light": "Warm white sheets, ink text, drawn rules.",
+      "dark": "Graphite canvas for a night shift or a dark room.",
+      "reference": "The cream, ink and teal palette from the earlier review."
+    },
+    "accentName": {
+      "steel": "Steel",
+      "cobalt": "Cobalt",
+      "clay": "Clay"
+    }
+  },
+  "budgets": {
+    "title": "Department budgets",
+    "subtitle": "What each department may spend per document type, and what it has used.",
+    "allocated": "Allocated",
+    "spent": "Paid out",
+    "consumed": "Committed",
+    "remaining": "Remaining",
+    "empty": "No budget lines for this year yet",
+    "emptyHint": "A budget line appears here once a department and a document type that carries an amount exist.",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "saved": "Budget saved",
+    "setAllocated": "Allocated amount for {{type}}",
+    "noLimit": "No limit",
+    "noLimitHint": "Zero means no limit: this line does not refuse anything."
+  }
+}

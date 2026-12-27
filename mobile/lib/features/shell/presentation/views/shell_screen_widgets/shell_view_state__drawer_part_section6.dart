@@ -65,7 +65,7 @@ extension _ShellViewStateDrawerSupport on _ShellViewState {
         active: false,
         onTap: () =>
             Navigator.of(context)
-                .push(flowRoute((_) => const NotificationPrefsScreen())),
+                .push(flowRoute<Object?>((_) => const NotificationPrefsScreen())),
       ),
     ];
   }

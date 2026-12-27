@@ -21,13 +21,6 @@ while i < len(lines):
     else:
         i += 1
 text = "".join(lines)
-text = re.sub(
-    r"Global(?:Material|Cupertino|Widgets)Localizations\.delegate, "
-    r"Global(?:Material|Cupertino|Widgets)Localizations\.delegate,\n"
-    r"  /// and Global(?:Material|Cupertino|Widgets)Localizations\.delegate\.",
-    "GlobalCupertinoLocalizations.delegate, GlobalMaterialLocalizations.delegate,\n"
-    "  /// and GlobalWidgetsLocalizations.delegate.",
-    text,
-    count=1,
-)
+one=r"Global(?:Material|Cupertino|Widgets)Localizations\.delegate"
+text=re.sub(one+r"(?:,\s*(?:///\s*and\s*)?"+one+r"){2}\." ,"GlobalCupertinoLocalizations.delegate, GlobalMaterialLocalizations.delegate,\n  /// and GlobalWidgetsLocalizations.delegate.",text,count=1)
 path.write_text(text)

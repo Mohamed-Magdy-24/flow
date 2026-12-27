@@ -1,28 +1,29 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { MentionPerson } from '../PersonMentionPicker';
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Select } from '../../../design-system/components';
 import { PersonMentionPicker } from '.././PersonMentionPicker';
 import { TypeMentionPicker } from '.././TypeMentionPicker';
 
-export function CyclesSubflowFields({ node, board, types, i18n, active, labelOf, setBranchTarget, nodeUpdate }: any) {
+export function CyclesSubflowFields({ node, board, types, i18n, active, labelOf, setBranchTarget, nodeUpdate }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <>
-      <TypeMentionPicker label={t('canvas.subflowType')} types={(types.data?.items ?? []).filter((ty: any) => ty.enabled !== false && ty.code !== active.docTypeCode).map((ty: any) => ({ code: ty.code, name: i18n.language === 'ar' ? ty.nameAr : ty.nameEn }))}
+      <TypeMentionPicker label={t('canvas.subflowType')} types={(types.data?.items ?? []).filter((ty: PayloadDto) => ty.enabled !== false && ty.code !== active.docTypeCode).map((ty: PayloadDto) => ({ code: ty.code, name: i18n.language === 'ar' ? ty.nameAr : ty.nameEn }))}
         value={(node.config.subflowTypeCode as string | undefined) ?? null}
-        onSelect={(type: any) => nodeUpdate(node.id, { ownerKind: 'none', ownerUserId: null, ownerName: null, ownerRole: null, condition: null, config: { ...node.config, subflowTypeCode: type?.code ?? null }, ...(type ? { label: type.name } : {}) })} />
+        onSelect={(type) => nodeUpdate(node.id, { ownerKind: 'none', ownerUserId: null, ownerName: null, ownerRole: null, condition: null, config: { ...node.config, subflowTypeCode: type?.code ?? null }, ...(type ? { label: type.name } : {}) })} />
       <p className="cboard__hint">{t('canvas.subflowHint')}</p>
       {(['true', 'false'] as const).map((branch) => (
-        <Select key={branch} label={t(`canvas.subflowBranch.${branch}`)} value={board.edges.find((e: any) => e.from === node.id && e.branch === branch)?.to ?? ''} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
+        <Select key={branch} label={t(`canvas.subflowBranch.${branch}`)} value={board.edges.find((e: PayloadDto) => e.from === node.id && e.branch === branch)?.to ?? ''} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
           <option value="">{t('canvas.branchNone')}</option>
-          {board.nodes.filter((n: any) => n.id !== node.id).map((n: any) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
+          {board.nodes.filter((n: PayloadDto) => n.id !== node.id).map((n: PayloadDto) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
         </Select>
       ))}
     </>
   );
 }
 
-export function CyclesOwnerFields({ node, people, roles, i18n, roleName, resolverFor, nodeUpdate }: any) {
+export function CyclesOwnerFields({ node, people, roles, i18n, roleName, resolverFor, nodeUpdate }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <>
@@ -34,7 +35,7 @@ export function CyclesOwnerFields({ node, people, roles, i18n, roleName, resolve
       </Select>
       {node.ownerKind === 'account' || node.ownerUserId ? (
         <PersonMentionPicker label={t('canvas.ownerPerson')} people={people} value={node.ownerUserId} valueName={node.ownerName}
-          onSelect={(person: any) => nodeUpdate(node.id, { ownerKind: 'account', ownerUserId: person?.id ?? null, ownerName: person?.fullName ?? null, ownerRole: null, ...(person ? { label: person.fullName } : {}) })} />
+          onSelect={(person: MentionPerson | null) => nodeUpdate(node.id, { ownerKind: 'account', ownerUserId: person?.id ?? null, ownerName: person?.fullName ?? null, ownerRole: null, ...(person ? { label: person.fullName } : {}) })} />
       ) : (
         <Select label={t('canvas.ownerRole')} value={node.ownerRole ?? ''} onChange={(e) => {
           const role = e.target.value || null;

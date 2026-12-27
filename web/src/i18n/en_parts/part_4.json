@@ -1,0 +1,73 @@
+{
+  "chat": {
+    "empty": "No messages yet. Start the conversation about this document.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "edited": "edited"
+  },
+  "dashboard": {
+    "subtitle": "Documents across your scope, aggregated every five minutes.",
+    "byDepartment": "By department",
+    "pendingByStage": "Pending by stage",
+    "byMonth": "Submitted per month",
+    "byType": "By document type",
+    "returnedRate": "Returned rate",
+    "returnedNote": "{{returned}} of {{submitted}} submitted documents were returned at least once.",
+    "measure": {
+      "count": "Count",
+      "amount": "Amount"
+    },
+    "stage": "Stage",
+    "empty": "Nothing to show yet.",
+    "export": "Export",
+    "kpi.total": "Total documents",
+    "kpi.totalNote": "across your scope",
+    "kpi.pending": "Waiting for a decision",
+    "kpi.pendingNote": "across all stages",
+    "kpi.submitted": "Submitted",
+    "kpi.submittedNote": "last 6 months",
+    "kpi.returned": "Returned rate",
+    "kpi.returnedNote": "of submitted documents",
+    "avgByStage": "Avg approval time by stage",
+    "hoursValue": "{{hours}}h",
+    "kpi.avgDecision": "Avg decision time",
+    "kpi.avgDecisionNote": "per step, decided steps",
+    "lessThanHour": "<1h"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "subtitle": "Direct messages with managers and admins about your documents.",
+    "search": "Search people or messages",
+    "empty": "No conversations yet",
+    "emptyHint": "A conversation starts when a manager or admin messages you, or when you message your manager about a returned paper.",
+    "noMessages": "No messages yet",
+    "pick": "Pick a conversation to read it.",
+    "unread": "{{count}} unread",
+    "composer": "Write a message",
+    "send": "Send",
+    "new": "New conversation",
+    "searchPeople": "Search people"
+  },
+  "delegation": {
+    "empty": "No delegations yet. Create one when a manager will be away.",
+    "title": "Delegations",
+    "subtitle": "Cover for absent managers: a delegate approves on behalf of the manager for a period.",
+    "new": "New delegation",
+    "create": "Create delegation",
+    "delegator": "Delegator",
+    "delegate": "Delegate",
+    "myself": "Myself ({{name}})",
+    "chooseDelegate": "Choose a person",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "window": "Period",
+    "inactive": "Ended",
+    "reason": {
+      "title": "Cannot save yet",
+      "delegate": "choose who the work is delegated to",
+      "start": "choose when the delegation starts",
+      "end": "choose when the delegation ends",
+      "order": "the end must come after the start"
+    }
+  }
+}

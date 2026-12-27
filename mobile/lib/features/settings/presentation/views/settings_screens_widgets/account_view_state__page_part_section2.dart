@@ -3,11 +3,11 @@ part of '../settings_screens.dart';
 extension _AccountViewStateParts2Section2 on _AccountViewState {
   Widget _accountViewStatePagePartSection2(
     dynamic avatar,
-    dynamic cubit,
-    dynamic me,
+    AccountCubit cubit,
+    PayloadDto me,
     dynamic photoBusy,
-    dynamic state,
-    dynamic t,
+    AccountState state,
+    Strings t,
   ) {
     return FlowCard(
       child: Column(

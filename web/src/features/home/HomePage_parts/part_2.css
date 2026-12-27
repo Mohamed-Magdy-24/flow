@@ -1,0 +1,99 @@
+.tile__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tile__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 1.125rem;
+  padding-inline: 0.3rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+.tile__caption {
+  font-size: var(--text-2xs);
+  color: var(--color-text-subtle);
+}
+
+/* ---------------------------------------------------------------- recent */
+.recent {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.recent__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.recent__all {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-xs);
+  transition: color var(--duration-2) var(--ease-standard), background var(--duration-2) var(--ease-standard);
+}
+.recent__all:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+.recent__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.recent__list li + li {
+  border-block-start: 1px solid var(--color-rule-soft);
+}
+.recent__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background var(--duration-1) var(--ease-standard);
+}
+.recent__row:hover {
+  background: var(--color-surface-hover);
+}
+.recent__meta {
+  flex: 1;
+  min-width: 0;
+}
+.recent__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent__sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  font-variant-numeric: var(--numeric);
+}
+
+@media (max-width: 900px) {
+  .hero__kpis {
+    flex-wrap: wrap;
+    row-gap: var(--space-3);
+    border-inline-start: 0;
+  }
+  .hero__kpi {
+    padding-inline: 0 var(--space-4);
+  }
+  .hero__top {
+    gap: var(--space-4);
+  }
+}

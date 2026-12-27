@@ -1,7 +1,7 @@
 part of '../archive_screens.dart';
 
 extension _ArchiveListViewStateParts2Section2 on _ArchiveListViewState {
-  Widget _archiveListViewStateBuildImplPartSection2(dynamic t) {
+  Widget _archiveListViewStateBuildImplPartSection2(Strings t) {
     return Wrap(
       spacing: Tk.s2,
       runSpacing: Tk.s2,

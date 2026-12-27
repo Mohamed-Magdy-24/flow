@@ -1,0 +1,185 @@
+{
+  "@evStepReminder": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepEscalated": "{type} متوقف عند المرحلة {step} منذ {hours} ساعة",
+  "@evStepEscalated": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evChatMessage": "رسالة جديدة على {type}",
+  "@evChatMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "roleStandardUser": "مستخدم",
+  "roleDeptManager": "مدير القسم",
+  "roleFactoryManager": "مدير المصنع",
+  "roleAccountsAdmin": "أدمن الحسابات",
+  "roleAccountant": "محاسب",
+  "roleAccountsSupervisor": "مشرف الحسابات",
+  "roleAccountsManager": "مدير الحسابات",
+  "roleTreasuryOfficer": "مسؤول الخزينة",
+  "roleFinanceManager": "المدير المالي",
+  "roleTreasuryManager": "مدير الخزينة",
+  "roleCfo": "المدير المالي التنفيذي",
+  "roleGm": "المدير العام",
+  "roleAuditor": "مراجع حسابات",
+  "rolePurchasingManager": "مدير المشتريات",
+  "rolePurchasingOfficer": "مسؤول مشتريات",
+  "roleSystemAdmin": "مسؤول النظام",
+  "typePr": "طلب شراء",
+  "typeCdv": "إذن صرف نقدية",
+  "typePcv": "إذن صرف عهدة",
+  "search": "بحث بالرقم أو الملخص",
+  "back": "رجوع",
+  "inboxTitle": "الرسائل",
+  "inboxEmpty": "لا توجد محادثات بعد",
+  "inboxHint": "تبدأ المحادثة عندما يراسلك مدير أو مسؤول، أو عندما تراسل مديرك بخصوص مستند مُرجَع.",
+  "noMessages": "لا توجد رسائل بعد",
+  "composer": "اكتب رسالة",
+  "send": "إرسال",
+  "newConv": "محادثة جديدة",
+  "searchPeople": "ابحث في الأشخاص",
+  "unreadN": "{count} غير مقروءة",
+  "@unreadN": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatches": "لا نتائج.",
+  "newTitle": "مستند جديد",
+  "chooseType": "نوع المستند",
+  "chooseFactory": "المصنع",
+  "saveDraft": "حفظ كمسودة",
+  "saveAndSubmit": "حفظ وإرسال",
+  "optional": "اختياري",
+  "currencyLabel": "العملة",
+  "newBtn": "جديد",
+  "needsAttach": "هذا النوع يحتاج {count} مرفقات. احفظ المسودة وأرفق الملفات من صفحة المستند ثم أرسله.",
+  "@needsAttach": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات.",
+  "summaryLabel": "الملخص",
+  "optCash": "نقدًا",
+  "optCheque": "شيك",
+  "optTransfer": "تحويل بنكي",
+  "saved": "تم الحفظ",
+  "homeSubtitle": "{awaiting} في انتظار إجرائك. لديك {mine} مستند مفتوح.",
+  "@homeSubtitle": {
+    "placeholders": {
+      "awaiting": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAwaiting": "في انتظارك",
+  "homeInReview": "مستنداتك قيد المراجعة",
+  "homeReturned": "مُرتجعة إليك",
+  "homeRecent": "آخر مستنداتك",
+  "homeRecentEmpty": "لم تنشئ أي مستند بعد.",
+  "homeMorning": "صباح الخير",
+  "homeAfternoon": "مساء الخير",
+  "homeEvening": "مساء الخير",
+  "homeQueue": "طابور الموافقات",
+  "homeThroughput": "المقدَّم هذا الشهر",
+  "homeThisMonth": "هذا الشهر",
+  "homeVsLastMonth": "مقارنة بالشهر الماضي",
+  "homePendingNow": "معلَّق الآن",
+  "homeReturnedRate": "المرتجع",
+  "homeApprovedMonth": "اعتُمد هذا الشهر",
+  "homeStageMix": "التوزيع على المراحل",
+  "homeStageMixSub": "{total} مستند في المسار",
+  "@homeStageMixSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStage": "المرحلة {n}",
+  "@homeStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoPending": "لا يوجد شيء معلَّق في المسار.",
+  "homeCleanRate": "{pct}٪ من المستندات المقدَّمة لم تُرجَع أبدًا.",
+  "@homeCleanRate": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "homeViewAll": "عرض الكل",
+  "homeChartApproved": "المعتمدة",
+  "navHome": "الرئيسية",
+  "trackingTitle": "تتبع الورق",
+  "trackingSubtitle": "أين يوجد كل مستند الآن، ومن يحمله، وما الذي توقف عن الحركة.",
+  "trackingStuckTitle": "المستندات المتوقفة",
+  "trackingLoadTitle": "من يحمل كم مستندًا",
+  "trackingWaitingAtLeast": "مدة الانتظار لا تقل عن",
+  "trackingOldest": "الأقدم",
+  "trackingNoneStuck": "لا يوجد مستند متوقف لهذه المدة",
+  "trackingNoneHeld": "لا يوجد مستند بانتظار أحد",
+  "trackingDaysOnly": "{days} يوم",
+  "@trackingDaysOnly": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDaysHours": "{days} يوم و{hours} ساعة",
+  "@trackingDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingHoursOnly": "{hours} ساعة",
+  "@trackingHoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingStepN": "المرحلة {step}"
+}

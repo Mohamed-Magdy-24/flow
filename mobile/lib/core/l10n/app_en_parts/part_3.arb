@@ -1,0 +1,185 @@
+{
+  "accessEditFor": "Access for {name}",
+  "@accessEditFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessTypes": "Document types this account can create",
+  "accessSites": "Factories",
+  "accessSaved": "Access saved",
+  "accessNoUsers": "No accounts yet.",
+  "accessDepartmentHint": "Needed so the first approval (the department manager) can find the document.",
+  "accessPending": "No permissions",
+  "accessActive": "Active",
+  "accessNone": "None",
+  "settingsFactoriesTitle": "Factories",
+  "settingsFactoriesSubtitle": "Create factories and assign people to them. CFO and Administrator.",
+  "settingsNewFactory": "New factory",
+  "settingsNameEn": "Name (English)",
+  "settingsNameAr": "Name (Arabic)",
+  "settingsCodeHint": "Letters and digits, up to 8. Used in document numbers.",
+  "settingsUsersPageTitle": "Users",
+  "settingsUsersPageSubtitle": "Create people, assign roles and factories.",
+  "settingsNewUser": "New user",
+  "settingsCreateUser": "Create user",
+  "settingsEditRoles": "Edit roles",
+  "settingsEditRolesFor": "Roles for {name}",
+  "@settingsEditRolesFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPassword": "Password",
+  "settingsPasswordHint": "At least 8 characters",
+  "settingsRoles": "Roles",
+  "settingsSites": "Factories",
+  "settingsDepartment": "Department",
+  "settingsSaved": "Saved",
+  "docadminTitle": "Document types and approval cycles",
+  "docadminSubtitle": "Define each document, who may create it, its fields, attachments and the approval cycle. CFO, GM and Administrator.",
+  "docadminEnabled": "Enabled",
+  "docadminDisabled": "Disabled",
+  "docadminSteps": "Approval cycle",
+  "docadminFields": "Form fields",
+  "docadminInFlight": "In review",
+  "navAccess": "Account access",
+  "navUsers": "Users",
+  "navFactories": "Factories",
+  "navDocTypes": "Document types",
+  "inactive": "Inactive",
+  "address": "Address",
+  "docadminNew": "New document type",
+  "docadminCode": "Code",
+  "docadminCodeHint": "2 to 6 capital letters. Used in document numbers. Cannot change later.",
+  "docadminNameEn": "Name (English)",
+  "docadminNameAr": "Name (Arabic)",
+  "docadminCreators": "Roles that can create it",
+  "docadminCreatorsHint": "Accounts can also be granted this type one by one on the access screen.",
+  "docadminStandardCreatorHint": "The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above.",
+  "docadminAmountRequired": "Amount is required",
+  "docadminMinAttachments": "Required attachments",
+  "docadminMinAttachmentsHint": "Documents cannot be submitted without at least this many files.",
+  "docadminTerminal": "When the cycle ends",
+  "docadminTerminalApproved": "Document is approved",
+  "docadminTerminalPurchasing": "Goes to purchasing",
+  "docadminStage": "Stage {n}",
+  "@docadminStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminRole": "Role at this stage",
+  "docadminAction": "Action",
+  "docadminApprove": "Approve",
+  "docadminReceiveApprove": "Receive, then approve",
+  "docadminAddStage": "Add stage",
+  "docadminAddField": "Add field",
+  "docadminFieldKey": "Key",
+  "docadminLabelEn": "Label (English)",
+  "docadminLabelAr": "Label (Arabic)",
+  "docadminFieldType": "Type",
+  "docadminRequired": "Required",
+  "docadminOptions": "Options, comma separated",
+  "docadminTypeText": "Short text",
+  "docadminTypeLongtext": "Long text",
+  "docadminTypeNumber": "Number",
+  "docadminTypeDate": "Date",
+  "docadminTypeSelect": "Choice",
+  "docadminUp": "Move up",
+  "docadminDown": "Move down",
+  "docadminRemove": "Remove",
+  "docadminSave": "Save changes",
+  "docadminCreate": "Create document type",
+  "docadminBack": "Back to document types",
+  "docadminSaved": "Document type saved",
+  "docadminCreated": "Document type created",
+  "docadminNewCycleNote": "Changing the approval cycle applies to new documents. {count} documents already in review keep the cycle they started with.",
+  "@docadminNewCycleNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNoFields": "No extra fields. Every document still has a summary and amount.",
+  "docadminAt": "at least {count}",
+  "@docadminAt": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminAttachmentsNeeded": "Attach at least {count} file(s) before you submit.",
+  "@docadminAttachmentsNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNeedsAttachments": "This type needs {count} attachment(s). Save the draft, attach the files on the document page, then submit.",
+  "@docadminNeedsAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminEdit": "Edit",
+  "docadminStepsCountZero": "{count} stages",
+  "@docadminStepsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOne": "{count} stage",
+  "@docadminStepsCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountTwo": "{count} stages",
+  "@docadminStepsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountFew": "{count} stages",
+  "@docadminStepsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountMany": "{count} stages",
+  "@docadminStepsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOther": "{count} stages",
+  "@docadminStepsCountOther": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
+}
