@@ -197,4 +197,4 @@ export function canView(p: Principal, doc: ViewContext): boolean {
   });
 }
 
-export * from './site-scope.js';
+import { siteScope, scopeIds } from './site-scope.js'; export * from './site-scope.js';
