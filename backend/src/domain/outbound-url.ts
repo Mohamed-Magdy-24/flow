@@ -137,7 +137,7 @@ export function judgeOutboundUrl(raw: string, opts?: {allowPrivate?: boolean}): 
     return { ok: false, reason: 'This address is a cloud metadata endpoint, which no source may point at' };
   }
   const warnings: string[] = [];
-  if (isPrivateAddress(host) || host === 'localhost' || !host.includes('.')) if(!opts?.allowPrivate && !privateDestinationAllowed(host)) return {ok:false,reason:'private destination not allowlisted'}; warnings.push(WARNING_PRIVATE);
+  if (isPrivateAddress(host) || host === 'localhost' || (!host.includes('.') && !host.startsWith('['))) { if(!opts?.allowPrivate && !privateDestinationAllowed(host)) return {ok:false,reason:'private destination not allowlisted'}; warnings.push(WARNING_PRIVATE); } else if (!host.includes('.')) warnings.push(WARNING_PRIVATE);
   if (url.protocol === 'http:') warnings.push(WARNING_HTTP);
   return { ok: true, url, warning: warnings.length > 0 ? warnings.join(' ') : null };
 }
