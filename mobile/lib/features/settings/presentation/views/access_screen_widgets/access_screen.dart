@@ -25,7 +25,7 @@ class AccessScreen extends StatelessWidget {
       );
     }
     final data = (state as ResourceLoaded<AccessData>).data;
-    final users = ((data.users.value('items') as List<dynamic>?) ?? const [])
+    final users = ((data.users['items'] as List<dynamic>?) ?? const [])
         .cast<PayloadDto>();
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
@@ -58,27 +58,27 @@ class AccessScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${u.value('fullName')}',
+                          '${u['fullName']}',
                           style: flowText(Tk.tMd, w: FontWeight.w600),
                         ),
                         Text(
-                          '${u.value('email')}',
+                          '${u['email']}',
                           textDirection: TextDirection.ltr,
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                         Text(
-                          '${t('access.canCreate')}: ${((u.value('typeCodes') as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : u.strings('typeCodes').join(' · ')}',
+                          '${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : u.strings('typeCodes').join(' · ')}',
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                       ],
                     ),
                   ),
                   FlowBadge(
-                    ((u.value('typeCodes') as List<dynamic>?) ?? const []).isEmpty
+                    ((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty
                         ? t('access.pending')
                         : t('access.active'),
                     tone:
-                        ((u.value('typeCodes') as List<dynamic>?) ?? const []).isEmpty
+                        ((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty
                         ? Tone.warning
                         : Tone.success,
                   ),
