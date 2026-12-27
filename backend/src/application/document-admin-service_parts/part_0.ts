@@ -1,3 +1,4 @@
+import { __DocumentAdminService_update as __delegate_DocumentAdminService_update } from './part_1.js';
 import { DEFAULT_APPROVAL_FIELDS, invalidApprovalField } from '../../domain/approval-fields.js';
 import { invalidPlacementAnchor, readAttachmentSlots, readSignaturePlacements } from '../../domain/paper-form.js';
 import type pg from 'pg';
@@ -15,7 +16,6 @@ import type { CanvasService } from '../canvas-service.js';
 import { createTypeInput } from './part_1.js';
 import type { AdminType, TypeInput } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class DocumentAdminService {
 constructor(
      readonly pool: pg.Pool,
@@ -142,8 +142,7 @@ async create(p: Principal, input: z.infer<typeof createTypeInput>): Promise<{ id
     }
     return wfId;
   }
+
+  update(p: Principal, id: string, input: TypeInput): Promise<{ newWorkflowVersion: boolean }> { return __delegate_DocumentAdminService_update.call(this, p, id, input); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface DocumentAdminService {
-  update(p: Principal, id: string, input: TypeInput): Promise<{ newWorkflowVersion: boolean }>;
-}
+

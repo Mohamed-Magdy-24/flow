@@ -1,3 +1,6 @@
+import { __AutomationRunner_executeStep as __delegate_AutomationRunner_executeStep, __AutomationRunner_expandEvents as __delegate_AutomationRunner_expandEvents } from './part_1.js';
+import { __AutomationRunner_performNode as __delegate_AutomationRunner_performNode, __AutomationRunner_nextPlan as __delegate_AutomationRunner_nextPlan, __AutomationRunner_recordFailure as __delegate_AutomationRunner_recordFailure } from './part_2.js';
+import { __AutomationRunner_runDetail as __delegate_AutomationRunner_runDetail, __AutomationRunner_recordSuccess as __delegate_AutomationRunner_recordSuccess } from './part_3.js';
 import { conflict, forbidden, notFound } from '../../shared/errors.js';
 import { can } from '../../domain/capabilities.js';
 import type { Principal } from '../../domain/authorization.js';
@@ -8,7 +11,6 @@ import type { EventRow, RunRow, StepRow, VersionRow, WorkflowRow } from '../../i
 import type { AutomationActionHandlers } from '../automation-action-handlers.js';
 import { AutomationEngineCore, messageOf, type AutomationEngineDeps, type NodeResult, type TickResult } from '../automation-engine-core.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AutomationRunner extends AutomationEngineCore {
 constructor(
     deps: AutomationEngineDeps,
@@ -110,11 +112,9 @@ async replay(p: Principal, stepId: string): Promise<void> {
     await this.deps.audit.append(this.pool, { actorId: p.id, entity: 'automation_step', entityId: stepId, action: 'replay', before: { status: 'dead' }, after: { status: 'pending' } });
     this.deps.log.info({ stepId, runId: step.runId, by: p.id, reasonCode: step.reasonCode }, 'automation step replayed');
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AutomationRunner {
-  executeStep(stepId: string): Promise<'succeeded' | 'waiting' | 'failed' | 'dead' | 'skipped' | 'cancelled'>;
-  expandEvents(limit?: number): Promise<number>;
+
+  executeStep(stepId: string): Promise<'succeeded' | 'waiting' | 'failed' | 'dead' | 'skipped' | 'cancelled'> { return __delegate_AutomationRunner_executeStep.call(this, stepId); }
+  expandEvents(limit?: number): Promise<number> { return __delegate_AutomationRunner_expandEvents.call(this, limit); }
   performNode(args: {
     node: DefinitionNode;
     run: RunRow;
@@ -124,9 +124,9 @@ export interface AutomationRunner {
     step: StepRow;
     context: AutomationContext;
     event: EventRow;
-  }): Promise<NodeResult>;
-  nextPlan(definition: AutomationDefinition, node: DefinitionNode, run: RunRow, result: NodeResult): { next: string | null; stack: { node: string; index: number; count: number }[]; loopIndex: number };
-  recordFailure(input: { step: StepRow; run: RunRow | null; node: DefinitionNode | null; err: unknown; startedAt: Date }): Promise<'failed' | 'dead'>;
+  }): Promise<NodeResult> { return __delegate_AutomationRunner_performNode.call(this, args); }
+  nextPlan(definition: AutomationDefinition, node: DefinitionNode, run: RunRow, result: NodeResult): { next: string | null; stack: { node: string; index: number; count: number }[]; loopIndex: number } { return __delegate_AutomationRunner_nextPlan.call(this, definition, node, run, result); }
+  recordFailure(input: { step: StepRow; run: RunRow | null; node: DefinitionNode | null; err: unknown; startedAt: Date }): Promise<'failed' | 'dead'> { return __delegate_AutomationRunner_recordFailure.call(this, input); }
   runDetail(runId: string): Promise<{
     run: RunRow;
     workflow: WorkflowRow | null;
@@ -136,6 +136,7 @@ export interface AutomationRunner {
     document: { id: string; number: string | null } | null;
     cancelledByName: string | null;
     actorName: string | null;
-  }>;
-  recordSuccess(input: { step: StepRow; run: RunRow; node: DefinitionNode; version: VersionRow; result: NodeResult; startedAt: Date }): Promise<void>;
+  }> { return __delegate_AutomationRunner_runDetail.call(this, runId); }
+  recordSuccess(input: { step: StepRow; run: RunRow; node: DefinitionNode; version: VersionRow; result: NodeResult; startedAt: Date }): Promise<void> { return __delegate_AutomationRunner_recordSuccess.call(this, input); }
 }
+

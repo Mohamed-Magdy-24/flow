@@ -3,7 +3,7 @@ import type { RunRow } from '../../infrastructure/repositories/automation-reposi
 import { StepFailure, actionNameOf, recordsOwnAttempt, triggerOfVersion } from '../automation-engine-core.js';
 import { AutomationRunner } from './part_0.js';
 
-const __proto_AutomationRunner_executeStep: AutomationRunner['executeStep'] = async function(this: AutomationRunner, stepId: string) {
+export const __AutomationRunner_executeStep: AutomationRunner['executeStep'] = async function(this: AutomationRunner, stepId: string) {
     const step = await this.repo.claimStep(this.pool, stepId, this.deps.config.leaseSeconds);
     if (!step) return 'skipped';
     const startedAt = this.now();
@@ -78,9 +78,8 @@ const __proto_AutomationRunner_executeStep: AutomationRunner['executeStep'] = as
       return this.recordFailure({ step, run, node, err, startedAt });
     }
   };
-try { AutomationRunner.prototype.executeStep = __proto_AutomationRunner_executeStep; } catch { queueMicrotask(() => { AutomationRunner.prototype.executeStep = __proto_AutomationRunner_executeStep; }); }
 
-const __proto_AutomationRunner_expandEvents: AutomationRunner['expandEvents'] = async function(this: AutomationRunner, limit = 20) {
+export const __AutomationRunner_expandEvents: AutomationRunner['expandEvents'] = async function(this: AutomationRunner, limit = 20) {
     const events = await this.repo.pendingEvents(this.pool, limit);
     let created = 0;
     for (const event of events) {
@@ -139,4 +138,3 @@ const __proto_AutomationRunner_expandEvents: AutomationRunner['expandEvents'] = 
     }
     return created;
   };
-try { AutomationRunner.prototype.expandEvents = __proto_AutomationRunner_expandEvents; } catch { queueMicrotask(() => { AutomationRunner.prototype.expandEvents = __proto_AutomationRunner_expandEvents; }); }

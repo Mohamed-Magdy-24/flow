@@ -1,3 +1,7 @@
+import { __DocumentLifecycleService_approve as __delegate_DocumentLifecycleService_approve } from './part_1.js';
+import { __DocumentLifecycleService_createDraftOnce as __delegate_DocumentLifecycleService_createDraftOnce } from './part_2.js';
+import { __DocumentLifecycleService_submit as __delegate_DocumentLifecycleService_submit, __DocumentLifecycleService_updateDraft as __delegate_DocumentLifecycleService_updateDraft } from './part_3.js';
+import { __DocumentLifecycleService_returnDocument as __delegate_DocumentLifecycleService_returnDocument, __DocumentLifecycleService_spawnFromNode as __delegate_DocumentLifecycleService_spawnFromNode } from './part_4.js';
 import { AppError, conflict, forbidden } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { type Principal } from '../../domain/authorization.js';
@@ -12,7 +16,6 @@ import { DocumentSubflowCore } from '../subflow-service.js';
 import type { StoredIdempotentResponse } from '../../infrastructure/repositories/idempotency-repository.js';
 import type { IdempotentCreate, CreateDraftResult, BulkApprovalResult, Tx } from './part_4.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class DocumentLifecycleService extends DocumentSubflowCore {
   /**
    * The paper as a field rule reads it. A field rule may carry a condition on the amount, the status,
@@ -124,13 +127,12 @@ async bulkApprove(p: Principal, items: { id: string; version: number }[]): Promi
     }
     return out;
   }
+
+  approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia, idem?: IdempotentRequest | null): Promise<boolean> { return __delegate_DocumentLifecycleService_approve.call(this, p, id, version, signature, via, idem); }
+  createDraftOnce(p: Principal, input: DraftInput, idem: IdempotentCreate | null): Promise<CreateDraftResult> { return __delegate_DocumentLifecycleService_createDraftOnce.call(this, p, input, idem); }
+  submit(p: Principal, id: string, version: number, idem?: IdempotentRequest | null): Promise<boolean> { return __delegate_DocumentLifecycleService_submit.call(this, p, id, version, idem); }
+  updateDraft(p: Principal, id: string, version: number, input: Pick<DraftInput, 'summary' | 'amount' | 'currency' | 'payload'>): Promise<void> { return __delegate_DocumentLifecycleService_updateDraft.call(this, p, id, version, input); }
+  returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia, idem?: IdempotentRequest | null): Promise<boolean> { return __delegate_DocumentLifecycleService_returnDocument.call(this, p, id, version, comment, to, via, idem); }
+  spawnFromNode(tx: Tx, input: { doc: DocumentRow; stepNo: number; approverId: string }): Promise<void> { return __delegate_DocumentLifecycleService_spawnFromNode.call(this, tx, input); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface DocumentLifecycleService {
-  approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia, idem?: IdempotentRequest | null): Promise<boolean>;
-  createDraftOnce(p: Principal, input: DraftInput, idem: IdempotentCreate | null): Promise<CreateDraftResult>;
-  submit(p: Principal, id: string, version: number, idem?: IdempotentRequest | null): Promise<boolean>;
-  updateDraft(p: Principal, id: string, version: number, input: Pick<DraftInput, 'summary' | 'amount' | 'currency' | 'payload'>): Promise<void>;
-  returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia, idem?: IdempotentRequest | null): Promise<boolean>;
-  spawnFromNode(tx: Tx, input: { doc: DocumentRow; stepNo: number; approverId: string }): Promise<void>;
-}
+

@@ -4,7 +4,7 @@ import { UserRepository } from '../user-repository.js';
 import { containsPattern } from '../../db/like.js';
 import { DocumentRepository } from './part_0.js';
 
-const __proto_DocumentRepository_holderRows: DocumentRepository['holderRows'] = async function(this: DocumentRepository, db: Db, p: Principal, opts: { activeSiteId?: string | undefined; typeCode?: string | undefined; q?: string | undefined }) {
+export const __DocumentRepository_holderRows: DocumentRepository['holderRows'] = async function(this: DocumentRepository, db: Db, p: Principal, opts: { activeSiteId?: string | undefined; typeCode?: string | undefined; q?: string | undefined }) {
     const allowIds = (principal: Principal) => {
       const stepIds: string[] = [];
       const personStepIds: string[] = [];
@@ -145,4 +145,3 @@ const __proto_DocumentRepository_holderRows: DocumentRepository['holderRows'] = 
     }
     return held;
   };
-try { DocumentRepository.prototype.holderRows = __proto_DocumentRepository_holderRows; } catch { queueMicrotask(() => { DocumentRepository.prototype.holderRows = __proto_DocumentRepository_holderRows; }); }

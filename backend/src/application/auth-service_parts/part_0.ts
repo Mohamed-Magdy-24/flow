@@ -1,3 +1,5 @@
+import { __AuthService_login as __delegate_AuthService_login, __AuthService_refresh as __delegate_AuthService_refresh, __AuthService_beginTotpEnrollment as __delegate_AuthService_beginTotpEnrollment, __AuthService_spendCode as __delegate_AuthService_spendCode, __AuthService_confirmTotpEnrollment as __delegate_AuthService_confirmTotpEnrollment, __AuthService_adminResetTwoFactor as __delegate_AuthService_adminResetTwoFactor, __AuthService_issue as __delegate_AuthService_issue } from './part_1.js';
+import { __AuthService_changePassword as __delegate_AuthService_changePassword, __AuthService_adminResetPassword as __delegate_AuthService_adminResetPassword, __AuthService_provePasswordAndCode as __delegate_AuthService_provePasswordAndCode, __AuthService_disableTotp as __delegate_AuthService_disableTotp, __AuthService_regenerateRecoveryCodes as __delegate_AuthService_regenerateRecoveryCodes, __AuthService_totpStatus as __delegate_AuthService_totpStatus, __AuthService_issueRecoveryCodes as __delegate_AuthService_issueRecoveryCodes } from './part_2.js';
 import type pg from 'pg';
 import type { AppConfig } from '../../config/env.js';
 import { forbidden, unauthorized } from '../../shared/errors.js';
@@ -17,7 +19,6 @@ import type { TotpRepository, TotpRecord } from '../../infrastructure/repositori
 
 import type { TokenPair, LoginOutcome } from './part_2.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AuthService {
 constructor(
      readonly pool: pg.Pool,
@@ -90,27 +91,26 @@ async logout(refreshToken: string): Promise<void> {
       if (stored) await this.refreshTokens.revokeFamily(tx, stored.familyId);
     });
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AuthService {
-  verifyTwoFactor(challengeToken: string, code: string, clientAddress: string): Promise<TokenPair>;
-  login(email: string, password: string, clientAddress: string): Promise<LoginOutcome>;
-  refresh(refreshToken: string): Promise<TokenPair>;
-  beginTotpEnrollment(userId: string, password: string): Promise<{ secret: string; otpauthUri: string; qrModules: string[]; expiresInSeconds: number }>;
-  spendCode(tx: pg.PoolClient, userId: string, second: TotpRecord, code: string): Promise<'totp' | 'recovery' | null>;
-  confirmTotpEnrollment(userId: string, code: string): Promise<{ recoveryCodes: string[] }>;
-  adminResetTwoFactor(p: Principal, userId: string): Promise<{ wasEnabled: boolean }>;
-  issue(userId: string, familyId: string, db?: pg.Pool | pg.PoolClient): Promise<TokenPair>;
-  changePassword(userId: string, currentPassword: string, newPassword: string): Promise<TokenPair>;
-  adminResetPassword(p: Principal, userId: string): Promise<{ temporaryPassword: string }>;
-  provePasswordAndCode(tx: pg.PoolClient, userId: string, password: string, code: string): Promise<TotpRecord>;
-  disableTotp(userId: string, password: string, code: string, currentRefreshToken: string | null): Promise<void>;
-  regenerateRecoveryCodes(userId: string, password: string, code: string): Promise<{ recoveryCodes: string[] }>;
-  totpStatus(userId: string): Promise<{ enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number; enrollmentPending: boolean }>;
-  issueRecoveryCodes(tx: pg.PoolClient, userId: string): Promise<string[]>;
+
+  verifyTwoFactor(challengeToken: string, code: string, clientAddress: string): Promise<TokenPair> { return __AuthService_verifyTwoFactor.call(this, challengeToken, code, clientAddress); }
+  login(email: string, password: string, clientAddress: string): Promise<LoginOutcome> { return __delegate_AuthService_login.call(this, email, password, clientAddress); }
+  refresh(refreshToken: string): Promise<TokenPair> { return __delegate_AuthService_refresh.call(this, refreshToken); }
+  beginTotpEnrollment(userId: string, password: string): Promise<{ secret: string; otpauthUri: string; qrModules: string[]; expiresInSeconds: number }> { return __delegate_AuthService_beginTotpEnrollment.call(this, userId, password); }
+  spendCode(tx: pg.PoolClient, userId: string, second: TotpRecord, code: string): Promise<'totp' | 'recovery' | null> { return __delegate_AuthService_spendCode.call(this, tx, userId, second, code); }
+  confirmTotpEnrollment(userId: string, code: string): Promise<{ recoveryCodes: string[] }> { return __delegate_AuthService_confirmTotpEnrollment.call(this, userId, code); }
+  adminResetTwoFactor(p: Principal, userId: string): Promise<{ wasEnabled: boolean }> { return __delegate_AuthService_adminResetTwoFactor.call(this, p, userId); }
+  issue(userId: string, familyId: string, db?: pg.Pool | pg.PoolClient): Promise<TokenPair> { return __delegate_AuthService_issue.call(this, userId, familyId, db); }
+  changePassword(userId: string, currentPassword: string, newPassword: string): Promise<TokenPair> { return __delegate_AuthService_changePassword.call(this, userId, currentPassword, newPassword); }
+  adminResetPassword(p: Principal, userId: string): Promise<{ temporaryPassword: string }> { return __delegate_AuthService_adminResetPassword.call(this, p, userId); }
+  provePasswordAndCode(tx: pg.PoolClient, userId: string, password: string, code: string): Promise<TotpRecord> { return __delegate_AuthService_provePasswordAndCode.call(this, tx, userId, password, code); }
+  disableTotp(userId: string, password: string, code: string, currentRefreshToken: string | null): Promise<void> { return __delegate_AuthService_disableTotp.call(this, userId, password, code, currentRefreshToken); }
+  regenerateRecoveryCodes(userId: string, password: string, code: string): Promise<{ recoveryCodes: string[] }> { return __delegate_AuthService_regenerateRecoveryCodes.call(this, userId, password, code); }
+  totpStatus(userId: string): Promise<{ enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number; enrollmentPending: boolean }> { return __delegate_AuthService_totpStatus.call(this, userId); }
+  issueRecoveryCodes(tx: pg.PoolClient, userId: string): Promise<string[]> { return __delegate_AuthService_issueRecoveryCodes.call(this, tx, userId); }
 }
 
-const __proto_AuthService_verifyTwoFactor: AuthService['verifyTwoFactor'] = async function(this: AuthService, challengeToken: string, code: string, clientAddress: string) {
+
+export const __AuthService_verifyTwoFactor: AuthService['verifyTwoFactor'] = async function(this: AuthService, challengeToken: string, code: string, clientAddress: string) {
     const tokenHash = this.refreshCodec.digest(challengeToken);
     const challenge = await this.totp.findChallenge(this.pool, tokenHash);
     if (!challenge || challenge.expiresAt < new Date()) {
@@ -160,4 +160,3 @@ const __proto_AuthService_verifyTwoFactor: AuthService['verifyTwoFactor'] = asyn
     if (outcome === 'refused') throw unauthorized('Invalid credentials');
     return outcome;
   };
-try { AuthService.prototype.verifyTwoFactor = __proto_AuthService_verifyTwoFactor; } catch { queueMicrotask(() => { AuthService.prototype.verifyTwoFactor = __proto_AuthService_verifyTwoFactor; }); }

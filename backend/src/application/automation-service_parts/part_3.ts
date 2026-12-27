@@ -5,7 +5,7 @@ import { templatePaths, triggerOf } from '../../domain/automation-definition.js'
 import type { VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import { AutomationService } from './part_0.js';
 
-const __proto_AutomationService_create: AutomationService['create'] = async function(this: AutomationService, p: Principal, input: z.infer<typeof workflowInput>) {
+export const __AutomationService_create: AutomationService['create'] = async function(this: AutomationService, p: Principal, input: z.infer<typeof workflowInput>) {
     this.require(p);
     await this.requireAccounts(input.ownerUserId, input.actingUserId);
     const workflow = await this.repo.insertWorkflow(this.pool, {
@@ -19,7 +19,6 @@ const __proto_AutomationService_create: AutomationService['create'] = async func
     await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: workflow.id, action: 'create', before: null, after: { nameEn: input.nameEn } });
     return { id: workflow.id };
   };
-try { AutomationService.prototype.create = __proto_AutomationService_create; } catch { queueMicrotask(() => { AutomationService.prototype.create = __proto_AutomationService_create; }); }
 
 export const workflowInput = z
   .object({

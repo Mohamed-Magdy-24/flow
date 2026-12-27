@@ -1,9 +1,9 @@
+import { __AutomationWorkflowRepository_deliveriesOfWorkflow as __delegate_AutomationWorkflowRepository_deliveriesOfWorkflow, __AutomationWorkflowRepository_overview as __delegate_AutomationWorkflowRepository_overview, __AutomationWorkflowRepository_updateWorkflow as __delegate_AutomationWorkflowRepository_updateWorkflow, __AutomationWorkflowRepository_tokens as __delegate_AutomationWorkflowRepository_tokens, __AutomationWorkflowRepository_insertWorkflow as __delegate_AutomationWorkflowRepository_insertWorkflow } from './part_1.js';
 import type { Db } from '../../db/pool.js';
 import type { AutomationDefinition } from '../../../domain/automation-definition.js';
 import type { AutomationReason } from '../../../domain/automation-policy.js';
 import { mapVersion, mapWorkflow, versionColumns, workflowColumns, type VersionRow, type WorkflowRow, type WorkflowStatus } from '../automation-rows.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AutomationWorkflowRepository {
   // ---------------------------------------------------------------- workflows and versions
 async listWorkflows(db: Db, includeArchived = false): Promise<WorkflowRow[]> {
@@ -118,18 +118,17 @@ async recordDelivery(
     );
     return (r.rowCount ?? 0) > 0;
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AutomationWorkflowRepository {
-  workflowStats(db: Db, ids: readonly string[]): Promise<Map<string, { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null }>>;
-  deliveriesOfWorkflow(db: Db, workflowId: string, limit: number): Promise<{ eventId: string; type: string; outcome: string; reasonCode: string | null; runId: string | null; at: Date }[]>;
-  overview(db: Db): Promise<{ workflows: number; live: number; runs24h: number; failed24h: number; deadSteps: number }>;
-  updateWorkflow(db: Db, id: string, p: { nameEn?: string; nameAr?: string; siteId?: string | null; ownerUserId?: string; actingUserId?: string }): Promise<void>;
-  tokens(db: Db, workflowId: string): Promise<{ id: string; label: string; createdAt: Date; lastUsedAt: Date | null; revokedAt: Date | null }[]>;
-  insertWorkflow(db: Db, p: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; createdBy: string }): Promise<WorkflowRow>;
+
+  workflowStats(db: Db, ids: readonly string[]): Promise<Map<string, { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null }>> { return __AutomationWorkflowRepository_workflowStats.call(this, db, ids); }
+  deliveriesOfWorkflow(db: Db, workflowId: string, limit: number): Promise<{ eventId: string; type: string; outcome: string; reasonCode: string | null; runId: string | null; at: Date }[]> { return __delegate_AutomationWorkflowRepository_deliveriesOfWorkflow.call(this, db, workflowId, limit); }
+  overview(db: Db): Promise<{ workflows: number; live: number; runs24h: number; failed24h: number; deadSteps: number }> { return __delegate_AutomationWorkflowRepository_overview.call(this, db); }
+  updateWorkflow(db: Db, id: string, p: { nameEn?: string; nameAr?: string; siteId?: string | null; ownerUserId?: string; actingUserId?: string }): Promise<void> { return __delegate_AutomationWorkflowRepository_updateWorkflow.call(this, db, id, p); }
+  tokens(db: Db, workflowId: string): Promise<{ id: string; label: string; createdAt: Date; lastUsedAt: Date | null; revokedAt: Date | null }[]> { return __delegate_AutomationWorkflowRepository_tokens.call(this, db, workflowId); }
+  insertWorkflow(db: Db, p: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; createdBy: string }): Promise<WorkflowRow> { return __delegate_AutomationWorkflowRepository_insertWorkflow.call(this, db, p); }
 }
 
-const __proto_AutomationWorkflowRepository_workflowStats: AutomationWorkflowRepository['workflowStats'] = async function(this: AutomationWorkflowRepository, db: Db, ids: readonly string[]) {
+
+export const __AutomationWorkflowRepository_workflowStats: AutomationWorkflowRepository['workflowStats'] = async function(this: AutomationWorkflowRepository, db: Db, ids: readonly string[]) {
     const out = new Map<string, { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null }>();
     if (ids.length === 0) return out;
     const r = await db.query(
@@ -153,4 +152,3 @@ const __proto_AutomationWorkflowRepository_workflowStats: AutomationWorkflowRepo
     }
     return out;
   };
-try { AutomationWorkflowRepository.prototype.workflowStats = __proto_AutomationWorkflowRepository_workflowStats; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.workflowStats = __proto_AutomationWorkflowRepository_workflowStats; }); }

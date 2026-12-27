@@ -1,3 +1,6 @@
+import { __IntegrationConnectionService_addMapping as __delegate_IntegrationConnectionService_addMapping, __IntegrationConnectionService_detail as __delegate_IntegrationConnectionService_detail } from './part_1.js';
+import { __IntegrationConnectionService_update as __delegate_IntegrationConnectionService_update, __IntegrationConnectionService_share as __delegate_IntegrationConnectionService_share, __IntegrationConnectionService_addEndpoint as __delegate_IntegrationConnectionService_addEndpoint } from './part_2.js';
+import { __IntegrationConnectionService_test as __delegate_IntegrationConnectionService_test, __IntegrationConnectionService_revokeShare as __delegate_IntegrationConnectionService_revokeShare, __IntegrationConnectionService_issueToken as __delegate_IntegrationConnectionService_issueToken, __IntegrationConnectionService_revoke as __delegate_IntegrationConnectionService_revoke } from './part_3.js';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { can } from '../../domain/capabilities.js';
 import { hasSiteAccess, type Principal } from '../../domain/authorization.js';
@@ -7,7 +10,6 @@ import { findReferenceField } from '../../domain/reference-fields.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { IntegrationCore, type ConnectionSummary, type EndpointInput, type IntegrationInput, type MappingInput, type RevokeReason, type ShareInput, type ShareRecord } from '../integration-core.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class IntegrationConnectionService extends IntegrationCore {
   /** The connections a paper can be sent through: they have an outbound address. */
 async sendable(p: Principal): Promise<ConnectionSummary[]> {
@@ -91,16 +93,15 @@ async shares(p: Principal, integrationId: string): Promise<ShareRecord[]> {
     this.assertOwner(p, row);
     return this.shareRecords(integrationId);
   }
+
+  addMapping(p: Principal, integrationId: string, input: MappingInput): Promise<{ id: string }> { return __delegate_IntegrationConnectionService_addMapping.call(this, p, integrationId, input); }
+  detail(p: Principal, id: string): Promise<{ sharedWithMe: { shareId: string; subject: "user" | "role" | "site"; subjectLabel: string | null; sharedBy: { id: string; name: string; }; } | null; endpoints: never[]; mappings: never[]; tokens: never[]; shares: never[]; full: false; id: string; code: string; nameEn: string; nameAr: string; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; enabled: boolean; mine: boolean; owner: { id: string | null; name: string | null; }; health: "unknown" | "healthy" | "unhealthy"; healthCheckedAt: string | null; healthError: string | null; outboundEndpoints: number; sendableEndpoints: number; revokedAt: string | null; revokedReason: string | null; } | { endpoints: { id: string; direction: "inbound" | "outbound"; url: string | null; method: string; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; hasSecret: boolean; cycleNodeId: string | null; }[]; mappings: { id: string; targetKind: "create_document" | "update_fields" | "change_status"; typeCode: string | null; siteId: string | null; statusCode: string | null; createdByUserId: string | null; idempotencyField: string; requiredFields: string[]; fieldMap: Record<string, string>; }[]; tokens: { id: string; label: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null; }[]; shares: ShareRecord[]; full: true; id: string; code: string; nameEn: string; nameAr: string; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; enabled: boolean; mine: boolean; owner: { id: string | null; name: string | null; }; sharedWithMe: { shareId: string; subject: "user" | "role" | "site"; subjectLabel: string | null; sharedBy: { id: string; name: string; }; } | null; health: "unknown" | "healthy" | "unhealthy"; healthCheckedAt: string | null; healthError: string | null; outboundEndpoints: number; sendableEndpoints: number; revokedAt: string | null; revokedReason: string | null; }> { return __delegate_IntegrationConnectionService_detail.call(this, p, id); }
+  update(p: Principal, id: string, input: Partial<IntegrationInput>): Promise<void> { return __delegate_IntegrationConnectionService_update.call(this, p, id, input); }
+  share(p: Principal, integrationId: string, input: ShareInput): Promise<{ id: string }> { return __delegate_IntegrationConnectionService_share.call(this, p, integrationId, input); }
+  addEndpoint(p: Principal, integrationId: string, input: EndpointInput): Promise<{ id: string }> { return __delegate_IntegrationConnectionService_addEndpoint.call(this, p, integrationId, input); }
+  test(p: Principal, integrationId: string): Promise<{ ok: boolean; status: number | null; latencyMs: number; error: string | null }> { return __delegate_IntegrationConnectionService_test.call(this, p, integrationId); }
+  revokeShare(p: Principal, integrationId: string, shareId: string): Promise<{ stopped: number }> { return __delegate_IntegrationConnectionService_revokeShare.call(this, p, integrationId, shareId); }
+  issueToken(p: Principal, integrationId: string, label: string): Promise<{ token: string }> { return __delegate_IntegrationConnectionService_issueToken.call(this, p, integrationId, label); }
+  revoke(p: Principal, integrationId: string, reason?: RevokeReason): Promise<{ stopped: number }> { return __delegate_IntegrationConnectionService_revoke.call(this, p, integrationId, reason); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface IntegrationConnectionService {
-  addMapping(p: Principal, integrationId: string, input: MappingInput): Promise<{ id: string }>;
-  detail(p: Principal, id: string): Promise<{ sharedWithMe: { shareId: string; subject: "user" | "role" | "site"; subjectLabel: string | null; sharedBy: { id: string; name: string; }; } | null; endpoints: never[]; mappings: never[]; tokens: never[]; shares: never[]; full: false; id: string; code: string; nameEn: string; nameAr: string; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; enabled: boolean; mine: boolean; owner: { id: string | null; name: string | null; }; health: "unknown" | "healthy" | "unhealthy"; healthCheckedAt: string | null; healthError: string | null; outboundEndpoints: number; sendableEndpoints: number; revokedAt: string | null; revokedReason: string | null; } | { endpoints: { id: string; direction: "inbound" | "outbound"; url: string | null; method: string; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; hasSecret: boolean; cycleNodeId: string | null; }[]; mappings: { id: string; targetKind: "create_document" | "update_fields" | "change_status"; typeCode: string | null; siteId: string | null; statusCode: string | null; createdByUserId: string | null; idempotencyField: string; requiredFields: string[]; fieldMap: Record<string, string>; }[]; tokens: { id: string; label: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null; }[]; shares: ShareRecord[]; full: true; id: string; code: string; nameEn: string; nameAr: string; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; enabled: boolean; mine: boolean; owner: { id: string | null; name: string | null; }; sharedWithMe: { shareId: string; subject: "user" | "role" | "site"; subjectLabel: string | null; sharedBy: { id: string; name: string; }; } | null; health: "unknown" | "healthy" | "unhealthy"; healthCheckedAt: string | null; healthError: string | null; outboundEndpoints: number; sendableEndpoints: number; revokedAt: string | null; revokedReason: string | null; }>;
-  update(p: Principal, id: string, input: Partial<IntegrationInput>): Promise<void>;
-  share(p: Principal, integrationId: string, input: ShareInput): Promise<{ id: string }>;
-  addEndpoint(p: Principal, integrationId: string, input: EndpointInput): Promise<{ id: string }>;
-  test(p: Principal, integrationId: string): Promise<{ ok: boolean; status: number | null; latencyMs: number; error: string | null }>;
-  revokeShare(p: Principal, integrationId: string, shareId: string): Promise<{ stopped: number }>;
-  issueToken(p: Principal, integrationId: string, label: string): Promise<{ token: string }>;
-  revoke(p: Principal, integrationId: string, reason?: RevokeReason): Promise<{ stopped: number }>;
-}
+

@@ -2,7 +2,6 @@ import { pinnedRequest } from '../../../shared/pinned-outbound.js';
 import { PortalRefused, asString } from './part_1.js';
 import type { PortalClientOptions, PortalCompany, PortalAction, PortalSearch, PortalPaper } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class EtaPortalClient {
  readonly endpoints: Readonly<Record<PortalEnvironment, string>>;
  readonly timeoutMs: number;
@@ -120,13 +119,12 @@ async action(
     const body = (await response.json().catch(() => null)) as { uuid?: unknown; status?: unknown } | null;
     return { uuid: asString(body?.uuid) ?? uuid, status: asString(body?.status) };
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface EtaPortalClient {
-  documents(environment: PortalEnvironment, token: string, search: PortalSearch): Promise<{ items: PortalPaper[]; total: number }>;
+
+  documents(environment: PortalEnvironment, token: string, search: PortalSearch): Promise<{ items: PortalPaper[]; total: number }> { return __EtaPortalClient_documents.call(this, environment, token, search); }
 }
 
-const __proto_EtaPortalClient_documents: EtaPortalClient['documents'] = async function(this: EtaPortalClient, environment: PortalEnvironment, token: string, search: PortalSearch) {
+
+export const __EtaPortalClient_documents: EtaPortalClient['documents'] = async function(this: EtaPortalClient, environment: PortalEnvironment, token: string, search: PortalSearch) {
     const params = new URLSearchParams({ page: String(search.page), pageSize: String(search.pageSize) });
     if (search.q) params.set('q', search.q);
     if (search.type) params.set('type', search.type);
@@ -159,7 +157,6 @@ const __proto_EtaPortalClient_documents: EtaPortalClient['documents'] = async fu
       .filter((x) => x.uuid.length > 0);
     return { items, total: typeof body?.total === 'number' ? body.total : items.length };
   };
-try { EtaPortalClient.prototype.documents = __proto_EtaPortalClient_documents; } catch { queueMicrotask(() => { EtaPortalClient.prototype.documents = __proto_EtaPortalClient_documents; }); }
 
 export type PortalEnvironment = 'preproduction' | 'production';
 

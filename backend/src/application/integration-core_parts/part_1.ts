@@ -5,7 +5,7 @@ import { judgeOutboundUrl } from '../../domain/outbound-url.js';
 import { IntegrationCore } from './part_0.js';
 import type { ConnectionRow } from './part_2.js';
 
-const __proto_IntegrationCore_summary: IntegrationCore['summary'] = function(this: IntegrationCore, row: ConnectionRow, p: Principal) {
+export const __IntegrationCore_summary: IntegrationCore['summary'] = function(this: IntegrationCore, row: ConnectionRow, p: Principal) {
     return {
       id: row.id,
       code: row.code,
@@ -36,9 +36,8 @@ const __proto_IntegrationCore_summary: IntegrationCore['summary'] = function(thi
       revokedReason: row.revoked_reason,
     };
   };
-try { IntegrationCore.prototype.summary = __proto_IntegrationCore_summary; } catch { queueMicrotask(() => { IntegrationCore.prototype.summary = __proto_IntegrationCore_summary; }); }
 
-const __proto_IntegrationCore_shareRecords: IntegrationCore['shareRecords'] = async function(this: IntegrationCore, integrationId: string) {
+export const __IntegrationCore_shareRecords: IntegrationCore['shareRecords'] = async function(this: IntegrationCore, integrationId: string) {
     const r = await this.pool.query(
       `SELECT s.id, s.subject_kind, s.subject_user_id, subject_user.full_name AS user_name, s.subject_role,
               s.subject_site_id, site.name_en AS site_name_en, site.name_ar AS site_name_ar,
@@ -67,9 +66,8 @@ const __proto_IntegrationCore_shareRecords: IntegrationCore['shareRecords'] = as
       revokedAt: s.revoked_at ? (s.revoked_at as Date).toISOString() : null,
     }));
   };
-try { IntegrationCore.prototype.shareRecords = __proto_IntegrationCore_shareRecords; } catch { queueMicrotask(() => { IntegrationCore.prototype.shareRecords = __proto_IntegrationCore_shareRecords; }); }
 
-const __proto_IntegrationCore_sharedWith: IntegrationCore['sharedWith'] = async function(this: IntegrationCore, p: Principal, id: string) {
+export const __IntegrationCore_sharedWith: IntegrationCore['sharedWith'] = async function(this: IntegrationCore, p: Principal, id: string) {
     const r = await this.pool.query(
       `SELECT s.id, s.subject_kind, s.subject_role, site.name_en AS site_name, subject_user.full_name AS user_name,
               s.shared_by_user_id, sharer.full_name AS shared_by_name
@@ -93,7 +91,6 @@ const __proto_IntegrationCore_sharedWith: IntegrationCore['sharedWith'] = async 
       sharedBy: { id: row.shared_by_user_id as string, name: row.shared_by_name as string },
     };
   };
-try { IntegrationCore.prototype.sharedWith = __proto_IntegrationCore_sharedWith; } catch { queueMicrotask(() => { IntegrationCore.prototype.sharedWith = __proto_IntegrationCore_sharedWith; }); }
 
 export type Tx = pg.PoolClient;
 

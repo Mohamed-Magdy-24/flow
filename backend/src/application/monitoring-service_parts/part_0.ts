@@ -1,3 +1,4 @@
+import { __MonitoringService_papers as __delegate_MonitoringService_papers } from './part_1.js';
 import type pg from 'pg';
 import { forbidden } from '../../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
@@ -6,7 +7,6 @@ import { MONITORING_PEOPLE_LIMIT, NO_MATCH_ID } from '../../shared/constants.js'
 import { emptyCounts, addCounts, mergeMoney, moneyList } from './part_1.js';
 import type { PersonRow, MoneyTotals, PersonTypeRow } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class MonitoringService {
 constructor( readonly pool: pg.Pool) {}
  require(p: Principal): void {
@@ -134,8 +134,7 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
         return u.departmentSiteId !== null && vis.includes(u.departmentSiteId);
       });
   }
+
+  papers(year: number, siteIds: readonly string[] | null): Promise<Map<string, { types: Map<string, PersonTypeRow> }>> { return __delegate_MonitoringService_papers.call(this, year, siteIds); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface MonitoringService {
-  papers(year: number, siteIds: readonly string[] | null): Promise<Map<string, { types: Map<string, PersonTypeRow> }>>;
-}
+

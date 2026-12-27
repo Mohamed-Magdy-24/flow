@@ -6,7 +6,7 @@ import { can } from '../../domain/capabilities.js';
 import { canOpenDocument } from '../document-visibility.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-const __proto_IntegrationDispatchService_applyMapping: IntegrationDispatchService['applyMapping'] = async function(this: IntegrationDispatchService, map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId: string | null = null) {
+export const __IntegrationDispatchService_applyMapping: IntegrationDispatchService['applyMapping'] = async function(this: IntegrationDispatchService, map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId: string | null = null) {
     // Defence for rows written before the binding existed: a bound connection's mapping
     // never raises or touches a paper of another factory.
     const boundRow = await this.pool.query('SELECT site_id, owner_user_id FROM integrations WHERE id = $1', [integrationId]);
@@ -157,4 +157,3 @@ const __proto_IntegrationDispatchService_applyMapping: IntegrationDispatchServic
     }
     return id;
   };
-try { IntegrationDispatchService.prototype.applyMapping = __proto_IntegrationDispatchService_applyMapping; } catch { queueMicrotask(() => { IntegrationDispatchService.prototype.applyMapping = __proto_IntegrationDispatchService_applyMapping; }); }

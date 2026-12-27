@@ -6,7 +6,7 @@ import type { AutomationVia } from '../../domain/automation-policy.js';
 import { toState, type IdempotentRequest } from '../document-core.js';
 import { DocumentLifecycleService } from './part_0.js';
 
-const __proto_DocumentLifecycleService_approve: DocumentLifecycleService['approve'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia, idem?: IdempotentRequest | null) {
+export const __DocumentLifecycleService_approve: DocumentLifecycleService['approve'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia, idem?: IdempotentRequest | null) {
     const drawn = decodeSignature(signature, this.limits.signatureMaxBytes);
     // What other systems are told once the approval has committed, so a queued call never describes a
     // decision that rolled back.
@@ -128,4 +128,3 @@ const __proto_DocumentLifecycleService_approve: DocumentLifecycleService['approv
     }
     return replayed;
   };
-try { DocumentLifecycleService.prototype.approve = __proto_DocumentLifecycleService_approve; } catch { queueMicrotask(() => { DocumentLifecycleService.prototype.approve = __proto_DocumentLifecycleService_approve; }); }

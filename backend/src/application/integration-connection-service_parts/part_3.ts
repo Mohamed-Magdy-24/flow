@@ -7,7 +7,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { CALL_STOPPED_BY_REVOKED_SHARE, REVOKE_REASONS, revokeConnectionInTx, type RevokeReason } from '../integration-core.js';
 import { IntegrationConnectionService } from './part_0.js';
 
-const __proto_IntegrationConnectionService_test: IntegrationConnectionService['test'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string) {
+export const __IntegrationConnectionService_test: IntegrationConnectionService['test'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string) {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
@@ -51,9 +51,8 @@ const __proto_IntegrationConnectionService_test: IntegrationConnectionService['t
     await this.recordHealth(integrationId, result.ok, result.error);
     return { ok: result.ok, status: result.status, latencyMs: result.latencyMs, error: result.error };
   };
-try { IntegrationConnectionService.prototype.test = __proto_IntegrationConnectionService_test; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.test = __proto_IntegrationConnectionService_test; }); }
 
-const __proto_IntegrationConnectionService_revokeShare: IntegrationConnectionService['revokeShare'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, shareId: string) {
+export const __IntegrationConnectionService_revokeShare: IntegrationConnectionService['revokeShare'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, shareId: string) {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     return withTransaction(this.pool, async (tx) => {
@@ -75,9 +74,8 @@ const __proto_IntegrationConnectionService_revokeShare: IntegrationConnectionSer
       return { stopped: stopped.rows[0].n as number };
     });
   };
-try { IntegrationConnectionService.prototype.revokeShare = __proto_IntegrationConnectionService_revokeShare; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.revokeShare = __proto_IntegrationConnectionService_revokeShare; }); }
 
-const __proto_IntegrationConnectionService_issueToken: IntegrationConnectionService['issueToken'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, label: string) {
+export const __IntegrationConnectionService_issueToken: IntegrationConnectionService['issueToken'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, label: string) {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
@@ -98,9 +96,8 @@ const __proto_IntegrationConnectionService_issueToken: IntegrationConnectionServ
     });
     return { token };
   };
-try { IntegrationConnectionService.prototype.issueToken = __proto_IntegrationConnectionService_issueToken; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.issueToken = __proto_IntegrationConnectionService_issueToken; }); }
 
-const __proto_IntegrationConnectionService_revoke: IntegrationConnectionService['revoke'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, reason?: RevokeReason) {
+export const __IntegrationConnectionService_revoke: IntegrationConnectionService['revoke'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, reason?: RevokeReason) {
     const row = await this.loadConnection(integrationId);
     const owner = row.owner_user_id === p.id;
     if (!owner && !can(p, 'admin.integrations')) throw forbidden('Only the person whose connection this is can stop it');
@@ -120,4 +117,3 @@ const __proto_IntegrationConnectionService_revoke: IntegrationConnectionService[
       return { stopped: stopped.stoppedCalls };
     });
   };
-try { IntegrationConnectionService.prototype.revoke = __proto_IntegrationConnectionService_revoke; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.revoke = __proto_IntegrationConnectionService_revoke; }); }

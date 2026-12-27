@@ -1,3 +1,4 @@
+import { __PdfFormService_renderPaper as __delegate_PdfFormService_renderPaper } from './part_1.js';
 import { Readable } from 'node:stream';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -11,7 +12,6 @@ import { invalid, notFound } from '../../shared/errors.js';
 import type { DocumentReadService } from '../document-read-service.js';
 import { MAX_TEMPLATE_BYTES, pdfMapInput } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class PdfFormService {
 constructor(
      readonly pool: pg.Pool,
@@ -128,8 +128,7 @@ async templatePageImage(typeId: string, page: number): Promise<Buffer> {
     if (!png) throw invalid('The page preview could not be rendered');
     return png;
   }
+
+  renderPaper(p: Principal, documentId: string, mode: 'full' | 'inputs'): Promise<{ fileName: string; bytes: Uint8Array }> { return __delegate_PdfFormService_renderPaper.call(this, p, documentId, mode); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface PdfFormService {
-  renderPaper(p: Principal, documentId: string, mode: 'full' | 'inputs'): Promise<{ fileName: string; bytes: Uint8Array }>;
-}
+

@@ -1,3 +1,4 @@
+import { __PaperPushService_dispatchDue as __delegate_PaperPushService_dispatchDue, __PaperPushService_queueDue as __delegate_PaperPushService_queueDue } from './part_1.js';
 import type pg from 'pg';
 import { valueAt } from '../../domain/odata-records.js';
 import { findReferenceField } from '../../domain/reference-fields.js';
@@ -6,7 +7,6 @@ import type { ODataSourceService } from '../odata-source-service.js';
 import type { ReferenceService } from '../reference-service.js';
 import type { RuleRow, PaperContext, PushPass } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class PaperPushService {
 constructor(
      readonly pool: pg.Pool,
@@ -128,9 +128,8 @@ async history(documentId: string): Promise<{ id: string; state: string; attempt:
       createdAt: (x.created_at as Date).toISOString(),
     }));
   }
+
+  dispatchDue(limit?: number): Promise<PushPass> { return __delegate_PaperPushService_dispatchDue.call(this, limit); }
+  queueDue(limit?: number): Promise<number> { return __delegate_PaperPushService_queueDue.call(this, limit); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface PaperPushService {
-  dispatchDue(limit?: number): Promise<PushPass>;
-  queueDue(limit?: number): Promise<number>;
-}
+

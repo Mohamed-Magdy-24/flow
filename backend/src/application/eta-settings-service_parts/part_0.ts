@@ -1,3 +1,4 @@
+import { __EtaSettingsService_saveProfile as __delegate_EtaSettingsService_saveProfile } from './part_1.js';
 import type pg from 'pg';
 import { forbidden, notFound } from '../../shared/errors.js';
 import { can } from '../../domain/capabilities.js';
@@ -10,7 +11,6 @@ import type { IntegrationSecret } from '../../infrastructure/security/integratio
 
 import type { TaxCodeInput, EtaClientCredentials, IssuerProfileInput } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class EtaSettingsService {
 constructor(
      readonly pool: pg.Pool,
@@ -109,8 +109,7 @@ async clientCredentials(siteId: string): Promise<EtaClientCredentials | null> {
     if (!clientSecret) return null;
     return { clientId: row.clientId, clientSecret, environment: row.environment };
   }
+
+  saveProfile(p: Principal, siteId: string, input: IssuerProfileInput): Promise<void> { return __delegate_EtaSettingsService_saveProfile.call(this, p, siteId, input); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface EtaSettingsService {
-  saveProfile(p: Principal, siteId: string, input: IssuerProfileInput): Promise<void>;
-}
+
