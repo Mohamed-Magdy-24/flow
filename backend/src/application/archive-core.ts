@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import type { TextExtractor, ZipReader } from './ports.js';
 import { conflict, forbidden, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
+import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow } from '../infrastructure/repositories/archive-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { AttachmentStore, StagedFile } from '../infrastructure/storage/local-attachment-store.js';

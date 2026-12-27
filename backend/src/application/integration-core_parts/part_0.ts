@@ -1,7 +1,7 @@
 import { __IntegrationCore_summary as __delegate_IntegrationCore_summary, __IntegrationCore_shareRecords as __delegate_IntegrationCore_shareRecords, __IntegrationCore_sharedWith as __delegate_IntegrationCore_sharedWith } from './part_1.js';
 import type pg from 'pg';
 import { conflict, forbidden, notFound } from '../../shared/errors.js';
-import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../../domain/authorization.js';
+import { scopeIds, siteScope, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { boundConnectionUsableBy } from '../../domain/factory-binding.js';
 import { DEFAULT_INSTALLATION_CURRENCY } from '../../domain/currency.js';

@@ -3,7 +3,7 @@ import { ACCESS_REQUESTS_REVIEW_LIMIT, MY_ACCESS_REQUESTS_LIMIT } from '../../sh
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { can, CAPABILITIES } from '../../domain/capabilities.js';
-import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../../domain/authorization.js';
+import { scopeIds, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertUserInScope } from '../user-scope.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';

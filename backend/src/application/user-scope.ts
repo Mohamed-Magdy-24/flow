@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { forbidden, notFound } from '../shared/errors.js';
-import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
+import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 
 /** A reader who sees every factory is unrestricted; anyone else (an admin capability granted to a one-factory account) is held to their factories. */
 export async function assertUserInScope(db: pg.Pool | pg.PoolClient, p: Principal, userId: string): Promise<void> {
