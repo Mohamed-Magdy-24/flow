@@ -1,8 +1,7 @@
-import 'dart:convert';
+/// The words an automation run is read in, split by what they describe:
+/// the run, its steps, and its verdict.
+library;
 
-import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/utils/format.dart';
-import 'package:flow_mobile/core/utils/json.dart';
-
-part 'automation_text_parts/part_0.dart';
-part 'automation_text_parts/part_1.dart';
+export 'automation_run_text.dart';
+export 'automation_step_text.dart';
+export 'automation_verdict_text.dart';

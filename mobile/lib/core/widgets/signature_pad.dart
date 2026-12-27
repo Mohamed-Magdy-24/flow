@@ -39,10 +39,7 @@ class _SignaturePadState extends State<SignaturePad> {
     }
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
-    canvas.drawRect(
-      Offset.zero & _size,
-      Paint()..color = const Color(0xFFFFFFFF),
-    );
+    canvas.drawRect(Offset.zero & _size, Paint()..color = Tk.signaturePaper);
     _paint(canvas);
     final image = await recorder.endRecording().toImage(
       _size.width.round(),
@@ -56,29 +53,8 @@ class _SignaturePadState extends State<SignaturePad> {
     widget.onChanged(base64Encode(data.buffer.asUint8List()));
   }
 
-  void _paint(Canvas canvas) {
-    final paint = Paint()
-      ..color = const Color(0xFF111111)
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-    for (final stroke in _strokes) {
-      if (stroke.length == 1) {
-        canvas.drawCircle(
-          stroke.first,
-          1.6,
-          Paint()..color = const Color(0xFF111111),
-        );
-        continue;
-      }
-      final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
-      for (final point in stroke.skip(1)) {
-        path.lineTo(point.dx, point.dy);
-      }
-      canvas.drawPath(path, paint);
-    }
-  }
+  void _paint(Canvas canvas) =>
+      SignatureStrokesPainter.paintStrokes(canvas, _strokes);
 
   void _clear() {
     setState(() {
@@ -104,7 +80,7 @@ class _SignaturePadState extends State<SignaturePad> {
             _size = Size(constraints.maxWidth, widget.height);
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFFFF),
+                color: Tk.signaturePaper,
                 border: Border.all(color: Palette.borderStrong),
                 borderRadius: BorderRadius.circular(Tk.rMd),
               ),
@@ -120,7 +96,10 @@ class _SignaturePadState extends State<SignaturePad> {
                   _current = null;
                   _emit();
                 },
-                child: CustomPaint(size: _size, painter: _PadPainter(_strokes)),
+                child: CustomPaint(
+                  size: _size,
+                  painter: SignatureStrokesPainter(_strokes),
+                ),
               ),
             );
           },
@@ -139,25 +118,25 @@ class _SignaturePadState extends State<SignaturePad> {
   }
 }
 
-class _PadPainter extends CustomPainter {
-  const _PadPainter(this.strokes);
+/// The strokes as ink: one painter for the pad and for the PNG it emits,
+/// so what the approver drew is exactly what the server stores.
+class SignatureStrokesPainter extends CustomPainter {
+  const SignatureStrokesPainter(this.strokes);
   final List<List<Offset>> strokes;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size size) => paintStrokes(canvas, strokes);
+
+  static void paintStrokes(Canvas canvas, List<List<Offset>> strokes) {
     final paint = Paint()
-      ..color = const Color(0xFF111111)
+      ..color = Tk.signatureInk
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
     for (final stroke in strokes) {
       if (stroke.length == 1) {
-        canvas.drawCircle(
-          stroke.first,
-          1.6,
-          Paint()..color = const Color(0xFF111111),
-        );
+        canvas.drawCircle(stroke.first, 1.6, Paint()..color = Tk.signatureInk);
         continue;
       }
       final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
@@ -169,5 +148,5 @@ class _PadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PadPainter old) => true;
+  bool shouldRepaint(SignatureStrokesPainter old) => true;
 }

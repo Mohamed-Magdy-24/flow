@@ -1,11 +1,19 @@
-part of '../shell_widgets.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// The paper's position on its own cycle, as a strip of ticks: decided stages quiet, the stage holding
-/// it now in the accent, the ones ahead drawn as empty tracks. Same reading as the web card.
-class _StageStrip extends StatelessWidget {
-  const _StageStrip({required this.step, required this.total});
+/// The paper's position on its own cycle, as a strip of ticks: decided
+/// stages quiet, the stage holding it now in the accent, the ones ahead
+/// drawn as empty tracks. Same reading as the web card.
+class DocumentStageStrip extends StatelessWidget {
+  const DocumentStageStrip({
+    super.key,
+    required this.step,
+    required this.total,
+  });
+
   final int? step;
   final int total;
+
   @override
   Widget build(BuildContext context) {
     final now = step ?? 0;

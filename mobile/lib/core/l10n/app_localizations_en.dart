@@ -164,6 +164,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heldBy => 'Held by';
 
   @override
+  String quorumApprovers(String approved, String required) {
+    return '$approved of $required approvers';
+  }
+
+  @override
+  String quorumNeeded(String required) {
+    return '$required approvers needed';
+  }
+
+  @override
   String get noHolder => 'Nobody holds it';
 
   @override
@@ -9267,4 +9277,415 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifprefsEventAutomationRunFailed => 'Automation run failed';
+
+  @override
+  String get adminDescPendingChanges =>
+      'Privilege changes that widen access, waiting for a second person to check them before they apply.';
+
+  @override
+  String get navPendingChanges => 'Pending changes';
+
+  @override
+  String get pendingChangesAfter => 'After';
+
+  @override
+  String get pendingChangesAll => 'All';
+
+  @override
+  String get pendingChangesApprove => 'Approve and apply';
+
+  @override
+  String get pendingChangesApproveHint =>
+      'The change applies exactly as shown, under the name of the person who proposed it.';
+
+  @override
+  String get pendingChangesApproveTitle => 'Approve this change?';
+
+  @override
+  String get pendingChangesApproved => 'Approved and applied.';
+
+  @override
+  String get pendingChangesBefore => 'Before';
+
+  @override
+  String get pendingChangesCancelHint =>
+      'Nothing is applied, and the proposal leaves the queue.';
+
+  @override
+  String get pendingChangesCancelMine => 'Withdraw';
+
+  @override
+  String get pendingChangesCancelTitle => 'Withdraw this change?';
+
+  @override
+  String get pendingChangesCancelled => 'Withdrawn. Nothing was applied.';
+
+  @override
+  String get pendingChangesCheckedBy => 'Checked by';
+
+  @override
+  String get pendingChangesClassificationExpansion => 'Widens access';
+
+  @override
+  String get pendingChangesClassificationNeutral => 'No access change';
+
+  @override
+  String get pendingChangesClassificationRestrictive => 'Narrows access';
+
+  @override
+  String get pendingChangesClassificationUnclassifiable =>
+      'Could not be proven safe';
+
+  @override
+  String get pendingChangesDecisionNote => 'Decision note';
+
+  @override
+  String get pendingChangesDiff => 'What changes';
+
+  @override
+  String get pendingChangesDirectionExpansion => 'Widens';
+
+  @override
+  String get pendingChangesDirectionNeutral => 'Neutral';
+
+  @override
+  String get pendingChangesDirectionRestrictive => 'Narrows';
+
+  @override
+  String get pendingChangesDirectionUnknown => 'Uncertain';
+
+  @override
+  String get pendingChangesEmpty => 'Nothing is waiting for a check.';
+
+  @override
+  String get pendingChangesEmptyHint =>
+      'When a change widens access, it will wait here until a second person approves it.';
+
+  @override
+  String get pendingChangesKindAccessRequest => 'Access request';
+
+  @override
+  String get pendingChangesKindAccountAccess => 'Account access';
+
+  @override
+  String get pendingChangesKindCapability => 'Capability';
+
+  @override
+  String get pendingChangesKindConfigImport => 'Configuration import';
+
+  @override
+  String get pendingChangesKindPaperPermissions => 'Paper permissions';
+
+  @override
+  String get pendingChangesKindRole => 'Role';
+
+  @override
+  String get pendingChangesKindRules => 'Rule';
+
+  @override
+  String get pendingChangesLockoutRisk =>
+      'Could leave nobody able to check changes';
+
+  @override
+  String get pendingChangesMine => 'Mine';
+
+  @override
+  String get pendingChangesNoDiff => 'No line-by-line difference was recorded.';
+
+  @override
+  String get pendingChangesProposedBy => 'Proposed by';
+
+  @override
+  String get pendingChangesReason => 'Reason (optional)';
+
+  @override
+  String get pendingChangesReasonHint =>
+      'Written on the record and sent to the person who proposed the change.';
+
+  @override
+  String get pendingChangesReasons => 'Why it waits';
+
+  @override
+  String get pendingChangesReject => 'Reject';
+
+  @override
+  String get pendingChangesRejectHint =>
+      'Nothing is applied. The person who proposed it is told.';
+
+  @override
+  String get pendingChangesRejectTitle => 'Reject this change?';
+
+  @override
+  String get pendingChangesRejected => 'Rejected. Nothing was applied.';
+
+  @override
+  String get pendingChangesSelfBenefit => 'The proposer gains from this change';
+
+  @override
+  String get pendingChangesStatusApproved => 'Approved';
+
+  @override
+  String get pendingChangesStatusCancelled => 'Withdrawn';
+
+  @override
+  String get pendingChangesStatusConflict => 'No longer applies';
+
+  @override
+  String get pendingChangesStatusPending => 'Waiting';
+
+  @override
+  String get pendingChangesStatusRejected => 'Rejected';
+
+  @override
+  String get pendingChangesSubmitted =>
+      'Not applied yet: this widens access, so it is waiting in Pending changes for a second person to check it.';
+
+  @override
+  String get pendingChangesSubtitle =>
+      'A change that widens what someone may do does not apply at once. Someone other than the person who made it — and other than anyone who gains from it — checks it here first.';
+
+  @override
+  String get pendingChangesTitle => 'Pending changes';
+
+  @override
+  String get pendingChangesToCheck => 'To check';
+
+  @override
+  String get destinationsAllowPrivate =>
+      'This address may resolve inside the local network';
+
+  @override
+  String get destinationsAllowPrivateAck =>
+      'I understand Flow may dial inside the local network for this exact address.';
+
+  @override
+  String get destinationsApprove => 'Approve';
+
+  @override
+  String get destinationsDecided => 'Saved';
+
+  @override
+  String get destinationsEmpty => 'No address here';
+
+  @override
+  String get destinationsEndpointWaiting =>
+      'Endpoint saved. Its address is waiting for approval, so Flow will not call it yet.';
+
+  @override
+  String get destinationsFilterAll => 'All addresses';
+
+  @override
+  String get destinationsHint =>
+      'Flow only calls an address an integration administrator approved exactly as written: scheme, host, port and path. A waiting or revoked address gets no call at all.';
+
+  @override
+  String get destinationsNote => 'Note for the approver';
+
+  @override
+  String get destinationsPendingReason =>
+      'Waiting for an administrator to approve this address; Flow makes no call to it yet.';
+
+  @override
+  String get destinationsPrivateBadge => 'May resolve inside the local network';
+
+  @override
+  String get destinationsPurpose => 'What it is for';
+
+  @override
+  String get destinationsPurposeKindAutomationWebhook =>
+      'An automation webhook';
+
+  @override
+  String get destinationsPurposeKindIntegrationEndpoint =>
+      'A connection endpoint';
+
+  @override
+  String get destinationsPurposeKindManual => 'Something else';
+
+  @override
+  String get destinationsPurposeKindOdataSource => 'A system source (OData)';
+
+  @override
+  String get destinationsQueueHint =>
+      'Approving covers exactly the scheme, host, port and path shown, nothing else on that host.';
+
+  @override
+  String get destinationsQueueTitle => 'Approval queue';
+
+  @override
+  String get destinationsReject => 'Reject';
+
+  @override
+  String get destinationsRequest => 'Ask for approval';
+
+  @override
+  String get destinationsRequestedApproved =>
+      'This address is already approved.';
+
+  @override
+  String get destinationsRequestedPending =>
+      'Registered as waiting. Flow will not call it until an administrator approves it.';
+
+  @override
+  String get destinationsRequestedRevoked =>
+      'This address was revoked. Flow will not call it.';
+
+  @override
+  String destinationsRequestedBy(Object name) {
+    return 'asked by $name';
+  }
+
+  @override
+  String get destinationsRevoke => 'Revoke';
+
+  @override
+  String get destinationsRevokedReason =>
+      'An administrator revoked this address; Flow makes no call to it.';
+
+  @override
+  String get destinationsSelectHint =>
+      'Picking an approved address fills the service address. A new address is registered as waiting when the source is saved.';
+
+  @override
+  String get destinationsSelectLabel => 'Approved address';
+
+  @override
+  String get destinationsSelectNew => 'Type a new address below';
+
+  @override
+  String get destinationsSourceWaiting =>
+      'Source saved. Its address is waiting for approval, so Flow will not call it yet.';
+
+  @override
+  String get destinationsStatusKindApproved => 'Approved';
+
+  @override
+  String get destinationsStatusKindPending => 'Waiting for approval';
+
+  @override
+  String get destinationsStatusKindRevoked => 'Revoked';
+
+  @override
+  String get destinationsTitle => 'Addresses Flow may call';
+
+  @override
+  String get destinationsUrl => 'Address';
+
+  @override
+  String get destinationsUrlHint =>
+      'The full address, including any company part. Asking registers it as waiting; it is not called until approved.';
+
+  @override
+  String get extrasFollow => 'Follow this paper';
+
+  @override
+  String get extrasUnfollow => 'Following — stop';
+
+  @override
+  String extrasFollowers(Object count) {
+    return '$count following';
+  }
+
+  @override
+  String get extrasAmountWords => 'Amount in words';
+
+  @override
+  String get extrasQrHint => 'Scan to open this paper in Flow.';
+
+  @override
+  String get extrasRecurring => 'Make recurring';
+
+  @override
+  String get extrasRecurringMake => 'Start recurring';
+
+  @override
+  String get extrasCadenceWeekly => 'Weekly';
+
+  @override
+  String get extrasCadenceMonthly => 'Monthly';
+
+  @override
+  String get extrasCadenceQuarterly => 'Quarterly';
+
+  @override
+  String get extrasCadenceYearly => 'Yearly';
+
+  @override
+  String get extrasPaused => 'paused';
+
+  @override
+  String get extrasPause => 'Pause';
+
+  @override
+  String get extrasResume => 'Resume';
+
+  @override
+  String get extrasDelete => 'Delete';
+
+  @override
+  String get extrasFailed => 'That did not go through. Try again.';
+
+  @override
+  String extrasBulkSelected(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String extrasBulkConfirm(Object count) {
+    return 'Approve $count papers?';
+  }
+
+  @override
+  String extrasBulkDone(Object count, Object total) {
+    return 'Approved $count of $total';
+  }
+
+  @override
+  String get canvasAutobuild => 'Autobuild a cycle';
+
+  @override
+  String get canvasAutobuildHint =>
+      'Regenerate this board from its approvers in order, with an optional extra approver over an amount.';
+
+  @override
+  String get canvasAutobuildThreshold => 'Over this amount, add';
+
+  @override
+  String get canvasAutobuildThresholdRole => 'Extra approver';
+
+  @override
+  String get canvasAutobuildBuild => 'Build and save';
+
+  @override
+  String get canvasAutobuildDone => 'Cycle rebuilt and saved';
+
+  @override
+  String get canvasAutobuildConfirm =>
+      'This replaces the drawn board with the generated one. Papers already on the old route keep it.';
+
+  @override
+  String get canvasCopyCycle => 'Copy this cycle';
+
+  @override
+  String get canvasCopyDone => 'Cycle copied';
+
+  @override
+  String get canvasNodeComments => 'Node comments';
+
+  @override
+  String notificationsEventsFollowedPaperUpdate(Object type, Object number) {
+    return 'A paper you follow moved: $type $number';
+  }
+
+  @override
+  String notificationsEventsRecurringPaperCreated(Object type) {
+    return 'Your recurring $type was raised';
+  }
+
+  @override
+  String get notifprefsEventFollowedPaperUpdate => 'A paper I follow moves';
+
+  @override
+  String get notifprefsEventRecurringPaperCreated =>
+      'My recurring paper is raised';
 }

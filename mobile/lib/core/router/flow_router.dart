@@ -3,6 +3,7 @@ import 'package:flow_mobile/core/domain/payload_dto.dart';
 import '../domain/site_dto.dart';
 
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/views/archive_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/automation/presentation/views/automation_screens.dart';
@@ -71,7 +72,7 @@ GoRouter buildFlowRouter({
           crossSearch: a?.crossSearch ?? false,
           onOpenDoc: (id) =>
               c.pushNamed(FlowRoute.document.name, pathParameters: {'id': id}),
-          sites: a?.sites ?? const [],
+          sites: ArchiveSiteDto.listFrom(a?.sites ?? const []),
           canUpload: a?.canUpload ?? false,
           canManage: a?.canManage ?? false,
           canDelete: a?.canDelete ?? false,

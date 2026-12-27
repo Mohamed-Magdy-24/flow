@@ -16,6 +16,7 @@ class AskAccessCubit extends Cubit<bool> {
     required Set<String> sites,
     required Set<String> capabilities,
   }) async {
+    if (isClosed || state) return false;
     emit(true);
     try {
       await _repo.submit(
@@ -25,10 +26,11 @@ class AskAccessCubit extends Cubit<bool> {
         sites: sites.toList(),
         capabilities: capabilities.toList(),
       );
+      if (!isClosed) emit(false);
       return true;
     } catch (e) {
-      emit(false);
-      _notice.fail(e);
+      if (!isClosed) emit(false);
+      if (!_notice.isClosed) _notice.fail(e);
       return false;
     }
   }

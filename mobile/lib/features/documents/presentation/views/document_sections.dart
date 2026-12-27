@@ -1,21 +1,11 @@
-import 'dart:typed_data';
+/// The document page's cards. The server's lists are read
+/// defensively in the DTOs: a field the page does not expect is
+/// skipped, never a crash.
+library;
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/format.dart';
-import 'package:flow_mobile/core/utils/json.dart';
-
-/// The server's lists are read defensively: a field the page does not expect is skipped, never a crash.
-
-part 'document_sections_widgets/document_sections_helpers.dart';
-part 'document_sections_widgets/fields_section.dart';
-part 'document_sections_widgets/status_list_section.dart';
-part 'document_sections_widgets/links_section.dart';
-part 'document_sections_widgets/timeline_section.dart';
-part 'document_sections_widgets/timeline_section_function_part.dart';
-part 'document_sections_widgets/timeline_section__build_impl_part.dart';
-part 'document_sections_widgets/attachments_section.dart';
-part 'document_sections_widgets/detail_row.dart';
-part 'document_sections_widgets/section.dart';
+export 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/document_attachments_panel.dart';
+export 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/document_fields_panel.dart';
+export 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/document_links_panel.dart';
+export 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/document_panel_card.dart';
+export 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/document_status_list_panel.dart';
+export 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/document_timeline_panel.dart';

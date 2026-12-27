@@ -1,0 +1,104 @@
+{
+  "@@locale": "en",
+  "destinationsAllowPrivate": "This address may resolve inside the local network",
+  "destinationsAllowPrivateAck": "I understand Flow may dial inside the local network for this exact address.",
+  "destinationsApprove": "Approve",
+  "destinationsDecided": "Saved",
+  "destinationsEmpty": "No address here",
+  "destinationsEndpointWaiting": "Endpoint saved. Its address is waiting for approval, so Flow will not call it yet.",
+  "destinationsFilterAll": "All addresses",
+  "destinationsHint": "Flow only calls an address an integration administrator approved exactly as written: scheme, host, port and path. A waiting or revoked address gets no call at all.",
+  "destinationsNote": "Note for the approver",
+  "destinationsPendingReason": "Waiting for an administrator to approve this address; Flow makes no call to it yet.",
+  "destinationsPrivateBadge": "May resolve inside the local network",
+  "destinationsPurpose": "What it is for",
+  "destinationsPurposeKindAutomationWebhook": "An automation webhook",
+  "destinationsPurposeKindIntegrationEndpoint": "A connection endpoint",
+  "destinationsPurposeKindManual": "Something else",
+  "destinationsPurposeKindOdataSource": "A system source (OData)",
+  "destinationsQueueHint": "Approving covers exactly the scheme, host, port and path shown, nothing else on that host.",
+  "destinationsQueueTitle": "Approval queue",
+  "destinationsReject": "Reject",
+  "destinationsRequest": "Ask for approval",
+  "destinationsRequestedApproved": "This address is already approved.",
+  "destinationsRequestedPending": "Registered as waiting. Flow will not call it until an administrator approves it.",
+  "destinationsRequestedRevoked": "This address was revoked. Flow will not call it.",
+  "destinationsRequestedBy": "asked by {name}",
+  "destinationsRevoke": "Revoke",
+  "destinationsRevokedReason": "An administrator revoked this address; Flow makes no call to it.",
+  "destinationsSelectHint": "Picking an approved address fills the service address. A new address is registered as waiting when the source is saved.",
+  "destinationsSelectLabel": "Approved address",
+  "destinationsSelectNew": "Type a new address below",
+  "destinationsSourceWaiting": "Source saved. Its address is waiting for approval, so Flow will not call it yet.",
+  "destinationsStatusKindApproved": "Approved",
+  "destinationsStatusKindPending": "Waiting for approval",
+  "destinationsStatusKindRevoked": "Revoked",
+  "destinationsTitle": "Addresses Flow may call",
+  "destinationsUrl": "Address",
+  "destinationsUrlHint": "The full address, including any company part. Asking registers it as waiting; it is not called until approved.",
+  "extrasFollow": "Follow this paper",
+  "extrasUnfollow": "Following — stop",
+  "extrasFollowers": "{count} following",
+  "@extrasFollowers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "extrasAmountWords": "Amount in words",
+  "extrasQrHint": "Scan to open this paper in Flow.",
+  "extrasRecurring": "Make recurring",
+  "extrasRecurringMake": "Start recurring",
+  "extrasCadenceWeekly": "Weekly",
+  "extrasCadenceMonthly": "Monthly",
+  "extrasCadenceQuarterly": "Quarterly",
+  "extrasCadenceYearly": "Yearly",
+  "extrasPaused": "paused",
+  "extrasPause": "Pause",
+  "extrasResume": "Resume",
+  "extrasDelete": "Delete",
+  "extrasFailed": "That did not go through. Try again.",
+  "extrasBulkSelected": "{count} selected",
+  "@extrasBulkSelected": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "extrasBulkConfirm": "Approve {count} papers?",
+  "@extrasBulkConfirm": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "extrasBulkDone": "Approved {count} of {total}",
+  "@extrasBulkDone": {
+    "placeholders": {
+      "count": {},
+      "total": {}
+    }
+  },
+  "canvasAutobuild": "Autobuild a cycle",
+  "canvasAutobuildHint": "Regenerate this board from its approvers in order, with an optional extra approver over an amount.",
+  "canvasAutobuildThreshold": "Over this amount, add",
+  "canvasAutobuildThresholdRole": "Extra approver",
+  "canvasAutobuildBuild": "Build and save",
+  "canvasAutobuildDone": "Cycle rebuilt and saved",
+  "canvasAutobuildConfirm": "This replaces the drawn board with the generated one. Papers already on the old route keep it.",
+  "canvasCopyCycle": "Copy this cycle",
+  "canvasCopyDone": "Cycle copied",
+  "canvasNodeComments": "Node comments",
+  "notificationsEventsFollowedPaperUpdate": "A paper you follow moved: {type} {number}",
+  "@notificationsEventsFollowedPaperUpdate": {
+    "placeholders": {
+      "type": {},
+      "number": {}
+    }
+  },
+  "notificationsEventsRecurringPaperCreated": "Your recurring {type} was raised",
+  "@notificationsEventsRecurringPaperCreated": {
+    "placeholders": {
+      "type": {}
+    }
+  },
+  "notifprefsEventFollowedPaperUpdate": "A paper I follow moves",
+  "notifprefsEventRecurringPaperCreated": "My recurring paper is raised"
+}

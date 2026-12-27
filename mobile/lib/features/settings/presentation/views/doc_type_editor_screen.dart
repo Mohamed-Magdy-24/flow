@@ -1,47 +1,29 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
-import 'package:flow_mobile/core/router/flow_pop.dart';
-import 'package:flow_mobile/core/router/flow_routes.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:file_picker/file_picker.dart' as fp;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
-import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/widgets/dialogs.dart';
-import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/cubit/notice_cubit.dart';
-import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/views/doc_type_editor_screen_widgets/doc_type_editor_form.dart';
 
-/// One editable form field row.
+/// The full document-type editor, same rules as the web page: identity, who
+/// creates it, the approval cycle and the form fields. Saving an existing
+/// type sends the whole definition; the server keeps the running cycle for
+/// documents already in review (workflow versioning).
+class DocTypeEditorScreen extends StatelessWidget {
+  const DocTypeEditorScreen({super.key, this.typeId});
 
-part 'doc_type_editor_screen_widgets/f.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_screen.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state_t_part.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__upload_template_part.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__save_part.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__dropdown_part.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section1.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section2.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section3.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section4.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section5.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section6.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section7.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section8.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section9.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section10.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section11.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section12.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section13.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section14.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section15.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section16.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section17.dart';
-part 'doc_type_editor_screen_widgets/doc_type_editor_form_state__page_part_section18.dart';
+  final String? typeId;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (context) => DocTypeEditorCubit(
+      context.read<AdminRepository>(),
+      context.read<ProfileRepository>(),
+      context.read<NoticeCubit>(),
+      typeId,
+    ),
+    child: DocTypeEditorForm(typeId: typeId),
+  );
+}

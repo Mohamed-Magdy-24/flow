@@ -126,7 +126,7 @@ void main() {
     await settle(cubit);
     final data = (cubit.state as ResourceLoaded).data;
     expect(data.length, 1);
-    expect(data.first['code'], 'CDV');
+    expect(data.first.code, 'CDV');
     await cubit.close();
   });
 

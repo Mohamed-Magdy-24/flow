@@ -24,18 +24,28 @@ class RequestAccessCubit extends ResourceCubit<MyRequests> {
     return MyRequests(items, options);
   }
 
-  Future<void> cancel(String id) async {
+  final Set<String> _cancelling = {};
+
+  bool isCancelling(String id) => _cancelling.contains(id);
+
+  Future<bool> cancel(String id) async {
+    if (!_cancelling.add(id)) return false;
     try {
       await _repo.cancel(id);
-      _notice.show('req.cancelled');
-      await reload();
+      if (!_notice.isClosed) _notice.show('req.cancelled');
+      if (!isClosed) await reload();
+      return true;
     } catch (e) {
-      _notice.fail(e);
+      if (!_notice.isClosed) _notice.fail(e);
+      return false;
+    } finally {
+      _cancelling.remove(id);
     }
   }
 
   void sent() {
-    _notice.show('req.sent');
+    if (isClosed) return;
+    if (!_notice.isClosed) _notice.show('req.sent');
     reload();
   }
 }

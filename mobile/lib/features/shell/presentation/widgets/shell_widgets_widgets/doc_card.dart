@@ -1,108 +1,108 @@
-part of '../shell_widgets.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets_widgets/stage_strip.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// One document in a shell list: its number and status, its summary,
+/// where it sits on its cycle, and its amount.
 class DocCard extends StatelessWidget {
-  const DocCard({
-    super.key,
-    required this.doc,
-    required this.t,
-    required this.onTap,
-  });
-  final PayloadDto doc;
-  final Strings t;
+  const DocCard({super.key, required this.doc, required this.onTap});
+
+  final ShellDocumentDto doc;
   final VoidCallback onTap;
 
-  Widget _amountRow(num? step, num? total) {
-    final amount = doc.value('amount');
-    final currency = '${doc.value('currency') ?? ''}';
-    return amount != null || step != null
-        ? Row(
-            children: [
-              if (amount != null)
-                Text(
-                  Strings.ltr(formatMoney(amount, currency)),
-                  textDirection: TextDirection.ltr,
-                  style: flowText(
-                    Tk.t2xs,
-                    w: FontWeight.w600,
-                    color: Palette.muted,
-                  ),
-                ),
-              const Spacer(),
-              if (step != null && total != null)
-                Text(
-                  Strings.ltr('$step/$total'),
-                  textDirection: TextDirection.ltr,
-                  style: flowText(
-                    Tk.t2xs,
-                    w: FontWeight.w600,
-                    color: Palette.subtle,
-                  ),
-                ),
-            ],
-          )
-        : const SizedBox.shrink();
-  }
+  @override
+  Widget build(BuildContext context) => FlowCard(
+    onTap: onTap,
+    padding: const EdgeInsets.all(Tk.s3),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DocCardHeader(doc: doc),
+        const SizedBox(height: Tk.s1),
+        Text(
+          doc.summary,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: flowText(
+            Tk.tSm,
+            w: FontWeight.w600,
+            color: Palette.text,
+            height: 1.35,
+          ),
+        ),
+        if (doc.showStageStrip) ...[
+          const SizedBox(height: Tk.s2),
+          DocumentStageStrip(
+            step: doc.step?.toInt(),
+            total: doc.totalSteps!.toInt(),
+          ),
+        ],
+        if (doc.showAmountRow) ...[
+          const SizedBox(height: Tk.s2),
+          DocCardAmountRow(doc: doc),
+        ],
+      ],
+    ),
+  );
+}
+
+/// The document number beside its status badge.
+class DocCardHeader extends StatelessWidget {
+  const DocCardHeader({super.key, required this.doc});
+
+  final ShellDocumentDto doc;
 
   @override
-  Widget build(BuildContext context) {
-    final status = doc.string('status')!;
-    final step = doc.number('currentStep');
-    final total =
-        (doc.value('workflowSteps') as List?)?.length ?? (doc.number('stepTotal'));
-    final amount = doc.value('amount');
-    return FlowCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(Tk.s3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '${doc.value('number') ?? ''}',
-                        textDirection: TextDirection.ltr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: flowText(
-                          Tk.t2xs,
-                          w: FontWeight.w700,
-                          color: Palette.accent,
-                          letter: -0.02,
-                        ),
-                      ),
-                    ),
-                  ],
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                doc.number,
+                textDirection: TextDirection.ltr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: flowText(
+                  Tk.t2xs,
+                  w: FontWeight.w700,
+                  color: Palette.accent,
+                  letter: -0.02,
                 ),
               ),
-              FlowBadge(t(status), tone: statusTone(status)),
-            ],
-          ),
-          const SizedBox(height: Tk.s1),
-          Text(
-            '${doc.value('summary')}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: flowText(
-              Tk.tSm,
-              w: FontWeight.w600,
-              color: Palette.text,
-              height: 1.35,
             ),
-          ),
-          if (total != null && total > 0) ...[
-            const SizedBox(height: Tk.s2),
-            _StageStrip(step: step?.toInt(), total: total.toInt()),
           ],
-          if (amount != null || step != null) ...[
-            const SizedBox(height: Tk.s2),
-            _amountRow(step, total),
-          ],
-        ],
+        ),
       ),
-    );
-  }
+      FlowBadge(doc.statusLabel, tone: statusTone(doc.status)),
+    ],
+  );
+}
+
+/// The amount on one side, the stage count on the other.
+class DocCardAmountRow extends StatelessWidget {
+  const DocCardAmountRow({super.key, required this.doc});
+
+  final ShellDocumentDto doc;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      if (doc.amountLabel != null)
+        Text(
+          doc.amountLabel!,
+          textDirection: TextDirection.ltr,
+          style: flowText(Tk.t2xs, w: FontWeight.w600, color: Palette.muted),
+        ),
+      const Spacer(),
+      if (doc.stepLabel != null)
+        Text(
+          doc.stepLabel!,
+          textDirection: TextDirection.ltr,
+          style: flowText(Tk.t2xs, w: FontWeight.w600, color: Palette.subtle),
+        ),
+    ],
+  );
 }

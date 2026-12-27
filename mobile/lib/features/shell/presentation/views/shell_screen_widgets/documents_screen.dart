@@ -1,9 +1,16 @@
-part of '../shell_screen.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
+import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// The signed-in shell, with its cubit.
 class DocumentsScreen extends StatelessWidget {
   const DocumentsScreen({super.key, this.now});
 
-  /// Clock for the home greeting; tests inject a fixed time. Defaults to the real clock.
+  /// Clock for the home greeting; tests inject a fixed time. Defaults
+  /// to the real clock.
   final DateTime Function()? now;
 
   @override
@@ -12,6 +19,6 @@ class DocumentsScreen extends StatelessWidget {
       context.read<ShellRepository>(),
       context.read<ProfileRepository>(),
     ),
-    child: _ShellView(now: now),
+    child: ShellPage(now: now),
   );
 }

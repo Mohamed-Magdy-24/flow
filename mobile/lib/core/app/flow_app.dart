@@ -5,6 +5,7 @@ import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/features/automation/domain/repositories/automation_repository.dart';
 import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
+import 'package:flow_mobile/features/pending_changes/domain/repositories/pending_change_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
@@ -42,68 +43,95 @@ class AppProviders extends StatelessWidget {
     if (!getIt.isRegistered<ApiClient>() || getIt<ApiClient>() != api) {
       configureDependencies(api: api);
     }
-    return MultiRepositoryProvider(
-      providers: _repositoryProviders(),
-      child: _blocProviders(deviceLanguage, child),
+    return AppRepositoryProviders(
+      child: AppBlocProviders(deviceLanguage: deviceLanguage, child: child),
     );
   }
 }
 
-List<RepositoryProvider<dynamic>> _repositoryProviders() => [
-  RepositoryProvider<ApiClient>.value(value: getIt<ApiClient>()),
-  RepositoryProvider<AuthRepository>.value(value: getIt<AuthRepository>()),
-  RepositoryProvider<ArchiveRepository>.value(
-    value: getIt<ArchiveRepository>(),
-  ),
-  RepositoryProvider<PortalRepository>.value(value: getIt<PortalRepository>()),
-  RepositoryProvider<AccessRequestRepository>.value(
-    value: getIt<AccessRequestRepository>(),
-  ),
-  RepositoryProvider<AutomationRepository>.value(
-    value: getIt<AutomationRepository>(),
-  ),
-  RepositoryProvider<InsightRepository>.value(
-    value: getIt<InsightRepository>(),
-  ),
-  RepositoryProvider<ProfileRepository>.value(
-    value: getIt<ProfileRepository>(),
-  ),
-  RepositoryProvider<CollaborationRepository>.value(
-    value: getIt<CollaborationRepository>(),
-  ),
-  RepositoryProvider<MessagingRepository>.value(
-    value: getIt<MessagingRepository>(),
-  ),
-  RepositoryProvider<TrackingRepository>.value(
-    value: getIt<TrackingRepository>(),
-  ),
-  RepositoryProvider<ShellRepository>.value(value: getIt<ShellRepository>()),
-  RepositoryProvider<HomeRepository>.value(value: getIt<HomeRepository>()),
-  RepositoryProvider<AdminRepository>.value(value: getIt<AdminRepository>()),
-  RepositoryProvider<DocumentRepository>.value(
-    value: getIt<DocumentRepository>(),
-  ),
-  RepositoryProvider<PushService>.value(value: getIt<PushService>()),
-];
+/// Every repository, provided once from the service locator.
+class AppRepositoryProviders extends StatelessWidget {
+  const AppRepositoryProviders({super.key, required this.child});
 
-Widget _blocProviders(String? deviceLanguage, Widget child) =>
-    MultiBlocProvider(
-      providers: [
-        BlocProvider<ThemeCubit>.value(value: getIt<ThemeCubit>()),
-        BlocProvider(
-          create: (_) => LocaleCubit(
-            deviceLanguage ??
-                WidgetsBinding.instance.platformDispatcher.locale.languageCode,
-          ),
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MultiRepositoryProvider(
+    providers: [
+      RepositoryProvider<ApiClient>.value(value: getIt<ApiClient>()),
+      RepositoryProvider<AuthRepository>.value(value: getIt<AuthRepository>()),
+      RepositoryProvider<ArchiveRepository>.value(
+        value: getIt<ArchiveRepository>(),
+      ),
+      RepositoryProvider<PortalRepository>.value(
+        value: getIt<PortalRepository>(),
+      ),
+      RepositoryProvider<AccessRequestRepository>.value(
+        value: getIt<AccessRequestRepository>(),
+      ),
+      RepositoryProvider<PendingChangeRepository>.value(
+        value: getIt<PendingChangeRepository>(),
+      ),
+      RepositoryProvider<AutomationRepository>.value(
+        value: getIt<AutomationRepository>(),
+      ),
+      RepositoryProvider<InsightRepository>.value(
+        value: getIt<InsightRepository>(),
+      ),
+      RepositoryProvider<ProfileRepository>.value(
+        value: getIt<ProfileRepository>(),
+      ),
+      RepositoryProvider<CollaborationRepository>.value(
+        value: getIt<CollaborationRepository>(),
+      ),
+      RepositoryProvider<MessagingRepository>.value(
+        value: getIt<MessagingRepository>(),
+      ),
+      RepositoryProvider<TrackingRepository>.value(
+        value: getIt<TrackingRepository>(),
+      ),
+      RepositoryProvider<ShellRepository>.value(
+        value: getIt<ShellRepository>(),
+      ),
+      RepositoryProvider<HomeRepository>.value(value: getIt<HomeRepository>()),
+      RepositoryProvider<AdminRepository>.value(
+        value: getIt<AdminRepository>(),
+      ),
+      RepositoryProvider<DocumentRepository>.value(
+        value: getIt<DocumentRepository>(),
+      ),
+      RepositoryProvider<PushService>.value(value: getIt<PushService>()),
+    ],
+    child: child,
+  );
+}
+
+/// The app-wide cubits, provided once.
+class AppBlocProviders extends StatelessWidget {
+  const AppBlocProviders({super.key, this.deviceLanguage, required this.child});
+
+  final String? deviceLanguage;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider<ThemeCubit>.value(value: getIt<ThemeCubit>()),
+      BlocProvider(
+        create: (_) => LocaleCubit(
+          deviceLanguage ??
+              WidgetsBinding.instance.platformDispatcher.locale.languageCode,
         ),
-        BlocProvider<NoticeCubit>.value(value: getIt<NoticeCubit>()),
-        BlocProvider<CollaborationCubit>.value(
-          value: getIt<CollaborationCubit>(),
-        ),
-        BlocProvider<AuthCubit>.value(value: getIt<AuthCubit>()),
-      ],
-      child: child,
-    );
+      ),
+      BlocProvider<NoticeCubit>.value(value: getIt<NoticeCubit>()),
+      BlocProvider<CollaborationCubit>.value(
+        value: getIt<CollaborationCubit>(),
+      ),
+      BlocProvider<AuthCubit>.value(value: getIt<AuthCubit>()),
+    ],
+    child: child,
+  );
+}
 
 class FlowApp extends StatelessWidget {
   const FlowApp({super.key, required this.api});

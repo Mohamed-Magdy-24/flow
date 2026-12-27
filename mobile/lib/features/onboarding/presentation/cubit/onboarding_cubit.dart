@@ -112,8 +112,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     // the Guide the moment the person signs in.
     try {
       final guides = await _profile.guideState();
-      final pending =
-          (guides.value('pendingGuideRoles') as List<dynamic>? ?? const []);
+      final pending = guides.strings('pendingGuideRoles');
       if (pending.isNotEmpty) {
         _notice.show('guide.newGrantNotice');
         return;

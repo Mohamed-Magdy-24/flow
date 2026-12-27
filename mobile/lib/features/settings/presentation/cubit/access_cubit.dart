@@ -1,6 +1,7 @@
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/features/pending_changes/domain/entities/pending_change.dart';
 
 /// What the access screen needs: the people and the types, factories and departments they can get.
 class AccessData {
@@ -19,7 +20,8 @@ class AccessCubit extends ResourceCubit<AccessData> {
     return AccessData(r[0], r[1]);
   }
 
-  /// Saves one person's types, factories and department. Throws so the sheet can say why.
-  Future<void> saveAccess(String userId, PayloadDto access) =>
+  /// Saves one person's types, factories and department. Throws so the sheet
+  /// can say why; a pending outcome means a checker must approve it first.
+  Future<PendingOutcome?> saveAccess(String userId, PayloadDto access) =>
       _repo.saveAccess(userId, access);
 }

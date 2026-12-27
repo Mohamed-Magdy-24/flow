@@ -39,21 +39,17 @@ sealed class Failure {
   factory Failure.from(Object error) {
     if (error is Failure) return error;
     if (error is! ApiException) return const NetworkFailure();
-    final body = error.body;
-    final err = PayloadDto.fromDynamic(body?['error']);
-    final code = err['code']?.toString();
-    final fields = err['fields'];
+    final err = error.body?.dto('error') ?? const PayloadDto.empty();
+    final code = err.string('code');
+    final fields = err.dto('fields');
     final details = <String, String>{
-      if (fields is Map)
-        for (final entry in fields.entries)
-          if (entry.key is String && entry.value is String)
-            entry.key as String: entry.value as String,
+      for (final key in fields.keys)
+        if (fields.value(key) case final String value) key: value,
     };
     final reasons = <String>[
       if (details['reason'] case final String reason) reason,
-      if (fields is Map)
-        for (final value in fields.values)
-          if (value is String && value.isNotEmpty) value,
+      for (final value in details.values)
+        if (value.isNotEmpty) value,
     ];
     if (error.status == 429) {
       return RateLimitedFailure(code: code, reasons: reasons, details: details);

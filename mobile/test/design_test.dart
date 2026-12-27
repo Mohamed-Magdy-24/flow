@@ -15,13 +15,19 @@ void main() {
   });
 
   test('the three appearances carry the web tokens', () {
-    final paper = paletteFor('light', 'steel');
+    final paper = paletteForAppearance(
+      FlowAppearance.light,
+      FlowAccentChoice.steel,
+    );
     expect(paper.bg.toARGB32(), 0xFFF7F7F4);
     expect(paper.rule.toARGB32(), 0xFFD9D9D2);
     expect(paper.inverseBg.toARGB32(), 0xFF11151A);
     expect(paper.accent.toARGB32(), 0xFF0F514B);
 
-    final night = paletteFor('dark', 'steel');
+    final night = paletteForAppearance(
+      FlowAppearance.dark,
+      FlowAccentChoice.steel,
+    );
     expect(night.isDark, isTrue);
     expect(night.bg.toARGB32(), 0xFF0B0E10);
     expect(night.text.toARGB32(), 0xFFE9ECEE);
@@ -40,13 +46,19 @@ void main() {
     expect(night.subtle.toARGB32(), 0xFF9EA9B1);
     expect(night.sidebarBg.toARGB32(), isNot(night.surfaceMuted.toARGB32()));
 
-    final cream = paletteFor('reference', 'clay');
+    final cream = paletteForAppearance(
+      FlowAppearance.reference,
+      FlowAccentChoice.clay,
+    );
     expect(cream.bg.toARGB32(), 0xFFF4ECE2);
     // The cream palette keeps its own ink: an accent does not repaint it.
     expect(cream.accent.toARGB32(), 0xFF0E4A50);
 
     // An accent moves only the accent roles.
-    final cobalt = paletteFor('light', 'cobalt');
+    final cobalt = paletteForAppearance(
+      FlowAppearance.light,
+      FlowAccentChoice.cobalt,
+    );
     expect(cobalt.accent.toARGB32(), 0xFF1F4AAB);
     expect(cobalt.bg.toARGB32(), paper.bg.toARGB32());
   });

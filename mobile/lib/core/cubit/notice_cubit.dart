@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 
 /// A short message for the person: a key of the string table. [serial] makes two equal messages in a row distinct events.
 class Notice {
@@ -18,6 +19,15 @@ class Notice {
 
   /// Values for {placeholders} in the sentence, such as the number of people reached.
   final Map<String, String> args;
+
+  /// The sentence the snack bar prints: the failure's own, or the message
+  /// with its placeholders filled in.
+  String sentence(Strings strings) =>
+      failure?.sentence(strings) ??
+      args.entries.fold(
+        strings(messageKey),
+        (text, e) => text.replaceAll('{${e.key}}', e.value),
+      );
 }
 
 /// The one place errors and confirmations leave the cubits. The app shell listens and shows each as a snack bar.

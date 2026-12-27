@@ -72,6 +72,12 @@ PayloadDto _doc(String adminState, String cfoState, String deptState, int curren
       },
     });
 
+CycleGraphPanel _panel(PayloadDto doc, Strings t) => CycleGraphPanel(
+      board: CycleGraphBoardDto.fromGraph(graphForDocument(doc), doc, t),
+      progress: PaperProgressDto.fromDocument(doc),
+      t: t,
+    );
+
 void main() {
   test('the admin node is current while the paper waits there, both branches ahead', () {
     final states = cycleGraphStates(
@@ -124,13 +130,13 @@ expect(graph.nodes.map((n) => n.state), [
     ]);
   });
 
-  testWidgets('the section draws both branch wires and moves the highlight on the next poll', (tester) async {
+  testWidgets('the panel draws both branch wires and moves the highlight on the next poll', (tester) async {
     tester.view.physicalSize = const Size(900, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const t = Strings('en');
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: CycleGraphSection(doc: _doc('current', 'upcoming', 'upcoming', 1), t: t))),
+      home: Scaffold(body: SingleChildScrollView(child: _panel(_doc('current', 'upcoming', 'upcoming', 1), t))),
     ));
     await tester.pump();
     expect(find.text('Condition met'), findsOneWidget);
@@ -138,7 +144,7 @@ expect(graph.nodes.map((n) => n.state), [
     expect(find.textContaining('Mona Admin'), findsWidgets);
 
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: CycleGraphSection(doc: _doc('completed', 'not_taken', 'current', 3), t: t))),
+      home: Scaffold(body: SingleChildScrollView(child: _panel(_doc('completed', 'not_taken', 'current', 3), t))),
     ));
     await tester.pump();
     expect(find.textContaining('Branch not taken'), findsWidgets);

@@ -1,16 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flow_mobile/core/app/locale_cubit.dart';
+
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
-import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/format.dart';
-import 'package:flow_mobile/core/utils/json.dart';
-import 'package:flow_mobile/core/widgets/failure_text.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/integrations_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/views/integrations_screen_widgets/integrations_body.dart';
 
 /// The connections and what crossed them, read on a phone.
 ///
@@ -20,10 +14,15 @@ import 'package:flow_mobile/features/settings/domain/repositories/admin_reposito
 /// and what came back - and offers the one action that is honest from a phone: replay a call that
 /// failed. Anything the web cannot do yet is missing here too, and the screen says so instead of
 /// looking finished.
+class IntegrationsScreen extends StatelessWidget {
+  const IntegrationsScreen({super.key});
 
-part 'integrations_screen_widgets/integrations_screen.dart';
-part 'integrations_screen_widgets/integrations_screen_state.dart';
-part 'integrations_screen_widgets/integrations_screen_state__load_part.dart';
-part 'integrations_screen_widgets/integrations_screen_state__open_call_part.dart';
-part 'integrations_screen_widgets/integrations_screen_state__build_impl_part.dart';
-part 'integrations_screen_widgets/integrations_screen_state__build_impl_part_section1.dart';
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (context) => IntegrationsCubit(
+      context.read<AdminRepository>(),
+      context.read<NoticeCubit>(),
+    ),
+    child: const IntegrationsBody(),
+  );
+}

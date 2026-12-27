@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart';
@@ -92,7 +93,7 @@ void main() {
             crossSearch: false,
             onOpenDoc: (_) {},
             sites: const [
-              PayloadDto({'id': 's1', 'code': 'F1'}),
+              ArchiveSiteDto(id: 's1', label: 'F1'),
             ],
             canUpload: true,
           ),
@@ -178,6 +179,8 @@ void main() {
     await tester.tap(find.text('Department Manager').first);
     await tester.pump();
     await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     final body = calls.lastWhere((c) => c.startsWith('BODY'));
     expect(body, contains('"roleCodes":["dept_manager"]'));

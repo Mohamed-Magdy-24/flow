@@ -12,10 +12,10 @@
 // at the one place all UI text passes through, so no screen can keep the old
 // word. Internal keys, codes and routes (`factory_manager`, `/sites`) are
 // not UI text and do not change.
-part 'onboarding_guide_strings_parts/_enA.dart';
-part 'onboarding_guide_strings_parts/_enB.dart';
-part 'onboarding_guide_strings_parts/_arA.dart';
-part 'onboarding_guide_strings_parts/_arB.dart';
+import 'onboarding_strings_ara.dart';
+import 'onboarding_strings_arb.dart';
+import 'onboarding_strings_ena.dart';
+import 'onboarding_strings_enb.dart';
 
 /// The Locations rename, applied to a catalogue sentence.
 String renameToLocations(String value, {required bool isAr}) {
@@ -41,5 +41,5 @@ String? onboardingGuideString(String key, {required bool isAr}) =>
 Set<String> get onboardingGuideEnKeys => _en.keys.toSet();
 Set<String> get onboardingGuideArKeys => _ar.keys.toSet();
 
-const _en = <String, String>{..._enA, ..._enB};
-const _ar = <String, String>{..._arA, ..._arB};
+const _en = <String, String>{...onboardingEnA, ...onboardingEnB};
+const _ar = <String, String>{...onboardingArA, ...onboardingArB};

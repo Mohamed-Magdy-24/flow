@@ -395,6 +395,18 @@ abstract class AppLocalizations {
   /// **'Held by'**
   String get heldBy;
 
+  /// No description provided for @quorumApprovers.
+  ///
+  /// In en, this message translates to:
+  /// **'{approved} of {required} approvers'**
+  String quorumApprovers(String approved, String required);
+
+  /// No description provided for @quorumNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{required} approvers needed'**
+  String quorumNeeded(String required);
+
   /// No description provided for @noHolder.
   ///
   /// In en, this message translates to:
@@ -16622,6 +16634,744 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automation run failed'**
   String get notifprefsEventAutomationRunFailed;
+
+  /// No description provided for @adminDescPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Privilege changes that widen access, waiting for a second person to check them before they apply.'**
+  String get adminDescPendingChanges;
+
+  /// No description provided for @navPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending changes'**
+  String get navPendingChanges;
+
+  /// No description provided for @pendingChangesAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get pendingChangesAfter;
+
+  /// No description provided for @pendingChangesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get pendingChangesAll;
+
+  /// No description provided for @pendingChangesApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and apply'**
+  String get pendingChangesApprove;
+
+  /// No description provided for @pendingChangesApproveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies exactly as shown, under the name of the person who proposed it.'**
+  String get pendingChangesApproveHint;
+
+  /// No description provided for @pendingChangesApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this change?'**
+  String get pendingChangesApproveTitle;
+
+  /// No description provided for @pendingChangesApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved and applied.'**
+  String get pendingChangesApproved;
+
+  /// No description provided for @pendingChangesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get pendingChangesBefore;
+
+  /// No description provided for @pendingChangesCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is applied, and the proposal leaves the queue.'**
+  String get pendingChangesCancelHint;
+
+  /// No description provided for @pendingChangesCancelMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get pendingChangesCancelMine;
+
+  /// No description provided for @pendingChangesCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this change?'**
+  String get pendingChangesCancelTitle;
+
+  /// No description provided for @pendingChangesCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn. Nothing was applied.'**
+  String get pendingChangesCancelled;
+
+  /// No description provided for @pendingChangesCheckedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by'**
+  String get pendingChangesCheckedBy;
+
+  /// No description provided for @pendingChangesClassificationExpansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Widens access'**
+  String get pendingChangesClassificationExpansion;
+
+  /// No description provided for @pendingChangesClassificationNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'No access change'**
+  String get pendingChangesClassificationNeutral;
+
+  /// No description provided for @pendingChangesClassificationRestrictive.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrows access'**
+  String get pendingChangesClassificationRestrictive;
+
+  /// No description provided for @pendingChangesClassificationUnclassifiable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be proven safe'**
+  String get pendingChangesClassificationUnclassifiable;
+
+  /// No description provided for @pendingChangesDecisionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision note'**
+  String get pendingChangesDecisionNote;
+
+  /// No description provided for @pendingChangesDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'What changes'**
+  String get pendingChangesDiff;
+
+  /// No description provided for @pendingChangesDirectionExpansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Widens'**
+  String get pendingChangesDirectionExpansion;
+
+  /// No description provided for @pendingChangesDirectionNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get pendingChangesDirectionNeutral;
+
+  /// No description provided for @pendingChangesDirectionRestrictive.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrows'**
+  String get pendingChangesDirectionRestrictive;
+
+  /// No description provided for @pendingChangesDirectionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get pendingChangesDirectionUnknown;
+
+  /// No description provided for @pendingChangesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for a check.'**
+  String get pendingChangesEmpty;
+
+  /// No description provided for @pendingChangesEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When a change widens access, it will wait here until a second person approves it.'**
+  String get pendingChangesEmptyHint;
+
+  /// No description provided for @pendingChangesKindAccessRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request'**
+  String get pendingChangesKindAccessRequest;
+
+  /// No description provided for @pendingChangesKindAccountAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account access'**
+  String get pendingChangesKindAccountAccess;
+
+  /// No description provided for @pendingChangesKindCapability.
+  ///
+  /// In en, this message translates to:
+  /// **'Capability'**
+  String get pendingChangesKindCapability;
+
+  /// No description provided for @pendingChangesKindConfigImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration import'**
+  String get pendingChangesKindConfigImport;
+
+  /// No description provided for @pendingChangesKindPaperPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper permissions'**
+  String get pendingChangesKindPaperPermissions;
+
+  /// No description provided for @pendingChangesKindRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get pendingChangesKindRole;
+
+  /// No description provided for @pendingChangesKindRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get pendingChangesKindRules;
+
+  /// No description provided for @pendingChangesLockoutRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Could leave nobody able to check changes'**
+  String get pendingChangesLockoutRisk;
+
+  /// No description provided for @pendingChangesMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get pendingChangesMine;
+
+  /// No description provided for @pendingChangesNoDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'No line-by-line difference was recorded.'**
+  String get pendingChangesNoDiff;
+
+  /// No description provided for @pendingChangesProposedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed by'**
+  String get pendingChangesProposedBy;
+
+  /// No description provided for @pendingChangesReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get pendingChangesReason;
+
+  /// No description provided for @pendingChangesReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Written on the record and sent to the person who proposed the change.'**
+  String get pendingChangesReasonHint;
+
+  /// No description provided for @pendingChangesReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it waits'**
+  String get pendingChangesReasons;
+
+  /// No description provided for @pendingChangesReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get pendingChangesReject;
+
+  /// No description provided for @pendingChangesRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is applied. The person who proposed it is told.'**
+  String get pendingChangesRejectHint;
+
+  /// No description provided for @pendingChangesRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this change?'**
+  String get pendingChangesRejectTitle;
+
+  /// No description provided for @pendingChangesRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected. Nothing was applied.'**
+  String get pendingChangesRejected;
+
+  /// No description provided for @pendingChangesSelfBenefit.
+  ///
+  /// In en, this message translates to:
+  /// **'The proposer gains from this change'**
+  String get pendingChangesSelfBenefit;
+
+  /// No description provided for @pendingChangesStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get pendingChangesStatusApproved;
+
+  /// No description provided for @pendingChangesStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get pendingChangesStatusCancelled;
+
+  /// No description provided for @pendingChangesStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer applies'**
+  String get pendingChangesStatusConflict;
+
+  /// No description provided for @pendingChangesStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get pendingChangesStatusPending;
+
+  /// No description provided for @pendingChangesStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get pendingChangesStatusRejected;
+
+  /// No description provided for @pendingChangesSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied yet: this widens access, so it is waiting in Pending changes for a second person to check it.'**
+  String get pendingChangesSubmitted;
+
+  /// No description provided for @pendingChangesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A change that widens what someone may do does not apply at once. Someone other than the person who made it — and other than anyone who gains from it — checks it here first.'**
+  String get pendingChangesSubtitle;
+
+  /// No description provided for @pendingChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending changes'**
+  String get pendingChangesTitle;
+
+  /// No description provided for @pendingChangesToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'To check'**
+  String get pendingChangesToCheck;
+
+  /// No description provided for @destinationsAllowPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'This address may resolve inside the local network'**
+  String get destinationsAllowPrivate;
+
+  /// No description provided for @destinationsAllowPrivateAck.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand Flow may dial inside the local network for this exact address.'**
+  String get destinationsAllowPrivateAck;
+
+  /// No description provided for @destinationsApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get destinationsApprove;
+
+  /// No description provided for @destinationsDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get destinationsDecided;
+
+  /// No description provided for @destinationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No address here'**
+  String get destinationsEmpty;
+
+  /// No description provided for @destinationsEndpointWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint saved. Its address is waiting for approval, so Flow will not call it yet.'**
+  String get destinationsEndpointWaiting;
+
+  /// No description provided for @destinationsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All addresses'**
+  String get destinationsFilterAll;
+
+  /// No description provided for @destinationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow only calls an address an integration administrator approved exactly as written: scheme, host, port and path. A waiting or revoked address gets no call at all.'**
+  String get destinationsHint;
+
+  /// No description provided for @destinationsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the approver'**
+  String get destinationsNote;
+
+  /// No description provided for @destinationsPendingReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an administrator to approve this address; Flow makes no call to it yet.'**
+  String get destinationsPendingReason;
+
+  /// No description provided for @destinationsPrivateBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'May resolve inside the local network'**
+  String get destinationsPrivateBadge;
+
+  /// No description provided for @destinationsPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is for'**
+  String get destinationsPurpose;
+
+  /// No description provided for @destinationsPurposeKindAutomationWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'An automation webhook'**
+  String get destinationsPurposeKindAutomationWebhook;
+
+  /// No description provided for @destinationsPurposeKindIntegrationEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection endpoint'**
+  String get destinationsPurposeKindIntegrationEndpoint;
+
+  /// No description provided for @destinationsPurposeKindManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get destinationsPurposeKindManual;
+
+  /// No description provided for @destinationsPurposeKindOdataSource.
+  ///
+  /// In en, this message translates to:
+  /// **'A system source (OData)'**
+  String get destinationsPurposeKindOdataSource;
+
+  /// No description provided for @destinationsQueueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving covers exactly the scheme, host, port and path shown, nothing else on that host.'**
+  String get destinationsQueueHint;
+
+  /// No description provided for @destinationsQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval queue'**
+  String get destinationsQueueTitle;
+
+  /// No description provided for @destinationsReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get destinationsReject;
+
+  /// No description provided for @destinationsRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for approval'**
+  String get destinationsRequest;
+
+  /// No description provided for @destinationsRequestedApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is already approved.'**
+  String get destinationsRequestedApproved;
+
+  /// No description provided for @destinationsRequestedPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered as waiting. Flow will not call it until an administrator approves it.'**
+  String get destinationsRequestedPending;
+
+  /// No description provided for @destinationsRequestedRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This address was revoked. Flow will not call it.'**
+  String get destinationsRequestedRevoked;
+
+  /// No description provided for @destinationsRequestedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'asked by {name}'**
+  String destinationsRequestedBy(Object name);
+
+  /// No description provided for @destinationsRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get destinationsRevoke;
+
+  /// No description provided for @destinationsRevokedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator revoked this address; Flow makes no call to it.'**
+  String get destinationsRevokedReason;
+
+  /// No description provided for @destinationsSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking an approved address fills the service address. A new address is registered as waiting when the source is saved.'**
+  String get destinationsSelectHint;
+
+  /// No description provided for @destinationsSelectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved address'**
+  String get destinationsSelectLabel;
+
+  /// No description provided for @destinationsSelectNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a new address below'**
+  String get destinationsSelectNew;
+
+  /// No description provided for @destinationsSourceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Source saved. Its address is waiting for approval, so Flow will not call it yet.'**
+  String get destinationsSourceWaiting;
+
+  /// No description provided for @destinationsStatusKindApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get destinationsStatusKindApproved;
+
+  /// No description provided for @destinationsStatusKindPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get destinationsStatusKindPending;
+
+  /// No description provided for @destinationsStatusKindRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get destinationsStatusKindRevoked;
+
+  /// No description provided for @destinationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses Flow may call'**
+  String get destinationsTitle;
+
+  /// No description provided for @destinationsUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get destinationsUrl;
+
+  /// No description provided for @destinationsUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The full address, including any company part. Asking registers it as waiting; it is not called until approved.'**
+  String get destinationsUrlHint;
+
+  /// No description provided for @extrasFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow this paper'**
+  String get extrasFollow;
+
+  /// No description provided for @extrasUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Following — stop'**
+  String get extrasUnfollow;
+
+  /// No description provided for @extrasFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} following'**
+  String extrasFollowers(Object count);
+
+  /// No description provided for @extrasAmountWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in words'**
+  String get extrasAmountWords;
+
+  /// No description provided for @extrasQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to open this paper in Flow.'**
+  String get extrasQrHint;
+
+  /// No description provided for @extrasRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Make recurring'**
+  String get extrasRecurring;
+
+  /// No description provided for @extrasRecurringMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recurring'**
+  String get extrasRecurringMake;
+
+  /// No description provided for @extrasCadenceWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get extrasCadenceWeekly;
+
+  /// No description provided for @extrasCadenceMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get extrasCadenceMonthly;
+
+  /// No description provided for @extrasCadenceQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get extrasCadenceQuarterly;
+
+  /// No description provided for @extrasCadenceYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get extrasCadenceYearly;
+
+  /// No description provided for @extrasPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get extrasPaused;
+
+  /// No description provided for @extrasPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get extrasPause;
+
+  /// No description provided for @extrasResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get extrasResume;
+
+  /// No description provided for @extrasDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get extrasDelete;
+
+  /// No description provided for @extrasFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not go through. Try again.'**
+  String get extrasFailed;
+
+  /// No description provided for @extrasBulkSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String extrasBulkSelected(Object count);
+
+  /// No description provided for @extrasBulkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {count} papers?'**
+  String extrasBulkConfirm(Object count);
+
+  /// No description provided for @extrasBulkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved {count} of {total}'**
+  String extrasBulkDone(Object count, Object total);
+
+  /// No description provided for @canvasAutobuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Autobuild a cycle'**
+  String get canvasAutobuild;
+
+  /// No description provided for @canvasAutobuildHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate this board from its approvers in order, with an optional extra approver over an amount.'**
+  String get canvasAutobuildHint;
+
+  /// No description provided for @canvasAutobuildThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Over this amount, add'**
+  String get canvasAutobuildThreshold;
+
+  /// No description provided for @canvasAutobuildThresholdRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra approver'**
+  String get canvasAutobuildThresholdRole;
+
+  /// No description provided for @canvasAutobuildBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build and save'**
+  String get canvasAutobuildBuild;
+
+  /// No description provided for @canvasAutobuildDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle rebuilt and saved'**
+  String get canvasAutobuildDone;
+
+  /// No description provided for @canvasAutobuildConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces the drawn board with the generated one. Papers already on the old route keep it.'**
+  String get canvasAutobuildConfirm;
+
+  /// No description provided for @canvasCopyCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this cycle'**
+  String get canvasCopyCycle;
+
+  /// No description provided for @canvasCopyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle copied'**
+  String get canvasCopyDone;
+
+  /// No description provided for @canvasNodeComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Node comments'**
+  String get canvasNodeComments;
+
+  /// No description provided for @notificationsEventsFollowedPaperUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper you follow moved: {type} {number}'**
+  String notificationsEventsFollowedPaperUpdate(Object type, Object number);
+
+  /// No description provided for @notificationsEventsRecurringPaperCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recurring {type} was raised'**
+  String notificationsEventsRecurringPaperCreated(Object type);
+
+  /// No description provided for @notifprefsEventFollowedPaperUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper I follow moves'**
+  String get notifprefsEventFollowedPaperUpdate;
+
+  /// No description provided for @notifprefsEventRecurringPaperCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'My recurring paper is raised'**
+  String get notifprefsEventRecurringPaperCreated;
 }
 
 class _AppLocalizationsDelegate

@@ -1,99 +1,92 @@
-part of '../insight_screens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-class _DepartmentsView extends StatelessWidget {
-  const _DepartmentsView();
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/insight/presentation/cubit/insight_cubits.dart';
+import 'package:flow_mobile/features/insight/presentation/dtos/department_dto.dart';
+import 'package:flow_mobile/features/insight/presentation/dtos/insight_phase.dart';
+import 'package:flow_mobile/features/insight/presentation/views/insight_screens_widgets/insight_top_bar.dart';
 
-  Widget _body(
-    BuildContext context,
-    Strings t,
-    ResourceState<PayloadDto> state,
-    List<PayloadDto> rows,
-  ) {
-    return Scaffold(
-      appBar: _bar(t, context),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
-        children: [
-          Text(
-            t('navDashboards'),
-            style: flowText(
-              Tk.tDisplay,
-              w: FontWeight.w600,
-              height: 1.15,
-              letter: -0.68,
-            ),
-          ),
-          const SizedBox(height: Tk.s2),
-          Text(
-            t('dashboardByDepartment'),
-            style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-          ),
-          const SizedBox(height: Tk.s2),
-          Text(
-            t('dashboardsListOnly'),
-            style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-          ),
-          const SizedBox(height: Tk.s4),
-          if (state is ResourceFailed<PayloadDto>)
-            FlowCard(
+/// One by-department row inside the departments card.
+class DepartmentRow extends StatelessWidget {
+  const DepartmentRow({super.key, required this.row});
+
+  final DepartmentRowDto row;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Tk.s2),
+        child: Row(
+          children: [
+            Expanded(
               child: Text(
-                t(state.failure.messageKey),
-                style: flowText(Tk.tSm, color: Palette.muted),
+                row.name,
+                style: flowText(Tk.tSm, w: FontWeight.w600),
               ),
             ),
-          if (state is ResourceLoading<PayloadDto>)
-            FlowLoadingView(size: 64, inCard: true),
-          if (state is ResourceLoaded<PayloadDto> && rows.isEmpty)
-            FlowCard(
-              child: Text(
-                t('dashboardEmpty'),
-                style: flowText(Tk.tSm, color: Palette.muted),
-              ),
+            Text(
+              row.metaLine,
+              textDirection: TextDirection.ltr,
+              style: flowText(Tk.tXs, color: Palette.muted),
             ),
-          if (rows.isNotEmpty)
-            FlowCard(
-              child: Column(
-                children: [
-                  for (final row in rows) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Tk.s2),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _name(t, row, 'department').isEmpty
-                                  ? t('dashboardByDepartment')
-                                  : _name(t, row, 'department'),
-                              style: flowText(Tk.tSm, w: FontWeight.w600),
-                            ),
-                          ),
-                          Text(
-                            '${_count(t, row.value('count'))} · ${_money(t, row.value('amount'), 'EGP')}',
-                            textDirection: TextDirection.ltr,
-                            style: flowText(Tk.tXs, color: Palette.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (row != rows.last) const Divider(height: Tk.s4),
-                  ],
-                ],
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
+      if (row.showDivider) const Divider(height: Tk.s4),
+    ],
+  );
+}
+
+/// Where the work is piling up, by department.
+class DepartmentsView extends StatelessWidget {
+  const DepartmentsView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final t = context.read<LocaleCubit>().state;
-    return BlocSelector<DepartmentsCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
-        final rows = state is ResourceLoaded<PayloadDto>
-            ? state.data.list('byDepartment')
-            : const <PayloadDto>[];
-        return _body(context, t, state, rows);
-      },
+    final t = context.watch<LocaleCubit>().state;
+    return Scaffold(
+      appBar: const InsightTopBar(),
+      body:
+          BlocSelector<
+            DepartmentsCubit,
+            ResourceState<PayloadDto>,
+            DepartmentsViewDto
+          >(
+            selector: (state) => DepartmentsViewDto.fromState(
+              state,
+              strings: t,
+              now: DateTime.now(),
+            ),
+            builder: (context, dto) => ListView(
+              padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+              children: [
+                const InsightScreenHead(
+                  titleKey: 'navDashboards',
+                  subtitleKey: 'dashboardByDepartment',
+                  readOnlyKey: 'dashboardsListOnly',
+                ),
+                if (dto.failureLabel case final String message)
+                  InsightMessageCard(message: message),
+                if (dto.phase == InsightPhase.loading)
+                  FlowLoadingView(size: 64, inCard: true),
+                if (dto.showEmpty)
+                  InsightMessageCard(message: t('dashboardEmpty')),
+                if (dto.rows.isNotEmpty)
+                  FlowCard(
+                    child: Column(
+                      children: [
+                        for (final row in dto.rows) DepartmentRow(row: row),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
     );
   }
 }

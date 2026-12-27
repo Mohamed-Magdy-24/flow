@@ -94,48 +94,53 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
   }
 
   Future<SaveOutcome?> save(DocumentDraft draft, {required bool submit}) async {
-    if (state.busy) return null;
+    if (state.busy || isClosed) return null;
     emit(const NewDocumentState(busy: true));
     String? id;
     try {
       final body = draft.toJson();
       final created = await _docs.create(body, idempotencyKey: _keyFor(body));
-      id = created.string('id')!;
+      // A creation answer without an id names no draft: surface it as
+      // a failure instead of crashing on a force-unwrap.
+      id = created.string('id');
+      if (id == null || id.isEmpty) {
+        id = null;
+        throw StateError('Created document has no id');
+      }
       if (submit) {
         await _docs.submit(
           id,
-          created['version'],
-          idempotencyKey: _keyForSubmit(id, created['version']),
+          created.value('version'),
+          idempotencyKey: _keyForSubmit(id, created.value('version')),
         );
       }
-      emit(const NewDocumentState());
+      if (!isClosed) emit(const NewDocumentState());
       return SaveOutcome(draftId: id);
     } catch (e) {
       if (id != null) {
-        emit(const NewDocumentState());
+        if (!isClosed) emit(const NewDocumentState());
         return SaveOutcome(draftId: id, submitFailed: true);
       }
-      Object? fields;
-      if (e is ApiException) {
-        final error = e.body?['error'];
-        if (error is Map) fields = error['fields'];
-      }
       final fieldErrors = <String, String>{};
-      if (fields is Map) {
-        for (final entry in fields.entries) {
-          if (entry.key is String && entry.value is String) {
-            fieldErrors[entry.key as String] = entry.value as String;
-          }
+      if (e is ApiException) {
+        final fields = PayloadDto.fromDynamic(e.body)
+            .dto('error')
+            .dto('fields');
+        for (final key in fields.keys) {
+          final reason = fields.value(key);
+          if (reason is String) fieldErrors[key] = reason;
         }
       }
-      emit(
-        NewDocumentState(
-          errorKey: e is ApiException && e.status == 422
-              ? 'fieldsRequired'
-              : Failure.from(e).messageKey,
-          fieldErrors: fieldErrors,
-        ),
-      );
+      if (!isClosed) {
+        emit(
+          NewDocumentState(
+            errorKey: e is ApiException && e.status == 422
+                ? 'fieldsRequired'
+                : Failure.from(e).messageKey,
+            fieldErrors: fieldErrors,
+          ),
+        );
+      }
       return null;
     }
   }
