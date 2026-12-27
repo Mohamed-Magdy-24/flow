@@ -3,7 +3,7 @@ import { conflict, notFound } from '../../shared/errors.js';
 import { judgeOutboundUrl } from '../../domain/outbound-url.js';
 import { ODataSourceService } from './part_0.js';
 
-const __proto_ODataSourceService_authFor: ODataSourceService['authFor'] = function(this: ODataSourceService, source: Record<string, unknown>) {
+export const __ODataSourceService_authFor: ODataSourceService['authFor'] = function(this: ODataSourceService, source: Record<string, unknown>) {
     const secret = this.secrets.open((source.secret_cipher as string | null) ?? null);
     const stored = String(source.auth_mode ?? '');
     const mode: SourceAuthMode =
@@ -19,9 +19,8 @@ const __proto_ODataSourceService_authFor: ODataSourceService['authFor'] = functi
       secret,
     };
   };
-try { ODataSourceService.prototype.authFor = __proto_ODataSourceService_authFor; } catch { queueMicrotask(() => { ODataSourceService.prototype.authFor = __proto_ODataSourceService_authFor; }); }
 
-const __proto_ODataSourceService_pullUrl: ODataSourceService['pullUrl'] = function(this: ODataSourceService, source: Record<string, unknown>, top?: number) {
+export const __ODataSourceService_pullUrl: ODataSourceService['pullUrl'] = function(this: ODataSourceService, source: Record<string, unknown>, top?: number) {
     const base = String(source.service_url).replace(/\/+$/, '');
     const url = new URL(`${base}/${String(source.entity_set)}`);
     url.searchParams.set('$top', String(top ?? source.top_limit ?? 10));
@@ -30,9 +29,8 @@ const __proto_ODataSourceService_pullUrl: ODataSourceService['pullUrl'] = functi
     if (source.order_by) url.searchParams.set('$orderby', String(source.order_by));
     return url.toString();
   };
-try { ODataSourceService.prototype.pullUrl = __proto_ODataSourceService_pullUrl; } catch { queueMicrotask(() => { ODataSourceService.prototype.pullUrl = __proto_ODataSourceService_pullUrl; }); }
 
-const __proto_ODataSourceService_load: ODataSourceService['load'] = async function(this: ODataSourceService, integrationId: string, sourceId: string) {
+export const __ODataSourceService_load: ODataSourceService['load'] = async function(this: ODataSourceService, integrationId: string, sourceId: string) {
     const r = await this.pool.query(
       `SELECT s.*, i.enabled FROM integration_sources s JOIN integrations i ON i.id = s.integration_id WHERE s.id = $1 AND s.integration_id = $2`,
       [sourceId, integrationId],
@@ -41,7 +39,6 @@ const __proto_ODataSourceService_load: ODataSourceService['load'] = async functi
     if (!r.rows[0].enabled) throw conflict('This integration is turned off');
     return { source: r.rows[0] as Record<string, unknown> };
   };
-try { ODataSourceService.prototype.load = __proto_ODataSourceService_load; } catch { queueMicrotask(() => { ODataSourceService.prototype.load = __proto_ODataSourceService_load; }); }
 
 export const sourceInput = z
   .object({

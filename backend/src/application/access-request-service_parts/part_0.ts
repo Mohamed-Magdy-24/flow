@@ -1,3 +1,4 @@
+import { __AccessRequestService_approve as __delegate_AccessRequestService_approve, __AccessRequestService_create as __delegate_AccessRequestService_create } from './part_1.js';
 import { ACCESS_REQUESTS_REVIEW_LIMIT, MY_ACCESS_REQUESTS_LIMIT } from '../../shared/constants.js';
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
@@ -11,7 +12,6 @@ import type { AccountService } from '../account-service.js';
 import { roleCatalogue, ENFORCED_CAPABILITIES, toView } from './part_1.js';
 import type { AccessRequestInput, AccessRequestView } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AccessRequestService {
 constructor(
      readonly pool: pg.Pool,
@@ -129,9 +129,8 @@ async reject(p: Principal, id: string, note: string | undefined): Promise<void> 
       await this.notifications.insertMany(tx, [{ userId: req.userId, documentId: null, event: 'access_request_rejected', payload: { requestId: id, note: note ?? '' } }]);
     });
   }
+
+  approve(p: Principal, id: string, edit: { roleCodes?: string[] | undefined; typeCodes?: string[] | undefined; siteIds?: string[] | undefined; capabilityKeys?: string[] | undefined; note?: string | undefined }): Promise<void> { return __delegate_AccessRequestService_approve.call(this, p, id, edit); }
+  create(p: Principal, input: AccessRequestInput): Promise<{ id: string }> { return __delegate_AccessRequestService_create.call(this, p, input); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AccessRequestService {
-  approve(p: Principal, id: string, edit: { roleCodes?: string[] | undefined; typeCodes?: string[] | undefined; siteIds?: string[] | undefined; capabilityKeys?: string[] | undefined; note?: string | undefined }): Promise<void>;
-  create(p: Principal, input: AccessRequestInput): Promise<{ id: string }>;
-}
+

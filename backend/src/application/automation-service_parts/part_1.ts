@@ -8,7 +8,7 @@ import { mayReadThroughAutomation } from '../../domain/rules/fields.js';
 import { AutomationService } from './part_0.js';
 import { pathsOf } from './part_3.js';
 
-const __proto_AutomationService_validate: AutomationService['validate'] = async function(this: AutomationService, definition: AutomationDefinition, workflow: WorkflowRow) {
+export const __AutomationService_validate: AutomationService['validate'] = async function(this: AutomationService, definition: AutomationDefinition, workflow: WorkflowRow) {
     const issues: DefinitionIssue[] = [];
     const types = await this.repo.allTypeCodes(this.pool);
     const typeByCode = new Map(types.map((t) => [t.code, t]));
@@ -116,9 +116,8 @@ const __proto_AutomationService_validate: AutomationService['validate'] = async 
     );
     return issues;
   };
-try { AutomationService.prototype.validate = __proto_AutomationService_validate; } catch { queueMicrotask(() => { AutomationService.prototype.validate = __proto_AutomationService_validate; }); }
 
-const __proto_AutomationService_runForPaper: AutomationService['runForPaper'] = async function(this: AutomationService, p: Principal, runId: string) {
+export const __AutomationService_runForPaper: AutomationService['runForPaper'] = async function(this: AutomationService, p: Principal, runId: string) {
     const detail = await this.engine.runDetail(runId);
     const paper = detail.document;
     if (!paper) throw notFound('This run is not attached to a paper');
@@ -160,4 +159,3 @@ const __proto_AutomationService_runForPaper: AutomationService['runForPaper'] = 
       })),
     };
   };
-try { AutomationService.prototype.runForPaper = __proto_AutomationService_runForPaper; } catch { queueMicrotask(() => { AutomationService.prototype.runForPaper = __proto_AutomationService_runForPaper; }); }

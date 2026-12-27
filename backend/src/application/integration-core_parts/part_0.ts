@@ -1,3 +1,4 @@
+import { __IntegrationCore_summary as __delegate_IntegrationCore_summary, __IntegrationCore_shareRecords as __delegate_IntegrationCore_shareRecords, __IntegrationCore_sharedWith as __delegate_IntegrationCore_sharedWith } from './part_1.js';
 import type pg from 'pg';
 import { conflict, forbidden, notFound } from '../../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
@@ -13,7 +14,6 @@ import type { UserRepository } from '../../infrastructure/repositories/user-repo
 import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
 import type { ConnectionRow, ConnectionSummary, ShareRecord } from './part_2.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export abstract class IntegrationCore {
 constructor(
      readonly pool: pg.Pool,
@@ -113,16 +113,15 @@ async usable(p: Principal): Promise<ConnectionSummary[]> {
       [integrationId, ok ? 'healthy' : 'unhealthy', ok ? null : (error ?? 'unknown').slice(0, 500)],
     );
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface IntegrationCore {
-  selectConnections(p: Principal, includeEveryone: boolean, onlyId?: string): Promise<ConnectionRow[]>;
-  summary(row: ConnectionRow, p: Principal): ConnectionSummary;
-  shareRecords(integrationId: string): Promise<ShareRecord[]>;
-  sharedWith(p: Principal, id: string): Promise<ConnectionSummary['sharedWithMe']>;
+
+  selectConnections(p: Principal, includeEveryone: boolean, onlyId?: string): Promise<ConnectionRow[]> { return __IntegrationCore_selectConnections.call(this, p, includeEveryone, onlyId); }
+  summary(row: ConnectionRow, p: Principal): ConnectionSummary { return __delegate_IntegrationCore_summary.call(this, row, p); }
+  shareRecords(integrationId: string): Promise<ShareRecord[]> { return __delegate_IntegrationCore_shareRecords.call(this, integrationId); }
+  sharedWith(p: Principal, id: string): Promise<ConnectionSummary['sharedWithMe']> { return __delegate_IntegrationCore_sharedWith.call(this, p, id); }
 }
 
-const __proto_IntegrationCore_selectConnections: IntegrationCore['selectConnections'] = async function(this: IntegrationCore, p: Principal, includeEveryone: boolean, onlyId?: string) {
+
+export const __IntegrationCore_selectConnections: IntegrationCore['selectConnections'] = async function(this: IntegrationCore, p: Principal, includeEveryone: boolean, onlyId?: string) {
     const vis = visibleSiteIds(p);
     const r = await this.pool.query<ConnectionRow>(
       `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled, i.owner_user_id, i.revoked_at, i.revoked_reason,
@@ -157,4 +156,3 @@ const __proto_IntegrationCore_selectConnections: IntegrationCore['selectConnecti
     );
     return r.rows;
   };
-try { IntegrationCore.prototype.selectConnections = __proto_IntegrationCore_selectConnections; } catch { queueMicrotask(() => { IntegrationCore.prototype.selectConnections = __proto_IntegrationCore_selectConnections; }); }

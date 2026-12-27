@@ -1,3 +1,5 @@
+import { __AutomationActionHandlers_setField as __delegate_AutomationActionHandlers_setField, __AutomationActionHandlers_createPaper as __delegate_AutomationActionHandlers_createPaper } from './part_1.js';
+import { __AutomationActionHandlers_callWebhook as __delegate_AutomationActionHandlers_callWebhook } from './part_2.js';
 import type { Principal } from '../../domain/authorization.js';
 import { WITHHELD_TEXT, type AutomationVia } from '../../domain/automation-policy.js';
 import { actionConfigSchema, type DefinitionNode } from '../../domain/automation-definition.js';
@@ -5,7 +7,6 @@ import { renderText, renderTextMarking, type AutomationContext } from '../../dom
 import type { EventRow, RunRow, StepRow, VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import { AutomationEngineCore, StepFailure, refusal, type NodeResult } from '../automation-engine-core.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class AutomationActionHandlers extends AutomationEngineCore {
 async performAction(args: {
     node: DefinitionNode;
@@ -145,10 +146,9 @@ async performAction(args: {
     await this.startRun(runId, version, args.event);
     return { kind: 'continue', output: { started: true, runId } };
   }
+
+  setField(args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'set_field' }>): Promise<NodeResult> { return __delegate_AutomationActionHandlers_setField.call(this, args, config); }
+  createPaper(args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'create_paper' }>): Promise<NodeResult> { return __delegate_AutomationActionHandlers_createPaper.call(this, args, config); }
+  callWebhook(args: { run: RunRow; step: StepRow; context: AutomationContext }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'webhook' }>): Promise<NodeResult> { return __delegate_AutomationActionHandlers_callWebhook.call(this, args, config); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface AutomationActionHandlers {
-  setField(args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'set_field' }>): Promise<NodeResult>;
-  createPaper(args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'create_paper' }>): Promise<NodeResult>;
-  callWebhook(args: { run: RunRow; step: StepRow; context: AutomationContext }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'webhook' }>): Promise<NodeResult>;
-}
+

@@ -7,7 +7,7 @@ import { assertSitesInScope } from '../user-scope.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { AccessRequestService } from './part_0.js';
 
-const __proto_AccessRequestService_approve: AccessRequestService['approve'] = async function(this: AccessRequestService, p: Principal, id: string, edit: { roleCodes?: string[] | undefined; typeCodes?: string[] | undefined; siteIds?: string[] | undefined; capabilityKeys?: string[] | undefined; note?: string | undefined }) {
+export const __AccessRequestService_approve: AccessRequestService['approve'] = async function(this: AccessRequestService, p: Principal, id: string, edit: { roleCodes?: string[] | undefined; typeCodes?: string[] | undefined; siteIds?: string[] | undefined; capabilityKeys?: string[] | undefined; note?: string | undefined }) {
     this.requireApprover(p);
     await withTransaction(this.pool, async (tx) => {
       const req = await this.loadPending(tx, p, id);
@@ -62,9 +62,8 @@ const __proto_AccessRequestService_approve: AccessRequestService['approve'] = as
       await this.notifications.insertMany(tx, [{ userId: req.userId, documentId: null, event: 'access_request_approved', payload: { requestId: id, typeCodes, roleCodes: roleCodes ?? [], note: edit.note ?? '' } }]);
     });
   };
-try { AccessRequestService.prototype.approve = __proto_AccessRequestService_approve; } catch { queueMicrotask(() => { AccessRequestService.prototype.approve = __proto_AccessRequestService_approve; }); }
 
-const __proto_AccessRequestService_create: AccessRequestService['create'] = async function(this: AccessRequestService, p: Principal, input: AccessRequestInput) {
+export const __AccessRequestService_create: AccessRequestService['create'] = async function(this: AccessRequestService, p: Principal, input: AccessRequestInput) {
     await this.validateAsk(input);
     try {
       return await withTransaction(this.pool, async (tx) => {
@@ -92,7 +91,6 @@ const __proto_AccessRequestService_create: AccessRequestService['create'] = asyn
       throw e;
     }
   };
-try { AccessRequestService.prototype.create = __proto_AccessRequestService_create; } catch { queueMicrotask(() => { AccessRequestService.prototype.create = __proto_AccessRequestService_create; }); }
 
 export interface AccessRequestInput {
   reason: string;

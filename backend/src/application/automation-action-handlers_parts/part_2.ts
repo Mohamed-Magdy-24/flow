@@ -6,7 +6,7 @@ import { pinnedRequest } from '../../shared/pinned-outbound.js';
 import { StepFailure, messageOf } from '../automation-engine-core.js';
 import { AutomationActionHandlers } from './part_0.js';
 
-const __proto_AutomationActionHandlers_callWebhook: AutomationActionHandlers['callWebhook'] = async function(this: AutomationActionHandlers, args: { run: RunRow; step: StepRow; context: AutomationContext }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'webhook' }>) {
+export const __AutomationActionHandlers_callWebhook: AutomationActionHandlers['callWebhook'] = async function(this: AutomationActionHandlers, args: { run: RunRow; step: StepRow; context: AutomationContext }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'webhook' }>) {
     const url = renderText(config.url, args.context);
     const body = renderJson(config.body, args.context);
     // What the body did not carry, by name: a hidden field makes a smaller body, and a smaller body has
@@ -60,4 +60,3 @@ const __proto_AutomationActionHandlers_callWebhook: AutomationActionHandlers['ca
       clearTimeout(timer);
     }
   };
-try { AutomationActionHandlers.prototype.callWebhook = __proto_AutomationActionHandlers_callWebhook; } catch { queueMicrotask(() => { AutomationActionHandlers.prototype.callWebhook = __proto_AutomationActionHandlers_callWebhook; }); }

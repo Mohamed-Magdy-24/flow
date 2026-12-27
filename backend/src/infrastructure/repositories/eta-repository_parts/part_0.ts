@@ -1,9 +1,10 @@
+import { __EtaRepository_saveProfile as __delegate_EtaRepository_saveProfile, __EtaRepository_profile as __delegate_EtaRepository_profile, __EtaRepository_saveParty as __delegate_EtaRepository_saveParty, __EtaRepository_replaceLines as __delegate_EtaRepository_replaceLines } from './part_1.js';
+import { __EtaRepository_party as __delegate_EtaRepository_party, __EtaRepository_document as __delegate_EtaRepository_document, __EtaRepository_lines as __delegate_EtaRepository_lines } from './part_2.js';
 import type { Db } from '../../db/pool.js';
 import type { EtaTaxCodeRow, EtaDocumentRow, EtaProfileRow, EtaPartyRow, EtaLineRow } from './part_2.js';
 import { iso } from './part_3.js';
 import type { EtaSubmissionRow } from './part_3.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class EtaRepository {
 async taxCodes(db: Db, siteId: string): Promise<EtaTaxCodeRow[]> {
     const r = await db.query(
@@ -134,14 +135,13 @@ async submissions(db: Db, documentId: string): Promise<EtaSubmissionRow[]> {
       requestedAt: iso(row.requested_at as Date) as string,
     }));
   }
+
+  saveProfile(tx: Db, siteId: string, input: Omit<EtaProfileRow, 'siteId' | 'updatedAt'>, updatedBy: string): Promise<void> { return __delegate_EtaRepository_saveProfile.call(this, tx, siteId, input, updatedBy); }
+  profile(db: Db, siteId: string): Promise<EtaProfileRow | null> { return __delegate_EtaRepository_profile.call(this, db, siteId); }
+  saveParty(tx: Db, documentId: string, input: EtaPartyRow, updatedBy: string): Promise<void> { return __delegate_EtaRepository_saveParty.call(this, tx, documentId, input, updatedBy); }
+  replaceLines(tx: Db, documentId: string, lines: readonly EtaLineRow[]): Promise<void> { return __delegate_EtaRepository_replaceLines.call(this, tx, documentId, lines); }
+  party(db: Db, documentId: string): Promise<EtaPartyRow | null> { return __delegate_EtaRepository_party.call(this, db, documentId); }
+  document(db: Db, documentId: string): Promise<EtaDocumentRow | null> { return __delegate_EtaRepository_document.call(this, db, documentId); }
+  lines(db: Db, documentId: string): Promise<EtaLineRow[]> { return __delegate_EtaRepository_lines.call(this, db, documentId); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface EtaRepository {
-  saveProfile(tx: Db, siteId: string, input: Omit<EtaProfileRow, 'siteId' | 'updatedAt'>, updatedBy: string): Promise<void>;
-  profile(db: Db, siteId: string): Promise<EtaProfileRow | null>;
-  saveParty(tx: Db, documentId: string, input: EtaPartyRow, updatedBy: string): Promise<void>;
-  replaceLines(tx: Db, documentId: string, lines: readonly EtaLineRow[]): Promise<void>;
-  party(db: Db, documentId: string): Promise<EtaPartyRow | null>;
-  document(db: Db, documentId: string): Promise<EtaDocumentRow | null>;
-  lines(db: Db, documentId: string): Promise<EtaLineRow[]>;
-}
+

@@ -1,3 +1,4 @@
+import { __PushService_deliver as __delegate_PushService_deliver } from './part_1.js';
 import type pg from 'pg';
 import type { PushConfig } from '../../config/push-config.js';
 import type { Principal } from '../../domain/authorization.js';
@@ -10,7 +11,6 @@ import type { IntegrationSecret } from '../../infrastructure/security/integratio
 import { CONCURRENCY } from './part_1.js';
 import type { FcmSender, WebPushSender, PushDispatchResult } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class PushService {
 constructor(
      readonly pool: pg.Pool,
@@ -130,8 +130,7 @@ async dispatchDue(): Promise<PushDispatchResult> {
     }
     return result;
   }
+
+  deliver(d: ClaimedDelivery): Promise<keyof PushDispatchResult> { return __delegate_PushService_deliver.call(this, d); }
 }
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface PushService {
-  deliver(d: ClaimedDelivery): Promise<keyof PushDispatchResult>;
-}
+

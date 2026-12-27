@@ -1,3 +1,4 @@
+import { __SiteService_assignUserRoles as __delegate_SiteService_assignUserRoles, __SiteService_updateDepartment as __delegate_SiteService_updateDepartment, __SiteService_assignUserSites as __delegate_SiteService_assignUserSites, __SiteService_create as __delegate_SiteService_create } from './part_1.js';
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
@@ -16,7 +17,6 @@ import type { PasswordHasher } from '../ports.js';
 import { markGuidesPending } from '../guide-state.js';
 import { assertNoTopRoles } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class SiteService {
 constructor(
      readonly pool: pg.Pool,
@@ -126,17 +126,16 @@ async createDepartment(
  requireUserAdmin(p: Principal): void {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage user accounts');
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface SiteService {
-  createUser(p: Principal, input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined }): Promise<{ id: string }>;
-  assignUserRoles(p: Principal, userId: string, roleCodes: string[]): Promise<void>;
-  updateDepartment(p: Principal, id: string, input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined }): Promise<void>;
-  assignUserSites(p: Principal, userId: string, siteIds: string[]): Promise<void>;
-  create(p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }): Promise<SiteRow>;
+
+  createUser(p: Principal, input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined }): Promise<{ id: string }> { return __SiteService_createUser.call(this, p, input); }
+  assignUserRoles(p: Principal, userId: string, roleCodes: string[]): Promise<void> { return __delegate_SiteService_assignUserRoles.call(this, p, userId, roleCodes); }
+  updateDepartment(p: Principal, id: string, input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined }): Promise<void> { return __delegate_SiteService_updateDepartment.call(this, p, id, input); }
+  assignUserSites(p: Principal, userId: string, siteIds: string[]): Promise<void> { return __delegate_SiteService_assignUserSites.call(this, p, userId, siteIds); }
+  create(p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }): Promise<SiteRow> { return __delegate_SiteService_create.call(this, p, input); }
 }
 
-const __proto_SiteService_createUser: SiteService['createUser'] = async function(this: SiteService, p: Principal, input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined }) {
+
+export const __SiteService_createUser: SiteService['createUser'] = async function(this: SiteService, p: Principal, input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined }) {
     this.requireUserAdmin(p);
     const roles = [...new Set(input.roleCodes)];
     assertNoTopRoles(await this.checkedRoles(roles), p);
@@ -172,4 +171,3 @@ const __proto_SiteService_createUser: SiteService['createUser'] = async function
     });
     return result;
   };
-try { SiteService.prototype.createUser = __proto_SiteService_createUser; } catch { queueMicrotask(() => { SiteService.prototype.createUser = __proto_SiteService_createUser; }); }

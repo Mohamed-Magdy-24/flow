@@ -1,3 +1,4 @@
+import { __PortalService_act as __delegate_PortalService_act, __PortalService_papers as __delegate_PortalService_papers } from './part_1.js';
 import type pg from 'pg';
 import type { Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
@@ -9,7 +10,6 @@ import { EtaPortalClient, PortalRefused, type PortalAction, type PortalPaper, ty
 import { SELECT } from './part_1.js';
 import type { ConnectionRow, PortalConnectionSummary, PortalConnectInput, PortalActionInput } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class PortalService {
   /** Portal tokens, in memory only, until shortly before they expire. */
  readonly tokens = new Map<string, { token: string; expiresAtMs: number }>();
@@ -110,15 +110,14 @@ async paperPdf(p: Principal, id: string, uuid: string): Promise<{ bytes: Buffer;
     });
     return { bytes, fileName: `eta-${uuid}.pdf` };
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface PortalService {
-  connect(p: Principal, input: PortalConnectInput): Promise<PortalConnectionSummary>;
-  act(p: Principal, id: string, uuid: string, input: PortalActionInput): Promise<{ uuid: string; status: string | null; action: PortalAction }>;
-  papers(p: Principal, id: string, search: PortalSearch): Promise<{ items: PortalPaper[]; total: number; companyName: string | null; taxRegistrationNo: string | null }>;
+
+  connect(p: Principal, input: PortalConnectInput): Promise<PortalConnectionSummary> { return __PortalService_connect.call(this, p, input); }
+  act(p: Principal, id: string, uuid: string, input: PortalActionInput): Promise<{ uuid: string; status: string | null; action: PortalAction }> { return __delegate_PortalService_act.call(this, p, id, uuid, input); }
+  papers(p: Principal, id: string, search: PortalSearch): Promise<{ items: PortalPaper[]; total: number; companyName: string | null; taxRegistrationNo: string | null }> { return __delegate_PortalService_papers.call(this, p, id, search); }
 }
 
-const __proto_PortalService_connect: PortalService['connect'] = async function(this: PortalService, p: Principal, input: PortalConnectInput) {
+
+export const __PortalService_connect: PortalService['connect'] = async function(this: PortalService, p: Principal, input: PortalConnectInput) {
     this.require(p);
     if (!this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a portal password cannot be stored safely', { password: 'no_key' });
@@ -171,4 +170,3 @@ const __proto_PortalService_connect: PortalService['connect'] = async function(t
     this.tokens.set(row.id, { token: session.token, expiresAtMs: Date.now() + session.expiresInSeconds * 1000 });
     return this.summary(row);
   };
-try { PortalService.prototype.connect = __proto_PortalService_connect; } catch { queueMicrotask(() => { PortalService.prototype.connect = __proto_PortalService_connect; }); }

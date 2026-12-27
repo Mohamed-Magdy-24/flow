@@ -3,7 +3,7 @@ import { EtaRepository } from './part_0.js';
 import type { EtaProfileRow, EtaPartyRow, EtaLineRow } from './part_2.js';
 import { iso } from './part_3.js';
 
-const __proto_EtaRepository_saveProfile: EtaRepository['saveProfile'] = async function(this: EtaRepository, tx: Db, siteId: string, input: Omit<EtaProfileRow, 'siteId' | 'updatedAt'>, updatedBy: string) {
+export const __EtaRepository_saveProfile: EtaRepository['saveProfile'] = async function(this: EtaRepository, tx: Db, siteId: string, input: Omit<EtaProfileRow, 'siteId' | 'updatedAt'>, updatedBy: string) {
     await tx.query(
       `INSERT INTO eta_issuer_profiles (
          site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, serial_prefix, country, governate, region_city,
@@ -57,9 +57,8 @@ const __proto_EtaRepository_saveProfile: EtaRepository['saveProfile'] = async fu
       ],
     );
   };
-try { EtaRepository.prototype.saveProfile = __proto_EtaRepository_saveProfile; } catch { queueMicrotask(() => { EtaRepository.prototype.saveProfile = __proto_EtaRepository_saveProfile; }); }
 
-const __proto_EtaRepository_profile: EtaRepository['profile'] = async function(this: EtaRepository, db: Db, siteId: string) {
+export const __EtaRepository_profile: EtaRepository['profile'] = async function(this: EtaRepository, db: Db, siteId: string) {
     const r = await db.query(
       `SELECT site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, serial_prefix, country, governate,
               region_city, street, building_number, postal_code, floor, room, landmark, additional_information,
@@ -93,9 +92,8 @@ const __proto_EtaRepository_profile: EtaRepository['profile'] = async function(t
       updatedAt: iso(row.updated_at as Date) as string,
     };
   };
-try { EtaRepository.prototype.profile = __proto_EtaRepository_profile; } catch { queueMicrotask(() => { EtaRepository.prototype.profile = __proto_EtaRepository_profile; }); }
 
-const __proto_EtaRepository_saveParty: EtaRepository['saveParty'] = async function(this: EtaRepository, tx: Db, documentId: string, input: EtaPartyRow, updatedBy: string) {
+export const __EtaRepository_saveParty: EtaRepository['saveParty'] = async function(this: EtaRepository, tx: Db, documentId: string, input: EtaPartyRow, updatedBy: string) {
     await tx.query(
       `INSERT INTO document_invoice_parties (
          document_id, receiver_type, receiver_id, receiver_name, country, governate, region_city, street,
@@ -129,9 +127,8 @@ const __proto_EtaRepository_saveParty: EtaRepository['saveParty'] = async functi
       ],
     );
   };
-try { EtaRepository.prototype.saveParty = __proto_EtaRepository_saveParty; } catch { queueMicrotask(() => { EtaRepository.prototype.saveParty = __proto_EtaRepository_saveParty; }); }
 
-const __proto_EtaRepository_replaceLines: EtaRepository['replaceLines'] = async function(this: EtaRepository, tx: Db, documentId: string, lines: readonly EtaLineRow[]) {
+export const __EtaRepository_replaceLines: EtaRepository['replaceLines'] = async function(this: EtaRepository, tx: Db, documentId: string, lines: readonly EtaLineRow[]) {
     await tx.query('DELETE FROM document_invoice_lines WHERE document_id = $1', [documentId]);
     for (const line of lines) {
       await tx.query(
@@ -159,4 +156,3 @@ const __proto_EtaRepository_replaceLines: EtaRepository['replaceLines'] = async 
       );
     }
   };
-try { EtaRepository.prototype.replaceLines = __proto_EtaRepository_replaceLines; } catch { queueMicrotask(() => { EtaRepository.prototype.replaceLines = __proto_EtaRepository_replaceLines; }); }

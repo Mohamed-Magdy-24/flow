@@ -11,7 +11,7 @@ import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../../domain
 import { DocumentCore } from './part_0.js';
 import type { IdempotentRequest, Tx } from './part_2.js';
 
-const __proto_DocumentCore_runIdempotentAction: DocumentCore['runIdempotentAction'] = async function(this: DocumentCore, p: Principal, documentId: string, idem: IdempotentRequest | null | undefined, body: unknown, work: (tx: Tx) => Promise<void>) {
+export const __DocumentCore_runIdempotentAction: DocumentCore['runIdempotentAction'] = async function(this: DocumentCore, p: Principal, documentId: string, idem: IdempotentRequest | null | undefined, body: unknown, work: (tx: Tx) => Promise<void>) {
     if (!idem) {
       await withTransaction(this.pool, work);
       return false;
@@ -40,9 +40,8 @@ const __proto_DocumentCore_runIdempotentAction: DocumentCore['runIdempotentActio
       throw err;
     }
   };
-try { DocumentCore.prototype.runIdempotentAction = __proto_DocumentCore_runIdempotentAction; } catch { queueMicrotask(() => { DocumentCore.prototype.runIdempotentAction = __proto_DocumentCore_runIdempotentAction; }); }
 
-const __proto_DocumentCore_stepAuthority: DocumentCore['stepAuthority'] = async function(this: DocumentCore, tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options: { ignoreAssignee?: boolean } = {}) {
+export const __DocumentCore_stepAuthority: DocumentCore['stepAuthority'] = async function(this: DocumentCore, tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options: { ignoreAssignee?: boolean } = {}) {
     const base = await this.stepContext(tx, doc);
     const ctx = options.ignoreAssignee ? { ...base, assigneeId: null } : base;
     if (canActOnStep(p, step, ctx)) return null;
@@ -63,9 +62,8 @@ const __proto_DocumentCore_stepAuthority: DocumentCore['stepAuthority'] = async 
     if (!onBehalfOf) throw new AppError('forbidden', 'You cannot act on this step', { step: 'not_yours' });
     return onBehalfOf;
   };
-try { DocumentCore.prototype.stepAuthority = __proto_DocumentCore_stepAuthority; } catch { queueMicrotask(() => { DocumentCore.prototype.stepAuthority = __proto_DocumentCore_stepAuthority; }); }
 
-const __proto_DocumentCore_assertRouteCanBeHeld: DocumentCore['assertRouteCanBeHeld'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number) {
+export const __DocumentCore_assertRouteCanBeHeld: DocumentCore['assertRouteCanBeHeld'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number) {
     // A worklist, not a line: a subflow stage continues down either of its sides depending on
     // the linked paper, so both sides are checked before this paper is accepted into the route.
     const seen = new Set<number>();
@@ -88,9 +86,8 @@ const __proto_DocumentCore_assertRouteCanBeHeld: DocumentCore['assertRouteCanBeH
       }
     }
   };
-try { DocumentCore.prototype.assertRouteCanBeHeld = __proto_DocumentCore_assertRouteCanBeHeld; } catch { queueMicrotask(() => { DocumentCore.prototype.assertRouteCanBeHeld = __proto_DocumentCore_assertRouteCanBeHeld; }); }
 
-const __proto_DocumentCore_nextStage: DocumentCore['nextStage'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, branchOverride?: 'true' | 'false') {
+export const __DocumentCore_nextStage: DocumentCore['nextStage'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, branchOverride?: 'true' | 'false') {
     const branch = await chooseNextStage(tx, {
       workflowId: doc.workflowId,
       stepNo,
@@ -105,9 +102,8 @@ const __proto_DocumentCore_nextStage: DocumentCore['nextStage'] = async function
     const current = wf.steps.find((s) => s.stepNo === stepNo);
     return { next: current ? (wf.steps.find((s) => s.stepNo === current.stepNo + 1) ?? null) : null, branch: null };
   };
-try { DocumentCore.prototype.nextStage = __proto_DocumentCore_nextStage; } catch { queueMicrotask(() => { DocumentCore.prototype.nextStage = __proto_DocumentCore_nextStage; }); }
 
-const __proto_DocumentCore_stepContext: DocumentCore['stepContext'] = async function(this: DocumentCore, db: pg.Pool | Tx, doc: DocumentRow) {
+export const __DocumentCore_stepContext: DocumentCore['stepContext'] = async function(this: DocumentCore, db: pg.Pool | Tx, doc: DocumentRow) {
     return {
       creatorId: doc.creatorId,
       siteId: doc.siteId,
@@ -126,9 +122,8 @@ const __proto_DocumentCore_stepContext: DocumentCore['stepContext'] = async func
       },
     };
   };
-try { DocumentCore.prototype.stepContext = __proto_DocumentCore_stepContext; } catch { queueMicrotask(() => { DocumentCore.prototype.stepContext = __proto_DocumentCore_stepContext; }); }
 
-const __proto_DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra: Record<string, unknown> = {}) {
+export const __DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra: Record<string, unknown> = {}) {
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     // Nobody holds a subflow stage, so nobody is told to act on it; the writer is told about
     // the linked paper itself when it is raised.
@@ -139,9 +134,8 @@ const __proto_DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders'] 
       holders.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo, ...extra } })),
     );
   };
-try { DocumentCore.prototype.notifyStepHolders = __proto_DocumentCore_notifyStepHolders; } catch { queueMicrotask(() => { DocumentCore.prototype.notifyStepHolders = __proto_DocumentCore_notifyStepHolders; }); }
 
-const __proto_DocumentCore_automationSnapshot: DocumentCore['automationSnapshot'] = function(this: DocumentCore, doc: DocumentRow, typeCode: string | null) {
+export const __DocumentCore_automationSnapshot: DocumentCore['automationSnapshot'] = function(this: DocumentCore, doc: DocumentRow, typeCode: string | null) {
     return {
       id: doc.id,
       number: doc.number,
@@ -157,9 +151,8 @@ const __proto_DocumentCore_automationSnapshot: DocumentCore['automationSnapshot'
       fields: doc.payload ?? {},
     };
   };
-try { DocumentCore.prototype.automationSnapshot = __proto_DocumentCore_automationSnapshot; } catch { queueMicrotask(() => { DocumentCore.prototype.automationSnapshot = __proto_DocumentCore_automationSnapshot; }); }
 
-const __proto_DocumentCore_openStepDeadline: DocumentCore['openStepDeadline'] = async function(this: DocumentCore, tx: Tx, p: { documentId: string; revision: number; workflowId: string }, stepNo: number) {
+export const __DocumentCore_openStepDeadline: DocumentCore['openStepDeadline'] = async function(this: DocumentCore, tx: Tx, p: { documentId: string; revision: number; workflowId: string }, stepNo: number) {
     const hours = await this.deadlines.stepAllowanceHours(tx, p.workflowId, stepNo);
     if (!hours) return null;
     const row = await this.deadlines.open(tx, {
@@ -171,15 +164,13 @@ const __proto_DocumentCore_openStepDeadline: DocumentCore['openStepDeadline'] = 
     });
     return row.dueAt;
   };
-try { DocumentCore.prototype.openStepDeadline = __proto_DocumentCore_openStepDeadline; } catch { queueMicrotask(() => { DocumentCore.prototype.openStepDeadline = __proto_DocumentCore_openStepDeadline; }); }
 
-const __proto_DocumentCore_notifyRole: DocumentCore['notifyRole'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra: Record<string, unknown> = {}) {
+export const __DocumentCore_notifyRole: DocumentCore['notifyRole'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra: Record<string, unknown> = {}) {
     const ids = await this.users.listByRoleAtSite(tx, role, doc.siteId);
     await this.notifications.insertMany(tx, ids.map((userId) => ({ userId, documentId: doc.id, event, payload: { typeCode, ...extra } })));
   };
-try { DocumentCore.prototype.notifyRole = __proto_DocumentCore_notifyRole; } catch { queueMicrotask(() => { DocumentCore.prototype.notifyRole = __proto_DocumentCore_notifyRole; }); }
 
-const __proto_DocumentCore_openReturnDeadline: DocumentCore['openReturnDeadline'] = async function(this: DocumentCore, tx: Tx, p: { documentId: string; revision: number }) {
+export const __DocumentCore_openReturnDeadline: DocumentCore['openReturnDeadline'] = async function(this: DocumentCore, tx: Tx, p: { documentId: string; revision: number }) {
     const row = await this.deadlines.open(tx, {
       documentId: p.documentId,
       revision: p.revision,
@@ -189,4 +180,3 @@ const __proto_DocumentCore_openReturnDeadline: DocumentCore['openReturnDeadline'
     });
     return row.dueAt;
   };
-try { DocumentCore.prototype.openReturnDeadline = __proto_DocumentCore_openReturnDeadline; } catch { queueMicrotask(() => { DocumentCore.prototype.openReturnDeadline = __proto_DocumentCore_openReturnDeadline; }); }

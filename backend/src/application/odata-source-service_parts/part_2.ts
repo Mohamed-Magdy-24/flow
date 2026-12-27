@@ -8,7 +8,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { ODataSourceService } from './part_0.js';
 import type { SourceInput, SourceAuthMode } from './part_5.js';
 
-const __proto_ODataSourceService_add: ODataSourceService['add'] = async function(this: ODataSourceService, p: Principal, integrationId: string, input: SourceInput) {
+export const __ODataSourceService_add: ODataSourceService['add'] = async function(this: ODataSourceService, p: Principal, integrationId: string, input: SourceInput) {
     await this.integrations.assertOwnerOf(p, integrationId);
     // Judged again here, not only in the input schema: this service is the boundary, and a caller
     // that skips the schema must not be able to save an address the policy refuses.
@@ -66,9 +66,8 @@ const __proto_ODataSourceService_add: ODataSourceService['add'] = async function
       return { id: r.rows[0].id as string, warning: verdict.warning };
     });
   };
-try { ODataSourceService.prototype.add = __proto_ODataSourceService_add; } catch { queueMicrotask(() => { ODataSourceService.prototype.add = __proto_ODataSourceService_add; }); }
 
-const __proto_ODataSourceService_callSource: ODataSourceService['callSource'] = async function(this: ODataSourceService, url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, source?: Record<string, unknown>) {
+export const __ODataSourceService_callSource: ODataSourceService['callSource'] = async function(this: ODataSourceService, url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, source?: Record<string, unknown>) {
     const auth = source ? this.authFor(source) : null;
     const method = init.method ?? 'GET';
     // Pinned outbound: resolved once per hop, every answer judged, socket
@@ -118,4 +117,3 @@ const __proto_ODataSourceService_callSource: ODataSourceService['callSource'] = 
       throw err;
     }
   };
-try { ODataSourceService.prototype.callSource = __proto_ODataSourceService_callSource; } catch { queueMicrotask(() => { ODataSourceService.prototype.callSource = __proto_ODataSourceService_callSource; }); }

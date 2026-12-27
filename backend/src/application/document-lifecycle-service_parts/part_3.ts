@@ -8,7 +8,7 @@ import { missingRequiredSlots } from '../../domain/paper-form.js';
 import { toState, type DraftInput, type IdempotentRequest } from '../document-core.js';
 import { DocumentLifecycleService } from './part_0.js';
 
-const __proto_DocumentLifecycleService_submit: DocumentLifecycleService['submit'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, idem?: IdempotentRequest | null) {
+export const __DocumentLifecycleService_submit: DocumentLifecycleService['submit'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, idem?: IdempotentRequest | null) {
     return this.runIdempotentAction(p, id, idem, { version }, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
       const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
@@ -82,9 +82,8 @@ const __proto_DocumentLifecycleService_submit: DocumentLifecycleService['submit'
       });
     });
   };
-try { DocumentLifecycleService.prototype.submit = __proto_DocumentLifecycleService_submit; } catch { queueMicrotask(() => { DocumentLifecycleService.prototype.submit = __proto_DocumentLifecycleService_submit; }); }
 
-const __proto_DocumentLifecycleService_updateDraft: DocumentLifecycleService['updateDraft'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, input: Pick<DraftInput, 'summary' | 'amount' | 'currency' | 'payload'>) {
+export const __DocumentLifecycleService_updateDraft: DocumentLifecycleService['updateDraft'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, input: Pick<DraftInput, 'summary' | 'amount' | 'currency' | 'payload'>) {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
       const afterSubmit = doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId);
@@ -130,4 +129,3 @@ const __proto_DocumentLifecycleService_updateDraft: DocumentLifecycleService['up
       }
     });
   };
-try { DocumentLifecycleService.prototype.updateDraft = __proto_DocumentLifecycleService_updateDraft; } catch { queueMicrotask(() => { DocumentLifecycleService.prototype.updateDraft = __proto_DocumentLifecycleService_updateDraft; }); }

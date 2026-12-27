@@ -9,7 +9,6 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { fiscalYear } from './part_1.js';
 import type { BudgetLine, LineFacts, BudgetInput, BudgetPaper } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class BudgetService {
 constructor(
      readonly pool: pg.Pool,
@@ -118,13 +117,12 @@ async set(p: Principal, input: BudgetInput): Promise<void> {
       });
     });
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface BudgetService {
-  assertAffordable(tx: pg.PoolClient, paper: BudgetPaper): Promise<void>;
+
+  assertAffordable(tx: pg.PoolClient, paper: BudgetPaper): Promise<void> { return __BudgetService_assertAffordable.call(this, tx, paper); }
 }
 
-const __proto_BudgetService_assertAffordable: BudgetService['assertAffordable'] = async function(this: BudgetService, tx: pg.PoolClient, paper: BudgetPaper) {
+
+export const __BudgetService_assertAffordable: BudgetService['assertAffordable'] = async function(this: BudgetService, tx: pg.PoolClient, paper: BudgetPaper) {
     if (!paper.departmentId) return;
     const line = await tx.query(
       `SELECT b.allocated, b.currency, b.fiscal_year,
@@ -169,4 +167,3 @@ const __proto_BudgetService_assertAffordable: BudgetService['assertAffordable'] 
     if (!refusal) return;
     throw this.refuse(refusal, facts, { amount, committed, remaining: money(allocated - committed), paperCurrency: paper.currency });
   };
-try { BudgetService.prototype.assertAffordable = __proto_BudgetService_assertAffordable; } catch { queueMicrotask(() => { BudgetService.prototype.assertAffordable = __proto_BudgetService_assertAffordable; }); }

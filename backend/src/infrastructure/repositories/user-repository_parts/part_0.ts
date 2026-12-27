@@ -1,10 +1,10 @@
+import { __UserRepository_loadProfile as __delegate_UserRepository_loadProfile } from './part_1.js';
 import type { Db } from '../../db/pool.js';
 import type { Principal } from '../../../domain/authorization.js';
 import { isLive } from '../../../domain/rules/rule.js';
 import { RULES } from './part_1.js';
 import type { AuthRecord, UserProfile } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class UserRepository {
 async policyContext(db: Db, userId: string): Promise<{ email: string; fullName: string } | null> {
     const r = await db.query<{ email: string; full_name: string }>('SELECT email, full_name FROM users WHERE id = $1', [userId]);
@@ -106,14 +106,13 @@ async listByRoleAtSite(db: Db, roleCode: string, siteId: string): Promise<string
     );
     return r.rows.map((x) => x.id);
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface UserRepository {
-  loadPrincipalRow(db: Db, userId: string, token: { jti: string; now: Date } | null): Promise<{ principal: Principal | null; tokenRevoked: boolean }>;
-  loadProfile(db: Db, userId: string): Promise<UserProfile | null>;
+
+  loadPrincipalRow(db: Db, userId: string, token: { jti: string; now: Date } | null): Promise<{ principal: Principal | null; tokenRevoked: boolean }> { return __UserRepository_loadPrincipalRow.call(this, db, userId, token); }
+  loadProfile(db: Db, userId: string): Promise<UserProfile | null> { return __delegate_UserRepository_loadProfile.call(this, db, userId); }
 }
 
-const __proto_UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow'] = async function(this: UserRepository, db: Db, userId: string, token: { jti: string; now: Date } | null) {
+
+export const __UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow'] = async function(this: UserRepository, db: Db, userId: string, token: { jti: string; now: Date } | null) {
     const r = await db.query(
       `SELECT u.id, u.department_id, u.status, u.must_change_password,
          COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active), '{}') AS roles,
@@ -145,4 +144,3 @@ const __proto_UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow'
       mustChangePassword: row.must_change_password === true,
     } };
   };
-try { UserRepository.prototype.loadPrincipalRow = __proto_UserRepository_loadPrincipalRow; } catch { queueMicrotask(() => { UserRepository.prototype.loadPrincipalRow = __proto_UserRepository_loadPrincipalRow; }); }

@@ -1,3 +1,4 @@
+import { __SignatureService_set as __delegate_SignatureService_set } from './part_1.js';
 import type pg from 'pg';
 import { conflict, invalid, notFound } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
@@ -8,7 +9,6 @@ import type { UserSignatureRepository } from '../../infrastructure/repositories/
 import { view, cleanSignatureLabel, MAX_SIGNATURES_PER_USER } from './part_1.js';
 import type { SignatureView } from './part_1.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class SignatureService {
 constructor(
      readonly pool: pg.Pool,
@@ -122,14 +122,13 @@ async remove(p: Principal): Promise<void> {
       });
     });
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface SignatureService {
-  create(p: Principal, input: { label?: string | null | undefined; activate?: boolean | undefined } & SignaturePayload): Promise<SignatureView>;
-  set(p: Principal, payload: SignaturePayload): Promise<void>;
+
+  create(p: Principal, input: { label?: string | null | undefined; activate?: boolean | undefined } & SignaturePayload): Promise<SignatureView> { return __SignatureService_create.call(this, p, input); }
+  set(p: Principal, payload: SignaturePayload): Promise<void> { return __delegate_SignatureService_set.call(this, p, payload); }
 }
 
-const __proto_SignatureService_create: SignatureService['create'] = async function(this: SignatureService, p: Principal, input: { label?: string | null | undefined; activate?: boolean | undefined } & SignaturePayload) {
+
+export const __SignatureService_create: SignatureService['create'] = async function(this: SignatureService, p: Principal, input: { label?: string | null | undefined; activate?: boolean | undefined } & SignaturePayload) {
     const image = this.decodeStored(input);
     const asked = cleanSignatureLabel(input.label);
     return withTransaction(this.pool, async (tx) => {
@@ -165,4 +164,3 @@ const __proto_SignatureService_create: SignatureService['create'] = async functi
       return view(made);
     });
   };
-try { SignatureService.prototype.create = __proto_SignatureService_create; } catch { queueMicrotask(() => { SignatureService.prototype.create = __proto_SignatureService_create; }); }

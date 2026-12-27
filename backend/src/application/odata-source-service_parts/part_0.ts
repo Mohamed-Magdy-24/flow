@@ -1,3 +1,8 @@
+import { __ODataSourceService_pull as __delegate_ODataSourceService_pull, __ODataSourceService_moduleRecords as __delegate_ODataSourceService_moduleRecords } from './part_1.js';
+import { __ODataSourceService_add as __delegate_ODataSourceService_add, __ODataSourceService_callSource as __delegate_ODataSourceService_callSource } from './part_2.js';
+import { __ODataSourceService_test as __delegate_ODataSourceService_test, __ODataSourceService_moduleWrite as __delegate_ODataSourceService_moduleWrite, __ODataSourceService_list as __delegate_ODataSourceService_list } from './part_3.js';
+import { __ODataSourceService_rawRequest as __delegate_ODataSourceService_rawRequest, __ODataSourceService_usableSources as __delegate_ODataSourceService_usableSources, __ODataSourceService_writeBack as __delegate_ODataSourceService_writeBack, __ODataSourceService_recordCall as __delegate_ODataSourceService_recordCall, __ODataSourceService_send as __delegate_ODataSourceService_send, __ODataSourceService_headersFor as __delegate_ODataSourceService_headersFor } from './part_4.js';
+import { __ODataSourceService_authFor as __delegate_ODataSourceService_authFor, __ODataSourceService_pullUrl as __delegate_ODataSourceService_pullUrl, __ODataSourceService_load as __delegate_ODataSourceService_load } from './part_5.js';
 import { Agent as HttpAgent } from 'node:http';
 import { Agent as HttpsAgent } from 'node:https';
 import type pg from 'pg';
@@ -12,7 +17,6 @@ import type { IntegrationSecret } from '../../infrastructure/security/integratio
 import type { IntegrationService } from '../integration-service.js';
 import type { SourceAnswer, NavArchivePaper, PullResult, SourceInput, SourceTestResult, WriteBackInput, WriteBackResult, SourceAuthMode } from './part_5.js';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class ODataSourceService {
 constructor(
      readonly pool: pg.Pool,
@@ -55,29 +59,28 @@ async modules(p: Principal) {
       throw forbidden('Navision modules are not open to your account');
     }
   }
-}
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface ODataSourceService {
-  browseArchive(p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }): Promise<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null }>;
-  pull(p: Principal, integrationId: string, sourceId: string): Promise<PullResult>;
-  moduleRecords(p: Principal, integrationId: string, sourceId: string, f: { q?: string; limit: number; offset: number }): Promise<{ items: { key: string; fields: Record<string, string>; }[]; total: number; truncated: boolean; keyField: string; entitySet: string; writable: boolean; latencyMs: number; }>;
-  add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string; warning: string | null }>;
-  callSource(url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, source?: Record<string, unknown>): Promise<{ status: number; headers: Record<string, string>; text: string }>;
-  test(p: Principal, integrationId: string, sourceId: string): Promise<SourceTestResult>;
-  moduleWrite(p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> }): Promise<{ ok: boolean; status: number; body: string; latencyMs: number }>;
-  list(p: Principal, integrationId: string): Promise<{ id: string; kind: string; name: string; serviceUrl: string; entitySet: string; filter: string | null; selectFields: string | null; orderBy: string | null; top: number; keyField: string; headers: Record<string, string>; authMode: string; authUsername: string | null; authDomain: string | null; archiveTitleField: string | null; archiveDateField: string | null; archiveTypeField: string | null; hasSecret: boolean; urlWarning: string | null; }[]>;
-  rawRequest(url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent): Promise<{ status: number; headers: Record<string, string>; text: string }>;
-  usableSources(p: Principal): Promise<{ integrationId: string; sourceId: string; name: string; entitySet: string; authMode: string; connectionNameEn: string; connectionNameAr: string; mine: boolean; ownerName: string | null; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; }[]>;
-  writeBack(p: Principal, integrationId: string, sourceId: string, input: WriteBackInput): Promise<WriteBackResult>;
-  recordCall(integrationId: string, url: string, event: string, idempotencyKey: string | null, request: unknown, responseStatus: number | null, state: 'pending' | 'delivered' | 'failed' | 'dead', error: string | null, latencyMs: number | null, responseBody: string | null, attribution?: { actorId: string; ownerId: string | null; shareId: string | null }): Promise<string>;
-  send(source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }): Promise<SourceAnswer>;
-  headersFor(source: Record<string, unknown>): Record<string, string>;
-  authFor(source: Record<string, unknown>): { mode: SourceAuthMode; username: string; domain: string; secret: string | null };
-  pullUrl(source: Record<string, unknown>, top?: number): string;
-  load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }>;
+
+  browseArchive(p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }): Promise<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null }> { return __ODataSourceService_browseArchive.call(this, p, integrationId, sourceId, f); }
+  pull(p: Principal, integrationId: string, sourceId: string): Promise<PullResult> { return __delegate_ODataSourceService_pull.call(this, p, integrationId, sourceId); }
+  moduleRecords(p: Principal, integrationId: string, sourceId: string, f: { q?: string; limit: number; offset: number }): Promise<{ items: { key: string; fields: Record<string, string>; }[]; total: number; truncated: boolean; keyField: string; entitySet: string; writable: boolean; latencyMs: number; }> { return __delegate_ODataSourceService_moduleRecords.call(this, p, integrationId, sourceId, f); }
+  add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string; warning: string | null }> { return __delegate_ODataSourceService_add.call(this, p, integrationId, input); }
+  callSource(url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, source?: Record<string, unknown>): Promise<{ status: number; headers: Record<string, string>; text: string }> { return __delegate_ODataSourceService_callSource.call(this, url, init, signal, source); }
+  test(p: Principal, integrationId: string, sourceId: string): Promise<SourceTestResult> { return __delegate_ODataSourceService_test.call(this, p, integrationId, sourceId); }
+  moduleWrite(p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> }): Promise<{ ok: boolean; status: number; body: string; latencyMs: number }> { return __delegate_ODataSourceService_moduleWrite.call(this, p, integrationId, sourceId, input); }
+  list(p: Principal, integrationId: string): Promise<{ id: string; kind: string; name: string; serviceUrl: string; entitySet: string; filter: string | null; selectFields: string | null; orderBy: string | null; top: number; keyField: string; headers: Record<string, string>; authMode: string; authUsername: string | null; authDomain: string | null; archiveTitleField: string | null; archiveDateField: string | null; archiveTypeField: string | null; hasSecret: boolean; urlWarning: string | null; }[]> { return __delegate_ODataSourceService_list.call(this, p, integrationId); }
+  rawRequest(url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent): Promise<{ status: number; headers: Record<string, string>; text: string }> { return __delegate_ODataSourceService_rawRequest.call(this, url, init, signal, agent); }
+  usableSources(p: Principal): Promise<{ integrationId: string; sourceId: string; name: string; entitySet: string; authMode: string; connectionNameEn: string; connectionNameAr: string; mine: boolean; ownerName: string | null; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; }[]> { return __delegate_ODataSourceService_usableSources.call(this, p); }
+  writeBack(p: Principal, integrationId: string, sourceId: string, input: WriteBackInput): Promise<WriteBackResult> { return __delegate_ODataSourceService_writeBack.call(this, p, integrationId, sourceId, input); }
+  recordCall(integrationId: string, url: string, event: string, idempotencyKey: string | null, request: unknown, responseStatus: number | null, state: 'pending' | 'delivered' | 'failed' | 'dead', error: string | null, latencyMs: number | null, responseBody: string | null, attribution?: { actorId: string; ownerId: string | null; shareId: string | null }): Promise<string> { return __delegate_ODataSourceService_recordCall.call(this, integrationId, url, event, idempotencyKey, request, responseStatus, state, error, latencyMs, responseBody, attribution); }
+  send(source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }): Promise<SourceAnswer> { return __delegate_ODataSourceService_send.call(this, source, request); }
+  headersFor(source: Record<string, unknown>): Record<string, string> { return __delegate_ODataSourceService_headersFor.call(this, source); }
+  authFor(source: Record<string, unknown>): { mode: SourceAuthMode; username: string; domain: string; secret: string | null } { return __delegate_ODataSourceService_authFor.call(this, source); }
+  pullUrl(source: Record<string, unknown>, top?: number): string { return __delegate_ODataSourceService_pullUrl.call(this, source, top); }
+  load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }> { return __delegate_ODataSourceService_load.call(this, integrationId, sourceId); }
 }
 
-const __proto_ODataSourceService_browseArchive: ODataSourceService['browseArchive'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }) {
+
+export const __ODataSourceService_browseArchive: ODataSourceService['browseArchive'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }) {
     // No archive right at all is a refusal before the connection is even
     // looked up, as before; an unshared connection stays a 404 for a reader
     // who holds the right, so its existence is not leaked either way.
@@ -169,4 +172,3 @@ const __proto_ODataSourceService_browseArchive: ODataSourceService['browseArchiv
       ownerName: (owner?.full_name as string | undefined) ?? null,
     };
   };
-try { ODataSourceService.prototype.browseArchive = __proto_ODataSourceService_browseArchive; } catch { queueMicrotask(() => { ODataSourceService.prototype.browseArchive = __proto_ODataSourceService_browseArchive; }); }
