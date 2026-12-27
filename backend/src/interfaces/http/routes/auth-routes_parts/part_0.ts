@@ -26,7 +26,7 @@ export const registerBody = z
   })
   .strict();
 
-export const requireJson = (headers: Record<string, unknown>): void => {
+export const requireJson = (headers: {[key: string]: unknown}): void => {
   const type = typeof headers['content-type'] === 'string' ? headers['content-type'] : '';
   if (!/^application\/json(?:\s*;|$)/iu.test(type.trim())) throw new AppError('bad_request', 'Send the request as JSON');
 };

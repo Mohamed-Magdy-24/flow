@@ -2,7 +2,7 @@ import { actionMap } from '../../domain/rules/actions.js';
 import { type Rule } from '../../domain/rules/rule.js';
 import type { RuleInput, RuleView } from './part_2.js';
 
-export function snapshotOfInput(code: string, input: RuleInput): Record<string, unknown> {
+export function snapshotOfInput(code: string, input: RuleInput): {[key: string]: unknown} {
   return {
     code,
     subject: input.subject,
@@ -16,7 +16,7 @@ export function snapshotOfInput(code: string, input: RuleInput): Record<string, 
   };
 }
 
-export function snapshotOfRow(row: Record<string, unknown>): Record<string, unknown> {
+export function snapshotOfRow(row: {[key: string]: unknown}): {[key: string]: unknown} {
   return {
     code: row.code,
     subject: {

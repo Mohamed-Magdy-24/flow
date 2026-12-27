@@ -126,15 +126,15 @@ constructor( readonly deps: AutomationEngineDeps) {
     if (!mayReadThroughAutomation(principal, scope)) {
       throw new StepFailure('automation_read_refused', false, 'the account this workflow acts as may not read this paper through automation');
     }
-    const fields = Object.keys((paper?.fields ?? {}) as Record<string, unknown>);
-    const filtered = automationBody(paper as unknown as Record<string, unknown>, {
+    const fields = Object.keys((paper?.fields ?? {}) as {[key: string]: unknown});
+    const filtered = automationBody(paper as unknown as {[key: string]: unknown}, {
       visibleFields: visibleFieldKeys(principal, scope, fields),
       amountVisible: maySeeAmount(principal, scope),
     });
     return { ...base, paper: filtered as AutomationContext['paper'] };
   }
  contextOf(event: EventRow, run: RunRow | null): AutomationContext {
-    const payload = (event.payload ?? {}) as { paper?: Record<string, unknown> | null; trigger?: Record<string, unknown>; event?: Record<string, unknown> };
+    const payload = (event.payload ?? {}) as { paper?: {[key: string]: unknown} | null; trigger?: {[key: string]: unknown}; event?: {[key: string]: unknown} };
     return {
       ...(payload.paper ? { paper: payload.paper as AutomationContext['paper'] } : {}),
       trigger: payload.trigger ?? {},

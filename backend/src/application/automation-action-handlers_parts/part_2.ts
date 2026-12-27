@@ -12,7 +12,7 @@ export const __AutomationActionHandlers_callWebhook: AutomationActionHandlers['c
     // What the body did not carry, by name: a hidden field makes a smaller body, and a smaller body has
     // to say what it left out or an outside system receives an order with no amount and no complaint.
     const droppedFields = droppedTemplateKeys(config.body, args.context);
-    const headers: Record<string, string> = { 'content-type': 'application/json', ...config.headers, 'idempotency-key': args.step.idempotencyKey };
+    const headers: {[key: string]: string} = { 'content-type': 'application/json', ...config.headers, 'idempotency-key': args.step.idempotencyKey };
     const secret = this.deps.secrets.open(config.secret ?? null);
     if (secret) headers.authorization = `Bearer ${secret}`;
     const timeoutMs = config.timeoutMs ?? this.deps.config.httpTimeoutMs;

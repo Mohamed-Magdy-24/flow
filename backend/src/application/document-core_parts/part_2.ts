@@ -24,14 +24,14 @@ import type { ReferenceService } from '../reference-service.js';
 import type { AutomationEvents } from '../automation-events.js';
 import { DocumentCore } from './part_0.js';
 
-export const __DocumentCore_validatePayload: DocumentCore['validatePayload'] = function(this: DocumentCore, type: DocumentTypeRow, payload: Record<string, unknown>) {
+export const __DocumentCore_validatePayload: DocumentCore['validatePayload'] = function(this: DocumentCore, type: DocumentTypeRow, payload: {[key: string]: unknown}) {
     const result = buildPayloadValidator(type.formSchema).safeParse(payload);
     if (!result.success) {
-      const fields: Record<string, string> = {};
+      const fields: {[key: string]: string} = {};
       for (const issue of result.error.issues) fields[String(issue.path[0] ?? '_')] = issue.code;
       throw invalid('Payload does not match the document form', fields);
     }
-    return result.data as Record<string, unknown>;
+    return result.data as {[key: string]: unknown};
   };
 
 export const __DocumentCore_requireStepAuthority: DocumentCore['requireStepAuthority'] = async function(this: DocumentCore, tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options: { ignoreAssignee?: boolean } = {}) {
@@ -102,7 +102,7 @@ export interface DraftInput {
   summary: string;
   amount?: string | null | undefined;
   currency?: string | null | undefined;
-  payload: Record<string, unknown>;
+  payload: {[key: string]: unknown};
   onBehalfOfId?: string | undefined;
   /** Set when an automation raises the paper: one paper per step, whatever happens to the process. */
   automationStepId?: string | undefined;

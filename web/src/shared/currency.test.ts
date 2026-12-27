@@ -13,7 +13,7 @@ import { DEFAULT_CURRENCY, formatAmount } from './format';
 const CURRENCY_CODES = /\b(EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|OMR|BHD|JOD|MAD|TND|DZD|LYD|IQD|ILS)\b/;
 const OWNER = './format.ts';
 
-const sources = import.meta.glob(['./**/*.{ts,tsx}', '../**/*.{ts,tsx}'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const sources = import.meta.glob(['./**/*.{ts,tsx}', '../**/*.{ts,tsx}'], { query: '?raw', import: 'default', eager: true }) as {[key: string]: string};
 
 /** Comments explain the rule and may name a code; only code that can reach a screen is checked. */
 const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');

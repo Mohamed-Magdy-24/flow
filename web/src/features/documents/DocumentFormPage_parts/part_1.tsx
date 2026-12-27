@@ -16,4 +16,4 @@ import { parseAmountInput, parseNumberInput } from '../../../shared/numerals';
 import { clearDraft, loadDraft, useAutosaveDraft } from '../../../shared/drafts/draft-store';
 import { KeyboardNextBar } from '../../../shared/keyboard/KeyboardNextBar';
 
-export type Values = Record<string, string>;
+export type Values = {[key: string]: string};

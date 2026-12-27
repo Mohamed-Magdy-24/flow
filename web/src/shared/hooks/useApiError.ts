@@ -22,9 +22,9 @@ export function useApiError() {
 
 export function useFieldErrors() {
   const { t } = useTranslation();
-  return (err: unknown): Record<string, string> => {
+  return (err: unknown): {[key: string]: string} => {
     if (!(err instanceof ApiError) || !err.fields) return {};
-    const out: Record<string, string> = {};
+    const out: {[key: string]: string} = {};
     for (const [field, code] of Object.entries(err.fields)) {
       out[field] = code === 'invalid_type' || code === 'required' ? t('errors.field.required') : code === 'length' ? t('errors.field.length') : t('errors.field.invalid');
     }
@@ -33,8 +33,8 @@ export function useFieldErrors() {
 }
 
 /** The refusal's facts, with its money figures grouped in the reader's locale. */
-function figures(fields: Record<string, string>, language: string): Record<string, string> {
-  const out: Record<string, string> = { ...fields };
+function figures(fields: {[key: string]: string}, language: string): {[key: string]: string} {
+  const out: {[key: string]: string} = { ...fields };
   for (const key of ['amount', 'remaining'] as const) {
     const value = out[key];
     if (value !== undefined && value.trim() !== '' && Number.isFinite(Number(value))) out[key] = formatFigure(value, language);

@@ -15,8 +15,8 @@ const guard = { preHandler: authenticate(s) };
 app.get('/document-types', guard, async (req) => ({ items: await s.documentReads.listTypes(requirePrincipal(req)) }));
 app.get('/documents', guard, async (req) => {
     const q = parse(listQuery, req.query);
-    if ((req.query as Record<string, unknown>).export === '1' && !can(requirePrincipal(req), 'reports.export', activeSite(req) ?? undefined)) throw forbidden('Exporting is not allowed for your account');
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    if ((req.query as {[key: string]: unknown}).export === '1' && !can(requirePrincipal(req), 'reports.export', activeSite(req) ?? undefined)) throw forbidden('Exporting is not allowed for your account');
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.documentReads.list(
       requirePrincipal(req),
       { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req), sort: q.sort, createdFrom: q.createdFrom, createdTo: q.createdTo, amountMin: q.amountMin, amountMax: q.amountMax, currency: q.currency, creatorId: q.creatorId, handlerId: q.handlerId, siteId: q.siteId },
@@ -26,7 +26,7 @@ app.get('/documents', guard, async (req) => {
     return { items: res.items, total: res.total, totalCapped: res.totalCapped, page: page.page, pageSize: page.pageSize };
   });
 app.get('/inbox', guard, async (req) => {
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.documentReads.inbox(requirePrincipal(req), activeSite(req), page);
     return { items: res.items, total: res.total, totalCapped: res.totalCapped, page: page.page, pageSize: page.pageSize };
   });

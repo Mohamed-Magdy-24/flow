@@ -5,7 +5,7 @@ export interface NotificationRow {
   id: string;
   documentId: string | null;
   event: string;
-  payload: Record<string, unknown>;
+  payload: {[key: string]: unknown};
   readAt: Date | null;
   createdAt: Date;
 }
@@ -35,7 +35,7 @@ export class NotificationRepository {
    */
   async insertMany(
     db: Db,
-    items: { userId: string; documentId: string | null; event: string; payload: Record<string, unknown> }[],
+    items: { userId: string; documentId: string | null; event: string; payload: {[key: string]: unknown} }[],
   ): Promise<{ id: string; userId: string }[]> {
     if (items.length === 0) return [];
     // One statement for the whole fan-out: the rows travel as parallel arrays and unnest into the insert.

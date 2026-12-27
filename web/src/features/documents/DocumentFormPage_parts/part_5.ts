@@ -29,9 +29,9 @@ type SaveInput = {
   type?: DocumentType;
 };
 
-function validateForm({ t, input }: { t: ReturnType<typeof useTranslation>['t']; input: SaveInput }): Record<string, string> {
+function validateForm({ t, input }: { t: ReturnType<typeof useTranslation>['t']; input: SaveInput }): {[key: string]: string} {
   const { summary, amount, currency, type, fields, values } = input;
-  const errors: Record<string, string> = {};
+  const errors: {[key: string]: string} = {};
   if (summary.trim().length < 3) errors.summary = t('errors.field.required');
   if (amount.trim() === '') {
     if (type?.formSchema.amountRequired) errors.amount = t('errors.field.required');
@@ -45,7 +45,7 @@ function validateForm({ t, input }: { t: ReturnType<typeof useTranslation>['t'];
   return errors;
 }
 
-export function useDocumentFormSave(input: SaveInput, setErrors: Dispatch<SetStateAction<Record<string, string>>>) {
+export function useDocumentFormSave(input: SaveInput, setErrors: Dispatch<SetStateAction<{[key: string]: string}>>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();

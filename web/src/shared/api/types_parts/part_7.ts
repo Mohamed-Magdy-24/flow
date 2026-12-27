@@ -123,7 +123,7 @@ export interface NavModule extends NavArchiveSource {
 
 export interface NavModuleRecord {
   key: string;
-  fields: Record<string, string>;
+  fields: {[key: string]: string};
 }
 
 export interface NavArchivePaper {
@@ -131,7 +131,7 @@ export interface NavArchivePaper {
   title: string;
   date: string | null;
   type: string;
-  fields: Record<string, string>;
+  fields: {[key: string]: string};
 }
 
 export interface PortalConnection {

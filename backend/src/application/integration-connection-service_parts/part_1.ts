@@ -129,7 +129,7 @@ export const __IntegrationConnectionService_detail: IntegrationConnectionService
         direction: e.direction as 'inbound' | 'outbound',
         url: (e.url as string | null) ?? null,
         method: e.method as string,
-        headers: e.headers as Record<string, string>,
+        headers: e.headers as {[key: string]: string},
         bodyTemplate: (e.body_template as string | null) ?? null,
         timeoutMs: e.timeout_ms as number,
         hasSecret: e.has_secret as boolean,
@@ -144,7 +144,7 @@ export const __IntegrationConnectionService_detail: IntegrationConnectionService
         createdByUserId: (m.created_by_user_id as string | null) ?? null,
         idempotencyField: m.idempotency_field as string,
         requiredFields: (m.required_fields as string[]) ?? [],
-        fieldMap: (m.field_map as Record<string, string>) ?? {},
+        fieldMap: (m.field_map as {[key: string]: string}) ?? {},
       })),
       tokens: tokens.rows.map((t) => ({
         id: t.id as string,

@@ -143,11 +143,11 @@ export class IntegrationService {
     return this.connections.revoke(p, integrationId, reason);
   }
 
-  async receiveWebhook(token: string, payload: unknown, headers: Record<string, string>): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> {
+  async receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> {
     return this.dispatch.receiveWebhook(token, payload, headers);
   }
 
-  async applyInbound(map: Record<string, unknown>, body: Record<string, unknown>, integrationId: string): Promise<string | null> {
+  async applyInbound(map: {[key: string]: unknown}, body: {[key: string]: unknown}, integrationId: string): Promise<string | null> {
     return this.dispatch.applyInbound(map, body, integrationId);
   }
 
@@ -155,7 +155,7 @@ export class IntegrationService {
     event: string,
     integrationId: string | null,
     documentId: string | null,
-    payload: Record<string, unknown>,
+    payload: {[key: string]: unknown},
     nodeId?: string | null,
     actor?: Principal,
   ): Promise<number> {

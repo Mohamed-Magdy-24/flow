@@ -25,7 +25,7 @@ export function useRolesPage() {
   const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<{ items: RoleRecord[] }>('/roles'), enabled: allowed });
   const [editing, setEditing] = useState<RoleRecord | 'new' | null>(null);
   const [form, setForm] = useState<RoleForm>(EMPTY_ROLE);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   const open = (role: RoleRecord | 'new') => {
     setErrors({});
     setForm(role === 'new' ? EMPTY_ROLE : {

@@ -12,7 +12,7 @@ export function SourceList({
 }: {
   integration: IntegrationDetail;
   items: IntegrationSource[];
-  testResult: Record<string, string>;
+  testResult: {[key: string]: string};
   testPending: boolean;
   testingId: string | undefined;
   onTest: (id: string) => void;
@@ -53,8 +53,8 @@ export function SourceForm({
   onAdd,
 }: {
   integration: IntegrationDetail;
-  form: Record<string, string>;
-  setForm: (next: Record<string, string>) => void;
+  form: {[key: string]: string};
+  setForm: (next: {[key: string]: string}) => void;
   pending: boolean;
   onAdd: () => void;
 }) {

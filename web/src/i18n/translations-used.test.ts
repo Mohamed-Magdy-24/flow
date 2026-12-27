@@ -10,14 +10,14 @@ import { arJson as ar, enJson as en } from './resources';
 const SCREENS = ['../features/settings/PaperPermissionsPage.tsx', '../features/documents/PrintSheetPage.tsx'];
 
 /** The screens' own source, read by the bundler so the test needs no file system access. */
-const sources = import.meta.glob('../features/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const sources = import.meta.glob('../features/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as {[key: string]: string};
 const read = (rel: string): string => {
   const source = sources[rel];
   if (typeof source !== 'string') throw new Error(`The screen ${rel} was not found next to the test`);
   return source;
 };
-const at = (dict: Record<string, unknown>, dotted: string): unknown =>
-  dotted.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), dict);
+const at = (dict: {[key: string]: unknown}, dotted: string): unknown =>
+  dotted.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as {[key: string]: unknown})[part] : undefined), dict);
 
 /** t('a.b') — a label named outright. */
 const staticKeys = (source: string) => [...source.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]!);
@@ -36,7 +36,7 @@ describe('the labels the paper rights and printing screens ask for', () => {
   });
 
   it.each(['en', 'ar'] as const)('all exist in %s', (lng) => {
-    const dict = (lng === 'en' ? en : ar) as Record<string, unknown>;
+    const dict = (lng === 'en' ? en : ar) as {[key: string]: unknown};
     expect(keys.filter((k) => typeof at(dict, k) !== 'string')).toEqual([]);
     expect(groupKeys.filter((g) => {
       const group = at(dict, g);

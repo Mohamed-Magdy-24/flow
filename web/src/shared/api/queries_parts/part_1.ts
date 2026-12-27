@@ -20,7 +20,7 @@ export const queries = {
   revokeIntegration: (id: string, reason?: string) => api<{ stopped: number }>(`/integrations/${id}/revoke`, { method: 'POST', body: reason ? { reason } : {} }),
   sendThroughConnection: (documentId: string, integrationId: string) => api<{ queued: number }>(`/documents/${documentId}/integrations/${integrationId}/send`, { method: 'POST', body: {} }),
   createIntegration: (body: { code: string; nameEn: string; nameAr: string; siteId?: string | null; enabled: boolean }) => api<{ id: string }>('/integrations', { method: 'POST', body }),
-  addIntegrationEndpoint: (id: string, body: { direction: 'inbound' | 'outbound'; url: string | null; method: 'POST'; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; secret: string | null; cycleNodeId: string | null }) =>
+  addIntegrationEndpoint: (id: string, body: { direction: 'inbound' | 'outbound'; url: string | null; method: 'POST'; headers: {[key: string]: string}; bodyTemplate: string | null; timeoutMs: number; secret: string | null; cycleNodeId: string | null }) =>
     api<{ id: string }>(`/integrations/${id}/endpoints`, { method: 'POST', body }),
   issueIntegrationToken: (id: string, body: { label: string }) => api<{ token: string }>(`/integrations/${id}/tokens`, { method: 'POST', body }),
   addIntegrationMapping: (id: string, body: {
@@ -31,7 +31,7 @@ export const queries = {
     createdByUserId?: string | null;
     idempotencyField?: string;
     requiredFields?: string[];
-    fieldMap: Record<string, string>;
+    fieldMap: {[key: string]: string};
     triggerStatusCode?: string | null;
     referenceField?: string | null;
     sourceId?: string | null;
@@ -44,7 +44,7 @@ export const queries = {
     id: string,
     body: {
       kind: 'odata'; name: string; serviceUrl: string; entitySet: string; filter: string | null; keyField: string; top: number;
-      headers: Record<string, string>; secret: string | null;
+      headers: {[key: string]: string}; secret: string | null;
       authMode: 'none' | 'bearer' | 'basic' | 'ntlm'; authUsername: string | null; authDomain: string | null;
       archiveTitleField: string | null; archiveDateField: string | null; archiveTypeField: string | null;
     },
@@ -66,7 +66,7 @@ export const queries = {
   navModuleWrite: (
     integrationId: string,
     sourceId: string,
-    body: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, string> },
+    body: { action: 'create' | 'update' | 'delete'; key?: string; values?: {[key: string]: string} },
   ) => api<{ ok: boolean; status: number; body: string; latencyMs: number }>(`/navision/modules/${integrationId}/${sourceId}/records`, { method: 'POST', body }),
   portalConnections: () => api<{ items: PortalConnection[] }>('/portal/connections'),
   portalConnect: (body: { username: string; password: string; environment: 'preproduction' | 'production'; siteId: string | null }) =>

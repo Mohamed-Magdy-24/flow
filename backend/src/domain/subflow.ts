@@ -14,7 +14,7 @@ export const MAX_SUBFLOW_DEPTH = 5;
 const TYPE_CODE = /^[A-Z0-9_]{1,24}$/;
 
 /** The paper type a subflow node invokes, read from its config; null when the node names none. */
-export function subflowTypeCode(config: Record<string, unknown> | null | undefined): string | null {
+export function subflowTypeCode(config: {[key: string]: unknown} | null | undefined): string | null {
   const raw = config?.subflowTypeCode;
   if (typeof raw !== 'string') return null;
   const code = raw.trim();

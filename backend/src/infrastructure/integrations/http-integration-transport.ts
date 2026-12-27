@@ -15,14 +15,14 @@ export class HttpIntegrationTransport implements IntegrationTransport {
   async attempt(input: {
     url: string;
     method: string;
-    headers: Record<string, string>;
+    headers: {[key: string]: string};
     timeoutMs: number;
     secretCipher: string | null;
     body: unknown;
   }): Promise<{ ok: boolean; status: number | null; text: string; latencyMs: number; error: string | null }> {
     const started = Date.now();
     try {
-      const headers: Record<string, string> = { 'content-type': 'application/json', ...input.headers };
+      const headers: {[key: string]: string} = { 'content-type': 'application/json', ...input.headers };
       const secret = this.secrets.open(input.secretCipher);
       if (secret) headers.authorization = `Bearer ${secret}`;
       const controller = new AbortController();

@@ -5,7 +5,7 @@ import { mayUseBoundConnection, paperMatchesConnection } from '../../domain/fact
 import { CALL_STOPPED_BY_REVOKED_CONNECTION } from '../integration-core.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-export const __IntegrationDispatchService_receiveWebhook: IntegrationDispatchService['receiveWebhook'] = async function(this: IntegrationDispatchService, token: string, payload: unknown, headers: Record<string, string>) {
+export const __IntegrationDispatchService_receiveWebhook: IntegrationDispatchService['receiveWebhook'] = async function(this: IntegrationDispatchService, token: string, payload: unknown, headers: {[key: string]: string}) {
     const hash = createHash('sha256').update(token).digest('hex');
     const found = await this.pool.query(
       `SELECT t.id AS token_id, t.integration_id, t.owner_user_id AS token_owner, t.revoked_at AS token_revoked_at,
@@ -43,7 +43,7 @@ export const __IntegrationDispatchService_receiveWebhook: IntegrationDispatchSer
     );
     if (mapping.rowCount === 0) throw invalid('This connection has no mapping, so there is nothing to do with the payload', { mapping: 'missing' });
     const map = mapping.rows[0];
-    const body = (payload ?? {}) as Record<string, unknown>;
+    const body = (payload ?? {}) as {[key: string]: unknown};
     for (const field of (map.required_fields as string[]) ?? []) {
       if (body[field] === undefined) throw invalid(`The payload is missing ${field}`, { payload: `missing_${field}` });
     }

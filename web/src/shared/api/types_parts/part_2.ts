@@ -107,8 +107,8 @@ export interface AuditEntry {
   entity: string;
   entityId: string | null;
   action: string;
-  before: Record<string, unknown> | null;
-  after: Record<string, unknown> | null;
+  before: {[key: string]: unknown} | null;
+  after: {[key: string]: unknown} | null;
   at: string;
   documentNumber: string | null;
 }

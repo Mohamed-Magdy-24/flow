@@ -9,7 +9,7 @@ export const escHtml = (v: string): string =>
 export async function overlayArabicValues(
   rendered: Uint8Array,
   fields: PdfField[],
-  values: Record<string, unknown>,
+  values: {[key: string]: unknown},
   chrome: { chromePath: string; chromeNoSandbox: boolean },
   options: RenderOptions,
   htmlToPdf: (html: string, chromePath: string, opts: { noSandbox?: boolean }) => Promise<Buffer>,

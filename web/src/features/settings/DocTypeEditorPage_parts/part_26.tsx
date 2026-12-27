@@ -9,7 +9,7 @@ import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
 import { CORE_APPROVAL_KEYS } from './part_10';
 import type { State } from './part_7';
 
-export function useDocTypeSaveMutation(state: State | null, creating: boolean, id: string, setErrors: (next: Record<string, string>) => void) {
+export function useDocTypeSaveMutation(state: State | null, creating: boolean, id: string, setErrors: (next: {[key: string]: string}) => void) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();

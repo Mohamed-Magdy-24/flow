@@ -41,7 +41,7 @@ export interface DefinitionNode {
   readonly labelAr: string;
   readonly x: number;
   readonly y: number;
-  readonly config: Record<string, unknown>;
+  readonly config: {[key: string]: unknown};
 }
 
 export interface DefinitionEdge {

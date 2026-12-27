@@ -185,7 +185,7 @@ export interface DepartmentRow {
   managerUserId: string | null;
 }
 
-function toDepartment(x: Record<string, unknown>): DepartmentRow {
+function toDepartment(x: {[key: string]: unknown}): DepartmentRow {
   return {
     id: x.id as string,
     siteId: x.site_id as string,

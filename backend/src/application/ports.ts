@@ -65,9 +65,9 @@ export interface ZipReader {
 
 /** Structured logging for the work that runs without a request: the automation engine and its sweeps. */
 export interface Logger {
-  info(detail: Record<string, unknown>, message: string): void;
-  warn(detail: Record<string, unknown>, message: string): void;
-  error(detail: Record<string, unknown>, message: string): void;
+  info(detail: {[key: string]: unknown}, message: string): void;
+  warn(detail: {[key: string]: unknown}, message: string): void;
+  error(detail: {[key: string]: unknown}, message: string): void;
 }
 
 /** The default: one JSON line per event on stderr, the same shape the database pool logs in. */
@@ -103,7 +103,7 @@ export interface PdfFormPort {
   render(
     template: Uint8Array,
     fields: import('../domain/pdf-form.js').PdfField[],
-    values: Record<string, unknown>,
+    values: {[key: string]: unknown},
     signatures: PdfSignatureStamp[],
     options: { mode: 'full' | 'inputs'; offsetX?: number; offsetY?: number },
   ): Promise<Uint8Array>;
@@ -113,7 +113,7 @@ export interface PdfFormPort {
 export interface IntegrationTransportInput {
   url: string;
   method: string;
-  headers: Record<string, string>;
+  headers: {[key: string]: string};
   timeoutMs: number;
   /** The endpoint secret in its sealed form; the transport opens it and it never travels further. */
   secretCipher: string | null;

@@ -69,7 +69,7 @@ export const __DocumentRepository_insertDraft: DocumentRepository['insertDraft']
       amount: string | null;
       currency: string | null;
       summary: string;
-      payload: Record<string, unknown>;
+      payload: {[key: string]: unknown};
       /** Set when an automation raises the paper; the unique column makes one paper per step. */
       automationStepId?: string | undefined;
     }) {
@@ -159,7 +159,7 @@ export const __DocumentRepository_issueNumber: DocumentRepository['issueNumber']
     return `${type.code}-${siteCode}-${year}-${n}`;
   };
 
-export const __DocumentRepository_updateContent: DocumentRepository['updateContent'] = async function(this: DocumentRepository, db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> }) {
+export const __DocumentRepository_updateContent: DocumentRepository['updateContent'] = async function(this: DocumentRepository, db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: {[key: string]: unknown} }) {
     await db.query(
       `UPDATE documents SET amount = $2, currency = $3, summary = $4, payload = $5, version = version + 1, updated_at = now()
        WHERE id = $1`,

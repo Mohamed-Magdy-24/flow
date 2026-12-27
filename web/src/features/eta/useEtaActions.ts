@@ -5,7 +5,7 @@ import { useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
 
-export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDto[], setErrors: (errors: Record<string, string>) => void) {
+export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDto[], setErrors: (errors: {[key: string]: string}) => void) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();

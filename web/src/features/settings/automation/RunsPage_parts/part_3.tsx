@@ -14,9 +14,9 @@ import '.././automation.css';
 export function didLine(
   step: AutomationStep,
   attempt: AutomationAttempt | undefined,
-  t: (k: string, o?: Record<string, unknown>) => string,
+  t: (k: string, o?: {[key: string]: unknown}) => string,
 ): { node: ReactNode; title: string | undefined; isCall: boolean } {
-  const request = (attempt?.request ?? null) as Record<string, unknown> | null;
+  const request = (attempt?.request ?? null) as {[key: string]: unknown} | null;
   const method = request && typeof request.method === 'string' ? request.method : '';
   const url = request && typeof request.url === 'string' ? request.url : '';
   // The body travels with the address: "what did it send" is the address and the fields in it, and a

@@ -78,7 +78,7 @@ export const hasArabic = (text: string): boolean => /[\u0600-\u06ff]/.test(text)
 export async function renderFilledPdf(
   template: Uint8Array,
   fields: PdfField[],
-  values: Record<string, unknown>,
+  values: {[key: string]: unknown},
   signatures: SignatureStamp[],
   options: RenderOptions,
 ): Promise<Uint8Array> {
@@ -165,6 +165,6 @@ export async function renderFilledPdf(
   return doc.save();
 }
 
-export function needsArabicOverlay(fields: PdfField[], values: Record<string, unknown>): boolean {
+export function needsArabicOverlay(fields: PdfField[], values: {[key: string]: unknown}): boolean {
   return fields.some((f) => f.kind !== 'signature' && hasArabic(String(values[f.key] ?? '')));
 }

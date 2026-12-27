@@ -14,7 +14,7 @@ export const __AutomationService_validate: AutomationService['validate'] = async
     const typeByCode = new Map(types.map((t) => [t.code, t]));
     const namedTypes = new Set<string>();
     for (const node of definition.nodes) {
-      const config = node.config as Record<string, unknown>;
+      const config = node.config as {[key: string]: unknown};
       if (node.kind === 'trigger') {
         for (const code of (config.typeCodes as string[] | undefined) ?? []) {
           namedTypes.add(code);
@@ -50,7 +50,7 @@ export const __AutomationService_validate: AutomationService['validate'] = async
     const statuses = new Set(await this.repo.statusCodes(this.pool));
     const roles = new Set(await this.repo.roleCodes(this.pool));
     for (const node of definition.nodes) {
-      const config = node.config as Record<string, unknown>;
+      const config = node.config as {[key: string]: unknown};
       if (node.kind === 'trigger') {
         for (const status of (config.statuses as string[] | undefined) ?? []) {
           if (!statuses.has(status)) issues.push({ code: 'status_unknown', nodeId: node.id, detail: status });
@@ -79,8 +79,8 @@ export const __AutomationService_validate: AutomationService['validate'] = async
         // The one decision that can be settled from the definition alone: a paper the acting account
         // raised itself can never be decided by that account, because a creator may not decide their
         // own paper. Every other decide depends on the paper and stays a run-time question.
-        const creator = definition.nodes.find((n) => n.kind === 'action' && (n.config as Record<string, unknown>).action === 'create_paper');
-        const c = (creator?.config ?? {}) as Record<string, unknown>;
+        const creator = definition.nodes.find((n) => n.kind === 'action' && (n.config as {[key: string]: unknown}).action === 'create_paper');
+        const c = (creator?.config ?? {}) as {[key: string]: unknown};
         const createdByActingAccount = c.creatorFrom === 'acting_account' || (c.creatorFrom === 'fixed' && c.creatorId === workflow.actingUserId);
         if (createdByActingAccount) issues.push({ code: 'acting_account_not_allowed', nodeId: node.id, detail: 'creator_is_acting_account' });
       }

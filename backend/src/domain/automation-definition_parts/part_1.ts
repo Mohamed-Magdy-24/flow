@@ -104,7 +104,7 @@ export function referencedFieldKeys(definition: AutomationDefinition): string[] 
     if (c.field.startsWith('paper.field.')) keys.add(c.field.slice('paper.field.'.length));
   };
   for (const node of definition.nodes) {
-    const config = node.config as Record<string, unknown>;
+    const config = node.config as {[key: string]: unknown};
     if (node.kind === 'trigger') addCondition(config.condition as Condition | null | undefined);
     if (node.kind === 'condition') addCondition(config.condition as Condition | null | undefined);
     if (node.kind === 'action') {
@@ -118,7 +118,7 @@ export function referencedFieldKeys(definition: AutomationDefinition): string[] 
       add(config.subjectAr as string | undefined);
       add(config.bodyEn as string | undefined);
       add(config.bodyAr as string | undefined);
-      const values = (config.values ?? {}) as Record<string, string>;
+      const values = (config.values ?? {}) as {[key: string]: string};
       for (const [key, value] of Object.entries(values)) {
         keys.add(key);
         add(value);

@@ -42,9 +42,9 @@ export function portalRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/portal/connections/:id/papers', guard, async (req) => {
     const { id } = parse(idParam, req.params);
-    const { page: _page, page_size: _pageSize, ...filterQuery } = req.query as Record<string, unknown>;
+    const { page: _page, page_size: _pageSize, ...filterQuery } = req.query as {[key: string]: unknown};
     const q = parse(papersQuery, filterQuery);
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.portal.papers(requirePrincipal(req), id, {
       q: q.q,
       type: q.type,

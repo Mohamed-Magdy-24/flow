@@ -17,7 +17,7 @@ export function EtaIdentityCard({
   t: TFunction;
   form: EtaFormState;
   setForm: (next: EtaFormState) => void;
-  errors: Record<string, string>;
+  errors: {[key: string]: string};
   savePending: boolean;
   hasClientSecret: boolean;
   onSave: () => void;

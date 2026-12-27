@@ -12,7 +12,7 @@ type Props = {
   text: string; setText: (value: string) => void; refText: string; setRefText: (value: string) => void;
   signature: SignatureValue | null; setSignature: (value: SignatureValue | null) => void; connectionId: string; setConnectionId: (value: string) => void;
   lang: string; runPending: boolean; approvePending: boolean; forwardPending: boolean; reassignPending: boolean; removePending: boolean; sendPending: boolean;
-  run: (action: string, body?: Record<string, unknown>) => void; onApprove: () => void; onForward: () => void; onReassign: () => void;
+  run: (action: string, body?: {[key: string]: unknown}) => void; onApprove: () => void; onForward: () => void; onReassign: () => void;
   onRemove: () => void; onSend: () => void;
 };
 

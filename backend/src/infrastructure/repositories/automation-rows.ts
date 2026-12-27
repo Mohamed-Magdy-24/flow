@@ -38,7 +38,7 @@ export interface EventRow { id: string;
   documentId: string | null;
   siteId: string | null;
   actorId: string | null;
-  payload: Record<string, unknown>;
+  payload: {[key: string]: unknown};
   dedupeKey: string;
   state: EventState;
   reasonCode: string | null;
@@ -46,7 +46,7 @@ export interface EventRow { id: string;
 }
 export interface RunCursor { next?: string | null;
   stack?: { node: string; index: number; count: number }[];
-  vars?: Record<string, unknown>;
+  vars?: {[key: string]: unknown};
 }
 export interface RunRow {
   id: string;
@@ -83,8 +83,8 @@ export interface StepRow {
   nextAttemptAt: Date | null;
   lockedUntil: Date | null;
   idempotencyKey: string;
-  input: Record<string, unknown>;
-  output: Record<string, unknown> | null;
+  input: {[key: string]: unknown};
+  output: {[key: string]: unknown} | null;
   error: string | null;
   reasonCode: string | null;
   waitUntil: Date | null;
@@ -116,7 +116,7 @@ export const runColumns = `r.id, r.workflow_id, r.version_id, r.event_id, r.docu
   r.error, r.reason_code, r.started_at, r.finished_at, r.created_at`;
 export const runFrom = `automation_runs r LEFT JOIN automation_versions v ON v.id = r.version_id LEFT JOIN documents d ON d.id = r.document_id`;
 export const stepColumns = `id, run_id, node_id, node_kind, loop_index, seq, status, attempt, next_attempt_at, locked_until, idempotency_key, input, output, error, reason_code, wait_until, started_at, finished_at, duration_ms`;
-export const mapWorkflow = (r: Record<string, unknown>): WorkflowRow => ({
+export const mapWorkflow = (r: {[key: string]: unknown}): WorkflowRow => ({
   id: r.id as string,
   nameEn: r.name_en as string,
   nameAr: r.name_ar as string,
@@ -130,7 +130,7 @@ export const mapWorkflow = (r: Record<string, unknown>): WorkflowRow => ({
   updatedAt: r.updated_at as Date,
   archivedAt: (r.archived_at as Date | null) ?? null,
 });
-export const mapVersion = (r: Record<string, unknown>): VersionRow => ({
+export const mapVersion = (r: {[key: string]: unknown}): VersionRow => ({
   id: r.id as string,
   workflowId: r.workflow_id as string,
   versionNo: r.version_no as number,
@@ -141,19 +141,19 @@ export const mapVersion = (r: Record<string, unknown>): VersionRow => ({
   publishedAt: (r.published_at as Date | null) ?? null,
   publishedBy: (r.published_by as string | null) ?? null,
 });
-export const mapEvent = (r: Record<string, unknown>): EventRow => ({
+export const mapEvent = (r: {[key: string]: unknown}): EventRow => ({
   id: r.id as string,
   type: r.type as AutomationTriggerType,
   documentId: (r.document_id as string | null) ?? null,
   siteId: (r.site_id as string | null) ?? null,
   actorId: (r.actor_id as string | null) ?? null,
-  payload: (r.payload as Record<string, unknown>) ?? {},
+  payload: (r.payload as {[key: string]: unknown}) ?? {},
   dedupeKey: r.dedupe_key as string,
   state: r.state as EventState,
   reasonCode: (r.reason_code as string | null) ?? null,
   occurredAt: r.occurred_at as Date,
 });
-export const mapRun = (r: Record<string, unknown>): RunRow => ({
+export const mapRun = (r: {[key: string]: unknown}): RunRow => ({
   id: r.id as string,
   workflowId: r.workflow_id as string,
   versionId: r.version_id as string,
@@ -174,7 +174,7 @@ export const mapRun = (r: Record<string, unknown>): RunRow => ({
   finishedAt: (r.finished_at as Date | null) ?? null,
   createdAt: r.created_at as Date,
 });
-export const mapStep = (r: Record<string, unknown>): StepRow => ({
+export const mapStep = (r: {[key: string]: unknown}): StepRow => ({
   id: r.id as string,
   runId: r.run_id as string,
   nodeId: r.node_id as string,
@@ -186,8 +186,8 @@ export const mapStep = (r: Record<string, unknown>): StepRow => ({
   nextAttemptAt: (r.next_attempt_at as Date | null) ?? null,
   lockedUntil: (r.locked_until as Date | null) ?? null,
   idempotencyKey: r.idempotency_key as string,
-  input: (r.input as Record<string, unknown>) ?? {},
-  output: (r.output as Record<string, unknown> | null) ?? null,
+  input: (r.input as {[key: string]: unknown}) ?? {},
+  output: (r.output as {[key: string]: unknown} | null) ?? null,
   error: (r.error as string | null) ?? null,
   reasonCode: (r.reason_code as string | null) ?? null,
   waitUntil: (r.wait_until as Date | null) ?? null,
