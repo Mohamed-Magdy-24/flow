@@ -1,7 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
-
 /**
  * The whole ETA path on a real installation: configuration entered by an administrator, an invoice
  * built from a paper, signed through a stand-in for the operator's bridge, and submitted to a
@@ -16,15 +15,12 @@ const BRIDGE_TOKEN = 'bridge-token-for-tests-123456';
 const CLIENT_SECRET = 'eta-client-secret-for-tests';
 /** Not a signature. A test double for the operator's bridge, so the path after signing can be exercised. */
 const BRIDGE_MARKER = Buffer.from('test double: not a CAdES-BES signature').toString('base64');
-
 interface Seen {
   path: string;
   body: string;
   authorization: string | undefined;
 }
-
 const servers: Server[] = [];
-
 function start(handler: (seen: Seen, res: import('node:http').ServerResponse) => void): Promise<{ base: string; seen: Seen[] }> {
   const seen: Seen[] = [];
   const server = createServer((req, res) => {
@@ -45,12 +41,10 @@ function start(handler: (seen: Seen, res: import('node:http').ServerResponse) =>
     });
   });
 }
-
 let h: Harness;
 let tokens: Record<string, string> = {};
 let bridge: { base: string; seen: Seen[] };
 let eta: { base: string; seen: Seen[] };
-
 beforeAll(async () => {
   bridge = await start((_seen, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -72,7 +66,6 @@ beforeAll(async () => {
       }),
     );
   });
-
   h = await startHarness({
     INTEGRATION_SECRET_KEY: 'eta-test-integration-secret-key-1234',
     ETA_SIGNING_BRIDGE_URL: bridge.base,
@@ -82,12 +75,10 @@ beforeAll(async () => {
   });
   tokens = { cfo: await h.login('cfo'), employee: await h.login('employee') };
 }, 240_000);
-
 afterAll(async () => {
   await h?.stop();
   for (const server of servers) await new Promise<void>((resolve) => server.close(() => resolve()));
 });
-
 const PROFILE = {
   rin: '113317713',
   name: 'Flow Factory',
@@ -98,7 +89,6 @@ const PROFILE = {
   clientId: 'eta-client-id',
   clientSecret: CLIENT_SECRET,
 };
-
 describe('the ETA e-invoice path', () => {
   it('refuses to build an invoice before the company has entered its ETA identity', async () => {
     const created = await h.call('POST', '/documents', {
@@ -110,28 +100,23 @@ describe('the ETA e-invoice path', () => {
     expect(generate.status).toBe(409);
     expect(String(generate.body.error?.message ?? generate.body.message)).toMatch(/no ETA identity|receiver|lines/i);
   });
-
   it('keeps the identity and the secret in the hands of an administrator', async () => {
     const refused = await h.call('PUT', `/eta/profile?siteId=${h.sites.F1}`, { token: tokens.employee!, body: PROFILE });
     expect(refused.status).toBe(403);
-
     const saved = await h.call('PUT', `/eta/profile?siteId=${h.sites.F1}`, { token: tokens.cfo!, body: PROFILE });
     expect(saved.status).toBe(204);
-
     const profile = await h.call('GET', `/eta/profile?siteId=${h.sites.F1}`, { token: tokens.cfo! });
     expect(profile.status).toBe(200);
     expect(profile.body.rin).toBe('113317713');
     expect(profile.body.hasClientSecret).toBe(true);
     expect(JSON.stringify(profile.body)).not.toContain(CLIENT_SECRET);
   });
-
   it('takes the tax rate from the factory configuration, and refuses a code it does not have', async () => {
     const saved = await h.call('PUT', `/eta/tax-codes?siteId=${h.sites.F1}`, {
       token: tokens.cfo!,
       body: { code: 'T1', subtype: 'V009', nameEn: 'Value added tax', nameAr: 'ضريبة القيمة المضافة', rate: 14, active: true },
     });
     expect(saved.status).toBe(204);
-
     const created = await h.call('POST', '/documents', {
       token: tokens.employee!,
       body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'ETA test 2', amount: '1710.57', currency: 'EGP', payload: { payee: 'Delta Supplies', paymentMethod: 'transfer', purpose: 'Spare parts' } },
@@ -142,7 +127,6 @@ describe('the ETA e-invoice path', () => {
       body: { receiver, invoiceDate: '2026-12-10', lines: [{ description: 'Spares', itemType: 'EGS', itemCode: 'EG-1', unitType: 'EA', quantity: '1', unitPrice: '1500.50', taxCode: 'T4', taxSubtype: 'W001' }] },
     });
     expect(refused.status).toBe(422);
-
     const saved2 = await h.call('PUT', `/documents/${created.body.id}/eta`, {
       token: tokens.employee!,
       body: { receiver, invoiceDate: '2026-12-10', lines: [{ description: 'Spares', itemType: 'EGS', itemCode: 'EG-1', unitType: 'EA', quantity: '1', unitPrice: '1500.50', taxCode: 'T1', taxSubtype: 'V009' }] },
