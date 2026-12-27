@@ -8,6 +8,7 @@ import { queries } from '../../../shared/api/queries';
 import type { CanvasNode, CycleCanvas } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { CanvasBoard } from '.././CanvasBoard';
+import { CycleVersionsPanel } from '../CycleVersionsPanel';
 import '.././CyclesPage.css';
 import { KINDS } from './part_0';
 import { resolverFor } from './part_1';
