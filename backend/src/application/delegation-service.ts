@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { assertUserInScope } from './user-scope.js';
 import type { DelegationRepository, DelegationRow } from '../infrastructure/repositories/delegation-repository.js';
@@ -20,12 +20,12 @@ export class DelegationService {
 
   async list(p: Principal): Promise<DelegationRow[]> {
     const rows = await this.delegations.listFor(this.pool, p.id, can(p, 'admin.delegations'));
-    const vis = visibleSiteIds(p);
-    if (vis === 'all' || !can(p, 'admin.delegations')) return rows;
+    const vis = siteScope(p);
+    if (vis.kind==='all' || !can(p, 'admin.delegations')) return rows;
     // Someone who manages delegations but sees only some factories gets only the delegations of those factories.
     const ids = [...new Set(rows.flatMap((d) => [d.delegatorId, d.delegateId]))];
     const own = await this.pool.query(`SELECT u.id AS user_id FROM users u LEFT JOIN departments d ON d.id = u.department_id
-       WHERE u.id = ANY($1::uuid[]) AND (d.site_id = ANY($2::uuid[]) OR EXISTS (SELECT 1 FROM user_sites s WHERE s.user_id = u.id AND s.site_id = ANY($2::uuid[])))`, [ids, [...vis]]);
+       WHERE u.id = ANY($1::uuid[]) AND (d.site_id = ANY($2::uuid[]) OR EXISTS (SELECT 1 FROM user_sites s WHERE s.user_id = u.id AND s.site_id = ANY($2::uuid[])))`, [ids, [...scopeIds(vis)]]);
     const inScope = new Set<string>(own.rows.map((r) => r.user_id as string));
     return rows.filter((d) => d.delegatorId === p.id || d.delegateId === p.id || inScope.has(d.delegatorId));
   }

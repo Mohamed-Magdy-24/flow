@@ -1,7 +1,7 @@
 import { can } from '../domain/capabilities.js';
 import { conflict, forbidden, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import { ArchiveCore, type LinkedDocument } from './archive-core.js';
 
 /**
@@ -29,9 +29,9 @@ export class ArchiveLinkService extends ArchiveCore {
     }
     const doc = await this.pool.query('SELECT id, site_id FROM documents WHERE number = $1', [documentNumber.trim()]);
     const row = doc.rows[0] as { id: string; site_id: string } | undefined;
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     // An unknown number and one the account cannot see look the same.
-    if (!row || !(vis === 'all' || vis.includes(row.site_id))) throw notFound('Document not found');
+    if (!row || !(vis.kind==='all' || scopeAllowsSite(vis,row.site_id))) throw notFound('Document not found');
     await withTransaction(this.pool, async (tx) => {
       const ins = await tx.query(
         'INSERT INTO archive_item_documents (archive_item_id, document_id, linked_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',

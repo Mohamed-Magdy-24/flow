@@ -34,3 +34,5 @@ export function tenantSiteGuc(ctx: TenantContext | undefined): string {
   if (!ctx) return '';
   return ctx.siteIds === 'all' ? '*' : ctx.siteIds.join(',');
 }
+
+export function tenantRolesGuc(roles:readonly string[]):string{return roles.join(',');}

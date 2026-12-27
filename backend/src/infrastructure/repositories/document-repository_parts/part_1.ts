@@ -1,5 +1,5 @@
 import type { Db } from '../../db/pool.js';
-import { canActOnBehalf, canRelay, stepAuthorityDecision, visibleSiteIds, type Principal, type StepContext } from '../../../domain/authorization.js';
+import { canActOnBehalf, canRelay, stepAuthorityDecision, visibleSiteIds, siteScope, type Principal, type StepContext } from '../../../domain/authorization.js';
 import { UserRepository } from '../user-repository.js';
 import { containsPattern } from '../../db/like.js';
 import { DocumentRepository } from './part_0.js';
@@ -21,8 +21,8 @@ export const __DocumentRepository_holderRows: DocumentRepository['holderRows'] =
       return { stepIds, personStepIds, typeIds, paperIds };
     };
     const mine = allowIds(p);
-    const vis = visibleSiteIds(p);
-    const allSites = vis === 'all';
+    const vis = siteScope(p);
+    const allSites = vis.kind==='all';
     // Factories a manual factory.access allow opens count for holding too (hasSiteAccess),
     // even though visibleSiteIds does not name them.
     const siteIds = allSites ? [] : [...new Set([

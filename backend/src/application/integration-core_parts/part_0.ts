@@ -1,7 +1,7 @@
 import { __IntegrationCore_summary as __delegate_IntegrationCore_summary, __IntegrationCore_shareRecords as __delegate_IntegrationCore_shareRecords, __IntegrationCore_sharedWith as __delegate_IntegrationCore_sharedWith } from './part_1.js';
 import type pg from 'pg';
 import { conflict, forbidden, notFound } from '../../shared/errors.js';
-import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
+import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { boundConnectionUsableBy } from '../../domain/factory-binding.js';
 import { DEFAULT_INSTALLATION_CURRENCY } from '../../domain/currency.js';
@@ -122,7 +122,7 @@ async usable(p: Principal): Promise<ConnectionSummary[]> {
 
 
 export const __IntegrationCore_selectConnections: IntegrationCore['selectConnections'] = async function(this: IntegrationCore, p: Principal, includeEveryone: boolean, onlyId?: string) {
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     const r = await this.pool.query<ConnectionRow>(
       `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled, i.owner_user_id, i.revoked_at, i.revoked_reason,
               i.health_state, i.health_checked_at, i.health_error, owner.full_name AS owner_name,
@@ -152,7 +152,7 @@ export const __IntegrationCore_selectConnections: IntegrationCore['selectConnect
          AND ($6::uuid IS NULL OR i.id = $6)
          AND (i.site_id IS NULL OR EXISTS (SELECT 1 FROM sites bound_site WHERE bound_site.id = i.site_id AND bound_site.active))
        ORDER BY (i.owner_user_id = $1) DESC, i.code`,
-      [p.id, [...p.roles], vis === 'all' ? [] : [...vis], includeEveryone, vis === 'all', onlyId ?? null],
+      [p.id, [...p.roles], vis.kind==='all' ? [] : [...scopeIds(vis)], includeEveryone, vis.kind==='all', onlyId ?? null],
     );
     return r.rows;
   };

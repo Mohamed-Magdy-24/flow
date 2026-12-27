@@ -167,16 +167,16 @@ export function viewScopes(p: Principal): ViewScope[] {
   }
   const globalVis = can(p, 'visibility.otherFactories');
   const siteWide = p.roleFlags?.siteWideView === true;
-  const vis = visibleSiteIds(p);
+  const vis = siteScope(p);
   if (globalVis) {
     scopes.push({ kind: 'site', siteIds: 'all' });
   } else if (siteWide) {
     // Site-wide roles see every document of the factories they can access: their own,
     // plus any factory a scoped visibility allow names.
-    scopes.push({ kind: 'site', siteIds: vis === 'all' ? 'all' : vis });
-  } else if (vis !== 'all' && vis.some((s) => !p.siteIds.includes(s))) {
+    scopes.push({ kind: 'site', siteIds: vis.kind==='all' ? 'all' : scopeIds(vis) });
+  } else if (vis.kind!=='all' && scopeIds(vis).some((s) => !p.siteIds.includes(s))) {
     // A scoped visibility allow opens exactly those factories, nothing else.
-    scopes.push({ kind: 'site', siteIds: vis.filter((s) => !p.siteIds.includes(s)) });
+    scopes.push({ kind: 'site', siteIds: scopeIds(vis).filter((s) => !p.siteIds.includes(s)) });
   }
   return scopes;
 }
@@ -197,3 +197,9 @@ export function canView(p: Principal, doc: ViewContext): boolean {
     return false;
   });
 }
+
+export type SiteScope={kind:'all'}|{kind:'sites';ids:readonly string[]};
+export function siteScope(principal:Principal):SiteScope{const v=visibleSiteIds(principal);return v==='all'?{kind:'all'}:{kind:'sites',ids:v};}
+export function scopeAllowsSite(scope:SiteScope,siteId:string|null|undefined):boolean{return scope.kind==='all'||!siteId||scope.ids.includes(siteId);}
+export function scopeSiteIdsOrNull(scope:SiteScope):readonly string[]|null{return scope.kind==='all'?null:scope.ids;}
+export function scopeIds(scope:SiteScope):readonly string[]{return scope.kind==='all'?[]:scope.ids;}

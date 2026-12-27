@@ -141,3 +141,5 @@ export function judgeOutboundUrl(raw: string): OutboundUrlVerdict {
   if (url.protocol === 'http:') warnings.push(WARNING_HTTP);
   return { ok: true, url, warning: warnings.length > 0 ? warnings.join(' ') : null };
 }
+
+export function privateDestinationAllowed(host:string,env:Record<string,string|undefined>=process.env):boolean{return (env.OUTBOUND_PRIVATE_ALLOWLIST??'').split(',').map(h=>h.trim().toLowerCase()).includes(host.toLowerCase());}
