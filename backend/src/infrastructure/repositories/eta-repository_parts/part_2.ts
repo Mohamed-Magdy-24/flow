@@ -2,7 +2,7 @@ import type { Db } from '../../db/pool.js';
 import { EtaRepository } from './part_0.js';
 import { iso } from './part_3.js';
 
-EtaRepository.prototype.party = async function(this: EtaRepository, db: Db, documentId: string) {
+const __proto_EtaRepository_party: EtaRepository['party'] = async function(this: EtaRepository, db: Db, documentId: string) {
     const r = await db.query(
       `SELECT receiver_type, receiver_id, receiver_name, country, governate, region_city, street, building_number,
               postal_code, floor, room, landmark, additional_information, payment_terms, invoice_date
@@ -29,8 +29,9 @@ EtaRepository.prototype.party = async function(this: EtaRepository, db: Db, docu
       invoiceDate: row.invoice_date instanceof Date ? (row.invoice_date as Date).toISOString().slice(0, 10) : (row.invoice_date as string),
     };
   };
+try { EtaRepository.prototype.party = __proto_EtaRepository_party; } catch { queueMicrotask(() => { EtaRepository.prototype.party = __proto_EtaRepository_party; }); }
 
-EtaRepository.prototype.document = async function(this: EtaRepository, db: Db, documentId: string) {
+const __proto_EtaRepository_document: EtaRepository['document'] = async function(this: EtaRepository, db: Db, documentId: string) {
     const r = await db.query(
       `SELECT document_id, internal_uuid, environment, status, payload, canonical_hash, signature, eta_uuid,
               eta_long_id, eta_submission_uuid, generated_at, signed_at, submitted_at
@@ -55,8 +56,9 @@ EtaRepository.prototype.document = async function(this: EtaRepository, db: Db, d
       submittedAt: iso(row.submitted_at as Date | null),
     };
   };
+try { EtaRepository.prototype.document = __proto_EtaRepository_document; } catch { queueMicrotask(() => { EtaRepository.prototype.document = __proto_EtaRepository_document; }); }
 
-EtaRepository.prototype.lines = async function(this: EtaRepository, db: Db, documentId: string) {
+const __proto_EtaRepository_lines: EtaRepository['lines'] = async function(this: EtaRepository, db: Db, documentId: string) {
     const r = await db.query(
       `SELECT line_no, description, item_type, item_code, unit_type, quantity, unit_price, discount_rate,
               discount_amount, tax_code, tax_subtype, tax_rate, fixed_tax_amount, internal_code
@@ -80,6 +82,7 @@ EtaRepository.prototype.lines = async function(this: EtaRepository, db: Db, docu
       internalCode: (row.internal_code as string | null) ?? null,
     }));
   };
+try { EtaRepository.prototype.lines = __proto_EtaRepository_lines; } catch { queueMicrotask(() => { EtaRepository.prototype.lines = __proto_EtaRepository_lines; }); }
 
 export interface EtaProfileRow {
   siteId: string;

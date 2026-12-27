@@ -5,7 +5,7 @@ import type { DocumentRow } from '../../infrastructure/repositories/document-rep
 import { cycleGraphState } from '../../domain/cycle-graph-state.js';
 import { DocumentReadService } from './part_0.js';
 
-DocumentReadService.prototype.cycleGraph = async function(this: DocumentReadService, doc: DocumentRow, steps: readonly { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; requiresSignature?: boolean }[], timelineSteps: Record<string, unknown>[], names: boolean) {
+const __proto_DocumentReadService_cycleGraph: DocumentReadService['cycleGraph'] = async function(this: DocumentReadService, doc: DocumentRow, steps: readonly { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; requiresSignature?: boolean }[], timelineSteps: Record<string, unknown>[], names: boolean) {
     const nodeRows = await this.pool.query(
       'SELECT cn.id, cn.kind, cn.label, cn.icon, cn.pos_x, cn.pos_y, cn.owner_kind, cn.owner_role, cn.step_no, cn.condition, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y',
       [doc.workflowId],
@@ -86,8 +86,9 @@ DocumentReadService.prototype.cycleGraph = async function(this: DocumentReadServ
       takenBranchByNode: state.takenBranchByNode,
     };
   };
+try { DocumentReadService.prototype.cycleGraph = __proto_DocumentReadService_cycleGraph; } catch { queueMicrotask(() => { DocumentReadService.prototype.cycleGraph = __proto_DocumentReadService_cycleGraph; }); }
 
-DocumentReadService.prototype.voucherData = async function(this: DocumentReadService, p: Principal, id: string) {
+const __proto_DocumentReadService_voucherData: DocumentReadService['voucherData'] = async function(this: DocumentReadService, p: Principal, id: string) {
     const detail = await this.detail(p, id);
     const type = await this.typeById(this.pool, detail.docTypeId);
     const signatures: { stepNo: number; revision: number; signerUserId: string; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[] = [];
@@ -121,6 +122,7 @@ DocumentReadService.prototype.voucherData = async function(this: DocumentReadSer
     }));
     return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, fields, signatures, signaturePlacements: type.signaturePlacements };
   };
+try { DocumentReadService.prototype.voucherData = __proto_DocumentReadService_voucherData; } catch { queueMicrotask(() => { DocumentReadService.prototype.voucherData = __proto_DocumentReadService_voucherData; }); }
 
 export const paperFactsOf = (doc: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
   id: doc.id,

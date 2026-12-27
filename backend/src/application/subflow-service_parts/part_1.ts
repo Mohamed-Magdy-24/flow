@@ -7,7 +7,7 @@ import type { WorkflowDefinition } from '../../domain/workflow.js';
 import type { DocumentRow } from '../../infrastructure/repositories/document-repository.js';
 import { DocumentSubflowCore } from './part_0.js';
 
-DocumentSubflowCore.prototype.enterSubflow = async function(this: DocumentSubflowCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, actorId: string) {
+const __proto_DocumentSubflowCore_enterSubflow: DocumentSubflowCore['enterSubflow'] = async function(this: DocumentSubflowCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, actorId: string) {
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
     if (!step || step.actionKind !== 'subflow') return false;
     const node = await tx.query<{ id: string; label: string; config: Record<string, unknown> }>(
@@ -116,5 +116,6 @@ DocumentSubflowCore.prototype.enterSubflow = async function(this: DocumentSubflo
     });
     return true;
   };
+try { DocumentSubflowCore.prototype.enterSubflow = __proto_DocumentSubflowCore_enterSubflow; } catch { queueMicrotask(() => { DocumentSubflowCore.prototype.enterSubflow = __proto_DocumentSubflowCore_enterSubflow; }); }
 
 export type Tx = pg.PoolClient;

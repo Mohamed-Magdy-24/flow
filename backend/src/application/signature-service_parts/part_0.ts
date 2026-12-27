@@ -129,7 +129,7 @@ export interface SignatureService {
   set(p: Principal, payload: SignaturePayload): Promise<void>;
 }
 
-SignatureService.prototype.create = async function(this: SignatureService, p: Principal, input: { label?: string | null | undefined; activate?: boolean | undefined } & SignaturePayload) {
+const __proto_SignatureService_create: SignatureService['create'] = async function(this: SignatureService, p: Principal, input: { label?: string | null | undefined; activate?: boolean | undefined } & SignaturePayload) {
     const image = this.decodeStored(input);
     const asked = cleanSignatureLabel(input.label);
     return withTransaction(this.pool, async (tx) => {
@@ -165,3 +165,4 @@ SignatureService.prototype.create = async function(this: SignatureService, p: Pr
       return view(made);
     });
   };
+try { SignatureService.prototype.create = __proto_SignatureService_create; } catch { queueMicrotask(() => { SignatureService.prototype.create = __proto_SignatureService_create; }); }

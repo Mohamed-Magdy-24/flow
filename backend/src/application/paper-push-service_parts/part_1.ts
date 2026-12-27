@@ -1,7 +1,7 @@
 import { backoffSeconds, givesUpAfter } from '../../domain/integration-retry.js';
 import { PaperPushService } from './part_0.js';
 
-PaperPushService.prototype.dispatchDue = async function(this: PaperPushService, limit = 20) {
+const __proto_PaperPushService_dispatchDue: PaperPushService['dispatchDue'] = async function(this: PaperPushService, limit = 20) {
     const pass: PushPass = { queued: 0, sent: 0, failed: 0, dead: 0, codes: 0 };
     // Pushes queued before the factory binding existed, or queued against a connection since
     // rebound, stop here with the reason on them instead of crossing factories. The same
@@ -84,8 +84,9 @@ PaperPushService.prototype.dispatchDue = async function(this: PaperPushService, 
     }
     return pass;
   };
+try { PaperPushService.prototype.dispatchDue = __proto_PaperPushService_dispatchDue; } catch { queueMicrotask(() => { PaperPushService.prototype.dispatchDue = __proto_PaperPushService_dispatchDue; }); }
 
-PaperPushService.prototype.queueDue = async function(this: PaperPushService, limit = 200) {
+const __proto_PaperPushService_queueDue: PaperPushService['queueDue'] = async function(this: PaperPushService, limit = 200) {
     const r = await this.pool.query(
       `INSERT INTO integration_calls (integration_id, direction, event, document_id, idempotency_key, request, state, next_attempt_at, actor_user_id, owner_user_id)
        SELECT m.integration_id, 'outbound', 'paper.push', d.id,
@@ -128,6 +129,7 @@ PaperPushService.prototype.queueDue = async function(this: PaperPushService, lim
     );
     return r.rowCount ?? 0;
   };
+try { PaperPushService.prototype.queueDue = __proto_PaperPushService_queueDue; } catch { queueMicrotask(() => { PaperPushService.prototype.queueDue = __proto_PaperPushService_queueDue; }); }
 
 export interface RuleRow {
   id: string;

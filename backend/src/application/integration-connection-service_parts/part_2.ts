@@ -5,7 +5,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { type EndpointInput, type IntegrationInput, type ShareInput } from '../integration-core.js';
 import { IntegrationConnectionService } from './part_0.js';
 
-IntegrationConnectionService.prototype.update = async function(this: IntegrationConnectionService, p: Principal, id: string, input: Partial<IntegrationInput>) {
+const __proto_IntegrationConnectionService_update: IntegrationConnectionService['update'] = async function(this: IntegrationConnectionService, p: Principal, id: string, input: Partial<IntegrationInput>) {
     const row = await this.loadConnection(id);
     this.assertOwner(p, row);
     this.assertLive(row);
@@ -54,8 +54,9 @@ IntegrationConnectionService.prototype.update = async function(this: Integration
       await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: id, action: 'update', before: prev.rows[0], after: input });
     });
   };
+try { IntegrationConnectionService.prototype.update = __proto_IntegrationConnectionService_update; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.update = __proto_IntegrationConnectionService_update; }); }
 
-IntegrationConnectionService.prototype.share = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: ShareInput) {
+const __proto_IntegrationConnectionService_share: IntegrationConnectionService['share'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: ShareInput) {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
@@ -103,8 +104,9 @@ IntegrationConnectionService.prototype.share = async function(this: IntegrationC
       return { id: r.rows[0].id as string };
     });
   };
+try { IntegrationConnectionService.prototype.share = __proto_IntegrationConnectionService_share; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.share = __proto_IntegrationConnectionService_share; }); }
 
-IntegrationConnectionService.prototype.addEndpoint = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: EndpointInput) {
+const __proto_IntegrationConnectionService_addEndpoint: IntegrationConnectionService['addEndpoint'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: EndpointInput) {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
@@ -149,3 +151,4 @@ IntegrationConnectionService.prototype.addEndpoint = async function(this: Integr
       return { id: r.rows[0].id as string };
     });
   };
+try { IntegrationConnectionService.prototype.addEndpoint = __proto_IntegrationConnectionService_addEndpoint; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.addEndpoint = __proto_IntegrationConnectionService_addEndpoint; }); }

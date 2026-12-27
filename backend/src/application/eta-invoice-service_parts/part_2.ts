@@ -7,7 +7,7 @@ import type { DocumentRow } from '../../infrastructure/repositories/document-rep
 import type { EtaLineRow, EtaPartyRow } from '../../infrastructure/repositories/eta-repository.js';
 import { EtaInvoiceService } from './part_0.js';
 
-EtaInvoiceService.prototype.saveData = async function(this: EtaInvoiceService, p: Principal, documentId: string, input: InvoiceDataInput) {
+const __proto_EtaInvoiceService_saveData: EtaInvoiceService['saveData'] = async function(this: EtaInvoiceService, p: Principal, documentId: string, input: InvoiceDataInput) {
     const paper = await this.load(p, documentId);
     this.assertEditable(p, paper);
 
@@ -78,6 +78,7 @@ EtaInvoiceService.prototype.saveData = async function(this: EtaInvoiceService, p
       });
     });
   };
+try { EtaInvoiceService.prototype.saveData = __proto_EtaInvoiceService_saveData; } catch { queueMicrotask(() => { EtaInvoiceService.prototype.saveData = __proto_EtaInvoiceService_saveData; }); }
 
 export const receiverAddress = z
   .object({

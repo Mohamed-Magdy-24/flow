@@ -165,6 +165,7 @@ export interface AutomationRepository {
   lockRun(db: Db, id: string): Promise<RunRow | null>;
 }
 
-AutomationRepository.prototype.documentById = async function(this: AutomationRepository, db: Db, id: string, lock = false) {
+const __proto_AutomationRepository_documentById: AutomationRepository['documentById'] = async function(this: AutomationRepository, db: Db, id: string, lock = false) {
     return this.lookupRepo.documentById(db, id, lock);
   };
+try { AutomationRepository.prototype.documentById = __proto_AutomationRepository_documentById; } catch { queueMicrotask(() => { AutomationRepository.prototype.documentById = __proto_AutomationRepository_documentById; }); }

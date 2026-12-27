@@ -6,7 +6,7 @@ import type { EventRow, RunRow, StepRow, VersionRow, WorkflowRow } from '../../i
 import { StepFailure, actionNameOf, messageOf, recordsOwnAttempt, type NodeResult } from '../automation-engine-core.js';
 import { AutomationRunner } from './part_0.js';
 
-AutomationRunner.prototype.performNode = async function(this: AutomationRunner, args: {
+const __proto_AutomationRunner_performNode: AutomationRunner['performNode'] = async function(this: AutomationRunner, args: {
     node: DefinitionNode;
     run: RunRow;
     workflow: WorkflowRow;
@@ -59,8 +59,9 @@ AutomationRunner.prototype.performNode = async function(this: AutomationRunner, 
         throw new StepFailure('node_unknown', false, `node kind ${node.kind} cannot run`);
     }
   };
+try { AutomationRunner.prototype.performNode = __proto_AutomationRunner_performNode; } catch { queueMicrotask(() => { AutomationRunner.prototype.performNode = __proto_AutomationRunner_performNode; }); }
 
-AutomationRunner.prototype.nextPlan = function(this: AutomationRunner, definition: AutomationDefinition, node: DefinitionNode, run: RunRow, result: NodeResult) {
+const __proto_AutomationRunner_nextPlan: AutomationRunner['nextPlan'] = function(this: AutomationRunner, definition: AutomationDefinition, node: DefinitionNode, run: RunRow, result: NodeResult) {
     const edges = definition.edges;
     const stack = [...(run.cursor.stack ?? [])].map((f) => ({ ...f }));
     const loopIndexOf = () => (stack.length > 0 ? stack[stack.length - 1]!.index : 0);
@@ -105,8 +106,9 @@ AutomationRunner.prototype.nextPlan = function(this: AutomationRunner, definitio
     }
     return { next, stack, loopIndex };
   };
+try { AutomationRunner.prototype.nextPlan = __proto_AutomationRunner_nextPlan; } catch { queueMicrotask(() => { AutomationRunner.prototype.nextPlan = __proto_AutomationRunner_nextPlan; }); }
 
-AutomationRunner.prototype.recordFailure = async function(this: AutomationRunner, input: { step: StepRow; run: RunRow | null; node: DefinitionNode | null; err: unknown; startedAt: Date }) {
+const __proto_AutomationRunner_recordFailure: AutomationRunner['recordFailure'] = async function(this: AutomationRunner, input: { step: StepRow; run: RunRow | null; node: DefinitionNode | null; err: unknown; startedAt: Date }) {
     const { step, run, node } = input;
     const failure = input.err instanceof StepFailure ? input.err : new StepFailure('internal_error', true, messageOf(input.err));
     const attempt = step.attempt;
@@ -154,3 +156,4 @@ AutomationRunner.prototype.recordFailure = async function(this: AutomationRunner
     }
     return 'failed';
   };
+try { AutomationRunner.prototype.recordFailure = __proto_AutomationRunner_recordFailure; } catch { queueMicrotask(() => { AutomationRunner.prototype.recordFailure = __proto_AutomationRunner_recordFailure; }); }

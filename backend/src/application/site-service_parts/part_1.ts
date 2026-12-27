@@ -9,7 +9,7 @@ import { can } from '../../domain/capabilities.js';
 import { markGuidesPending } from '../guide-state.js';
 import { SiteService } from './part_0.js';
 
-SiteService.prototype.assignUserRoles = async function(this: SiteService, p: Principal, userId: string, roleCodes: string[]) {
+const __proto_SiteService_assignUserRoles: SiteService['assignUserRoles'] = async function(this: SiteService, p: Principal, userId: string, roleCodes: string[]) {
     this.requireUserAdmin(p);
     const roles = [...new Set(roleCodes)];
     assertNoTopRoles(await this.checkedRoles(roles), p);
@@ -37,8 +37,9 @@ SiteService.prototype.assignUserRoles = async function(this: SiteService, p: Pri
       await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles, pendingGuideRoles: guides.pendingGuideRoles } });
     });
   };
+try { SiteService.prototype.assignUserRoles = __proto_SiteService_assignUserRoles; } catch { queueMicrotask(() => { SiteService.prototype.assignUserRoles = __proto_SiteService_assignUserRoles; }); }
 
-SiteService.prototype.updateDepartment = async function(this: SiteService, p: Principal, id: string, input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined }) {
+const __proto_SiteService_updateDepartment: SiteService['updateDepartment'] = async function(this: SiteService, p: Principal, id: string, input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined }) {
     this.requireUserAdmin(p);
     if (input.siteId) assertSitesInScope(p, [input.siteId]);
     if (input.siteId && !(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown location', { siteId: 'unknown' });
@@ -59,8 +60,9 @@ SiteService.prototype.updateDepartment = async function(this: SiteService, p: Pr
       });
     });
   };
+try { SiteService.prototype.updateDepartment = __proto_SiteService_updateDepartment; } catch { queueMicrotask(() => { SiteService.prototype.updateDepartment = __proto_SiteService_updateDepartment; }); }
 
-SiteService.prototype.assignUserSites = async function(this: SiteService, p: Principal, userId: string, siteIds: string[]) {
+const __proto_SiteService_assignUserSites: SiteService['assignUserSites'] = async function(this: SiteService, p: Principal, userId: string, siteIds: string[]) {
     // Assigning locations is the access right (admin.access), the same gate
     // setAccess applies to the same grant — not admin.factories, which is
     // creating locations. The route and the service now name one right.
@@ -83,8 +85,9 @@ SiteService.prototype.assignUserSites = async function(this: SiteService, p: Pri
       await this.audit.append(tx, { actorId: p.id, entity: 'user_sites', entityId: userId, action: 'replace', before: { siteIds: before }, after: { siteIds: effective, stoppedBoundCalls } });
     });
   };
+try { SiteService.prototype.assignUserSites = __proto_SiteService_assignUserSites; } catch { queueMicrotask(() => { SiteService.prototype.assignUserSites = __proto_SiteService_assignUserSites; }); }
 
-SiteService.prototype.create = async function(this: SiteService, p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }) {
+const __proto_SiteService_create: SiteService['create'] = async function(this: SiteService, p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }) {
     this.requireCfo(p);
     return withTransaction(this.pool, async (tx) => {
       const site = await this.sites.create(tx, input);
@@ -103,6 +106,7 @@ SiteService.prototype.create = async function(this: SiteService, p: Principal, i
       return site;
     });
   };
+try { SiteService.prototype.create = __proto_SiteService_create; } catch { queueMicrotask(() => { SiteService.prototype.create = __proto_SiteService_create; }); }
 
 export function assertNoTopRoles(catalogue: Map<string, RoleRecord>, p: Principal): void {
   if (can(p, 'users.delete')) return;

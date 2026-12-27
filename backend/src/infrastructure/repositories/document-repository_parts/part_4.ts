@@ -5,7 +5,7 @@ import type { DocumentStatus, Transition } from '../../../domain/document-state.
 import type { FormSchema } from '../../../domain/form-schema.js';
 import { DocumentRepository } from './part_0.js';
 
-DocumentRepository.prototype.closeStepInstance = async function(this: DocumentRepository, db: Db, p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined; branchSide?: 'true' | 'false' | null | undefined }) {
+const __proto_DocumentRepository_closeStepInstance: DocumentRepository['closeStepInstance'] = async function(this: DocumentRepository, db: Db, p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined; branchSide?: 'true' | 'false' | null | undefined }) {
     const r = await db.query(
       `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, on_behalf_of = $7, received_at = COALESCE(received_at, now()), decided_at = now(), branch_side = $8
        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
@@ -13,8 +13,9 @@ DocumentRepository.prototype.closeStepInstance = async function(this: DocumentRe
     );
     return (r.rowCount ?? 0) > 0;
   };
+try { DocumentRepository.prototype.closeStepInstance = __proto_DocumentRepository_closeStepInstance; } catch { queueMicrotask(() => { DocumentRepository.prototype.closeStepInstance = __proto_DocumentRepository_closeStepInstance; }); }
 
-DocumentRepository.prototype.applyTransition = async function(this: DocumentRepository, db: Db, id: string, t: Transition, opts: { returnedComment?: string | null; submittedAt?: boolean } = {}) {
+const __proto_DocumentRepository_applyTransition: DocumentRepository['applyTransition'] = async function(this: DocumentRepository, db: Db, id: string, t: Transition, opts: { returnedComment?: string | null; submittedAt?: boolean } = {}) {
     await db.query(
       `UPDATE documents SET status = $2, current_step = $3, revision = $4,
          returned_comment = CASE WHEN $5::boolean THEN $6 WHEN $2 = 'IN_REVIEW' AND $7::boolean THEN NULL ELSE returned_comment END,
@@ -24,8 +25,9 @@ DocumentRepository.prototype.applyTransition = async function(this: DocumentRepo
       [id, t.status, t.currentStep, t.revision, opts.returnedComment !== undefined, opts.returnedComment ?? null, opts.submittedAt ?? false],
     );
   };
+try { DocumentRepository.prototype.applyTransition = __proto_DocumentRepository_applyTransition; } catch { queueMicrotask(() => { DocumentRepository.prototype.applyTransition = __proto_DocumentRepository_applyTransition; }); }
 
-DocumentRepository.prototype.payment = async function(this: DocumentRepository, db: Db, documentId: string) {
+const __proto_DocumentRepository_payment: DocumentRepository['payment'] = async function(this: DocumentRepository, db: Db, documentId: string) {
     const r = await db.query(
       `SELECT p.reference, p.note, p.paid_by, u.full_name AS paid_by_name, p.paid_at
        FROM document_payments p JOIN users u ON u.id = p.paid_by WHERE p.document_id = $1`,
@@ -34,15 +36,17 @@ DocumentRepository.prototype.payment = async function(this: DocumentRepository, 
     const row = r.rows[0];
     return row ? { reference: row.reference, note: row.note, paidBy: row.paid_by, paidByName: row.paid_by_name, paidAt: row.paid_at } : null;
   };
+try { DocumentRepository.prototype.payment = __proto_DocumentRepository_payment; } catch { queueMicrotask(() => { DocumentRepository.prototype.payment = __proto_DocumentRepository_payment; }); }
 
-DocumentRepository.prototype.logHandover = async function(this: DocumentRepository, db: Db, p: { documentId: string; stepNo: number | null; kind: string; actorId: string; reason?: string | undefined }) {
+const __proto_DocumentRepository_logHandover: DocumentRepository['logHandover'] = async function(this: DocumentRepository, db: Db, p: { documentId: string; stepNo: number | null; kind: string; actorId: string; reason?: string | undefined }) {
     await db.query(
       'INSERT INTO handover_log (document_id, step_no, kind, handed_over_by, reason) VALUES ($1, $2, $3, $4, $5)',
       [p.documentId, p.stepNo, p.kind, p.actorId, p.reason ?? null],
     );
   };
+try { DocumentRepository.prototype.logHandover = __proto_DocumentRepository_logHandover; } catch { queueMicrotask(() => { DocumentRepository.prototype.logHandover = __proto_DocumentRepository_logHandover; }); }
 
-DocumentRepository.prototype.priorApproverIds = async function(this: DocumentRepository, db: Db, documentId: string, revision: number) {
+const __proto_DocumentRepository_priorApproverIds: DocumentRepository['priorApproverIds'] = async function(this: DocumentRepository, db: Db, documentId: string, revision: number) {
     const r = await db.query(
       `SELECT DISTINCT assignee_id FROM step_instances
        WHERE document_id = $1 AND revision = $2 AND decision = 'approved' AND assignee_id IS NOT NULL`,
@@ -50,6 +54,7 @@ DocumentRepository.prototype.priorApproverIds = async function(this: DocumentRep
     );
     return r.rows.map((x) => x.assignee_id);
   };
+try { DocumentRepository.prototype.priorApproverIds = __proto_DocumentRepository_priorApproverIds; } catch { queueMicrotask(() => { DocumentRepository.prototype.priorApproverIds = __proto_DocumentRepository_priorApproverIds; }); }
 
 export interface DocumentTypeRow {
   id: string;

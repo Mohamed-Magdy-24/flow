@@ -124,7 +124,7 @@ export interface BudgetService {
   assertAffordable(tx: pg.PoolClient, paper: BudgetPaper): Promise<void>;
 }
 
-BudgetService.prototype.assertAffordable = async function(this: BudgetService, tx: pg.PoolClient, paper: BudgetPaper) {
+const __proto_BudgetService_assertAffordable: BudgetService['assertAffordable'] = async function(this: BudgetService, tx: pg.PoolClient, paper: BudgetPaper) {
     if (!paper.departmentId) return;
     const line = await tx.query(
       `SELECT b.allocated, b.currency, b.fiscal_year,
@@ -169,3 +169,4 @@ BudgetService.prototype.assertAffordable = async function(this: BudgetService, t
     if (!refusal) return;
     throw this.refuse(refusal, facts, { amount, committed, remaining: money(allocated - committed), paperCurrency: paper.currency });
   };
+try { BudgetService.prototype.assertAffordable = __proto_BudgetService_assertAffordable; } catch { queueMicrotask(() => { BudgetService.prototype.assertAffordable = __proto_BudgetService_assertAffordable; }); }

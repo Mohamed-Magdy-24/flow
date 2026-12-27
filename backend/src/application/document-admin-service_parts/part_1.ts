@@ -9,7 +9,7 @@ import { RETURN_TARGETS } from '../../domain/workflow.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { DocumentAdminService } from './part_0.js';
 
-DocumentAdminService.prototype.update = async function(this: DocumentAdminService, p: Principal, id: string, input: TypeInput) {
+const __proto_DocumentAdminService_update: DocumentAdminService['update'] = async function(this: DocumentAdminService, p: Principal, id: string, input: TypeInput) {
     this.require(p);
     this.checkContent(input);
     await this.checkRoles(input);
@@ -53,6 +53,7 @@ DocumentAdminService.prototype.update = async function(this: DocumentAdminServic
       return { newWorkflowVersion: !same };
     });
   };
+try { DocumentAdminService.prototype.update = __proto_DocumentAdminService_update; } catch { queueMicrotask(() => { DocumentAdminService.prototype.update = __proto_DocumentAdminService_update; }); }
 
 export const roleCode = z.string().regex(/^[a-z][a-z0-9_]{1,59}$/, 'unknown role');
 

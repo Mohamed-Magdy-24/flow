@@ -7,7 +7,7 @@ import { branchGraphProblem } from '../../domain/canvas-routing.js';
 import { CanvasService } from './part_0.js';
 import type { CanvasInput } from './part_4.js';
 
-CanvasService.prototype.ensureTypeCanvas = async function(this: CanvasService, docTypeId: string) {
+const __proto_CanvasService_ensureTypeCanvas: CanvasService['ensureTypeCanvas'] = async function(this: CanvasService, docTypeId: string) {
     const have = await this.pool.query('SELECT 1 FROM type_nodes WHERE doc_type_id = $1 LIMIT 1', [docTypeId]);
     if ((have.rowCount ?? 0) > 0) return;
     const t = await this.pool.query('SELECT form_schema, min_attachments, attachment_slots, workflow_id FROM document_types WHERE id = $1', [docTypeId]);
@@ -35,8 +35,9 @@ CanvasService.prototype.ensureTypeCanvas = async function(this: CanvasService, d
       ]);
     });
   };
+try { CanvasService.prototype.ensureTypeCanvas = __proto_CanvasService_ensureTypeCanvas; } catch { queueMicrotask(() => { CanvasService.prototype.ensureTypeCanvas = __proto_CanvasService_ensureTypeCanvas; }); }
 
-CanvasService.prototype.checkKinds = function(this: CanvasService, input: CanvasInput, allowed: string[], which: 'cycle' | 'type') {
+const __proto_CanvasService_checkKinds: CanvasService['checkKinds'] = function(this: CanvasService, input: CanvasInput, allowed: string[], which: 'cycle' | 'type') {
     for (const node of input.nodes) {
       if (!allowed.includes(node.kind)) throw invalid('Unknown node kind', { kind: node.kind });
       if (!node.id) throw invalid('Every card on the canvas needs an id so its connections can point at it', { nodes: 'no_id' });
@@ -63,8 +64,9 @@ CanvasService.prototype.checkKinds = function(this: CanvasService, input: Canvas
     );
     if (problem) throw invalid(problem, { branch: 'invalid_route' });
   };
+try { CanvasService.prototype.checkKinds = __proto_CanvasService_checkKinds; } catch { queueMicrotask(() => { CanvasService.prototype.checkKinds = __proto_CanvasService_checkKinds; }); }
 
-CanvasService.prototype.syncTypeFromCanvas = async function(this: CanvasService, tx: pg.PoolClient, docTypeId: string) {
+const __proto_CanvasService_syncTypeFromCanvas: CanvasService['syncTypeFromCanvas'] = async function(this: CanvasService, tx: pg.PoolClient, docTypeId: string) {
     const nodes = (await tx.query('SELECT kind, config FROM type_nodes WHERE doc_type_id = $1', [docTypeId])).rows;
     const fields: unknown[] = [];
     let amountRequired = false;
@@ -91,8 +93,9 @@ CanvasService.prototype.syncTypeFromCanvas = async function(this: CanvasService,
       [docTypeId, JSON.stringify({ amountRequired, fields }), minAttachments, workflowId, attachmentSlots === null ? null : JSON.stringify(attachmentSlots)],
     );
   };
+try { CanvasService.prototype.syncTypeFromCanvas = __proto_CanvasService_syncTypeFromCanvas; } catch { queueMicrotask(() => { CanvasService.prototype.syncTypeFromCanvas = __proto_CanvasService_syncTypeFromCanvas; }); }
 
-CanvasService.prototype.stepsSignature = async function(this: CanvasService, tx: pg.PoolClient, workflowId: string) {
+const __proto_CanvasService_stepsSignature: CanvasService['stepsSignature'] = async function(this: CanvasService, tx: pg.PoolClient, workflowId: string) {
     const r = await tx.query(
       'SELECT step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
@@ -115,6 +118,7 @@ CanvasService.prototype.stepsSignature = async function(this: CanvasService, tx:
       .join('|');
     return `${steps}#${edges}`;
   };
+try { CanvasService.prototype.stepsSignature = __proto_CanvasService_stepsSignature; } catch { queueMicrotask(() => { CanvasService.prototype.stepsSignature = __proto_CanvasService_stepsSignature; }); }
 
 export interface CanvasNode {
   id: string;

@@ -5,7 +5,7 @@ import { mayUseBoundConnection, paperMatchesConnection } from '../../domain/fact
 import { CALL_STOPPED_BY_REVOKED_CONNECTION } from '../integration-core.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-IntegrationDispatchService.prototype.receiveWebhook = async function(this: IntegrationDispatchService, token: string, payload: unknown, headers: Record<string, string>) {
+const __proto_IntegrationDispatchService_receiveWebhook: IntegrationDispatchService['receiveWebhook'] = async function(this: IntegrationDispatchService, token: string, payload: unknown, headers: Record<string, string>) {
     const hash = createHash('sha256').update(token).digest('hex');
     const found = await this.pool.query(
       `SELECT t.id AS token_id, t.integration_id, t.owner_user_id AS token_owner, t.revoked_at AS token_revoked_at,
@@ -90,8 +90,9 @@ IntegrationDispatchService.prototype.receiveWebhook = async function(this: Integ
       throw err;
     }
   };
+try { IntegrationDispatchService.prototype.receiveWebhook = __proto_IntegrationDispatchService_receiveWebhook; } catch { queueMicrotask(() => { IntegrationDispatchService.prototype.receiveWebhook = __proto_IntegrationDispatchService_receiveWebhook; }); }
 
-IntegrationDispatchService.prototype.send = async function(this: IntegrationDispatchService, p: Principal, integrationId: string, paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null }) {
+const __proto_IntegrationDispatchService_send: IntegrationDispatchService['send'] = async function(this: IntegrationDispatchService, p: Principal, integrationId: string, paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null }) {
     const row = await this.loadConnection(integrationId);
     this.assertLive(row);
     // A personal link sends only for its owner; a share on one (legacy rows
@@ -138,3 +139,4 @@ IntegrationDispatchService.prototype.send = async function(this: IntegrationDisp
     });
     return { queued };
   };
+try { IntegrationDispatchService.prototype.send = __proto_IntegrationDispatchService_send; } catch { queueMicrotask(() => { IntegrationDispatchService.prototype.send = __proto_IntegrationDispatchService_send; }); }

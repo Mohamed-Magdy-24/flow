@@ -122,7 +122,7 @@ export interface IntegrationCore {
   sharedWith(p: Principal, id: string): Promise<ConnectionSummary['sharedWithMe']>;
 }
 
-IntegrationCore.prototype.selectConnections = async function(this: IntegrationCore, p: Principal, includeEveryone: boolean, onlyId?: string) {
+const __proto_IntegrationCore_selectConnections: IntegrationCore['selectConnections'] = async function(this: IntegrationCore, p: Principal, includeEveryone: boolean, onlyId?: string) {
     const vis = visibleSiteIds(p);
     const r = await this.pool.query<ConnectionRow>(
       `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled, i.owner_user_id, i.revoked_at, i.revoked_reason,
@@ -157,3 +157,4 @@ IntegrationCore.prototype.selectConnections = async function(this: IntegrationCo
     );
     return r.rows;
   };
+try { IntegrationCore.prototype.selectConnections = __proto_IntegrationCore_selectConnections; } catch { queueMicrotask(() => { IntegrationCore.prototype.selectConnections = __proto_IntegrationCore_selectConnections; }); }
