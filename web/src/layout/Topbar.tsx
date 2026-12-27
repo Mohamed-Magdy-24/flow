@@ -8,6 +8,7 @@ import { IconButton } from '../design-system/components';
 import type { Language } from '../i18n';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
+import { PollingGeneration } from '../shared/polling';
 
 /** How often the clock in the top bar refreshes. */
 const CLOCK_REFRESH_MS = 30_000;
@@ -37,8 +38,8 @@ const CRUMB_KEYS: [RegExp, string][] = [
 function useClock(locale: string) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), CLOCK_REFRESH_MS);
-    return () => clearInterval(id);
+    const gen=new PollingGeneration(); const g=gen.next(); const id=setInterval(()=>{if(gen.isCurrent(g)) setNow(new Date());},CLOCK_REFRESH_MS);
+    return () => {gen.invalidate(); clearInterval(id);};
   }, []);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
   return { at: now.toISOString(), weekday };

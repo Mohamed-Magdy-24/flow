@@ -11,7 +11,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 export interface TenantContext {
   userId: string;
   /** Sites the principal may reach; 'all' for cross-site roles. */
-  siteIds: readonly string[] | 'all';
+  siteIds: readonly string[] | 'all'; roles?: readonly string[];
 }
 
 const storage = new AsyncLocalStorage<TenantContext>();
