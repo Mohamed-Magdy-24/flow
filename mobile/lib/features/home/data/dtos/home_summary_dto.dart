@@ -14,8 +14,11 @@ class HomeSummaryDto {
     awaiting: json.integer('awaiting'),
     review: json.integer('review'),
     returned: json.integer('returned'),
-    dashboard: json.childOrNull('dashboard'),
-    recent: json.list('recent'),
+    dashboard: switch (json.childOrNull('dashboard')) {
+      final payload? => HomeDashboardData.fromPayload(payload),
+      null => null,
+    },
+    recent: [for (final item in json.list('recent')) RecentDocumentRow.fromPayload(item)],
   );
 
   factory HomeSummaryDto.fromEntity(HomeSummary entity) => HomeSummaryDto(
@@ -29,8 +32,8 @@ class HomeSummaryDto {
   final int? awaiting;
   final int? review;
   final int? returned;
-  final PayloadDto? dashboard;
-  final List<PayloadDto> recent;
+  final HomeDashboardData? dashboard;
+  final List<RecentDocumentRow> recent;
 
   HomeSummary toEntity() => HomeSummary(
     awaiting: awaiting,
@@ -44,7 +47,7 @@ class HomeSummaryDto {
     'awaiting': awaiting,
     'review': review,
     'returned': returned,
-    'dashboard': dashboard,
-    'recent': recent,
+    'dashboard': dashboard?.toJson(),
+    'recent': [for (final row in recent) row.toJson()],
   });
 }

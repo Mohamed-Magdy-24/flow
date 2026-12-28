@@ -41,8 +41,8 @@ CycleGraphData graphForDocument(PayloadDto doc) {
             )
             .toList(),
         takenBranchByNode: takenRaw is Map
-            ? takenRaw.map((k, v) => MapEntry('$k', '$v'))
-            : const {},
+            ? TakenBranches(takenRaw.map((k, v) => MapEntry('$k', '$v')))
+            : const TakenBranches.empty(),
       );
     }
   }

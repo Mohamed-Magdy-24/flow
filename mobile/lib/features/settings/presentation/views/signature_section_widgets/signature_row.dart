@@ -51,7 +51,7 @@ class SignatureRow extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true) await cubit.rename(item.payload, controller.text);
+    if (ok == true) await cubit.rename(item, controller.text);
     controller.dispose();
   }
 
@@ -74,7 +74,7 @@ class SignatureRow extends StatelessWidget {
                     if (item.active)
                       FlowBadge(strings('active'), tone: Tone.success),
                     Text(
-                      item.label,
+                      item.labelFor(strings),
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                     Text(
@@ -113,14 +113,14 @@ class SignatureRow extends StatelessWidget {
               ],
               if (!item.active && item.hasId)
                 TextButton(
-                  onPressed: busy ? null : () => cubit.activate(item.payload),
+                  onPressed: busy ? null : () => cubit.activate(item),
                   child: Text(strings('account.signatureActivate')),
                 ),
               RoundIconButton(
                 icon: LucideIcons.trash2,
                 tooltip: strings('account.signatureRemove'),
                 onPressed: () {
-                  if (!busy) cubit.remove(item.payload);
+                  if (!busy) cubit.remove(item);
                 },
               ),
             ],

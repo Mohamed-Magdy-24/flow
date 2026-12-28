@@ -52,10 +52,7 @@ class SignatureList extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final item in SignatureItemDto.listFromState(
-              state,
-              strings: strings,
-            ))
+            for (final item in state.items)
               SignatureRow(
                 strings: strings,
                 item: item,
