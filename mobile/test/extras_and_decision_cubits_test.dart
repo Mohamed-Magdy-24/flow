@@ -2,7 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/documents/domain/repositories/paper_extras_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/paper_extras_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/paper_extras_dto.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/destination_row_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/outbound_destination_dto.dart';
@@ -19,12 +23,12 @@ class _Api extends ApiClient {
     calls.add('GET $path');
     if (failReads) throw Exception('unreachable');
     if (path.endsWith('/extras')) {
-      return PayloadDto.fromJson({
+      return PayloadDto({
         'following': following,
         'followerCount': following ? 1 : 0,
       });
     }
-    return PayloadDto.fromJson({'items': const <Object>[]});
+    return PayloadDto({'items': const <Object>[]});
   }
 
   @override
@@ -49,13 +53,62 @@ class _Api extends ApiClient {
   }) async {
     calls.add('POST $path $body');
     if (failWrites) throw Exception('refused');
-    return PayloadDto.fromJson({
+    return PayloadDto({
       'results': [
         {'ok': true},
         {'ok': false},
       ],
     });
   }
+}
+
+/// The cubits take their repository, not the client, so this fake sits between them and the
+/// recording client: every call still lands in [calls] exactly as the assertions read it.
+class _Extras implements PaperExtrasRepository {
+  _Extras(this.api);
+  final _Api api;
+
+  @override
+  Future<PaperExtrasDto> extras(String documentId) async =>
+      PaperExtrasDto.fromPayload(await api.getDto('/documents/$documentId/extras'));
+
+  @override
+  Future<List<RecurringPaperDto>> recurringRules() async => const [];
+
+  @override
+  Future<void> setFollowing(String documentId, {required bool following}) async {
+    if (following) {
+      await api.post('/documents/$documentId/follow', const <String, Object?>{});
+    } else {
+      await api.delete('/documents/$documentId/follow');
+    }
+  }
+
+  @override
+  Future<void> createRecurring(String documentId, {required String cadence}) =>
+      api.post('/documents/$documentId/recurring', {'cadence': cadence});
+
+  @override
+  Future<void> setRuleActive(String ruleId, {required bool active}) =>
+      api.post('/recurring/$ruleId', {'active': active});
+
+  @override
+  Future<void> deleteRule(String ruleId) => api.delete('/recurring/$ruleId');
+}
+
+class _Shell implements ShellRepository {
+  _Shell(this.api);
+  final _Api api;
+
+  @override
+  Future<BulkApproveResultDto> bulkApprove(List<BulkApproveSelectionDto> selected) async =>
+      BulkApproveResultDto.fromPayload(await api.postDto('/documents/bulk-approve', {
+        'items': [for (final item in selected) {'id': item.id, 'version': item.version}],
+      }));
+
+  // Only the one call this test drives; anything else is a bug in the test, not a silent pass.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Admin implements AdminRepository {
@@ -96,7 +149,7 @@ void main() {
   test('paper extras load, follow and recurring ride the cubit', () async {
     final api = _Api();
     final notice = NoticeCubit();
-    final cubit = PaperExtrasCubit(api, notice, documentId: 'doc1');
+    final cubit = PaperExtrasCubit(_Extras(api), notice, documentId: 'doc1');
     await pumpEventQueue();
     expect(cubit.state.extras?.following, isFalse);
     expect(cubit.state.cadence, 'monthly');
@@ -122,7 +175,7 @@ void main() {
 
   test('a failed extras read leaves the panel absent', () async {
     final api = _Api()..failReads = true;
-    final cubit = PaperExtrasCubit(api, NoticeCubit(), documentId: 'doc1');
+    final cubit = PaperExtrasCubit(_Extras(api), NoticeCubit(), documentId: 'doc1');
     await pumpEventQueue();
     expect(cubit.state.extras, isNull);
     expect(cubit.state.rules, isEmpty);
@@ -132,10 +185,10 @@ void main() {
   test('bulk approve reports how many went through', () async {
     final api = _Api();
     final notice = NoticeCubit();
-    final cubit = BulkApproveCubit(api, notice);
+    final cubit = BulkApproveCubit(_Shell(api), notice);
     await cubit.approve([
-      PayloadDto.fromJson({'id': 'a', 'version': 1}),
-      PayloadDto.fromJson({'id': 'b', 'version': 2}),
+      const BulkApproveSelectionDto(id: 'a', version: 1),
+      const BulkApproveSelectionDto(id: 'b', version: 2),
     ]);
     expect(notice.state?.messageKey, 'extrasBulkDone');
     expect(notice.state?.args, {'count': '1', 'total': '2'});
@@ -143,7 +196,7 @@ void main() {
 
     api.failWrites = true;
     await cubit.approve([
-      PayloadDto.fromJson({'id': 'a', 'version': 1}),
+      const BulkApproveSelectionDto(id: 'a', version: 1),
     ]);
     expect(notice.state?.messageKey, 'extrasFailed');
     await cubit.close();

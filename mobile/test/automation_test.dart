@@ -15,13 +15,13 @@ void main() {
 
   AutomationAttempt? lastAttemptOf(AutomationStep s) => s.lastAttempt;
 
-  AutomationStep step({
+  Map<String, Object?> stepJson({
     String status = 'succeeded',
     String? reasonCode,
     String? raisedPaperId,
     PayloadDto? request,
     List<String> dropped = const [],
-  }) => AutomationStep.fromPayload(PayloadDto({
+  }) => {
     'id': 's1',
     'nodeId': 'n1',
     'nodeKind': 'action',
@@ -39,11 +39,21 @@ void main() {
         'droppedFields': dropped,
       },
     ],
-  }));
+  };
+
+  AutomationStep step({
+    String status = 'succeeded',
+    String? reasonCode,
+    String? raisedPaperId,
+    PayloadDto? request,
+    List<String> dropped = const [],
+  }) => AutomationStep.fromPayload(
+    PayloadDto(stepJson(status: status, reasonCode: reasonCode, raisedPaperId: raisedPaperId, request: request, dropped: dropped)),
+  );
 
   AutomationRunDetail detail({
     String status = 'succeeded',
-    List<AutomationStep>? steps,
+    List<Map<String, Object?>>? steps,
     String? reason,
   }) => AutomationRunDetail.fromPayload(PayloadDto({
     'run': {
@@ -69,7 +79,7 @@ void main() {
         ],
       },
     },
-    'steps': steps ?? [step()],
+    'steps': steps ?? [stepJson()],
   }));
 
   test(
@@ -85,7 +95,7 @@ void main() {
       en,
       detail(
         status: 'failed',
-        steps: [step(status: 'dead', reasonCode: 'no_holder')],
+        steps: [stepJson(status: 'dead', reasonCode: 'no_holder')],
       ),
     );
     expect(line, contains('Step 2'));

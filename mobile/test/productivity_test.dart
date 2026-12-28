@@ -59,9 +59,9 @@ void main() {
 
     test('entries survive a json round trip', () {
       final restored = QueuedDecision.fromJson(entry('d1', 1).toJson());
-      expect(restored?.documentId, 'd1');
-      expect(restored?.action, QueuedAction.approve);
-      expect(QueuedDecision.fromJson({'nope': true}), isNull);
+      expect(restored.documentId, 'd1');
+      expect(restored.action, QueuedAction.approve);
+      expect(QueuedDecision.tryFromJson({'nope': true}), isNull);
     });
   });
 

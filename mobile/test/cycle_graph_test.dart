@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/cycle_graph.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 
@@ -72,11 +73,14 @@ PayloadDto _doc(String adminState, String cfoState, String deptState, int curren
       },
     });
 
-CycleGraphPanel _panel(PayloadDto doc, Strings t) => CycleGraphPanel(
-      board: CycleGraphBoardDto.fromGraph(graphForDocument(doc), doc, t),
-      progress: PaperProgressDto.fromDocument(doc),
-      t: t,
-    );
+CycleGraphPanel _panel(PayloadDto payload, Strings t) {
+      final doc = DocumentRecordDto.fromPayload(payload);
+      return CycleGraphPanel(
+        board: CycleGraphBoardDto.fromGraph(graphForDocument(doc), doc, t),
+        progress: PaperProgressDto.fromDocument(doc),
+        t: t,
+      );
+    }
 
 void main() {
   test('the admin node is current while the paper waits there, both branches ahead', () {
@@ -98,7 +102,7 @@ void main() {
     expect(states.nodeStates['dept'], CycleNodeState.current);
     expect(states.nodeStates['cfo'], CycleNodeState.notTaken);
     expect(states.nodeStates['gm'], CycleNodeState.upcoming);
-    expect(states.takenBranchByNode, {'admin': 'false'});
+    expect(states.takenBranchByNode.toJson(), {'admin': 'false'});
     expect(states.edgeStates, [
       CycleEdgeState.taken,
       CycleEdgeState.notTaken,
@@ -109,7 +113,7 @@ void main() {
   });
 
   test('a payload without a canvas synthesises the graph from the stages', () {
-    final graph = graphForDocument(PayloadDto({
+    final graph = graphForDocument(DocumentRecordDto.fromPayload(PayloadDto({
       'status': 'IN_REVIEW',
       'currentStep': 2,
       'revision': 1,
@@ -121,8 +125,8 @@ void main() {
       'steps': [
         {'step_no': 1, 'revision': 1, 'decision': 'approved', 'decided_at': '2026-12-24T10:00:00Z'},
       ],
-    }));
-expect(graph.nodes.map((n) => n.state), [
+    })));
+    expect(graph.nodes.map((n) => n.state), [
       CycleNodeState.completed,
       CycleNodeState.completed,
       CycleNodeState.current,
