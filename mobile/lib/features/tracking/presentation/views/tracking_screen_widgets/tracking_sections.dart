@@ -56,8 +56,8 @@ class TrackingHourChips extends StatelessWidget {
 }
 
 /// The stuck list in whichever phase it is in.
-class TrackingStuckSection extends StatelessWidget {
-  const TrackingStuckSection({
+class TrackingStuckPanel extends StatelessWidget {
+  const TrackingStuckPanel({
     super.key,
     required this.list,
     required this.onOpenDoc,
@@ -97,8 +97,8 @@ class TrackingStuckSection extends StatelessWidget {
 }
 
 /// The workload list in whichever phase it is in.
-class TrackingWorkloadSection extends StatelessWidget {
-  const TrackingWorkloadSection({
+class TrackingWorkloadPanel extends StatelessWidget {
+  const TrackingWorkloadPanel({
     super.key,
     required this.list,
     required this.onOpenDoc,

@@ -9,8 +9,8 @@ import 'package:flow_mobile/features/portal/presentation/views/portal_screen_wid
 
 /// Below the connect card: loading, failure, no connections, or the picker
 /// with the chosen connection's papers.
-class PortalConnectionsSection extends StatelessWidget {
-  const PortalConnectionsSection({
+class PortalConnectionsPanel extends StatelessWidget {
+  const PortalConnectionsPanel({
     super.key,
     required this.dto,
     required this.connectionId,
