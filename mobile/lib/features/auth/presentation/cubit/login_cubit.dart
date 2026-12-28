@@ -39,8 +39,11 @@ class LoginCubit extends Cubit<LoginState> {
 
   Future<void> loadDepartments(String server) async {
     try {
-      emit(state.copyWith(departments: await _auth.departments(server)));
+      final departments = await _auth.departments(server);
+      if (isClosed) return;
+      emit(state.copyWith(departments: departments));
     } catch (e) {
+      if (isClosed) return;
       emit(state.copyWith(errorKey: () => Failure.from(e).messageKey));
     }
   }
@@ -91,14 +94,17 @@ class LoginCubit extends Cubit<LoginState> {
           password: f.password,
           rememberMe: state.rememberMe,
         );
+        if (isClosed) return;
         if (challenge != null) {
           // The password was right; the code step follows and nothing is signed in yet.
           emit(state.copyWith(challengeToken: () => challenge));
           return;
         }
       }
+      if (isClosed) return;
       emit(state.copyWith(signedIn: true));
     } catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           errorKey: () =>
@@ -121,8 +127,10 @@ class LoginCubit extends Cubit<LoginState> {
         code: code.trim(),
         rememberMe: state.rememberMe,
       );
+      if (isClosed) return;
       emit(state.copyWith(signedIn: true, challengeToken: () => null));
     } catch (e) {
+      if (isClosed) return;
       final failure = Failure.from(e);
       emit(
         state.copyWith(

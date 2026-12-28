@@ -27,6 +27,9 @@ class HomeDashboardDto {
     required this.thisMonthApprovedLabel,
     required this.deltaLabel,
     required this.pendingNowLabel,
+    required this.pendingNowCount,
+    required this.thisMonthSubmittedCount,
+    required this.thisMonthApprovedCount,
     required this.returnedRateLabel,
     required this.stageMixSubtitle,
     required this.stages,
@@ -38,6 +41,8 @@ class HomeDashboardDto {
   factory HomeDashboardDto.fromData(HomeDashboardData dashboard, Strings t) {
     final months = dashboard.byMonth;
     final thisMonth = months.isEmpty ? null : months.last;
+    final submittedCount = thisMonth?.submitted;
+    final approvedCount = thisMonth?.approved;
     final submitted = dashboard.returnedRateSubmitted;
     final returned = dashboard.returnedRateReturned;
     final returnedPercent = _percent(returned, submitted);
@@ -60,6 +65,11 @@ class HomeDashboardDto {
       thisMonthApprovedLabel: _label(thisMonth?.approved),
       deltaLabel: _deltaLabel(months, t),
       pendingNowLabel: '$pendingTotal',
+      pendingNowCount: pendingTotal,
+      thisMonthSubmittedCount:
+          submittedCount is num ? submittedCount.round() : null,
+      thisMonthApprovedCount:
+          approvedCount is num ? approvedCount.round() : null,
       returnedRateLabel: _label(returnedPercent, suffix: '%'),
       stageMixSubtitle: t('home.stageMixSub')
           .replaceAll('{total}', '$pendingTotal'),
@@ -78,6 +88,11 @@ class HomeDashboardDto {
   final String? thisMonthApprovedLabel;
   final String? deltaLabel;
   final String pendingNowLabel;
+
+  /// The numbers behind the labels, for the cards that count up to them.
+  final int pendingNowCount;
+  final int? thisMonthSubmittedCount;
+  final int? thisMonthApprovedCount;
   final String? returnedRateLabel;
   final String stageMixSubtitle;
   final List<HomeStageDto> stages;

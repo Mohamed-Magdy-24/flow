@@ -103,7 +103,7 @@ class DelegationFormCubit extends Cubit<DelegationFormState> {
       );
       return true;
     } catch (e) {
-      emit(state.copyWith(busy: false));
+      if (!isClosed) emit(state.copyWith(busy: false));
       _notice.fail(e);
       return false;
     }

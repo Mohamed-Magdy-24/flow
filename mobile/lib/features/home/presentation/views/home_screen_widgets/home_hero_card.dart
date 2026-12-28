@@ -48,17 +48,26 @@ class HomeHeroCard extends StatelessWidget {
             const SizedBox(height: Tk.s1),
             HomeThisMonthHeadline(
               submittedLabel: submittedLabel,
+              submittedCount: dashboard.thisMonthSubmittedCount,
               deltaLabel: deltaLabel,
               strings: strings,
             ),
             const SizedBox(height: Tk.s4),
             Row(
               children: [
-                HomeKpi(dashboard.pendingNowLabel, strings('home.pendingNow')),
+                HomeKpi(
+                  dashboard.pendingNowLabel,
+                  strings('home.pendingNow'),
+                  count: dashboard.pendingNowCount,
+                ),
                 if (returnedRateLabel != null)
                   HomeKpi(returnedRateLabel, strings('home.returnedRate')),
                 if (approvedLabel != null)
-                  HomeKpi(approvedLabel, strings('home.approvedMonth')),
+                  HomeKpi(
+                    approvedLabel,
+                    strings('home.approvedMonth'),
+                    count: dashboard.thisMonthApprovedCount,
+                  ),
               ],
             ),
             if (dashboard.showChart) ...[

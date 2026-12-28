@@ -1,5 +1,6 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/home/presentation/views/home_screen_widgets/home_count_up.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// This month's submitted count with the change against last month;
@@ -8,11 +9,16 @@ class HomeThisMonthHeadline extends StatelessWidget {
   const HomeThisMonthHeadline({
     super.key,
     required this.submittedLabel,
+    this.submittedCount,
     required this.deltaLabel,
     required this.strings,
   });
 
   final String? submittedLabel;
+
+  /// The submitted count as a number, when the dashboard supplied it, so the
+  /// hero number counts up to it instead of appearing at its final value.
+  final int? submittedCount;
   final String? deltaLabel;
   final Strings strings;
 
@@ -26,7 +32,19 @@ class HomeThisMonthHeadline extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (submittedLabel != null)
+            if (submittedCount case final count?)
+              HomeCountUp(
+                count,
+                textDirection: TextDirection.ltr,
+                style: flowText(
+                  Tk.tHero,
+                  w: FontWeight.w700,
+                  color: Palette.heroText,
+                  height: 1.0,
+                  letter: -0.03,
+                ),
+              )
+            else if (submittedLabel != null)
               Text(
                 submittedLabel,
                 textDirection: TextDirection.ltr,

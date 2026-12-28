@@ -13,9 +13,13 @@ class AuthCubit extends Cubit<AuthStatus> {
   /// Tries the saved session. Any failure leaves the user at the sign-in screen.
   Future<void> restore() async {
     try {
-      emit(await _auth.restore() ? AuthStatus.signedIn : AuthStatus.signedOut);
+      final restored = await _auth.restore();
+      // The app can be torn down while the saved session is being tried.
+      if (isClosed) return;
+      emit(restored ? AuthStatus.signedIn : AuthStatus.signedOut);
     } catch (e, st) {
       FlowErrorLog.swallowed('auth:restore', e, st);
+      if (isClosed) return;
       emit(AuthStatus.signedOut);
     }
   }
@@ -27,6 +31,7 @@ class AuthCubit extends Cubit<AuthStatus> {
 
   Future<void> signOut() async {
     await _auth.signOut();
+    if (isClosed) return;
     emit(AuthStatus.signedOut);
   }
 }

@@ -1,0 +1,42 @@
+import { chromium } from 'playwright-core';
+const WEB = 'http://localhost:5173';
+const log = (...a) => console.log(...a);
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu', '--proxy-server=direct://', '--proxy-bypass-list=*'] });
+const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+page.on('console', (m) => { if (m.type() === 'error') log('CONSOLE ERROR:', m.text().slice(0, 200)); });
+await page.goto(WEB + '/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await page.waitForTimeout(2500);
+log('URL after load:', page.url());
+const inputs = await page.locator('input').evaluateAll((els) => els.map((e) => ({ type: e.type, name: e.name, ph: e.placeholder })));
+log('inputs:', JSON.stringify(inputs));
+await page.locator('input[type=email], input[name=email]').first().fill('admin@flow.test');
+await page.locator('input[type=password]').first().fill('Correct-Horse-Battery-9');
+await page.locator('button[type=submit], button:has-text("Sign in"), button:has-text("Login")').first().click();
+await page.waitForTimeout(3500);
+log('URL after login:', page.url());
+await page.goto(WEB + '/settings/cycles', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await page.waitForTimeout(2500);
+const skip = page.locator('button:has-text("Skip for now")').first();
+if (await skip.count()) { await skip.click(); await page.waitForTimeout(1500); log('skipped onboarding'); }
+await page.waitForTimeout(2000);
+log('URL cycles:', page.url());
+const body = await page.locator('body').innerText();
+log('--- PAGE TEXT (first 900 chars) ---');
+log(body.slice(0, 900));
+const saveDraft = page.locator('button:has-text("Save draft")').first();
+log('save draft button count:', await page.locator('button:has-text("Save draft")').count());
+if (await saveDraft.count()) {
+  await saveDraft.click();
+  await page.waitForTimeout(2000);
+  log('--- after Save draft: versions area ---');
+  log((await page.locator('section[aria-label], .cycles_versions').first().innerText()).slice(0, 400));
+  const publish = page.locator('button:has-text("Publish draft")').first();
+  log('publish disabled:', await publish.isDisabled());
+  await publish.click();
+  await page.waitForTimeout(2500);
+  log('--- after Publish: versions area ---');
+  log((await page.locator('section[aria-label], .cycles_versions').first().innerText()).slice(0, 400));
+}
+const toast = await page.locator('body').innerText();
+log('toast/draft words present:', /Draft saved|draft/i.test(toast));
+await browser.close();

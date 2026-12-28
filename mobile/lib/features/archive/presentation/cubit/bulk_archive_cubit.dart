@@ -29,7 +29,8 @@ class BulkArchiveCubit extends Cubit<ArchiveSheetState> {
         bytes: bytes,
       );
     } catch (e) {
-      emit(const ArchiveSheetState());
+      // The sheet can be dismissed while the upload runs.
+      if (!isClosed) emit(const ArchiveSheetState());
       _notice.fail(e);
       return null;
     }

@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:flow_mobile/core/config/app_config.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/network/api_requests.dart';
 import 'package:flow_mobile/core/network/api_transport.dart';
@@ -66,11 +65,13 @@ class ApiRealtime {
                       'ping') {
                 controller.add(null);
               }
-            } catch (e) {
-              debugPrint('best-effort failed: ');
+            } catch (e, st) {
+              FlowErrorLog.swallowed('realtime:ping', e, st);
             }
           }
-        } catch (_) {
+        } catch (e, st) {
+          // The socket failed; the loop below reconnects with backoff, and the reason is kept.
+          FlowErrorLog.swallowed('realtime:socket', e, st);
         } finally {
           if (identical(activeSocket, socket)) activeSocket = null;
           await socket?.close();
