@@ -58,8 +58,8 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
     return _submitKey!;
   }
 
-  String _keyFor(Map<String, Object?> body) {
-    final fingerprint = jsonEncode(body);
+  String _keyFor(DocumentDraft draft) {
+    final fingerprint = jsonEncode(draft.toJson());
     if (_createBody != fingerprint || _createKey == null) {
       _createBody = fingerprint;
       _createKey = newIdempotencyKey();
@@ -74,7 +74,7 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
     try {
       final created = await _docs.create(
         draft,
-        idempotencyKey: _keyFor(draft.toJson()),
+        idempotencyKey: _keyFor(draft),
       );
       // A creation answer without an id names no draft: surface it as
       // a failure instead of crashing on a force-unwrap.
