@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { invalid, notFound } from '../../shared/errors.js';
+import { notFound } from '../../shared/errors.js';
 import type { Principal } from '../../domain/authorization.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { approvalOrder } from '../../domain/canvas-routing.js';
