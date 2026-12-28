@@ -45,6 +45,7 @@
     "portal": "Portal",
     "navision": "Navision",
     "signatures": "Signatures",
-    "pendingChanges": "Pending changes"
+    "pendingChanges": "Pending changes",
+    "csvImport": "Spreadsheet import"
   }
 }

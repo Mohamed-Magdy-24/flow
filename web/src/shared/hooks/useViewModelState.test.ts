@@ -18,6 +18,15 @@ describe('useViewModelState', () => {
     expect(result.current.state).toEqual({ name: 'invoice', count: 3, open: false });
   });
 
+  it('keeps the previous object when a patch or setter lands on the same values', () => {
+    const { result } = renderHook(() => useViewModelState<FormView>({ name: 'paper', count: 1, open: false }));
+    const before = result.current.state;
+    act(() => result.current.patch({ name: 'paper', count: 1 }));
+    expect(result.current.state).toBe(before);
+    act(() => result.current.setter('count')((prev) => prev));
+    expect(result.current.state).toBe(before);
+  });
+
   it('keeps patch and setter identities stable across renders', () => {
     const { result, rerender } = renderHook(() => useViewModelState<FormView>({ name: '', count: 0, open: false }));
     const { patch, setter } = result.current;

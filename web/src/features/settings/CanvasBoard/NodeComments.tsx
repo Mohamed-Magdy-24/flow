@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { MessageSquarePlus } from 'lucide-react';
 import { Button, Textarea } from '../../../design-system/components';
 import { useOptionalAuth } from '../../../shared/auth/AuthContext';
@@ -29,7 +29,8 @@ export function NodeComments({ node, readOnly, update }: {
 }) {
   const { t, i18n } = useTranslation();
   const profile = useOptionalAuth()?.profile ?? null;
-  const [draft, setDraft] = useState('');
+  const { state, setter } = useViewModelState({ draft: '' });
+  const { draft } = state; const setDraft = setter('draft');
   const comments = nodeComments(node);
   const add = () => {
     const body = draft.trim();

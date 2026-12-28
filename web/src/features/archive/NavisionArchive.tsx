@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, SkeletonRows } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
@@ -7,15 +7,10 @@ import { NavisionArchiveView } from './NavisionArchiveView';
 export function NavisionArchive() {
   const { t } = useTranslation();
   const sources = useQuery({ queryKey: ['nav-archive-sources'], queryFn: queries.navArchiveSources });
-  const [filters, setFilters] = useState({ sourceKey: '', q: '', type: '', from: '', to: '', page: 1 });
-  const patch = (part: Partial<typeof filters>) => setFilters((prev) => ({ ...prev, ...part }));
+  const { state: filters, setter } = useViewModelState({ sourceKey: '', q: '', type: '', from: '', to: '', page: 1 });
   const { sourceKey, q, type, from, to, page } = filters;
-  const setSourceKey = (sourceKey: string) => patch({ sourceKey });
-  const setQ = (q: string) => patch({ q });
-  const setType = (type: string) => patch({ type });
-  const setFrom = (from: string) => patch({ from });
-  const setTo = (to: string) => patch({ to });
-  const setPage = (page: number) => patch({ page });
+  const setSourceKey = setter('sourceKey'); const setQ = setter('q'); const setType = setter('type');
+  const setFrom = setter('from'); const setTo = setter('to'); const setPage = setter('page');
   const items = sources.data?.items ?? [];
   const selected = items.find((source) => `${source.integrationId}:${source.sourceId}` === sourceKey) ?? items[0];
   const params = new URLSearchParams({ page: String(page) });

@@ -2,8 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, SkeletonRows } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
-import { api } from '../../../shared/api/client';
-import type { ConfigTransferRow } from '../../../shared/api/types';
+import { queries } from '../../../shared/api/queries';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import '.././ConfigurationTransferPage.css';
 import { ConfigurationTransferCards, ConfigurationTransferHistory, useConfigurationTransferController } from './ConfigurationTransferCards';
@@ -14,7 +13,7 @@ export function ConfigurationTransferPage() {
   const allowed = can('configTransfer');
   const history = useQuery({
     queryKey: ['config-transfers'],
-    queryFn: () => api<{ items: ConfigTransferRow[] }>('/configuration/transfers'),
+    queryFn: () => queries.configurationTransfers(),
     enabled: allowed,
   });
   const controller = useConfigurationTransferController(allowed);

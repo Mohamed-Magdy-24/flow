@@ -95,7 +95,11 @@
   font: inherit;
   font-size: var(--text-xs);
   cursor: pointer;
-  transition: color var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard);
+  transition: color var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard),
+    transform var(--duration-1) var(--ease-standard);
+}
+.topbar__lang:active {
+  transform: translateY(var(--press-shift)) scale(var(--press-scale));
 }
 .topbar__lang:hover {
   color: var(--color-text);
@@ -112,7 +116,11 @@
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   color: var(--color-text-muted);
-  transition: color var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard);
+  transition: color var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard),
+    transform var(--duration-1) var(--ease-standard);
+}
+.topbar__bell:active {
+  transform: translateY(var(--press-shift)) scale(var(--press-scale));
 }
 .topbar__bell:hover {
   color: var(--color-text);
@@ -134,6 +142,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* A count arriving pops once and settles (spring token); it does not
+     pulse, blink or repeat. */
+  animation: topbar-bellcount-pop var(--duration-3) var(--ease-spring);
+}
+@keyframes topbar-bellcount-pop {
+  from {
+    transform: scale(var(--badge-pop-scale));
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 .topbar__new {
   display: inline-flex;
@@ -155,5 +176,5 @@
   background: var(--color-accent-strong);
 }
 .topbar__new:active {
-  transform: translateY(1px);
+  transform: translateY(var(--press-shift)) scale(var(--press-scale));
 }

@@ -9,7 +9,7 @@ export function fromType(d: AdminDocType): State {
     requiresSignature: d.requiresSignature, allowSelfPayment: d.allowSelfPayment, approvalFields: d.approvalFields, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
     attachmentSlots: d.attachmentSlots ?? [],
     signaturePlacements: d.signaturePlacements ?? [],
-    steps: d.steps.map((s) => ({ roleCode: s.roleCode, assigneeUserId: s.assigneeUserId ?? null, assigneeName: s.assigneeName ?? null, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
+    steps: d.steps.map((s) => ({ roleCode: s.roleCode, assigneeUserId: s.assigneeUserId ?? null, assigneeName: s.assigneeName ?? null, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature, approvalQuorum: s.approvalQuorum ?? 1, stagePermissions: s.stagePermissions })),
     // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
     fields: d.formSchema.fields.map((f) => ({
       ...f,

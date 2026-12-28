@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { api } from '../api/client';
+import { useViewModelState } from '../hooks/useViewModelState';
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { queries } from '../api/queries';
 import type { Profile } from '../api/types';
 import { holdsAction } from './auth-action';
 import { tokenStore } from './token-store';
@@ -37,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const token = useSyncExternalStore(tokenStore.subscribe, tokenStore.getAccess);
   const profileQuery = useQuery({
     queryKey: ['me'],
-    queryFn: () => api<Profile>('/me'),
+    queryFn: () => queries.me(),
     enabled: Boolean(token),
     // Short stale time plus a poll so a grant or revoke shows up in the menus and buttons within a minute, no sign-out needed.
     staleTime: 15_000,
@@ -45,7 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: true,
   });
   const profile = token ? (profileQuery.data ?? null) : null;
-  const [activeSite, setActive] = useState<string>(() => localStorage.getItem(ACTIVE_SITE_KEY) ?? ALL_SITES);
+  const { state, setter } = useViewModelState(() => ({ activeSite: localStorage.getItem(ACTIVE_SITE_KEY) ?? ALL_SITES }));
+  const { activeSite } = state; const setActive = setter('activeSite');
   const restoring = useSessionRestore();
   const { setLanguage } = useAuthPreferences(profile, activeSite, ALL_SITES, setActive);
   const { signIn, verifyTwoFactor, register, signOut } = useAuthActions(queryClient);
@@ -56,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActive(id);
       void queryClient.invalidateQueries();
     },
-    [queryClient],
+    [queryClient, setActive],
   );
 
   const value = useMemo<AuthValue>(

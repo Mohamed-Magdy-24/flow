@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 
 const easeOut = (t: number): number => 1 - (1 - t) ** 3;
 
@@ -8,7 +9,8 @@ const easeOut = (t: number): number => 1 - (1 - t) ** 3;
  * Only a browser without animation frames lands on the value immediately.
  */
 export function useCountUp(target: number, durationMs = 900): number {
-  const [value, setValue] = useState(0);
+  const { state, setter } = useViewModelState({ value: 0 });
+  const { value } = state; const setValue = setter('value');
   const shown = useRef(0);
   useEffect(() => {
     if (typeof requestAnimationFrame !== 'function' || !Number.isFinite(target)) {
@@ -32,6 +34,6 @@ export function useCountUp(target: number, durationMs = 900): number {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [target, durationMs]);
+  }, [target, durationMs, setValue]);
   return value;
 }

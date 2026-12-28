@@ -10,7 +10,7 @@ export function LoginPage() {
   const {
     t, i18n, profile, mode, fullName, confirm, email, password, error, rememberMe, busy,
     challenge, code, setMode, setFullName, setEmail, setPassword, setError, setRememberMe,
-    setChallenge, setCode, onSubmit,
+    setChallenge, setCode, onSubmit, oidc, onSso,
   } = model;
   if (profile) return <Navigate to="/" replace />;
   return ( <div className="login"> <Card className="login__card"> <div className="login__brand"> <FlowMark size={56} className="login__logo" /> </div> <h1 className="login__title">{challenge ? t('auth.twoFactorTitle') : mode === 'register' ? t('register.title') : t('auth.title')}</h1> <p className="login__tagline">{challenge ? t('auth.twoFactorHint') : mode === 'register' ? t('register.note') : t('app.tagline')}</p> <form onSubmit={onSubmit} className="login__form"> {challenge && (
@@ -37,6 +37,11 @@ export function LoginPage() {
           <LoginRegisterFields model={model} />
           <Button type="submit" fullWidth loading={busy}>{challenge ? t('auth.twoFactorSubmit') : mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
         </form>
+        {oidc && !challenge && mode === 'login' && (
+          <Button variant="secondary" fullWidth loading={busy} onClick={() => void onSso()}>
+            {oidc.label ?? t('auth.ssoSubmit')}
+          </Button>
+        )}
         {challenge ? (
           <Button variant="ghost" size="sm" onClick={() => { setChallenge(null); setCode(''); setError(null); }}>
             {t('auth.twoFactorBack')}

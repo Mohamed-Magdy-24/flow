@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DocumentStatus } from '../api/types';
 import { renderHook } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '../../i18n';
@@ -71,7 +72,7 @@ describe('a refusal reads as something a person can act on', () => {
     // someone they lacked a permission they already had, and sent them to ask for it.
     await i18n.changeLanguage('en');
     const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
-    const refusal = { link: 'linked_parent_not_approved', parentNumber: 'PR-BNF-2026-00003', parentStatus: 'IN_REVIEW' };
+    const refusal = { link: 'linked_parent_not_approved', parentNumber: 'PR-BNF-2026-00003', parentStatus: DocumentStatus.InReview };
     const message = result.current(new ApiError(403, 'forbidden', refusal));
     expect(message).toBe(i18n.t('errors.detail.linked_parent_not_approved', refusal));
     expect(message).toContain('PR-BNF-2026-00003');

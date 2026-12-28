@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import './Tabs.css';
 
 export interface TabItem {
@@ -14,7 +15,7 @@ export interface TabItem {
  */
 export function Tabs({ items, active, onChange }: { items: TabItem[]; active: string; onChange: (id: string) => void }) {
   const strip = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
+  const { state: edges, patch: patchEdges } = useViewModelState({ start: false, end: false });
 
   useEffect(() => {
     const el = strip.current;
@@ -22,7 +23,7 @@ export function Tabs({ items, active, onChange }: { items: TabItem[]; active: st
     const measure = () => {
       const start = el.scrollLeft > 2;
       const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-      setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+      patchEdges({ start, end });
     };
     measure();
     el.addEventListener('scroll', measure, { passive: true });
@@ -32,7 +33,7 @@ export function Tabs({ items, active, onChange }: { items: TabItem[]; active: st
       el.removeEventListener('scroll', measure);
       observer?.disconnect();
     };
-  }, [items.length]);
+  }, [items.length, patchEdges]);
 
   return (
     <div

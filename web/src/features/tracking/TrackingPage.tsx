@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Card, EmptyState, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
@@ -28,7 +28,8 @@ export function TrackingPage() {
   const { t } = useTranslation();
   const { activeSite } = useAuth();
   const waited = useWaited();
-  const [minHours, setMinHours] = useState(24);
+  const { state, setter } = useViewModelState({ minHours: 24 });
+  const { minHours } = state; const setMinHours = setter('minHours');
   const siteId = activeSite !== ALL_SITES ? activeSite : undefined;
   const stuck = useQuery({ queryKey: ['tracking-stuck', minHours, siteId], queryFn: () => queries.trackingStuck(minHours, siteId) });
   const load = useQuery({ queryKey: ['tracking-workload', siteId], queryFn: () => queries.trackingWorkload(siteId) });

@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { appLocale } from '../../shared/format';
@@ -9,7 +8,8 @@ import { appLocale } from '../../shared/format';
 export function useDashboardsPage() {
   const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
-  const [measure, setMeasure] = useState('count');
+  const { state, setter } = useViewModelState({ measure: 'count' });
+  const { measure } = state; const setMeasure = setter('measure');
   const allowed = can('dashboards');
   const query = useQuery({
     queryKey: ['dashboard', activeSite],
@@ -38,7 +38,7 @@ export function useDashboardsPage() {
   const fmtHours = (hours: number) => hours < 1 ? t('dashboard.lessThanHour') : t('dashboard.hoursValue', { hours });
   const exportCsv = async () => {
     if (!data) return;
-    try { await api('/dashboards/summary?months=1&download=1'); } catch { return; }
+    try { await queries.dashboardDownloadProbe(); } catch { return; }
     const rows: string[][] = [['section', 'label', 'count', 'amount']];
     data.byDepartment.forEach((row) => rows.push(['by_department', row.nameEn, String(row.count), String(row.amount)]));
     data.pendingByStage.forEach((row) => rows.push(['pending_by_stage', `step ${row.stepNo} ${row.roleCode}`, String(row.count), '']));

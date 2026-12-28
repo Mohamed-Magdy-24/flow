@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentListItem, Paged } from '../../shared/api/types';
+import { DocumentStatus, DocumentListItem, Paged } from '../../shared/api/types';
 import { DocumentListPage } from './DocumentListPage';
 const auth = vi.hoisted(() => ({
   value: {
@@ -45,7 +45,7 @@ const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   summary: 'Office chairs for HQ',
   amount: '1500.00',
   currency: 'EGP',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 2,
   stepRole: 'cfo',
   stepTotal: 3,
@@ -91,10 +91,10 @@ describe('DocumentListPage', () => {
     renderPage();
     await screen.findByText('Office chairs for HQ');
 
-    await user.selectOptions(screen.getByLabelText('Status'), 'PAID');
+    await user.selectOptions(screen.getByLabelText('Status'), DocumentStatus.Paid);
     await waitFor(() => {
       const calls = queriesMock.documents.mock.calls;
-      expect(calls[calls.length - 1]![0].get('status')).toBe('PAID');
+      expect(calls[calls.length - 1]![0].get('status')).toBe(DocumentStatus.Paid);
     });
   });
 });

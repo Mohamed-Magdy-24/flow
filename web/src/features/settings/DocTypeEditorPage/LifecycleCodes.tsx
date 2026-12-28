@@ -1,3 +1,5 @@
 import '.././DocTypeEditorPage.css';
 
-export const LIFECYCLE_CODES = ['RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED'];
+import { DocumentStatus } from '../../../shared/api/types';
+
+export const LIFECYCLE_CODES: DocumentStatus[] = [DocumentStatus.Returned, DocumentStatus.ReturnedToAdmin, DocumentStatus.AtPurchasing, DocumentStatus.Approved, DocumentStatus.Paid, DocumentStatus.Cancelled];

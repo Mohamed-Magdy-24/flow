@@ -92,6 +92,7 @@
       "resume": "Resume",
       "delete": "Delete",
       "failed": "That did not go through. Try again."
-    }
+    },
+    "demoPaper": "Demo paper — cannot be submitted"
   }
 }

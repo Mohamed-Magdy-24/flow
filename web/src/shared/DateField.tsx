@@ -1,4 +1,5 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent } from 'react';
+import { useViewModelState } from './hooks/useViewModelState';
 import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -93,7 +94,8 @@ export function DateField({
   const nativeRef = useRef<HTMLInputElement>(null);
   // What the reader is typing, kept as typed until it is a whole day or they leave the field. While it is
   // null the field shows the chosen day in the reader's own format, not an ISO string.
-  const [typed, setTyped] = useState<string | null>(null);
+  const { state, setter } = useViewModelState({ typed: null as string | null });
+  const { typed } = state; const setTyped = setter('typed');
   // The field shows the day the way its placeholder promises - dd/mm/yyyy, padded, in Latin digits -
   // whether the day was typed or picked. A placeholder that says two digits and a field that shows one
   // is the field breaking its own promise.

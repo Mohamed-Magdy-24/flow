@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useViewModelState } from '../../../../shared/hooks/useViewModelState';
+import { type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../design-system/components';
 import { queries } from '../../../../shared/api/queries';
@@ -49,5 +50,6 @@ export function useWorkflowActions(form: WorkflowForm, setForm: Dispatch<SetStat
 }
 
 export function useWorkflowForm() {
-  return useState<WorkflowForm>(EMPTY_FORM);
+  const { state, setter } = useViewModelState({ form: EMPTY_FORM });
+  return [state.form, setter('form')] as const;
 }

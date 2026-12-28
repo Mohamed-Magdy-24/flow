@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { DocumentStatus } from '../../shared/api/types';
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../../i18n';
 import { detailsOf } from './auditDetails';
@@ -50,7 +51,7 @@ describe('the audit details line', () => {
   });
 
   it('labels every field in the reader language rather than printing the key', async () => {
-    const text = render1({ after: { step: 1, dueAt: '2026-12-15T12:33:00.000Z', status: 'IN_REVIEW' } }, 'ar');
+    const text = render1({ after: { step: 1, dueAt: '2026-12-15T12:33:00.000Z', status: DocumentStatus.InReview } }, 'ar');
     expect(text).toContain('المرحلة');
     expect(text).toContain('الاستحقاق');
     expect(text).toContain('قيد المراجعة');
@@ -88,9 +89,9 @@ describe('the audit details line', () => {
   });
 
   it('keeps the ninety-character line by dropping whole pairs, never cutting a date', async () => {
-    const text = render1({ after: { note: 'x'.repeat(200), status: 'APPROVED' } });
+    const text = render1({ after: { note: 'x'.repeat(200), status: DocumentStatus.Approved } });
     expect(text.length).toBeLessThanOrEqual(91);
     expect(text.endsWith('…')).toBe(true);
-    expect(text).not.toContain('APPROVED');
+    expect(text).not.toContain(DocumentStatus.Approved);
   });
 });

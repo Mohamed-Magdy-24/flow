@@ -94,6 +94,8 @@
     "signatureDeleteConfirm": "Confirm delete",
     "signatureRename": "Rename",
     "signatureReplace": "Replace picture",
-    "signatureReplaceTitle": "Replace “{{label}}”"
+    "signatureReplaceTitle": "Replace “{{label}}”",
+    "singleSession": "One session only",
+    "singleSessionHint": "Signing in anywhere signs out every other device. Turning this on signs out the others now."
   }
 }

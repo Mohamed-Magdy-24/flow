@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, QueryError, SkeletonRows, useToast } from '../../../../design-system/components';
 import { PageHeader } from '../../../../layout/PageHeader';
-import { api } from '../../../../shared/api/client';
 import { queries } from '../../../../shared/api/queries';
 import { WorkflowStatus } from '../../../../shared/api/types';
 import { useAuth } from '../../../../shared/auth/AuthContext';
@@ -26,7 +25,7 @@ export function WorkflowCanvasPage() {
   const allowed = can('admin.automations');
   const detail = useQuery({ queryKey: ['automation-workflow', id], queryFn: () => queries.automationWorkflow(id), enabled: allowed && id !== '' });
   const types = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: allowed });
-  const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<{ items: { id: string; fullName: string }[] }>('/directory'), enabled: allowed });
+  const directory = useQuery({ queryKey: ['directory'], queryFn: () => queries.directory(), enabled: allowed });
   const people = directory.data?.items ?? [];
   const roles = profile?.catalog?.roles ?? [];
   const editor = useWorkflowEditor(id, detail.data);

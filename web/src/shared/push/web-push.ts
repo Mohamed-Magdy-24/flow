@@ -1,4 +1,7 @@
+import { ApiError } from '../api/client';
 import { queries } from '../api/queries';
+import { subscriptionBody, urlBase64ToUint8Array } from './push-subscription';
+import { WebPushError, type PushLocale, type WebPushState } from './web-push-types';
 
 /**
  * Outside-app notifications for the web client (Web Push).
@@ -14,20 +17,28 @@ import { queries } from '../api/queries';
  * credential; the subscription endpoint and keys are registered with the
  * server under the signed-in account, and removed from both sides on
  * disable.
+ *
+ * Notification paths/actions live in ./push-notification-path and the
+ * subscription encoding in ./push-subscription; both are re-exported here
+ * so callers keep one import site.
  */
 
-export type WebPushState = 'unsupported' | 'insecure' | 'not-configured' | 'denied' | 'off' | 'on';
-
-export type PushLocale = 'ar' | 'en';
-
-export class WebPushError extends Error {
-  constructor(readonly code: 'unsupported' | 'insecure' | 'not-configured' | 'denied' | 'dismissed' | 'invalid-subscription') {
-    super(code);
-  }
-}
+export { WebPushError, type PushLocale, type WebPushState } from './web-push-types';
+export {
+  decideNotifyAction,
+  notificationActionPath,
+  notifyActionIntent,
+  pushNotificationActions,
+  safeNotificationPath,
+  type PushNotificationAction,
+} from './push-notification-path';
+export {
+  subscriptionBody,
+  urlBase64ToUint8Array,
+  type SubscriptionLike,
+} from './push-subscription';
 
 const SERVICE_WORKER_URL = '/push-sw.js';
-const DEFAULT_PATH = '/notifications';
 
 /** Push needs a secure context (HTTPS, or localhost) plus the three browser APIs. */
 export function webPushSupport(): 'ok' | 'unsupported' | 'insecure' {
@@ -35,62 +46,6 @@ export function webPushSupport(): 'ok' | 'unsupported' | 'insecure' {
   if (!window.isSecureContext) return 'insecure';
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
   return 'ok';
-}
-
-/**
- * A notification may only ever open a path on this origin; anything else
- * falls back to the notifications screen. Mirrored in public/push-sw.js,
- * which cannot import this module.
- */
-export function safeNotificationPath(value: unknown, origin: string): string {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 2048) return DEFAULT_PATH;
-  if (value.includes('\\')) return DEFAULT_PATH;
-  try {
-    const url = new URL(value, origin);
-    if (url.origin !== origin) return DEFAULT_PATH;
-    return `${url.pathname}${url.search}${url.hash}`;
-  } catch {
-    return DEFAULT_PATH;
-  }
-}
-
-/** The VAPID public key arrives base64url-encoded; subscribe() wants bytes. */
-export function urlBase64ToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
-  const cleaned = base64Url.trim();
-  if (!/^[A-Za-z0-9_-]+={0,2}$/.test(cleaned)) throw new WebPushError('not-configured');
-  const padding = '='.repeat((4 - (cleaned.length % 4)) % 4);
-  const base64 = (cleaned + padding).replace(/-/g, '+').replace(/_/g, '/');
-  let raw: string;
-  try {
-    raw = atob(base64);
-  } catch {
-    throw new WebPushError('not-configured');
-  }
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
-  return bytes;
-}
-
-export interface SubscriptionLike {
-  endpoint: string;
-  expirationTime: number | null;
-  toJSON(): { endpoint?: string; expirationTime?: number | null; keys?: { p256dh?: string; auth?: string } };
-}
-
-/** The exact body PUT /push/subscriptions expects for this browser. */
-export function subscriptionBody(subscription: SubscriptionLike, locale: PushLocale) {
-  const json = subscription.toJSON();
-  const p256dh = json.keys?.p256dh;
-  const auth = json.keys?.auth;
-  if (!subscription.endpoint || !p256dh || !auth) throw new WebPushError('invalid-subscription');
-  return {
-    channel: 'web' as const,
-    platform: 'web' as const,
-    locale,
-    endpoint: subscription.endpoint,
-    keys: { p256dh, auth },
-    expirationTime: subscription.expirationTime ?? json.expirationTime ?? null,
-  };
 }
 
 async function existingRegistration(): Promise<ServiceWorkerRegistration | undefined> {
@@ -152,22 +107,27 @@ export async function enableWebPush(locale: PushLocale): Promise<void> {
   }
 }
 
-/** Turn outside notifications off: server row first, then the browser, then the worker. */
+/**
+ * Turn outside notifications off: server row first, then the browser, then
+ * the worker. The browser subscription and worker are cleared only when
+ * the server confirmed the removal (2xx) or reported it already gone
+ * (404) — the same rule as mobile. Any other failure keeps both, so the
+ * endpoint the server still holds survives for a retry instead of being
+ * orphaned under the account with no way to name it again.
+ */
 export async function disableWebPush(): Promise<void> {
   if (webPushSupport() !== 'ok') return;
   const registration = await existingRegistration();
   const subscription = registration ? await registration.pushManager.getSubscription() : null;
-  let serverError: unknown = null;
   if (subscription) {
     try {
       await queries.deletePushSubscription(subscription.endpoint);
     } catch (err) {
-      serverError = err;
+      if (!(err instanceof ApiError && err.status === 404)) throw err;
     }
     await subscription.unsubscribe().catch(() => false);
   }
   await registration?.unregister().catch(() => false);
-  if (serverError) throw serverError;
 }
 
 /**

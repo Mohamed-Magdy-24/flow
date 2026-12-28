@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Card, useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
@@ -20,7 +20,7 @@ export function SourcesCard({ integration }: { integration: IntegrationDetail })
   const sources = useQuery({ queryKey: ['integration-sources', integration.id], queryFn: () => queries.integrationSources(integration.id) });
   // One card DTO: the new-source form, each source's last test answer, and
   // the destination each saved source landed on.
-  const [card, setCard] = useState({
+  const { state: card, setter } = useViewModelState({
     form: {
       name: '', serviceUrl: '', entitySet: '', filter: '', keyField: 'No', top: '100', secret: '',
       authMode: 'basic' as 'none' | 'bearer' | 'basic' | 'ntlm', authUsername: '', authDomain: '',
@@ -30,12 +30,8 @@ export function SourcesCard({ integration }: { integration: IntegrationDetail })
     destinationRefs: {} as { [sourceId: string]: DestinationRefDto },
   });
   const { form, testResult, destinationRefs } = card;
-  const setForm = (next: typeof form) => setCard((prev) => ({ ...prev, form: next }));
-  const setTestResult = (next: (prev: {[key: string]: string}) => {[key: string]: string}) =>
-    setCard((prev) => ({ ...prev, testResult: next(prev.testResult) }));
-  const setDestinationRefs = (
-    next: (prev: { [sourceId: string]: DestinationRefDto }) => { [sourceId: string]: DestinationRefDto },
-  ) => setCard((prev) => ({ ...prev, destinationRefs: next(prev.destinationRefs) }));
+  const setForm = setter('form'); const setTestResult = setter('testResult');
+  const setDestinationRefs = setter('destinationRefs');
   const testSource = useMutation({
     mutationFn: (sourceId: string) => queries.testIntegrationSource(integration.id, sourceId),
     onSuccess: (r, sourceId) => setTestResult((prev) => ({ ...prev, [sourceId]: r.message })),

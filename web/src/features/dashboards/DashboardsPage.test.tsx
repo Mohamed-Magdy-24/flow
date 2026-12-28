@@ -23,7 +23,7 @@ const auth = vi.hoisted(() => ({
   },
 }));
 
-const queriesMock = vi.hoisted(() => ({ dashboard: vi.fn() }));
+const queriesMock = vi.hoisted(() => ({ dashboard: vi.fn(), cycleHealth: vi.fn() }));
 
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth.value }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
@@ -70,6 +70,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   auth.can.mockImplementation((action: string) => action === 'dashboards');
   queriesMock.dashboard.mockResolvedValue(summary);
+  queriesMock.cycleHealth.mockResolvedValue({ items: [], months: 6 });
 });
 
 describe('DashboardsPage', () => {

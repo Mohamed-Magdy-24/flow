@@ -3,10 +3,9 @@ import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
-import { api, fetchBlobUrl, uploadFile } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { PdfField } from './PdfField';
-import { TemplateState } from './TemplateState';
 
 interface PdfTemplateView {
   fields: PdfField[]; pages: { width: number; height: number }[];
@@ -32,7 +31,7 @@ export function usePdfTemplateController(typeId: string) {
   const previewRef = useRef<HTMLDivElement>(null);
   const existing = useQuery({
     queryKey: ['pdf-template', typeId],
-    queryFn: () => api<TemplateState>(`/admin/document-types/${typeId}/pdf-template`),
+    queryFn: () => queries.pdfTemplate(typeId),
   });
   useEffect(() => {
     if (!existing.data) return;
@@ -46,7 +45,7 @@ export function usePdfTemplateController(typeId: string) {
     if (!hasTemplate) return;
     let live = true;
     let url: string | null = null;
-    void fetchBlobUrl(`/admin/document-types/${typeId}/pdf-template/page/${previewPage}`).then((next) => {
+    void queries.pdfTemplatePageBlob(typeId, previewPage).then((next) => {
       url = next;
       if (live) setPreviewUrl(next);
       else if (next) URL.revokeObjectURL(next);
@@ -54,7 +53,7 @@ export function usePdfTemplateController(typeId: string) {
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
   }, [hasTemplate, previewPage, typeId, scanKind, setPreviewUrl]);
   const upload = useMutation({
-    mutationFn: (file: File) => uploadFile<TemplateState & { kind: string }>(`/admin/document-types/${typeId}/pdf-template`, file),
+    mutationFn: (file: File) => queries.uploadPdfTemplate(typeId, file),
     onSuccess: (data) => {
       setFields(data.fields); setPages(data.pages ?? []); setScanKind(data.kind);
       setOcr(Boolean(data.ocr)); setPreviewPage(0); setSelected(null);
@@ -64,10 +63,7 @@ export function usePdfTemplateController(typeId: string) {
     onError: (err) => toast('error', apiError(err)),
   });
   const save = useMutation({
-    mutationFn: () => api(`/admin/document-types/${typeId}/pdf-template/map`, {
-      method: 'PUT',
-      body: { fields, printOffsetX: Number(offsetX) || 0, printOffsetY: Number(offsetY) || 0 },
-    }),
+    mutationFn: () => queries.savePdfTemplateMap(typeId, { fields, printOffsetX: Number(offsetX) || 0, printOffsetY: Number(offsetY) || 0 }),
     onSuccess: () => { toast('success', t('pdfForm.saved')); void queryClient.invalidateQueries(); },
     onError: (err) => toast('error', apiError(err)),
   });

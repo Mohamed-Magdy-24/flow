@@ -3,8 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Copy, Wand2 } from 'lucide-react';
 import { Button, Card, Input, Select, useToast } from '../../../design-system/components';
-import { api } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import type { Board } from '../CanvasBoard';
+import { availableCycleTemplates, type CycleTemplate } from './cycleTemplates';
 
 /**
  * Autobuild (#2) and copy cycle (#7) for the cycles screen. Autobuild asks the server to
@@ -21,7 +22,7 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
   onBoard: (board: Board) => void;
   onCopied: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { state, setter } = useViewModelState<CyclesAutobuildView>(() => ({ picked: [], threshold: '', thresholdRole: '' }));
@@ -30,19 +31,17 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
   const toggle = (role: string) =>
     setPicked((current) => (current.includes(role) ? current.filter((r) => r !== role) : [...current, role]));
   const build = useMutation({
-    mutationFn: () => api<Board>('/admin/cycles/autobuild', {
-      method: 'POST',
-      body: {
-        roles: picked,
-        threshold: threshold.trim() ? Number(threshold) : null,
-        thresholdRole: thresholdRole || null,
-      },
-    }),
+    mutationFn: (input: { roles: string[]; threshold: string; thresholdRole: string }) =>
+      queries.autobuildCycle({
+        roles: input.roles,
+        threshold: input.threshold.trim() ? Number(input.threshold) : null,
+        thresholdRole: input.thresholdRole || null,
+      }),
     onSuccess: (board) => { onBoard(board); toast('success', t('canvas.autobuildDone')); },
     onError: () => toast('error', t('canvas.autobuildFailed')),
   });
   const copy = useMutation({
-    mutationFn: () => api<{ id: string }>(`/admin/cycles/${activeId}/copy`, { method: 'POST', body: {} }),
+    mutationFn: () => queries.copyCycle(activeId),
     onSuccess: async (made) => {
       await queryClient.invalidateQueries({ queryKey: ['cycles'] });
       onCopied(made.id);
@@ -50,9 +49,26 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
     },
     onError: () => toast('error', t('canvas.autobuildFailed')),
   });
+  const templates = availableCycleTemplates(roles);
+  const applyTemplate = (template: CycleTemplate) => {
+    setPicked(template.roles);
+    setThreshold(template.threshold);
+    setThresholdRole(template.thresholdRole);
+    build.mutate(template);
+  };
   return (
     <Card className="cycles__autobuild">
       <p className="cycles__listLabel">{t('canvas.autobuild')}</p>
+      {templates.length > 0 && (
+        <div className="cycles__autobuildRow">
+          {templates.map((template) => (
+            <Button key={template.id} variant="secondary" size="sm" loading={build.isPending}
+              onClick={() => applyTemplate(template)}>
+              {i18n.language === 'ar' ? template.nameAr : template.nameEn}
+            </Button>
+          ))}
+        </div>
+      )}
       <p className="cycles__autobuildHint">{t('canvas.autobuildHint')}</p>
       <div className="cycles__autobuildRoles">
         {roles.map((role) => (
@@ -73,7 +89,7 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
       </div>
       <div className="cycles__autobuildRow">
         <Button variant="primary" size="sm" disabled={picked.length === 0} loading={build.isPending}
-          onClick={() => build.mutate()}>
+          onClick={() => build.mutate({ roles: picked, threshold, thresholdRole })}>
           <Wand2 size={14} />{t('canvas.autobuildBuild')}
         </Button>
         <Button variant="secondary" size="sm" loading={copy.isPending} onClick={() => copy.mutate()}>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useQueryClient } from '@tanstack/react-query';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import { completeOnboarding, shouldShowOnboarding, type OnboardingProfile } from './onboarding-storage';
 import { clearPendingGrant, detectGrant, type PendingGrant } from './role-grant';
 import { type Profile } from '../../shared/api/types';
@@ -53,7 +53,7 @@ export function useExperienceGate(
   const finishTutorial = () => {
     if (!profile) return;
     if (pending && pending.roles.length > 0) {
-      void api('/me/guides/ack', { method: 'POST', body: { roleCodes: pending.roles } })
+      void queries.ackGuides(pending.roles)
         .then(() => queryClient.invalidateQueries({ queryKey: ['me'] }))
         .catch(() => undefined);
     }

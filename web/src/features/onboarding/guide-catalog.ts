@@ -50,6 +50,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('budgets', '/budgets', ['budgets', 'dashboards']),
   entry('canvas', '/settings/cycles', ['manageDocuments']),
   entry('configTransfer', '/settings/configuration', ['configTransfer']),
+  entry('csvImport', '/settings/csv-import', ['manageUserRoles', 'documents.create']),
   entry('cycles', '/settings/cycles', ['manageDocuments']),
   entry('dashboards', '/dashboards', ['dashboards']),
   entry('delegations', '/settings/delegations', ['manageDelegations', 'delegations.selfRequest']),
@@ -57,6 +58,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('dependentPapers', '/documents'),
   entry('documentTypes', '/settings/document-types', ['manageDocuments']),
   entry('eInvoicing', '/settings/e-invoicing', ['etaSettings']),
+  entry('emailPaper', '/reports'),
   entry('guide', '/settings/guide'),
   entry('home', '/'),
   entry('inbox', '/inbox', ['communication.dm']),
@@ -81,11 +83,13 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('rules', '/settings/rules', ['rulesView', 'rulesManage']),
   entry('securityReference', '/settings/audit', ['viewAudit']),
   entry('signatures', '/settings/signatures'),
+  entry('sso', '/settings/account', USER_ADMIN),
   entry('startHere', '/?onboarding=replay'),
   entry('subflowNode', '/settings/cycles', ['manageDocuments']),
   entry('tracking', '/tracking', ['tracking']),
   entry('transferPaper', '/documents'),
   entry('users', '/settings/users', USER_ADMIN),
+  entry('whatsapp', '/reports'),
 ];
 
 export function guideEntryVisible(e: GuideEntry, audience: GuideAudience): boolean {

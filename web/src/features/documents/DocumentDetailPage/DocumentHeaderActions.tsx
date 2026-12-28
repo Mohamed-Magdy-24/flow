@@ -2,7 +2,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, useToast } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
-import { downloadFile } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import { type DocumentDetail, type DocumentStatusEntry } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { DateText } from '../../../shared/DateText';
@@ -21,7 +21,7 @@ export function DocumentHeaderActions({ id, doc, can, runPending, archivePending
   const navigate = useNavigate();
   const toast = useToast();
   const apiError = useApiError();
-  const download = (url: string, fileName: string) => void downloadFile(url, fileName).catch((error) => toast('error', apiError(error)));
+  const download = (run: Promise<void>) => void run.catch((error) => toast('error', apiError(error)));
   return <PageHeader title={doc.number ?? t('common.draftNumber')}
     subtitle={`${t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })} · ${t('detail.createdBy', { name: doc.creatorName })} · ${t('detail.revision', { revision: doc.revision })}`}
     actions={<div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
@@ -42,10 +42,10 @@ export function DocumentHeaderActions({ id, doc, can, runPending, archivePending
       {can('archiveManage') && documentStatusView(doc.status).finished && <Button variant="secondary" loading={archivePending} onClick={onArchive}>{t('archive.fileNow')}</Button>}
       {doc.connections.length > 0 && <Button variant="secondary" onClick={onOpenConnection}>{t('integrations.send')}</Button>}
       {can('etaInvoice') && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/eta`)}>{t('eta.openOnPaper')}</Button>}
-      {doc.actions.exportPdf !== false && <Button variant="secondary" onClick={() => download(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`)}>{t('actions.exportPdf')}</Button>}
+      {doc.actions.exportPdf !== false && <Button variant="secondary" onClick={() => download(queries.downloadDocumentPdf(id, i18n.language === 'ar' ? 'ar' : 'en', `${doc.number ?? id}.pdf`))}>{t('actions.exportPdf')}</Button>}
       {doc.actions.print === true && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/print`)}>{t('print.button')}</Button>}
-      <Button variant="secondary" onClick={() => download(`/documents/${id}/pdf-form?mode=full`, `${doc.number ?? id}-full.pdf`)}>{t('pdfForm.printFull')}</Button>
-      <Button variant="secondary" onClick={() => download(`/documents/${id}/pdf-form?mode=inputs`, `${doc.number ?? id}-inputs.pdf`)}>{t('pdfForm.printInputs')}</Button>
+      <Button variant="secondary" onClick={() => download(queries.downloadDocumentPdfForm(id, 'full', `${doc.number ?? id}-full.pdf`))}>{t('pdfForm.printFull')}</Button>
+      <Button variant="secondary" onClick={() => download(queries.downloadDocumentPdfForm(id, 'inputs', `${doc.number ?? id}-inputs.pdf`))}>{t('pdfForm.printInputs')}</Button>
     </div>} />;
 }
 
@@ -65,6 +65,7 @@ export function DocumentStatusSummary({ doc, lang }: { doc: DocumentDetail; lang
         {doc.deadline.overdue ? t('detail.stageOverdue', { hours: Math.abs(doc.deadline.hoursLeft) }) : <Trans i18nKey="detail.stageDueAt" components={{ date: <DateText value={doc.deadline.dueAt} withTime /> }} />}
       </span>}
       {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
+      {doc.isDemo && <Badge tone="warning">{t('detail.demoPaper')}</Badge>}
     </div>
     {doc.returnedComment && statusView.showReturnedBanner && <Card role="note" style={{ borderColor: 'var(--color-warning)' }}>
       <h3 className="card__title">{statusView.cancelled ? t('actions.cancelReason') : t('detail.returnedBanner')}</h3>

@@ -4,7 +4,7 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../layout/PageHeader';
 import { applyLanguage, type Language } from '../../i18n';
-import { api, uploadFile } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { useToast } from '../../design-system/components';
@@ -34,25 +34,25 @@ export function AccountPage() {
     await queryClient.invalidateQueries({ queryKey: ['directory'] });
   };
   const save = useMutation({
-    mutationFn: () => api('/me', { method: 'PATCH', body: {
+    mutationFn: () => queries.updateMe({
       fullName: fullName.trim(), jobTitle: jobTitle.trim() || null, phone: phone.trim() || null,
-    } }),
+    }),
     onSuccess: async () => { toast('success', t('settings.saved')); await refresh(); },
     onError: (error) => toast('error', apiError(error)),
   });
   const upload = useMutation({
-    mutationFn: (file: File) => uploadFile('/me/avatar', file),
+    mutationFn: (file: File) => queries.uploadAvatar(file),
     onSuccess: async () => { toast('success', t('account.photoSaved')); await refresh(); },
     onError: () => toast('error', t('account.photoTooBig')),
   });
   const remove = useMutation({
-    mutationFn: () => api('/me/avatar', { method: 'DELETE' }),
+    mutationFn: () => queries.deleteAvatar(),
     onSuccess: async () => { toast('success', t('account.photoRemoved')); await refresh(); },
     onError: (error) => toast('error', apiError(error)),
   });
   const setLanguage = (lang: Language) => {
     applyLanguage(lang);
-    void api('/me', { method: 'PATCH', body: { locale: lang } }).then(() => queryClient.invalidateQueries({ queryKey: ['me'] }));
+    void queries.updateMe({ locale: lang }).then(() => queryClient.invalidateQueries({ queryKey: ['me'] }));
   };
   if (!profile) return null;
   const valid = fullName.trim().length >= 2;

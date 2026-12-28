@@ -1,10 +1,11 @@
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ApiError, api } from '../../shared/api/client';
+import { ApiError } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import { useToast } from '../../design-system/components';
 import { useApiError } from '../../shared/hooks/useApiError';
-import type { Enrollment, TotpStatus } from './TwoFactorCard';
+import type { Enrollment } from './TwoFactorCard';
 
 type TwoFactorStep = 'idle' | 'enroll' | 'confirm' | 'codes' | 'disable' | 'regenerate';
 interface TwoFactorView {
@@ -24,7 +25,7 @@ export function useTwoFactorCard() {
   const { step, password, code, enrollment, recoveryCodes } = state;
   const setStep = setter('step'); const setPassword = setter('password'); const setCode = setter('code');
   const setEnrollment = setter('enrollment'); const setRecoveryCodes = setter('recoveryCodes');
-  const status = useQuery({ queryKey: ['totp-status'], queryFn: () => api<TotpStatus>('/me/totp') });
+  const status = useQuery({ queryKey: ['totp-status'], queryFn: () => queries.totpStatus() });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['totp-status'] });
   const fail = (error: unknown) => {
     if (error instanceof ApiError && error.fields?.password === 'wrong') {
@@ -43,14 +44,12 @@ export function useTwoFactorCard() {
     setStep('idle'); setPassword(''); setCode(''); setEnrollment(null);
   };
   const begin = useMutation({
-    mutationFn: () => api<Enrollment>('/me/totp/enroll', { method: 'POST', body: { password } }),
+    mutationFn: () => queries.totpEnroll(password),
     onSuccess: (result) => { setEnrollment(result); setPassword(''); setStep('confirm'); },
     onError: fail,
   });
   const confirm = useMutation({
-    mutationFn: () => api<{ recoveryCodes: string[] }>('/me/totp/confirm', {
-      method: 'POST', body: { code: code.trim() },
-    }),
+    mutationFn: () => queries.totpConfirm(code.trim()),
     onSuccess: async (result) => {
       setRecoveryCodes(result.recoveryCodes); setEnrollment(null); setCode(''); setStep('codes');
       toast('success', t('account.twoFactorEnabled')); await refresh();
@@ -58,9 +57,7 @@ export function useTwoFactorCard() {
     onError: fail,
   });
   const disable = useMutation({
-    mutationFn: () => api('/me/totp/disable', {
-      method: 'POST', withCookies: true, body: { password, code: code.trim() },
-    }),
+    mutationFn: () => queries.totpDisable(password, code.trim()),
     onSuccess: async () => {
       reset(); toast('success', t('account.twoFactorDisabled')); await refresh();
       await queryClient.invalidateQueries({ queryKey: ['sessions'] });
@@ -68,9 +65,7 @@ export function useTwoFactorCard() {
     onError: fail,
   });
   const regenerate = useMutation({
-    mutationFn: () => api<{ recoveryCodes: string[] }>('/me/totp/recovery-codes', {
-      method: 'POST', body: { password, code: code.trim() },
-    }),
+    mutationFn: () => queries.totpRecoveryCodes(password, code.trim()),
     onSuccess: async (result) => {
       setRecoveryCodes(result.recoveryCodes); setPassword(''); setCode(''); setStep('codes'); await refresh();
     },

@@ -60,7 +60,31 @@
       "automation_notify": "إشعارات الأتمتة",
       "automation_run_failed": "فشل تشغيل أتمتة",
       "followed_paper_update": "يتحرك مستند أتابعه",
-      "recurring_paper_created": "يُنشأ مستندي المتكرر"
+      "recurring_paper_created": "يُنشأ مستندي المتكرر",
+      "chat_mention": "يشير إليّ أحدهم في ورقة",
+      "privilege_change_submitted": "تغيير صلاحية بانتظار مراجع",
+      "privilege_change_approved": "الموافقة على تغيير صلاحية",
+      "privilege_change_rejected": "رفض تغيير صلاحية",
+      "privilege_change_cancelled": "إلغاء تغيير صلاحية",
+      "privilege_change_conflict": "تغيير صلاحية يحتاج إعادة تقديم"
+    },
+    "quiet": {
+      "title": "ساعات الهدوء",
+      "hint": "تُحجز الإشعارات الخارجية والتنبيهات المباشرة في هذه الساعات؛ الإشعارات نفسها تصل هنا.",
+      "from": "من",
+      "to": "إلى",
+      "save": "حفظ ساعات الهدوء",
+      "snooze": "كتم الإشعارات مؤقتًا",
+      "snooze1h": "ساعة",
+      "snoozeTomorrow": "حتى الغد 7:00",
+      "snoozeOff": "إلغاء الكتم",
+      "snoozedUntil": "مكتومة حتى",
+      "digest": "التجميع (حزم التنبيهات غير العاجلة)",
+      "digestOff": "إيقاف — تنبيه فوري",
+      "digestHourly": "كل ساعة",
+      "digest4h": "كل 4 ساعات",
+      "digest12h": "كل 12 ساعة",
+      "digestHint": "الورقة التي تنتظر قرارك تنبّه فورًا. يُحفظ مع ساعات الهدوء."
     }
   }
 }

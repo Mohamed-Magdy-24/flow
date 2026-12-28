@@ -3,7 +3,6 @@ import { useEffect } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Select, SkeletonRows, useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -11,7 +10,6 @@ import type { Site } from '../../shared/api/types';
 import { usePendingOutcomeNotice } from './usePendingChanges';
 
 type Effect = 'default' | 'allow' | 'deny';
-type OverrideRow = { key: string; effect: 'allow' | 'deny'; siteId: string | null; departmentId?: string | null; expiresAt?: string | null };
 type Expiry = 'none' | 'day' | 'week' | 'month';
 const EXPIRY_MS: { [K in Expiry]: number } = { none: 0, day: 86_400_000, week: 7 * 86_400_000, month: 30 * 86_400_000 };
 /** Original override per `key|siteId|departmentId`, so unchanged rows keep their expiry. */
@@ -39,7 +37,7 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
   const queryClient = useQueryClient();
   const noticePending = usePendingOutcomeNotice();
   const caps = (profile?.catalog?.capabilities ?? []).filter((c) => c.enforced);
-  const current = useQuery({ queryKey: ['capabilities', user.id], queryFn: () => api<{ overrides: OverrideRow[] }>(`/access/users/${user.id}/capabilities`) });
+  const current = useQuery({ queryKey: ['capabilities', user.id], queryFn: () => queries.userCapabilities(user.id) });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments });
   const { state, patch, setter } = useViewModelState<CapabilitiesView>(() => ({
     scope: GLOBAL, depts: new Set(), expiry: 'none', orig: {}, values: {},
@@ -67,25 +65,20 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
     return expiry === 'none' ? {} : { expiresAt: new Date(Date.now() + EXPIRY_MS[expiry]).toISOString() };
   };
   const readOnly = useMutation({
-    mutationFn: (on: boolean) => api(`/access/users/${user.id}/read-only`, { method: 'PUT', body: { readOnly: on } }),
+    mutationFn: (on: boolean) => queries.setUserReadOnly(user.id, on),
     onSuccess: async (result) => { if (!(await noticePending(result))) toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
     onError: (e) => toast('error', apiError(e)),
   });
   const save = useMutation({
     mutationFn: () =>
-      api(`/access/users/${user.id}/capabilities`, {
-        method: 'PUT',
-        body: {
-          overrides: [
+      queries.setUserCapabilities(user.id, [
             ...Object.entries(values).flatMap(([s, perScope]) =>
               Object.entries(perScope)
                 .filter(([k, v]) => v !== 'default' && k !== SPECIFIC)
                 .map(([key, effect]) => ({ key, effect, ...(s === GLOBAL ? {} : { siteId: s }), ...expiryFor(`${key}|${s}|`, effect) })),
             ),
             ...[...depts].map((departmentId) => ({ key: SPECIFIC, effect: 'allow' as const, departmentId, ...expiryFor(`${SPECIFIC}||${departmentId}`, 'allow') })),
-          ],
-        },
-      }),
+          ]),
     onSuccess: async (result) => { if (!(await noticePending(result))) toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
     onError: (e) => toast('error', apiError(e)),
   });

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeftRight, BookOpen, FileCog, MapPin, Network, Plug, Receipt, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
+  ArrowLeftRight, BookOpen, FileCog, FileUp, MapPin, Network, Plug, Receipt, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 import { Badge, Card } from '../../design-system/components';
 import { usePendingChangesCount } from './usePendingChanges';
@@ -32,6 +32,7 @@ const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed:
   { to: '/settings/e-invoicing', key: 'nav.eInvoicing', desc: 'admin.desc.eInvoicing', icon: Receipt, allowed: (a) => a.can('etaSettings') },
   { to: '/settings/integrations', key: 'nav.integrations', desc: 'admin.desc.integrations', icon: Plug, allowed: (a) => a.can('admin.integrations') || a.can('integrations.ownAccount') },
   { to: '/settings/configuration', key: 'nav.configTransfer', desc: 'admin.desc.configTransfer', icon: ArrowLeftRight, allowed: (a) => a.can('configTransfer') },
+  { to: '/settings/csv-import', key: 'nav.csvImport', desc: 'admin.desc.csvImport', icon: FileUp, allowed: (a) => a.can('manageUserRoles') || a.can('documents.create') },
   { to: '/settings/delegations', key: 'nav.delegations', desc: 'admin.desc.delegations', icon: UserCog, allowed: (a) => a.can('manageDelegations') || a.can('delegations.selfRequest') },
   { to: '/settings/audit', key: 'nav.audit', desc: 'admin.desc.audit', icon: ScrollText, allowed: (a) => a.can('viewAudit') },
   { to: '/settings/my-activity', key: 'nav.myActivity', desc: 'admin.desc.myActivity', icon: ShieldCheck, allowed: (a) => a.can('security.ownAudit') },

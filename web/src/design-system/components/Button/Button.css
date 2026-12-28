@@ -25,7 +25,9 @@
     color var(--duration-2) var(--ease-standard), transform var(--duration-1) var(--ease-standard);
 }
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  /* Press feedback (#33): the plate gives a touch under the finger and
+     settles back on release; layout never moves. */
+  transform: translateY(var(--press-shift)) scale(var(--press-scale));
 }
 .btn:disabled {
   opacity: 0.45;
@@ -102,4 +104,39 @@
     transform: scale(0.45);
     opacity: 0.4;
   }
+}
+
+/* In-place confirmation (#33): the check draws itself where the action
+   was, in the success role the theme already owns. Same box as an icon,
+   so nothing shifts; the label beside it carries the meaning. */
+.btn--confirmed:disabled {
+  opacity: 1;
+  cursor: default;
+  color: var(--color-success);
+  border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
+}
+.btn__confirm-check {
+  flex: none;
+}
+.btn__confirm-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: btn-confirm-draw var(--duration-confirm) var(--ease-out) forwards;
+}
+@keyframes btn-confirm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Screen readers hear the confirmation; sighted readers see the check. */
+.btn__confirm-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.btn {
+  position: relative;
 }

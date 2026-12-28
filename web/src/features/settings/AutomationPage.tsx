@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState, QueryError, SkeletonRows } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AdminDocType, CycleCanvas } from '../../shared/api/types';
 import { CanvasBoard, emptyNode, type Board } from './CanvasBoard';
@@ -22,7 +21,7 @@ export function AutomationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const types = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes });
-  const cycles = useQuery({ queryKey: ['cycles'], queryFn: () => api<{ items: CycleCanvas[] }>('/admin/cycles') });
+  const cycles = useQuery({ queryKey: ['cycles'], queryFn: queries.adminCycles });
 
   if (types.isError || cycles.isError) return <QueryError onRetry={() => { void types.refetch(); void cycles.refetch(); }} />;
   if (types.isLoading || cycles.isLoading) return <SkeletonRows label={t('common.loading')} rows={6} />;

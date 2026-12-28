@@ -1,16 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
-import { Button, Card, EmptyState, SkeletonRows, Textarea } from '../../../design-system/components';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { SkeletonRows, useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
 import type { FieldDefinition } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { DocumentActionDialogs } from './DocumentActionDialogs';
+import { DocumentDetailErrorState } from './DocumentDetailErrorState';
 import { DocumentDetailPanels } from './DocumentDetailPanels';
 import { DocumentHeaderActions, DocumentStatusSummary } from './DocumentHeaderActions';
 import { useDocumentDetailMutations, type DocumentDetailUiState } from './useDocumentDetailMutations';
+import { useNotifyActionIntent } from './useNotifyActionIntent';
 import { isDocumentInReview } from '../documentStatusView';
 import { COMMENT_MIN } from './CommentMin';
 import { COMMENT_MAX } from './CommentMax';
@@ -20,27 +22,14 @@ const initialUi: DocumentDetailUiState = {
   text: '', refText: '', signature: null, connectionId: '',
 };
 
-function BreakGlassCard({ reason, pending, onReason, onOpen }: {
-  reason: string; pending: boolean; onReason: (reason: string) => void; onOpen: () => void;
-}) {
-  const { t } = useTranslation();
-  return <Card>
-    <h3 className="card__title">{t('granular.glassTitle')}</h3>
-    <p style={{ color: 'var(--color-text-muted)' }}>{t('granular.glassBody')}</p>
-    <Textarea label={t('granular.reason')} hint={t('granular.reasonHint')} value={reason} onChange={(e) => onReason(e.target.value)} maxLength={1000} />
-    <div style={{ marginBlockStart: 'var(--space-3)' }}>
-      <Button variant="danger" disabled={reason.trim().length < 10} loading={pending} onClick={onOpen}>{t('granular.glassOpen')}</Button>
-    </div>
-  </Card>;
-}
-
 export function DocumentDetailPage() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation();
   const { can } = useAuth();
   const apiError = useApiError();
-  const [ui, setUi] = useState<DocumentDetailUiState>(initialUi);
-  const patch = (part: Partial<DocumentDetailUiState>) => setUi((prev) => ({ ...prev, ...part }));
+  const toast = useToast();
+  const [params, setParams] = useSearchParams();
+  const { state: ui, patch } = useViewModelState<DocumentDetailUiState>(initialUi);
 
   // Live: while the paper is walking its cycle, re-read it every few seconds so the matrix,
   // percentages, network and stage cards move the moment a real transition happens - whoever
@@ -57,6 +46,16 @@ export function DocumentDetailPage() {
   const typeFields = types.data?.items.find((item) => item.code === doc?.typeCode)?.formSchema.fields ?? [];
   const fields: FieldDefinition[] = doc?.fields ?? typeFields.map((field) => ({ ...field, labelKey: field.labelKey ?? `custom.${field.key}`, labelEn: field.labelEn ?? null, labelAr: field.labelAr ?? null, options: field.options ?? [] }));
 
+  // A notification Approve/Return button lands here with its intent (#36):
+  // open the confirm dialog, or say plainly that the moment has passed.
+  useNotifyActionIntent({
+    id, params, setParams,
+    settled: !query.isLoading,
+    offered: { approve: doc?.actions.approve, return: doc?.actions.return },
+    openDialog: (dialog) => patch({ dialog }),
+    onStale: () => toast('error', t('actions.notifyActionStale')),
+  });
+
   const mutations = useDocumentDetailMutations({
     id, doc, signature: ui.signature, person: ui.person,
     connectionId: ui.connectionId, glassReason: ui.glassReason, patch,
@@ -64,15 +63,9 @@ export function DocumentDetailPage() {
 
   if (query.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (query.isError || !doc) {
-    return (
-      <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
-        <EmptyState tone="error" title={apiError(query.error)} action={<Link className="btn btn--secondary" to="/documents">{t('nav.myDocuments')}</Link>} />
-        {can('security.breakGlass') && (
-          <BreakGlassCard reason={ui.glassReason} pending={mutations.glass.isPending}
-            onReason={(glassReason) => patch({ glassReason })} onOpen={() => mutations.glass.mutate()} />
-        )}
-      </div>
-    );
+    return <DocumentDetailErrorState title={apiError(query.error)} canBreakGlass={can('security.breakGlass')}
+      reason={ui.glassReason} pending={mutations.glass.isPending}
+      onReason={(glassReason) => patch({ glassReason })} onOpen={() => mutations.glass.mutate()} />;
   }
 
   const commentOk = ui.text.trim().length >= COMMENT_MIN && ui.text.trim().length <= COMMENT_MAX;

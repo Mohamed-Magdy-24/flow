@@ -46,6 +46,14 @@
     "blockedBy": "واقفة عند",
     "waitingHours": "منتظرة من {{hours}} ساعة",
     "quorum": "{{approved}} من {{required}} موافقين",
-    "noBlocker": "لا أحد يوقف هذه الورقة"
+    "noBlocker": "لا أحد يوقف هذه الورقة",
+    "forecast": "متوقع أن تنتهي بحلول",
+    "forecastBasis": "من {{samples}} مرحلة محسومة في هذه الدورة",
+    "waitingReason": "منتظرة لأن",
+    "waitingReasonBy": "— {{name}}",
+    "waitingReasonLabel": "لماذا تنتظر هذه الورقة؟",
+    "waitingReasonPlaceholder": "مثال: بانتظار فاتورة المورد",
+    "waitingReasonSave": "حفظ السبب",
+    "waitingReasonClear": "مسح"
   }
 }

@@ -2,7 +2,7 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import type { BudgetLine } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { appLocale } from '../../shared/format';
@@ -30,18 +30,15 @@ export function useBudgetsPage() {
   const setYear = setter('year'); const setDraft = setter('draft');
   const budgets = useQuery({
     queryKey: ['budgets', year],
-    queryFn: () => api<{ items: BudgetLine[] }>(`/budgets?year=${year}`),
+    queryFn: () => queries.budgets(year),
   });
   const save = useMutation({
-    mutationFn: (line: BudgetLine) => api('/budgets', {
-      method: 'PUT',
-      body: {
-        departmentId: line.departmentId,
-        docTypeId: line.docTypeId,
-        fiscalYear: line.fiscalYear,
-        allocated: Number(draft[`${line.departmentId}:${line.docTypeId}`] ?? line.allocated),
-        currency: line.currency,
-      },
+    mutationFn: (line: BudgetLine) => queries.saveBudget({
+      departmentId: line.departmentId,
+      docTypeId: line.docTypeId,
+      fiscalYear: line.fiscalYear,
+      allocated: Number(draft[`${line.departmentId}:${line.docTypeId}`] ?? line.allocated),
+      currency: line.currency,
     }),
     onSuccess: async () => {
       toast('success', t('budgets.saved'));

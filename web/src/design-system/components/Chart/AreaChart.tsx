@@ -1,4 +1,5 @@
-import { useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { type MouseEvent as ReactMouseEvent } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useChartWidth, niceTicks } from './useChartWidth';
 import './Chart.css';
 
@@ -26,7 +27,8 @@ const PAD = { top: 16, right: 12, bottom: 26, left: 34 };
  */
 export function AreaChart({ points, height = 220, formatValue = (v) => String(v), compareLabel }: Props) {
   const { ref, width } = useChartWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
+  const { state, setter } = useViewModelState({ hover: null as number | null });
+  const { hover } = state; const setHover = setter('hover');
 
   const plotW = Math.max(40, width - PAD.left - PAD.right);
   const plotH = Math.max(40, height - PAD.top - PAD.bottom);

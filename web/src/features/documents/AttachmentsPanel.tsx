@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Download, Paperclip, Upload } from 'lucide-react';
 import { Button, Card, EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { downloadFile, uploadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AttachmentItem, AttachmentSlot } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -14,11 +13,11 @@ const formatSize = (bytes: number): string => {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
-export function AttachmentsPanel({ documentId, slots = [] }: { documentId: string; slots?: AttachmentSlot[] }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const inputRef = useRef<HTMLInputElement>(null); const slotRef = useRef<string | null>(null); const pickFor = (slot: string | null) => { slotRef.current = slot; inputRef.current?.click(); }; const query = useQuery({ queryKey: ['attachments', documentId], queryFn: () => queries.attachments(documentId) }); const upload = useMutation({ mutationFn: ({ file, slot }: { file: File; slot: string | null }) => uploadFile<AttachmentItem>(`/documents/${documentId}/attachments${slot ? `?slot=${encodeURIComponent(slot)}` : ''}`, file), onSuccess: async () => { toast('success', t('attachments.uploaded')); await queryClient.invalidateQueries({ queryKey: ['attachments', documentId] }); },
+export function AttachmentsPanel({ documentId, slots = [] }: { documentId: string; slots?: AttachmentSlot[] }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const inputRef = useRef<HTMLInputElement>(null); const slotRef = useRef<string | null>(null); const pickFor = (slot: string | null) => { slotRef.current = slot; inputRef.current?.click(); }; const query = useQuery({ queryKey: ['attachments', documentId], queryFn: () => queries.attachments(documentId) }); const upload = useMutation({ mutationFn: ({ file, slot }: { file: File; slot: string | null }) => queries.uploadAttachment(documentId, file, slot), onSuccess: async () => { toast('success', t('attachments.uploaded')); await queryClient.invalidateQueries({ queryKey: ['attachments', documentId] }); },
     onError: (err) => toast('error', apiError(err)),
   });
   const download = useMutation({
-    mutationFn: (a: AttachmentItem) => downloadFile(`/attachments/${a.id}/download`, a.fileName),
+    mutationFn: (a: AttachmentItem) => queries.downloadAttachment(a.id, a.fileName),
     onError: (err) => toast('error', apiError(err)),
   });
   if (query.isLoading) return <SkeletonRows label={t('common.loading')} />;
@@ -29,7 +28,7 @@ export function AttachmentsPanel({ documentId, slots = [] }: { documentId: strin
         <h3 className="card__title" style={{ margin: 0 }}>{t('detail.tabs.attachments')}</h3>
         <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
           {can('files.downloadBulk') && can('files.download') && items.length > 0 && (
-            <Button variant="secondary" size="sm" onClick={() => void downloadFile(`/documents/${documentId}/attachments.zip`, `${documentId}.zip`).catch((e) => toast('error', apiError(e)))}>
+            <Button variant="secondary" size="sm" onClick={() => void queries.downloadAttachmentsZip(documentId).catch((e) => toast('error', apiError(e)))}>
               <Download size={16} /> {t('granular.downloadAll')}
             </Button>
           )}

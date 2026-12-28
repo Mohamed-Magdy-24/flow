@@ -75,7 +75,7 @@ export function createCycleGraphContext(input: {
   if (currentNode && !anchors.includes(currentNode.id)) anchors.push(currentNode.id);
   return {
     nodes, edges, revision, currentStep, finished, inReview, draft,
-    returnedPaper: status.startsWith('RETURNED'), byId, byStep, outgoing, latest, visitedSteps,
+    returnedPaper: status === DocumentStatus.Returned || status === DocumentStatus.ReturnedToAdmin, byId, byStep, outgoing, latest, visitedSteps,
     visited: new Set(visitedSteps), returnedSteps: new Set([...latest.values()].filter((item) => item.decision === 'returned').map((item) => item.stepNo)),
     currentNode, trigger, anchors, edgeStates: edges.map(() => 'upcoming'), onPath: new Set(anchors), takenBranchByNode: {},
   };

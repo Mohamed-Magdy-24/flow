@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { EmptyState, Select } from '../../../design-system/components';
 import { DestinationStatus, type DestinationStatus as DestinationStatusValue } from './destinationDto';
 import { DestinationAdminRow } from './DestinationAdminRow';
@@ -11,7 +11,8 @@ type QueueFilter = DestinationStatusValue | '';
 export function DestinationAdminQueue() {
   const { t } = useTranslation();
   const destinations = useOutboundDestinations(true);
-  const [filter, setFilter] = useState<QueueFilter>(DestinationStatus.Pending);
+  const { state, setter } = useViewModelState({ filter: DestinationStatus.Pending as QueueFilter });
+  const { filter } = state; const setFilter = setter('filter');
   const visible = filter
     ? destinations.filter((destination) => destination.status === filter)
     : destinations;

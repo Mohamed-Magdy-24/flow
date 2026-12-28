@@ -61,6 +61,9 @@
       "regenerate_recovery_codes": "Issued new recovery codes",
       "totp_challenge_exhausted": "Used up the sign-in code attempts",
       "totp_recovery_code_used": "Signed in with a recovery code",
+      "oidc_login": "Signed in with single sign-on",
+      "oidc_identity_linked": "Linked single sign-on to this account",
+      "oidc_login_refused": "Single sign-on was refused for this account",
       "announce": "Sent an announcement",
       "automation_set_field": "Set a field by automation",
       "break_glass": "Opened an emergency access",
@@ -71,6 +74,7 @@
       "forward": "Forwarded",
       "generate": "Generated",
       "import": "Imported",
+      "csv_import_create": "Created by CSV import",
       "manual_reminder": "Sent a reminder",
       "paper_received": "Received the paper original",
       "paper_sent": "Sent the paper original",
@@ -122,7 +126,13 @@
       "approved": "Approved a privilege change",
       "rejected": "Declined a privilege change",
       "cancelled": "Cancelled a privilege change",
-      "conflict": "Privilege change conflicted with newer state"
+      "conflict": "Privilege change conflicted with newer state",
+      "waiting_reason": "Set why the paper is waiting",
+      "enable_single_session": "Turned on single-session sign-in",
+      "disable_single_session": "Turned off single-session sign-in",
+      "enable": "Turned on",
+      "disable": "Turned off",
+      "send": "Sent a message"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -147,6 +157,7 @@
       "announcement": "Announcement",
       "archive_policy": "Archive policy",
       "configuration": "Configuration",
+      "csv_import": "CSV import",
       "department": "Department",
       "department_budget": "Department budget",
       "document_invoice": "Invoice",
@@ -161,7 +172,9 @@
       "user_paper_permissions": "Paper permissions",
       "workflow": "Cycle",
       "portal_connection": "Tax Portal connection",
-      "privilege_change_request": "Privilege change"
+      "privilege_change_request": "Privilege change",
+      "demo_tenant": "Demo location",
+      "whatsapp": "WhatsApp"
     }
   }
 }

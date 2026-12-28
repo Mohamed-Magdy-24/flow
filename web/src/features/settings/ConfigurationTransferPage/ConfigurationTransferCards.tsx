@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Table, useToast, type Column } from '../../../design-system/components';
-import { api, downloadFile } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import { ConfigTransferStatus, type ConfigTransferReport, type ConfigTransferRow } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { DateText } from '../../../shared/DateText';
@@ -27,7 +27,7 @@ export function useConfigurationTransferController(allowed: boolean) {
   const setFile = setter('file'); const setPreview = setter('preview'); const setShowAllTransfers = setter('showAllTransfers');
 
   const exportConfiguration = useMutation({
-    mutationFn: () => downloadFile('/configuration/export', `flow-configuration-${new Date().toISOString().slice(0, 10)}.json`),
+    mutationFn: () => queries.exportConfiguration(`flow-configuration-${new Date().toISOString().slice(0, 10)}.json`),
     onSuccess: async () => {
       toast('success', t('configTransfer.exported'));
       await queryClient.invalidateQueries({ queryKey: ['config-transfers'] });
@@ -35,12 +35,12 @@ export function useConfigurationTransferController(allowed: boolean) {
     onError: (e) => toast('error', apiError(e)),
   });
   const check = useMutation({
-    mutationFn: async (payload: unknown) => api<ConfigTransferReport>('/configuration/import', { method: 'POST', body: { file: payload, dryRun: true } }),
+    mutationFn: async (payload: unknown) => queries.importConfiguration(payload, true),
     onSuccess: (report) => setPreview(report),
     onError: (e) => { setPreview(null); toast('error', apiError(e)); },
   });
   const apply = useMutation({
-    mutationFn: async (payload: unknown) => api<unknown>('/configuration/import', { method: 'POST', body: { file: payload, dryRun: false } }),
+    mutationFn: async (payload: unknown) => queries.applyConfigurationImport(payload),
     onSuccess: async (result) => {
       setFile(null);
       if (pendingOutcome(result)) {

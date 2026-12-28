@@ -60,7 +60,31 @@
       "automation_notify": "Automation notices",
       "automation_run_failed": "Automation run failed",
       "followed_paper_update": "A paper I follow moves",
-      "recurring_paper_created": "My recurring paper is raised"
+      "recurring_paper_created": "My recurring paper is raised",
+      "chat_mention": "Someone mentions me on a paper",
+      "privilege_change_submitted": "Privilege change waiting for a checker",
+      "privilege_change_approved": "Privilege change approved",
+      "privilege_change_rejected": "Privilege change declined",
+      "privilege_change_cancelled": "Privilege change cancelled",
+      "privilege_change_conflict": "Privilege change needs proposing again"
+    },
+    "quiet": {
+      "title": "Quiet hours",
+      "hint": "Push and live pings are held during these hours; notifications still land here.",
+      "from": "From",
+      "to": "Until",
+      "save": "Save quiet hours",
+      "snooze": "Snooze notifications",
+      "snooze1h": "1 hour",
+      "snoozeTomorrow": "Until tomorrow 7:00",
+      "snoozeOff": "Turn snooze off",
+      "snoozedUntil": "Snoozed until",
+      "digest": "Digest (batch non-urgent pings)",
+      "digestOff": "Off — ping at once",
+      "digestHourly": "Every hour",
+      "digest4h": "Every 4 hours",
+      "digest12h": "Every 12 hours",
+      "digestHint": "A paper awaiting your decision still pings at once. Saved with quiet hours."
     }
   }
 }

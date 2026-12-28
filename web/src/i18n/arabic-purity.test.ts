@@ -11,14 +11,28 @@ import { arResources as ar } from './resources';
 const ALLOWED = new Set([
   'Flow', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV', 'Navision', 'NavUserPassword',
   'zip', 'manifest', 'csv', 'file', 'title', 'reference', 'date', 'notes', 'amount', 'api',
+  // Spreadsheet import (#60): the product name and file extension stay Latin.
+  'Excel', 'xlsx',
+  // CSV import column headers the person types exactly as written (#60).
+  'summary', 'currency', 'email', 'locale', 'en', 'ar', 'key',
+  // Email-to-paper body line the person types exactly as written (#55).
+  'site', 'EMAIL_IMAP_ENABLED',
+  // Single sign-on (#58): provider product names, the environment switch
+  // the operator sets exactly as written, and the operator doc path.
+  'Entra', 'Google', 'Workspace', 'Keycloak', 'OIDC_ENABLED', 'docs', 'SSO_OIDC.md',
+  // WhatsApp delivery receipts (#63): the operator environment switches,
+  // set exactly as written, like EMAIL_IMAP_ENABLED above.
+  'WHATSAPP_APP_SECRET', 'WHATSAPP_WEBHOOK_VERIFY_TOKEN',
 ]);
 
 /**
  * A code or an acronym is an identifier, not a word: CDV, NAV, PDF, file names like manifest.csv, and the
- * key paths a person types into a template, paper.field.key. None of them are prose, so none of them are
+ * key paths a person types into a template, paper.field.key, and snake_case column headers
+ * like type_code. None of them are prose, so none of them are
  * translated - they stay Latin in both languages on purpose.
  */
-const isIdentifier = (word: string): boolean => /^[A-Z]{2,6}[0-9]*$/.test(word) || /^[a-z]+(\.[a-z]+)+$/.test(word);
+const isIdentifier = (word: string): boolean =>
+  /^[A-Z]{2,6}[0-9]*$/.test(word) || /^[a-z]+(\.[a-z]+)+$/.test(word) || /^[a-z]+(_[a-z]*)+$/.test(word);
 
 function strings(node: unknown, path = ''): { path: string; value: string }[] {
   if (typeof node === 'string') return [{ path, value: node }];

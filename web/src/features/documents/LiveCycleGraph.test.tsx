@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { DocumentStatus } from '../../shared/api/types';
 import { describe, expect, it } from 'vitest';
 import { LiveCycleGraph } from './LiveCycleGraph';
 import type { CycleGraph, DocumentDetail } from '../../shared/api/types';
@@ -24,7 +25,7 @@ const graph = (adminState: string, cfoState: string, deptState: string): CycleGr
 
 const docWith = (cycleGraph: CycleGraph, currentStep: number): DocumentDetail =>
   ({
-    id: 'doc-1', number: 'CDV-1', status: 'IN_REVIEW', currentStep, revision: 1,
+    id: 'doc-1', number: 'CDV-1', status: DocumentStatus.InReview, currentStep, revision: 1,
     workflowSteps: [], steps: [], pendingHolders: [{ id: 'u1', name: 'Mona Admin' }],
     cycleGraph,
   }) as unknown as DocumentDetail;

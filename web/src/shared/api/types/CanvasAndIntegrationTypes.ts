@@ -51,7 +51,7 @@ export interface ConfigTransferCounts {
   skipped: number;
 }
 
-export type ConfigTransferEntity = 'factory' | 'department' | 'cycle' | 'document_type' | 'account' | 'access' | 'budget';
+export type ConfigTransferEntity = 'factory' | 'department' | 'cycle' | 'document_type' | 'account' | 'access' | 'budget' | 'archive_policy' | 'automation' | 'eta_tax_code' | 'role' | 'paper_permission' | 'delegation' | 'access_rule' | 'recurring_paper' | 'saved_filter' | 'outbound_destination' | 'sod_rule' | 'notification_prefs' | 'department_manager';
 
 
 export interface ConfigTransferReport {
@@ -135,6 +135,7 @@ export interface IntegrationEndpoint {
   direction: 'inbound' | 'outbound';
   url: string | null;
   method: string;
+  /** Write-only: names with masked values (•••), never the stored header values. */
   headers: {[key: string]: string};
   bodyTemplate: string | null;
   timeoutMs: number;

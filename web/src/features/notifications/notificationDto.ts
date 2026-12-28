@@ -38,7 +38,7 @@ export interface NotificationDto {
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 
 export function notificationDto(item: NotificationItem): NotificationDto {
-  const payload = (item.payload ?? {}) as { [key: string]: unknown };
+  const payload = item.payload ?? {};
   return {
     event: item.event,
     typeCode: text(payload.typeCode),

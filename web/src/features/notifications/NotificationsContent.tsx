@@ -59,6 +59,8 @@ export function NotificationList({
   t,
   onOpen,
   onPage,
+  onAct,
+  actingId,
 }: {
   items: NotificationItem[];
   page: number;
@@ -67,12 +69,14 @@ export function NotificationList({
   t: TFunction;
   onOpen: (item: NotificationItem) => void;
   onPage: (page: number) => void;
+  onAct?: (item: NotificationItem, action: 'approve' | 'return') => void;
+  actingId?: string | null;
 }) {
   return (
     <>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {items.map((item) => (
-          <NotificationRow key={item.id} item={item} t={t} onOpen={onOpen} />
+          <NotificationRow key={item.id} item={item} t={t} onOpen={onOpen} onAct={onAct} acting={actingId === item.id} />
         ))}
       </ul>
       {total > pageSize && <Pager
@@ -88,9 +92,11 @@ export function NotificationList({
   );
 }
 
-const NotificationRow = memo(function NotificationRow({ item, t, onOpen }: {
+const NotificationRow = memo(function NotificationRow({ item, t, onOpen, onAct, acting }: {
   item: NotificationItem; t: TFunction; onOpen: (item: NotificationItem) => void;
+  onAct?: (item: NotificationItem, action: 'approve' | 'return') => void; acting?: boolean;
 }) {
+  const actions = onAct && item.documentVersion ? (item.actions ?? []) : [];
   return (
     <li style={{ borderBlockEnd: '1px solid var(--color-border)' }}>
       <button type="button" className="btn btn--ghost" style={{ width: '100%', height: 'auto', padding: 'var(--space-4)', justifyContent: 'space-between', textAlign: 'start' }} onClick={() => onOpen(item)}>
@@ -100,6 +106,16 @@ const NotificationRow = memo(function NotificationRow({ item, t, onOpen }: {
         </span>
         {!item.readAt && <Badge tone="info">{t('home.open')}</Badge>}
       </button>
+      {actions.length > 0 && (
+        <span style={{ display: 'flex', gap: 'var(--space-2)', padding: '0 var(--space-4) var(--space-4)' }}>
+          {actions.includes('approve') && (
+            <Button loading={acting} onClick={() => onAct?.(item, 'approve')}>{t('actions.approve')}</Button>
+          )}
+          {actions.includes('return') && (
+            <Button variant="secondary" disabled={acting} onClick={() => onAct?.(item, 'return')}>{t('actions.return')}</Button>
+          )}
+        </span>
+      )}
     </li>
   );
 });

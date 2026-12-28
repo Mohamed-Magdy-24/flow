@@ -1,6 +1,8 @@
 import { api } from '.././client';
 import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, AuditEntry, DocumentType, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PrintRecord, PrintSheet } from '.././types';
 
+export interface QuietHours { enabled: boolean; startMinute: number; endMinute: number; timeZone: string; snoozedUntil: string | null; digestMinutes: number }
+
 /** accountQueries — one domain slice of the queries object. */
 export const accountQueries = {
   auditLog: (params: URLSearchParams) => api<Paged<AuditEntry>>(`/audit-log?${params.toString()}`),
@@ -19,6 +21,10 @@ export const accountQueries = {
   accessRequests: () => api<{ items: AccessRequestItem[]; pending: number }>('/access-requests'),
   notificationPrefs: () => api<{ muted: string[] }>('/notification-prefs'),
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
+  quietHours: () => api<QuietHours>('/notification-prefs/quiet-hours'),
+  setQuietHours: (body: { enabled: boolean; startMinute: number; endMinute: number; timeZone: string; digestMinutes?: number }) =>
+    api<QuietHours>('/notification-prefs/quiet-hours', { method: 'PUT', body }),
+  setSnooze: (until: string | null) => api<QuietHours>('/notification-prefs/snooze', { method: 'PUT', body: { until } }),
   pushConfig: () => api<{ fcmConfigured: boolean; webPushConfigured: boolean; webPushPublicKey: string | null }>('/push/config'),
   putPushSubscription: (body: {
     channel: 'web';

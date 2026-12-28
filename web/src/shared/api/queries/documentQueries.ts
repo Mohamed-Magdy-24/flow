@@ -1,6 +1,6 @@
 import { siteOf } from './SiteOf';
 import { api } from '.././client';
-import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, MySignature, NotificationItem, OpenReceipt, Paged, SavedFilter } from '.././types';
+import type { AttachmentItem, ChatMessage, CycleHealthRow, DashboardSummary, GlobalSearchItem, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, MySignature, NotificationItem, OpenReceipt, Paged, SavedFilter } from '.././types';
 
 /** documentQueries — one domain slice of the queries object. */
 export const documentQueries = {
@@ -23,6 +23,10 @@ export const documentQueries = {
     if (!withZone.has('tz')) withZone.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
     return api<DashboardSummary>(`/dashboards/summary?${withZone.toString()}`, { siteId: siteOf(activeSite) });
   },
+  globalSearch: (q: string, activeSite: string) =>
+    api<{ items: GlobalSearchItem[] }>(`/search?q=${encodeURIComponent(q)}&limit=10`, { siteId: siteOf(activeSite) }),
+  cycleHealth: (activeSite: string) =>
+    api<{ items: CycleHealthRow[]; months: number }>('/dashboards/cycle-health?months=6', { siteId: siteOf(activeSite) }),
   notifications: (params: URLSearchParams) => api<Paged<NotificationItem> & { unread: number }>(`/notifications?${params.toString()}`),
   dmList: () => api<{ items: DmConversation[]; unreadTotal: number }>('/dm/conversations'),
   dmContacts: () => api<{ items: DmContact[] }>('/dm/contacts'),

@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { DocumentStatus } from '../../shared/api/types';
 import { describe, expect, it } from 'vitest';
 import { FlowView } from './FlowView';
 import type { DocumentDetail } from '../../shared/api/types';
@@ -10,7 +11,7 @@ const doc = {
   siteId: 'site-1',
   creatorName: 'Hana Employee',
   createdAt: '2026-12-13T10:00:00.000Z',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 2,
   stepRole: 'factory_manager',
   stepTotal: 3,

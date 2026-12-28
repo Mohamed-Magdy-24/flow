@@ -45,6 +45,7 @@
     "portal": "البوابة",
     "navision": "نافيجن",
     "signatures": "التوقيعات",
-    "pendingChanges": "تغييرات في الانتظار"
+    "pendingChanges": "تغييرات في الانتظار",
+    "csvImport": "الاستيراد من جدول بيانات"
   }
 }

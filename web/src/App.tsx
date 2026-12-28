@@ -13,6 +13,7 @@ import { MonitoringPage } from './features/monitoring/MonitoringPage';
 const AdminHubPage = lazy(() => import('./features/settings/AdminHubPage').then((m) => ({ default: m.AdminHubPage })));
 const GuidePage = lazy(() => import('./features/settings/GuidePage').then((m) => ({ default: m.GuidePage })));
 const ConfigurationTransferPage = lazy(() => import('./features/settings/ConfigurationTransferPage').then((m) => ({ default: m.ConfigurationTransferPage })));
+const CsvImportPage = lazy(() => import('./features/settings/CsvImportPage').then((m) => ({ default: m.CsvImportPage })));
 import { InboxPage } from './features/inbox/InboxPage';
 import { ProductivityPage } from './features/productivity/ProductivityPage';
 import { LoginPage } from './features/auth/LoginPage';
@@ -169,6 +170,7 @@ export function App() {
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/pending-changes" element={<Guard allowed={(a) => a.can('rulesManage') || a.can('manageUserRoles') || a.can('manageAccess') || a.can('configTransfer')}><PendingChangesPage /></Guard>} />
         <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />
+        <Route path="settings/csv-import" element={<Guard allowed={(a) => a.can('manageUserRoles') || a.can('documents.create')}><CsvImportPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
         <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />
         <Route path="settings/document-types/:id/canvas" element={<Guard allowed={(a) => a.can('manageDocuments')}><TypeCanvasPage /></Guard>} />

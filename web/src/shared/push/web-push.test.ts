@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { safeNotificationPath, subscriptionBody, urlBase64ToUint8Array, WebPushError } from './web-push';
+import {
+  decideNotifyAction, notificationActionPath, notifyActionIntent,
+  pushNotificationActions, safeNotificationPath,
+  subscriptionBody, urlBase64ToUint8Array, WebPushError,
+} from './web-push';
 
 const ORIGIN = 'https://flow.example.com';
 
@@ -17,6 +21,44 @@ describe('safeNotificationPath', () => {
     expect(safeNotificationPath('', ORIGIN)).toBe('/notifications');
     expect(safeNotificationPath(undefined, ORIGIN)).toBe('/notifications');
     expect(safeNotificationPath(42, ORIGIN)).toBe('/notifications');
+  });
+});
+
+describe('pushNotificationActions (#36)', () => {
+  it('offers Approve/Return only on a paper-approval payload, in its locale', () => {
+    expect(pushNotificationActions({ category: 'paper_approval', actions: 'approve,return', locale: 'en' }))
+      .toEqual([{ action: 'approve', title: 'Approve' }, { action: 'return', title: 'Return' }]);
+    expect(pushNotificationActions({ category: 'paper_approval', actions: 'approve,return', locale: 'ar' }))
+      .toEqual([{ action: 'approve', title: 'موافقة' }, { action: 'return', title: 'إرجاع' }]);
+    expect(pushNotificationActions({ category: 'paper_approval', actions: 'approve,delete_everything' }))
+      .toEqual([{ action: 'approve', title: 'Approve' }]);
+    expect(pushNotificationActions({ category: 'paper_update', actions: 'approve,return' })).toEqual([]);
+    expect(pushNotificationActions({ category: 'paper_approval' })).toEqual([]);
+    expect(pushNotificationActions('https://evil.example')).toEqual([]);
+    expect(pushNotificationActions(undefined)).toEqual([]);
+  });
+
+  it('a tapped button opens the paper carrying the intent, never deciding', () => {
+    expect(notificationActionPath('/documents/42', 'approve', ORIGIN)).toBe('/documents/42?notifyAction=approve');
+    expect(notificationActionPath('/documents/42?tab=chat#top', 'return', ORIGIN))
+      .toBe('/documents/42?tab=chat&notifyAction=return#top');
+    expect(notificationActionPath('/documents/42', '', ORIGIN)).toBe('/documents/42');
+    expect(notificationActionPath('https://evil.example/x', 'approve', ORIGIN))
+      .toBe('/notifications?notifyAction=approve');
+  });
+
+  it('landing reads the intent and opens the dialog only while it is offered', () => {
+    expect(notifyActionIntent(new URLSearchParams('notifyAction=approve'))).toBe('approve');
+    expect(notifyActionIntent(new URLSearchParams('notifyAction=return'))).toBe('return');
+    expect(notifyActionIntent(new URLSearchParams('notifyAction=delete_everything'))).toBeNull();
+    expect(notifyActionIntent(new URLSearchParams(''))).toBeNull();
+    expect(decideNotifyAction('approve', { approve: true, return: true })).toBe('approve');
+    expect(decideNotifyAction('return', { approve: true, return: true })).toBe('return');
+    // Already decided, moved on, or not this person's stage: stale, and
+    // nothing is decided by the intent itself.
+    expect(decideNotifyAction('approve', { approve: false, return: false })).toBe('stale');
+    expect(decideNotifyAction('return', {})).toBe('stale');
+    expect(decideNotifyAction(null, { approve: true })).toBeNull();
   });
 });
 

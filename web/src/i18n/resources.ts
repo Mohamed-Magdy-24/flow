@@ -45,6 +45,7 @@ import enworkflows from './en/workflows.json';
 import enreceipts from './en/receipts.json';
 import enmonitoring from './en/monitoring.json';
 import enconfigTransfer from './en/configTransfer.json';
+import encsvImport from './en/csvImport.json';
 import enlinks from './en/links.json';
 import enautomation_title from './en/automation-title.json';
 import enautomation_runs from './en/automation-runs.json';
@@ -110,6 +111,7 @@ import arworkflows from './ar/workflows.json';
 import arreceipts from './ar/receipts.json';
 import armonitoring from './ar/monitoring.json';
 import arconfigTransfer from './ar/configTransfer.json';
+import arcsvImport from './ar/csvImport.json';
 import arlinks from './ar/links.json';
 import arautomation_title from './ar/automation-title.json';
 import arautomation_runs from './ar/automation-runs.json';
@@ -152,8 +154,8 @@ function merge(base: Dict, extra: Dict): Dict {
  * in, and the Location terminology applied over every string. Tests import
  * these, not the raw JSON, so what they prove is what a person reads.
  */
-export const enJson: Dict = [enapp, ennav, entopbar, enauth, encommon, enstatus, enroles, enrolesAdmin, endocTypes, enforms, enhome, endocuments, endetail, enactions, enapprovals, ennotifications, ensettings, enerrors, enattachments, enaudit_title, enaudit_field, ennotifprefs, enaccount, ensignatures, enregister, enaccess, enpaper, enprint, endocadmin, engranular, encapabilities, enarchive, entracking, enreq, enchat, endashboard, eninbox, endelegation, enflow, entheme, enbudgets, encanvas, enworkflows, enreceipts, enmonitoring, enconfigTransfer, enlinks, enautomation_title, enautomation_runs, enlink, enreference, enintegrations, enscope, enadmin, endestinations, enpendingChanges, enrules, eneta, encycleBoardNote, encycleNeedsSignature, endate, ennavision, enportal, enpdfForm, enproductivity].reduce((a, p) => merge(a, p as Dict), {} as Dict);
-export const arJson: Dict = [arapp, arnav, artopbar, arauth, arcommon, arstatus, arroles, arrolesAdmin, ardocTypes, arforms, arhome, ardocuments, ardetail, aractions, arapprovals, arnotifications, arsettings, arerrors, arattachments, araudit_title, araudit_field, arnotifprefs, araccount, arsignatures, arregister, araccess, arpaper, arprint, ardocadmin, argranular, arcapabilities, ararchive, artracking, arreq, archat, ardashboard, arinbox, ardelegation, arflow, artheme, arbudgets, arcanvas, arworkflows, arreceipts, armonitoring, arconfigTransfer, arlinks, arautomation_title, arautomation_runs, arlink, arreference, arintegrations, arscope, aradmin, ardestinations, arpendingChanges, arrules, areta, arcycleBoardNote, arcycleNeedsSignature, ardate, arnavision, arportal, arpdfForm, arproductivity].reduce((a, p) => merge(a, p as Dict), {} as Dict);
+export const enJson: Dict = [enapp, ennav, entopbar, enauth, encommon, enstatus, enroles, enrolesAdmin, endocTypes, enforms, enhome, endocuments, endetail, enactions, enapprovals, ennotifications, ensettings, enerrors, enattachments, enaudit_title, enaudit_field, ennotifprefs, enaccount, ensignatures, enregister, enaccess, enpaper, enprint, endocadmin, engranular, encapabilities, enarchive, entracking, enreq, enchat, endashboard, eninbox, endelegation, enflow, entheme, enbudgets, encanvas, enworkflows, enreceipts, enmonitoring, enconfigTransfer, encsvImport, enlinks, enautomation_title, enautomation_runs, enlink, enreference, enintegrations, enscope, enadmin, endestinations, enpendingChanges, enrules, eneta, encycleBoardNote, encycleNeedsSignature, endate, ennavision, enportal, enpdfForm, enproductivity].reduce((a, p) => merge(a, p as Dict), {} as Dict);
+export const arJson: Dict = [arapp, arnav, artopbar, arauth, arcommon, arstatus, arroles, arrolesAdmin, ardocTypes, arforms, arhome, ardocuments, ardetail, aractions, arapprovals, arnotifications, arsettings, arerrors, arattachments, araudit_title, araudit_field, arnotifprefs, araccount, arsignatures, arregister, araccess, arpaper, arprint, ardocadmin, argranular, arcapabilities, ararchive, artracking, arreq, archat, ardashboard, arinbox, ardelegation, arflow, artheme, arbudgets, arcanvas, arworkflows, arreceipts, armonitoring, arconfigTransfer, arcsvImport, arlinks, arautomation_title, arautomation_runs, arlink, arreference, arintegrations, arscope, aradmin, ardestinations, arpendingChanges, arrules, areta, arcycleBoardNote, arcycleNeedsSignature, ardate, arnavision, arportal, arpdfForm, arproductivity].reduce((a, p) => merge(a, p as Dict), {} as Dict);
 export const enResources: Dict = applyTerminology(
   merge(enJson, guideEn as unknown as Dict),
   'en',

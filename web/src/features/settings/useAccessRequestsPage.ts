@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AccessRequestItem } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -49,7 +48,7 @@ export function useAccessRequestsPage() {
   };
   const noticePending = usePendingOutcomeNotice();
   const act = useMutation({
-    mutationFn: ({ id, action, body }: { id: string; action: 'approve' | 'reject'; body: unknown }) => api(`/access-requests/${id}/${action}`, { method: 'POST', body }),
+    mutationFn: ({ id, action, body }: { id: string; action: 'approve' | 'reject'; body: unknown }) => queries.decideAccessRequest(id, action, body),
     onSuccess: async (result) => { setDialog(null); if (!(await noticePending(result))) toast('success', t('settings.saved')); await refresh(); },
     onError: (error) => toast('error', apiError(error)),
   });

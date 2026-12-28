@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
-import { api, fetchBlobUrl } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
 import type { DocumentListItem } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
@@ -21,7 +20,7 @@ export function useBulkApproval(ui: ApprovalsUiState, patch: (part: Partial<Appr
 
   const bulk = useMutation({
     mutationFn: async (items: DocumentListItem[]) => {
-      const r = await api<{ results: { ok: boolean }[] }>('/documents/bulk-approve', { method: 'POST', body: { items: items.map((d) => ({ id: d.id, version: d.version })) } });
+      const r = await queries.bulkApprove(items.map((d) => ({ id: d.id, version: d.version })));
       const ok = r.results.filter((x) => x.ok).length;
       return { ok, failed: r.results.length - ok };
     },
@@ -41,7 +40,7 @@ export function useBulkApproval(ui: ApprovalsUiState, patch: (part: Partial<Appr
   // no image means none is active yet.
   const mySignature = useQuery({
     queryKey: ['my-signature'],
-    queryFn: () => fetchBlobUrl('/me/signature'),
+    queryFn: () => queries.mySignatureBlob(),
     staleTime: 60_000,
     enabled: can('approvals.bulkApprove'),
   });

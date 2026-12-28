@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 
 export interface PaperExtras {
   following: boolean;
@@ -21,35 +21,36 @@ export function usePaperExtras(documentId: string) {
   const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
-  const [cadence, setCadence] = useState<string>('monthly');
+  const { state, setter } = useViewModelState({ cadence: 'monthly' });
+  const { cadence } = state; const setCadence = setter('cadence');
   const extras = useQuery({
     queryKey: ['paper-extras', documentId],
-    queryFn: () => api<PaperExtras>(`/documents/${documentId}/extras`),
+    queryFn: () => queries.paperExtras(documentId),
   });
   const recurring = useQuery({
     queryKey: ['recurring-papers'],
-    queryFn: () => api<{ items: RecurringPaper[] }>('/recurring-papers'),
+    queryFn: () => queries.recurringPapers(),
   });
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ['paper-extras', documentId] });
     void queryClient.invalidateQueries({ queryKey: ['recurring-papers'] });
   };
   const follow = useMutation({
-    mutationFn: (on: boolean) => api(`/documents/${documentId}/follow`, { method: on ? 'POST' : 'DELETE', body: {} }),
+    mutationFn: (on: boolean) => queries.followPaper(documentId, on),
     onSuccess: invalidate,
     onError: () => toast('error', t('detail.extras.failed')),
   });
   const makeRecurring = useMutation({
-    mutationFn: () => api(`/documents/${documentId}/recurring`, { method: 'POST', body: { cadence } }),
+    mutationFn: () => queries.makeRecurring(documentId, cadence),
     onSuccess: () => { invalidate(); toast('success', t('detail.extras.recurringMade')); },
     onError: () => toast('error', t('detail.extras.failed')),
   });
   const toggleRecurring = useMutation({
-    mutationFn: (rule: RecurringPaper) => api(`/recurring-papers/${rule.id}`, { method: 'PATCH', body: { active: !rule.active } }),
+    mutationFn: (rule: RecurringPaper) => queries.setRecurringActive(rule.id, !rule.active),
     onSuccess: invalidate,
   });
   const deleteRecurring = useMutation({
-    mutationFn: (id: string) => api(`/recurring-papers/${id}`, { method: 'DELETE', body: {} }),
+    mutationFn: (id: string) => queries.deleteRecurring(id),
     onSuccess: invalidate,
   });
 

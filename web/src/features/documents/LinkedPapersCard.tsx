@@ -2,8 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Badge, Card, SkeletonRows } from '../../design-system/components';
-import { api } from '../../shared/api/client';
-import type { DocumentTree } from '../../shared/api/types';
+import { queries } from '../../shared/api/queries';
 import { StatusBadge } from './StatusBadge';
 import './LinkedPapersCard.css';
 
@@ -14,7 +13,7 @@ import './LinkedPapersCard.css';
  */
 export function LinkedPapersCard({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
-  const links = useQuery({ queryKey: ['document-links', documentId], queryFn: () => api<DocumentTree>(`/documents/${documentId}/links`) });
+  const links = useQuery({ queryKey: ['document-links', documentId], queryFn: () => queries.documentLinks(documentId) });
 
   if (links.isLoading) return <SkeletonRows label={t('common.loading')} rows={2} />;
   if (links.isError) return null;

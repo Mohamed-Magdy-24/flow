@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, useToast } from '../../../design-system/components';
 import { useApiError } from '../../../shared/hooks/useApiError';
@@ -19,7 +19,7 @@ export function DestinationAdminRow({ destination }: { destination: OutboundDest
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [decision, setDecision] = useState({ allowPrivate: destination.allowPrivate, acknowledged: false });
+  const { state: decision, patch: patchDecision } = useViewModelState({ allowPrivate: destination.allowPrivate, acknowledged: false });
   const { allowPrivate, acknowledged } = decision;
 
   const refresh = async () => {
@@ -58,8 +58,8 @@ export function DestinationAdminRow({ destination }: { destination: OutboundDest
           acknowledged={acknowledged}
           approveBlocked={approveBlocked}
           approvePending={approve.isPending}
-          onAllowPrivate={(next) => setDecision({ allowPrivate: next, acknowledged: false })}
-          onAcknowledged={(next) => setDecision((prev) => ({ ...prev, acknowledged: next }))}
+          onAllowPrivate={(next) => patchDecision({ allowPrivate: next, acknowledged: false })}
+          onAcknowledged={(next) => patchDecision({ acknowledged: next })}
           onApprove={() => approve.mutate()}
         />
       )}

@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import { api } from '../../shared/api/client';
-import type { EtaInvoiceState, EtaProfile, EtaSubmission, EtaTaxCode } from '../../shared/api/types';
+import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import type { LineDraft } from './EtaPaperPage/LineDraft';
 import { EMPTY_LINE } from './EtaPaperPage/EmptyLine';
@@ -18,25 +17,25 @@ interface EtaPaperView { receiver: EtaReceiverDraft; lines: LineDraft[]; errors:
 export function useEtaPaperData() {
   const { id = '' } = useParams();
   const { can } = useAuth();
-  const state = useQuery({ queryKey: ['eta-document', id], queryFn: () => api<EtaInvoiceState>(`/documents/${id}/eta`) });
+  const state = useQuery({ queryKey: ['eta-document', id], queryFn: () => queries.etaDocument(id) });
   const codes = useQuery({
     queryKey: ['eta-tax-codes', state.data?.paper.siteId],
-    queryFn: () => api<EtaTaxCode[]>(`/eta/tax-codes?siteId=${state.data?.paper.siteId}`),
+    queryFn: () => queries.etaTaxCodes(state.data?.paper.siteId),
     enabled: Boolean(state.data?.paper.siteId),
   });
   const bridge = useQuery({
     queryKey: ['eta-bridge'],
-    queryFn: () => api<{ configured: boolean }>('/eta/bridge'),
+    queryFn: () => queries.etaBridge(),
     enabled: can('etaSubmit'),
   });
   const profile = useQuery({
     queryKey: ['eta-profile', state.data?.paper.siteId],
-    queryFn: () => api<EtaProfile>(`/eta/profile?siteId=${state.data?.paper.siteId}`),
+    queryFn: () => queries.etaProfile(state.data?.paper.siteId),
     enabled: Boolean(state.data?.paper.siteId) && can('etaSubmit'),
   });
   const attempts = useQuery({
     queryKey: ['eta-attempts', id],
-    queryFn: () => api<EtaSubmission[]>(`/documents/${id}/eta/attempts`),
+    queryFn: () => queries.etaAttempts(id),
     enabled: can('etaInvoice'),
   });
   const { state: view, setter } = useViewModelState<EtaPaperView>(() => ({

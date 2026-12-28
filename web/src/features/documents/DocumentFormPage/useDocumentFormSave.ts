@@ -3,7 +3,8 @@ import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../design-system/components';
-import { api, newIdempotencyKey } from '../../../shared/api/client';
+import { newIdempotencyKey } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import { clearDraft } from '../../../shared/drafts/draft-store';
 import type { DocumentType, FormField, Profile } from '../../../shared/api/types';
 import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
@@ -64,19 +65,19 @@ export function useDocumentFormSave(input: SaveInput, setErrors: Dispatch<SetSta
       let docId = input.id;
       let version = input.version ?? 0;
       if (input.editing) {
-        await api(`/documents/${input.id}`, { method: 'PATCH', body: { ...body, version } });
+        await queries.patchDocument(input.id, { ...body, version });
         version += 1;
       } else {
         const createBody = { ...body, typeCode: input.typeCode, siteId: input.siteId, ...(input.onBehalf ? { onBehalfOfId: input.onBehalf } : {}) };
         const fingerprint = JSON.stringify(createBody);
         if (createKey.current?.body !== fingerprint) createKey.current = { body: fingerprint, key: newIdempotencyKey() };
-        const created = await api<{ id: string; version: number }>('/documents', { method: 'POST', body: createBody, idempotencyKey: createKey.current.key });
+        const created = await queries.createDocument(createBody, createKey.current.key);
         docId = created.id;
         version = created.version;
       }
       if (submitAfter) {
         try {
-          await api(`/documents/${docId}/submit`, { method: 'POST', body: { version } });
+          await queries.submitDocument(docId, version);
         } catch (reason) {
           throw new DraftSavedError(docId!, reason);
         }

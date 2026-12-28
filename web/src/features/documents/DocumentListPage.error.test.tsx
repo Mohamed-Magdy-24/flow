@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentListItem, Paged } from '../../shared/api/types';
+import { DocumentStatus, DocumentListItem, Paged } from '../../shared/api/types';
 import { DocumentListPage } from './DocumentListPage';
 const auth = vi.hoisted(() => ({
   value: {
@@ -45,7 +45,7 @@ const _doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   summary: 'Office chairs for HQ',
   amount: '1500.00',
   currency: 'EGP',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 2,
   stepRole: 'cfo',
   stepTotal: 3,

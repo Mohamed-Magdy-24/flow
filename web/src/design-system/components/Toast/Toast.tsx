@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import './Toast.css';
 
 type ToastKind = 'success' | 'error';
@@ -12,12 +13,13 @@ const TOAST_DURATION_MS = 5000;
 const ToastContext = createContext<(kind: ToastKind, message: string) => void>(() => undefined);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([]);
+  const { state, setter } = useViewModelState({ items: [] as ToastItem[] });
+  const { items } = state; const setItems = setter('items');
   const push = useCallback((kind: ToastKind, message: string) => {
     const id = Date.now() + Math.random();
     setItems((prev) => [...prev, { id, kind, message }]);
     window.setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), TOAST_DURATION_MS);
-  }, []);
+  }, [setItems]);
   const value = useMemo(() => push, [push]);
   return (
     <ToastContext.Provider value={value}>

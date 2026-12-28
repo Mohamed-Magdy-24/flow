@@ -4,6 +4,16 @@
     "allFactories": "All factories",
     "language": "Switch language",
     "signOut": "Sign out",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "notificationsUnread": "{{count}} unread notifications",
+    "search": "Search papers",
+    "searchHint": "Number, summary, amount, person or attachment",
+    "searchEmpty": "No paper you may open matches that.",
+    "searching": "Searching…",
+    "searchMatched.number": "Number",
+    "searchMatched.summary": "Summary",
+    "searchMatched.amount": "Amount",
+    "searchMatched.person": "Person",
+    "searchMatched.attachment": "Attachment"
   }
 }

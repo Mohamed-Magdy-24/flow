@@ -34,6 +34,33 @@ function cleanText(value, max) {
   return typeof value === 'string' ? value.slice(0, max) : '';
 }
 
+/*
+ * Approve/Return buttons for a paper-approval push (#36). Only the two known
+ * actions on a paper_approval payload are honoured, labelled in the payload's
+ * locale. Mirrored by pushNotificationActions in src/shared/push/web-push.ts,
+ * where it is unit-tested. Tapping a button only opens the paper in the
+ * signed-in app to confirm — the worker holds no credential and never calls
+ * the API, so a button can never decide a paper silently.
+ */
+function notificationActions(data) {
+  if (!data || data.category !== 'paper_approval') return [];
+  var offered = typeof data.actions === 'string' ? data.actions.split(',') : [];
+  var labels = data.locale === 'ar'
+    ? { approve: 'موافقة', return: 'إرجاع' }
+    : { approve: 'Approve', return: 'Return' };
+  return ['approve', 'return']
+    .filter(function (action) { return offered.indexOf(action) !== -1; })
+    .map(function (action) { return { action: action, title: labels[action] }; });
+}
+
+function actionPath(path, action) {
+  var safe = safePath(path);
+  if (action !== 'approve' && action !== 'return') return safe;
+  var url = new URL(safe, self.location.origin);
+  url.searchParams.set('notifyAction', action);
+  return url.pathname + url.search + url.hash;
+}
+
 self.addEventListener('install', function () {
   self.skipWaiting();
 });
@@ -64,12 +91,17 @@ self.addEventListener('push', function (event) {
   };
   var tag = cleanText(data.tag || payload.tag, 128);
   if (tag) options.tag = tag;
+  var actions = notificationActions(data);
+  if (actions.length) options.actions = actions;
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
-  var path = safePath(event.notification.data && event.notification.data.url);
+  var path = actionPath(
+    event.notification.data && event.notification.data.url,
+    event.action,
+  );
   var target = new URL(path, self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
