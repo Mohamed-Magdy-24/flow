@@ -1,2 +1,0 @@
-
-export const DEFAULT_SIGNATURE_MAX_BYTES = 512 * 1024;
