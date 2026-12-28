@@ -9,6 +9,7 @@ export interface IntegrationSource {
   orderBy: string | null;
   top: number;
   keyField: string;
+  /** Write-only: names with masked values (•••), never the stored header values. */
   headers: {[key: string]: string};
   authMode: 'none' | 'bearer' | 'basic' | 'ntlm';
   authUsername: string | null;

@@ -3,8 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
-import type { EtaProfile } from '../../shared/api/types';
+import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import { EMPTY_ETA_FORM, etaFormFromProfile, etaProfilePayload, type EtaFormState } from './EtaSettingsModel';
@@ -28,7 +27,7 @@ export function useEtaProfileForm() {
   const queryClient = useQueryClient();
   // An Administrator is often not assigned to a factory, so the list comes from the factories screen
   // rather than from the account's own memberships.
-  const sitesQuery = useQuery({ queryKey: ['sites'], queryFn: () => api<{ items: EtaSiteOption[] }>('/sites') });
+  const sitesQuery = useQuery({ queryKey: ['sites'], queryFn: queries.sites });
   const sites = useMemo(
     () => sitesQuery.data?.items ?? me?.sites ?? [],
     [sitesQuery.data?.items, me?.sites],
@@ -41,7 +40,7 @@ export function useEtaProfileForm() {
 
   const profile = useQuery({
     queryKey: ['eta-profile', siteId],
-    queryFn: () => api<EtaProfile>(`/eta/profile?siteId=${siteId}`),
+    queryFn: () => queries.etaProfile(siteId),
     enabled: can('etaSettings') && siteId.length > 0,
   });
 
@@ -55,7 +54,7 @@ export function useEtaProfileForm() {
   }, [siteId, sites, setSiteId]);
 
   const save = useMutation({
-    mutationFn: () => api(`/eta/profile?siteId=${siteId}`, { method: 'PUT', body: etaProfilePayload(form) }),
+    mutationFn: () => queries.saveEtaProfile(siteId, etaProfilePayload(form)),
     onSuccess: async () => {
       setErrors({});
       setForm((f) => ({ ...f, clientSecret: '' }));

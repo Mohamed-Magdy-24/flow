@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentListItem, Paged } from '../../shared/api/types';
+import { DocumentStatus, DocumentListItem, Paged } from '../../shared/api/types';
 import { DocumentListPage } from './DocumentListPage';
 const auth = vi.hoisted(() => ({
   value: {
@@ -45,7 +45,7 @@ const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   summary: 'Office chairs for HQ',
   amount: '1500.00',
   currency: 'EGP',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 2,
   stepRole: 'cfo',
   stepTotal: 3,
@@ -86,7 +86,7 @@ beforeEach(() => {
 
 describe('DocumentListPage', () => {
   it('renders the documents returned by the query with their statuses', async () => {
-    queriesMock.documents.mockResolvedValue(paged([doc(), doc({ id: 'd2', number: 'PCV-2026-003', typeCode: 'PCV', summary: 'Taxi receipts', status: 'PAID' })]));
+    queriesMock.documents.mockResolvedValue(paged([doc(), doc({ id: 'd2', number: 'PCV-2026-003', typeCode: 'PCV', summary: 'Taxi receipts', status: DocumentStatus.Paid })]));
     renderPage();
     expect(await screen.findByText('Office chairs for HQ')).toBeInTheDocument();
     expect(screen.getByText('Taxi receipts')).toBeInTheDocument();

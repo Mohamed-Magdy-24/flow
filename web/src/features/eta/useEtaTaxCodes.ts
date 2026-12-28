@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import type { EtaTaxCode } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -25,23 +25,19 @@ export function useEtaTaxCodes(siteId: string) {
 
   const taxCodes = useQuery({
     queryKey: ['eta-tax-codes', siteId],
-    queryFn: () => api<EtaTaxCode[]>(`/eta/tax-codes?siteId=${siteId}`),
+    queryFn: () => queries.etaTaxCodes(siteId),
     enabled: can('etaInvoice') && siteId.length > 0,
   });
 
   const saveCode = useMutation({
-    mutationFn: () =>
-      api(`/eta/tax-codes?siteId=${siteId}`, {
-        method: 'PUT',
-        body: {
-          code: code.code,
-          subtype: code.subtype.trim(),
-          nameEn: code.nameEn.trim(),
-          nameAr: code.nameAr.trim(),
-          rate: Number(code.rate),
-          active: code.active,
-        },
-      }),
+    mutationFn: () => queries.saveEtaTaxCode(siteId, {
+      code: code.code,
+      subtype: code.subtype.trim(),
+      nameEn: code.nameEn.trim(),
+      nameAr: code.nameAr.trim(),
+      rate: Number(code.rate),
+      active: code.active,
+    }),
     onSuccess: async () => {
       setCodeError('');
       setCode(BLANK_CODE);
@@ -55,7 +51,7 @@ export function useEtaTaxCodes(siteId: string) {
   });
 
   const removeCode = useMutation({
-    mutationFn: (row: EtaTaxCode) => api(`/eta/tax-codes/${encodeURIComponent(row.code)}/${encodeURIComponent(row.subtype)}?siteId=${siteId}`, { method: 'DELETE' }),
+    mutationFn: (row: EtaTaxCode) => queries.deleteEtaTaxCode(siteId, row.code, row.subtype),
     onSuccess: async () => {
       toast('success', t('eta.removed'));
       await queryClient.invalidateQueries({ queryKey: ['eta-tax-codes', siteId] });

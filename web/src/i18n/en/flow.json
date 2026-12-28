@@ -46,6 +46,14 @@
     "blockedBy": "Blocked by",
     "waitingHours": "waiting {{hours}}h",
     "quorum": "{{approved}} of {{required}} approvers",
-    "noBlocker": "Nobody is blocking this paper"
+    "noBlocker": "Nobody is blocking this paper",
+    "forecast": "Expected to finish by",
+    "forecastBasis": "from {{samples}} decided stages of this cycle",
+    "waitingReason": "Waiting because",
+    "waitingReasonBy": "— {{name}}",
+    "waitingReasonLabel": "Why is this paper waiting?",
+    "waitingReasonPlaceholder": "e.g. Waiting for the supplier invoice",
+    "waitingReasonSave": "Save reason",
+    "waitingReasonClear": "Clear"
   }
 }

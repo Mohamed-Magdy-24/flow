@@ -1,9 +1,10 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { queries } from '../../../shared/api/queries';
 export function useDocumentExport(scope: 'mine' | 'visible', params: URLSearchParams, activeSite: string) {
   const { t } = useTranslation();
-  const [exporting, setExporting] = useState(false);
+  const { state, setter } = useViewModelState({ exporting: false });
+  const { exporting } = state; const setExporting = setter('exporting');
   const exportCsv = async () => {
     setExporting(true);
     try {

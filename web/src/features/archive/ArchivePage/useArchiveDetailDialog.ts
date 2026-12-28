@@ -3,7 +3,6 @@ import { useRef } from 'react';
 import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
-import { downloadFile } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useApiError } from '../../../shared/hooks/useApiError';
@@ -31,7 +30,7 @@ export function useArchiveDetailDialog(id: string, onChanged: () => void) {
     },
   });
   const download = useMutation({
-    mutationFn: (f: { id: string; fileName: string }) => downloadFile(`/archive/files/${f.id}/download`, f.fileName),
+    mutationFn: (f: { id: string; fileName: string }) => queries.downloadArchiveFile(f.id, f.fileName),
     onError: (e) => toast('error', apiError(e)),
   });
   const link = useMutation({

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Dialog, Input, useToast } from '../../../design-system/components';
@@ -15,7 +15,8 @@ export function RuleDialog({ onClose }: { onClose: () => void }) {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const policy = useQuery({ queryKey: ['archive-policy'], queryFn: () => queries.archivePolicy() });
-  const [typed, setTyped] = useState<string | null>(null);
+  const { state, setter } = useViewModelState({ typed: null as string | null });
+  const { typed } = state; const setTyped = setter('typed');
   const value = typed ?? String(policy.data?.autoArchiveDays ?? '');
   const days = Number(value);
   const valid = value.trim() !== '' && Number.isInteger(days) && days >= 0 && days <= 3650;

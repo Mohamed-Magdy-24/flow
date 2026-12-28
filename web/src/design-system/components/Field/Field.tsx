@@ -1,4 +1,5 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { Eye, EyeOff } from 'lucide-react';
 import { normalizeNumerals } from '../../../shared/numerals';
 import { IconButton } from '../Button/Button';
@@ -74,7 +75,8 @@ interface PasswordInputProps extends Common, Omit<InputHTMLAttributes<HTMLInputE
 
 /** Password input with a show/hide button at the logical end. Starts hidden; the labels come from the caller's translations. */
 export function PasswordInput({ label, error, hint, showLabel, hideLabel, ...rest }: PasswordInputProps) {
-  const [visible, setVisible] = useState(false);
+  const { state, setter } = useViewModelState({ visible: false });
+  const { visible } = state; const setVisible = setter('visible');
   return (
     <FieldShell label={label} error={error} hint={hint}>
       {(a) => (

@@ -1,4 +1,5 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
+import { useViewModelState } from './useViewModelState';
 
 export interface ScrollIndicator {
   visible: boolean;
@@ -16,7 +17,7 @@ export interface ScrollIndicator {
  * reports nothing and lets the platform draw its own, so the rail never carries two bars.
  */
 export function useScrollIndicator(ref: RefObject<HTMLElement | null>): ScrollIndicator {
-  const [state, setState] = useState<ScrollIndicator>({ visible: false, top: 0, left: 0, height: 0 });
+  const { state, patch: patchIndicator } = useViewModelState<ScrollIndicator>({ visible: false, top: 0, left: 0, height: 0 });
 
   useEffect(() => {
     const el = ref.current;
@@ -26,7 +27,7 @@ export function useScrollIndicator(ref: RefObject<HTMLElement | null>): ScrollIn
       const style = getComputedStyle(el);
       const gutter = el.offsetWidth - el.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
       if (over <= 1 || gutter > 3) {
-        setState((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        patchIndicator({ visible: false });
         return;
       }
       const rect = el.getBoundingClientRect();
@@ -35,9 +36,7 @@ export function useScrollIndicator(ref: RefObject<HTMLElement | null>): ScrollIn
       const top = Math.round(rect.top + (el.scrollTop / over) * (track - height));
       const rtl = style.direction === 'rtl';
       const left = Math.round(rtl ? rect.left + 2 : rect.right - 7);
-      setState((prev) => (prev.visible && prev.top === top && prev.height === height && prev.left === left
-        ? prev
-        : { visible: true, top, left, height }));
+      patchIndicator({ visible: true, top, left, height });
     };
     measure();
     el.addEventListener('scroll', measure, { passive: true });
@@ -51,7 +50,7 @@ export function useScrollIndicator(ref: RefObject<HTMLElement | null>): ScrollIn
       window.removeEventListener('resize', measure);
       observer?.disconnect();
     };
-  }, [ref]);
+  }, [ref, patchIndicator]);
 
   return state;
 }

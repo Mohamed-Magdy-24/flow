@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignaturePad, type SignatureValue } from './SignaturePad';
 import { DEFAULT_SIGNATURE_MAX_BYTES, SignatureExtractionError } from './signatureImage';
@@ -12,7 +12,8 @@ vi.mock('./signatureImage', async (importOriginal) => {
 const EXTRACTED = 'data:image/png;base64,EXTRACTED-SIGNATURE-ONLY';
 
 function Harness({ onChange }: { onChange: (next: SignatureValue | null) => void }) {
-  const [value, setValue] = useState<SignatureValue | null>(null);
+  const { state, setter } = useViewModelState({ value: null as SignatureValue | null });
+  const { value } = state; const setValue = setter('value');
   return (
     <SignaturePad
       value={value}

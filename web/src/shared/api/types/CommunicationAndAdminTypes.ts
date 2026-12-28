@@ -1,4 +1,4 @@
-import type { AttachmentSlot, DocumentStatusEntry, FormField, SignaturePlacement } from "./DocumentAndIdentityTypes";
+import { DocumentStatus, type AttachmentSlot, type DocumentStatusEntry, type FormField, type SignaturePlacement, type StagePermissions } from "./DocumentAndIdentityTypes";
 import type { Department } from "./DocumentDetailTypes";
 
 export interface ChatMessage {
@@ -14,6 +14,7 @@ export interface ChatMessage {
   editedAt: string | null;
   hiddenAt: string | null;
   createdAt: string;
+  mentions?: { id: string; name: string }[];
 }
 
 export interface DashboardSummary {
@@ -125,6 +126,9 @@ export interface AdminStep {
   returnTo: 'creator' | 'accounts_admin';
   /** This stage needs the approver's signature. */
   requiresSignature: boolean;
+  approvalQuorum?: number;
+  /** Who may view/edit beyond the holder at this stage (#41). */
+  stagePermissions?: StagePermissions;
 }
 
 export interface AdminDocType {
@@ -136,7 +140,7 @@ export interface AdminDocType {
   enabled: boolean;
   minAttachments: number;
   formSchema: { amountRequired: boolean; fields: FormField[] };
-  terminalState: 'APPROVED' | 'AT_PURCHASING';
+  terminalState: typeof DocumentStatus.Approved | typeof DocumentStatus.AtPurchasing;
   steps: AdminStep[];
   /** Every approval of this type needs a signature, whatever each stage says. */
   requiresSignature: boolean;

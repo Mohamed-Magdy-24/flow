@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DocumentStatus } from './types';
 import type {
   DocumentListItem,
   Paged,
@@ -67,7 +68,7 @@ describe('API model JSON round trips', () => {
       summary: 'A document',
       amount: null,
       currency: null,
-      status: 'DRAFT',
+      status: DocumentStatus.Draft,
       currentStep: null,
       stepRole: null,
       stepTotal: null,

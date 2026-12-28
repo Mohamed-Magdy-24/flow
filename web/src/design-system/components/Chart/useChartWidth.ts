@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 
 /**
  * The drawn width of a chart, measured rather than guessed: an SVG scaled by its viewBox draws text at
@@ -6,7 +7,8 @@ import { useEffect, useRef, useState } from 'react';
  */
 export function useChartWidth<T extends HTMLElement>(fallback = 560) {
   const ref = useRef<T | null>(null);
-  const [width, setWidth] = useState(fallback);
+  const { state, setter } = useViewModelState({ width: fallback });
+  const { width } = state; const setWidth = setter('width');
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -18,7 +20,7 @@ export function useChartWidth<T extends HTMLElement>(fallback = 560) {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [setWidth]);
   return { ref, width };
 }
 

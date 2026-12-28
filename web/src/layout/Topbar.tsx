@@ -1,6 +1,7 @@
 import { Bell, Menu, Plus } from 'lucide-react';
+import { useViewModelState } from '../shared/hooks/useViewModelState';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TimeText } from '../shared/DateText';
 import { Link, useLocation } from 'react-router-dom';
@@ -9,6 +10,7 @@ import type { Language } from '../i18n';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
 import { PollingGeneration } from '../shared/polling';
+import { GlobalSearchPalette } from './GlobalSearchPalette';
 
 /** How often the clock in the top bar refreshes. */
 const CLOCK_REFRESH_MS = 30_000;
@@ -36,11 +38,12 @@ const CRUMB_KEYS: [RegExp, string][] = [
 ];
 
 function useClock(locale: string) {
-  const [now, setNow] = useState(() => new Date());
+  const { state, setter } = useViewModelState(() => ({ now: new Date() }));
+  const { now } = state; const setNow = setter('now');
   useEffect(() => {
     const gen=new PollingGeneration(); const g=gen.next(); const id=setInterval(()=>{if(gen.isCurrent(g)) setNow(new Date());},CLOCK_REFRESH_MS);
     return () => {gen.invalidate(); clearInterval(id);};
-  }, []);
+  }, [setNow]);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
   return { at: now.toISOString(), weekday };
 }
@@ -70,6 +73,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         <span className="topbar__crumb topbar__crumb--current">{t(`nav.${crumb}`)}</span>
       </nav>
       <div className="topbar__spacer" />
+      <GlobalSearchPalette />
       {profile && (canSeeAllSites || profile.sites.length > 1) && (
         <select className="topbar__select" aria-label={t('topbar.factory')} value={activeSite} onChange={(e) => setActiveSite(e.target.value)}>
           <option value={ALL_SITES}>{t('topbar.allFactories')}</option>
@@ -89,9 +93,19 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <button type="button" className="topbar__lang" onClick={switchLanguage} aria-label={t('topbar.language')}>
         {nextLang === 'ar' ? 'العربية' : 'English'}
       </button>
-      <Link to="/notifications" className="topbar__bell" aria-label={t('topbar.notifications')}>
-        <Bell size={17} />
-        {notes.data?.unread ? <span className="topbar__bellcount">{notes.data.unread}</span> : null}
+      <Link
+        to="/notifications"
+        className="topbar__bell"
+        aria-label={notes.data?.unread ? t('topbar.notificationsUnread', { count: notes.data.unread }) : t('topbar.notifications')}
+      >
+        <Bell size={17} aria-hidden="true" />
+        {notes.data?.unread ? (
+          // Keyed by the count: a new arrival remounts the badge and it
+          // pops once, restrained; the number itself is the meaning.
+          <span key={notes.data.unread} className="topbar__bellcount" aria-hidden="true">
+            {notes.data.unread}
+          </span>
+        ) : null}
       </Link>
       {canCreate && (
         <Link to="/documents/new" className="topbar__new">

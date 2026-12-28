@@ -1,4 +1,5 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent } from 'react';
+import { useViewModelState } from './hooks/useViewModelState';
 import { CalendarClock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -75,7 +76,8 @@ export function DateTimeField({
 }) {
   const { t } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
-  const [typed, setTyped] = useState<string | null>(null);
+  const { state, setter } = useViewModelState({ typed: null as string | null });
+  const { typed } = state; const setTyped = setter('typed');
   const formatted = value ? dateTimeDisplay(value) : '';
   const shown = typed ?? formatted;
 

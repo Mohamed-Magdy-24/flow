@@ -2,7 +2,6 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -57,9 +56,9 @@ export function useRequestAccessCard() {
     }
   };
   const submit = useMutation({
-    mutationFn: () => api('/access-requests', { method: 'POST', body: {
+    mutationFn: () => queries.createAccessRequest({
       reason: reason.trim(), roleCodes, typeCodes, siteIds, capabilityKeys,
-    } }),
+    }),
     onSuccess: async () => {
       patch({ ...EMPTY_DRAFT, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [] });
       toast('success', t('req.sent')); await refresh();
@@ -67,7 +66,7 @@ export function useRequestAccessCard() {
     onError: (error) => toast('error', apiError(error)),
   });
   const cancel = useMutation({
-    mutationFn: (id: string) => api(`/access-requests/${id}/cancel`, { method: 'POST' }),
+    mutationFn: (id: string) => queries.cancelAccessRequest(id),
     onSuccess: async () => { setConfirmingCancel(false); toast('success', t('req.cancelled')); await refresh(); },
     onError: (error) => toast('error', apiError(error)),
   });

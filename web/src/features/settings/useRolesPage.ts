@@ -2,7 +2,7 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import type { RoleRecord } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
@@ -15,6 +15,20 @@ export const EMPTY_ROLE: RoleForm = {
   adminGrantOnly: false, signupOffered: false, claimScope: 'none', capabilities: [],
 };
 
+/**
+ * The save request for a role. Create carries no `active` — the route's
+ * schema is strict and a new role starts active; update carries `active`
+ * and no code. (The mobile draft splits the same way.)
+ */
+export function roleSaveRequest(editing: RoleRecord | 'new', form: RoleForm): {
+  path: string; method: 'POST' | 'PUT'; body: { [key: string]: unknown };
+} {
+  const { code, active, ...rest } = form;
+  return editing === 'new'
+    ? { path: '/roles', method: 'POST', body: { code: code.trim().toLowerCase(), ...rest } }
+    : { path: `/roles/${code}`, method: 'PUT', body: { ...rest, active } };
+}
+
 interface RolesView { editing: RoleRecord | 'new' | null; form: RoleForm; errors: { [key: string]: string } }
 
 export function useRolesPage() {
@@ -25,7 +39,7 @@ export function useRolesPage() {
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const allowed = can('manageUserRoles');
-  const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<{ items: RoleRecord[] }>('/roles'), enabled: allowed });
+  const roles = useQuery({ queryKey: ['roles'], queryFn: () => queries.roles(), enabled: allowed });
   const { state, setter } = useViewModelState<RolesView>(() => ({ editing: null, form: EMPTY_ROLE, errors: {} }));
   const { editing, form, errors } = state;
   const setEditing = setter('editing'); const setForm = setter('form'); const setErrors = setter('errors');
@@ -42,10 +56,8 @@ export function useRolesPage() {
   const noticePending = usePendingOutcomeNotice();
   const save = useMutation({
     mutationFn: () => {
-      const { code, ...rest } = form;
-      return editing === 'new'
-        ? api('/roles', { method: 'POST', body: { code: code.trim().toLowerCase(), ...rest } })
-        : api(`/roles/${code}`, { method: 'PUT', body: rest });
+      const request = roleSaveRequest(editing as RoleRecord | 'new', form);
+      return queries.saveRole(request);
     },
     onSuccess: async (result) => {
       setEditing(null);

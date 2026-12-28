@@ -4,7 +4,7 @@ import {
 } from './role-grant';
 import { locallyCompleted, markLocallyCompleted, shouldShowOnboarding } from './onboarding-storage';
 
-const profile = (roles: string[], effective: Record<string, boolean>) =>
+const profile = (roles: string[], effective: { [capabilityKey: string]: boolean }) =>
   ({ id: 'u1', roles, effective }) as Parameters<typeof detectGrant>[0];
 
 beforeEach(() => localStorage.clear());

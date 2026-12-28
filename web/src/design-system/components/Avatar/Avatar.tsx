@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchBlobUrl } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import './Avatar.css';
 
 const initials = (name: string): string =>
@@ -14,7 +14,7 @@ const initials = (name: string): string =>
 export function Avatar({ name, userId, hasPhoto, size }: { name: string; userId?: string; hasPhoto?: boolean; size?: number }) {
   const photo = useQuery({
     queryKey: ['avatar', userId],
-    queryFn: () => fetchBlobUrl(`/users/${userId}/avatar`),
+    queryFn: () => queries.userAvatarBlob(userId),
     enabled: Boolean(userId && hasPhoto),
     staleTime: 5 * 60_000,
   });

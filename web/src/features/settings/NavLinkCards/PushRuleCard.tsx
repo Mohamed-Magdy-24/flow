@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Card, useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
@@ -18,7 +18,7 @@ export function PushRuleCard({ integration, lang }: { integration: IntegrationDe
   const sources = useQuery({ queryKey: ['integration-sources', integration.id], queryFn: () => queries.integrationSources(integration.id) });
   const types = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: integration.mine });
   const rules = integration.mappings.filter((m) => m.targetKind === 'push_document');
-  const [form, setForm] = useState({ typeCode: '', statusCode: '', referenceField: '', sourceId: '', targetEntitySet: '', codeResponseField: '', updateMethod: 'MERGE', fieldMap: 'document.number=Document_No\ndocument.summary=Description' });
+  const { state: form, patch: patchForm } = useViewModelState({ typeCode: '', statusCode: '', referenceField: '', sourceId: '', targetEntitySet: '', codeResponseField: '', updateMethod: 'MERGE', fieldMap: 'document.number=Document_No\ndocument.summary=Description' });
   const type = (types.data?.items ?? []).find((x) => x.code === form.typeCode);
   const referenceFields = (type?.formSchema.fields ?? []).filter((f) => f.reference === true);
   const statuses = statusOptions(type, lang);
@@ -45,7 +45,7 @@ export function PushRuleCard({ integration, lang }: { integration: IntegrationDe
       <PushRulesList rules={rules} />
       <PushRuleForm integration={integration} lang={lang} types={types.data?.items ?? []}
         sources={(sources.data?.items ?? []).map((s) => ({ id: s.id, name: s.name }))}
-        form={form} setForm={(next) => setForm(next as typeof form)} statuses={statuses}
+        form={form} setForm={(next) => patchForm(next as typeof form)} statuses={statuses}
         referenceFields={referenceFields} ready={ready} addPending={add.isPending} runPending={run.isPending}
         onAdd={() => add.mutate()} onRun={() => run.mutate()} />
     </Card>

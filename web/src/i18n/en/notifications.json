@@ -39,7 +39,16 @@
       "automation_run_failed_paper": "The automation {{workflow}} stopped on paper {{number}} before it finished",
       "awaiting_action_summary": "{{type}} {{number}} — {{summary}} (stage {{step}} of {{totalSteps}}) is waiting for your action",
       "followed_paper_update": "A paper you follow moved: {{type}} {{number}}",
-      "recurring_paper_created": "Your recurring {{type}} was raised"
-    }
+      "recurring_paper_created": "Your recurring {{type}} was raised",
+      "chat_mention": "You were mentioned on a paper",
+      "privilege_change_submitted": "A privilege change is waiting for a checker",
+      "privilege_change_approved": "A privilege change was approved",
+      "privilege_change_rejected": "A privilege change was declined",
+      "privilege_change_cancelled": "A privilege change was cancelled",
+      "privilege_change_conflict": "A privilege change needs proposing again"
+    },
+    "allRead": "All read",
+    "actedApprove": "Approved from the notification.",
+    "actedReturn": "Returned from the notification."
   }
 }

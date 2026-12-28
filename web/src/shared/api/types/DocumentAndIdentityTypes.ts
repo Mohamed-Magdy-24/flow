@@ -1,3 +1,11 @@
+/** Per-stage view/edit matrix beyond the holder (#41). */
+export interface StagePermissions {
+  viewRoleCodes: string[];
+  editRoleCodes: string[];
+  viewUserIds: string[];
+  editUserIds: string[];
+}
+
 /** Document lifecycle statuses: the one place the wire literals live; compare against these members. */
 export const DocumentStatus = {
   Draft: 'DRAFT', InReview: 'IN_REVIEW', AtPurchasing: 'AT_PURCHASING',

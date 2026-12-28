@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import {
   Button, EmptyState, QueryError, SkeletonRows, useToast,
@@ -57,14 +57,12 @@ export function PendingChangesPage() {
   const { profile } = useAuth();
   const queryClient = useQueryClient();
   // One queue DTO: which tab is showing and which decision, if any, is open.
-  const [queueState, setQueueState] = useState<{
+  const { state: queueState, setter } = useViewModelState<{
     tab: QueueTab;
     deciding: { change: PendingChange; decision: PendingDecision } | null;
   }>({ tab: 'toCheck', deciding: null });
   const { tab, deciding } = queueState;
-  const setTab = (next: QueueTab) => setQueueState((prev) => ({ ...prev, tab: next }));
-  const setDeciding = (next: { change: PendingChange; decision: PendingDecision } | null) =>
-    setQueueState((prev) => ({ ...prev, deciding: next }));
+  const setTab = setter('tab'); const setDeciding = setter('deciding');
 
   const queue = useQuery({
     queryKey: [...PENDING_CHANGES_KEY, tab],

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import type { TourStep } from './tourChips';
 
 export interface TourFlowProps {
@@ -22,7 +23,8 @@ export function useTourNavigation({ steps, initialIndex = 0, onIndexChange, rtl 
   onIndexChange?: (index: number) => void;
   rtl: boolean;
 }) {
-  const [index, setIndexState] = useState(initialIndex);
+  const { state, setter } = useViewModelState({ index: initialIndex });
+  const { index } = state; const setIndexState = setter('index');
   const setIndex = useCallback(
     (next: number | ((i: number) => number)) => {
       setIndexState((i) => {
@@ -31,7 +33,7 @@ export function useTourNavigation({ steps, initialIndex = 0, onIndexChange, rtl 
         return value;
       });
     },
-    [onIndexChange],
+    [onIndexChange, setIndexState],
   );
   const heading = useRef<HTMLHeadingElement>(null);
   const step = steps[Math.min(index, steps.length - 1)]!;

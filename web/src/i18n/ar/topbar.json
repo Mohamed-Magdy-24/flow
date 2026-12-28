@@ -4,6 +4,16 @@
     "allFactories": "كل المصانع",
     "language": "تبديل اللغة",
     "signOut": "تسجيل الخروج",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "notificationsUnread": "{{count}} إشعارات غير مقروءة",
+    "search": "البحث في الأوراق",
+    "searchHint": "الرقم أو الملخص أو المبلغ أو الشخص أو المرفق",
+    "searchEmpty": "لا توجد ورقة يمكنك فتحها تطابق ذلك.",
+    "searching": "جارٍ البحث…",
+    "searchMatched.number": "الرقم",
+    "searchMatched.summary": "الملخص",
+    "searchMatched.amount": "المبلغ",
+    "searchMatched.person": "الشخص",
+    "searchMatched.attachment": "المرفق"
   }
 }

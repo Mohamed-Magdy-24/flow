@@ -4,13 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useTranslation } from 'react-i18next';
 
-import { fetchBlobUrl } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 
 export function SignatureMark({ documentId, stepNo, revision, who }: { documentId: string; stepNo: number; revision: number; who: string }) {
   const { t } = useTranslation();
   const image = useQuery({
     queryKey: ['signature', documentId, stepNo, revision],
-    queryFn: () => fetchBlobUrl(`/documents/${documentId}/signatures/${stepNo}?revision=${revision}`),
+    queryFn: () => queries.documentSignatureBlob(documentId, stepNo, revision),
     staleTime: 5 * 60_000,
   });
   // The mark carries whose signature it is: name, Flow ID and position, printed under the picture.

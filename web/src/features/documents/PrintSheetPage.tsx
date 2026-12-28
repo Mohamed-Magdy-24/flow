@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
-import { api } from '../../shared/api/client';
 import { QrCode } from '../account/TwoFactorCard/QrCode';
 import { appLocale, formatAmount } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
@@ -61,7 +60,7 @@ export function PrintSheetPage() {
   // QR print (#53) and amount in words (#52): the same extras read the paper screen uses.
   const extras = useQuery({
     queryKey: ['paper-extras', id],
-    queryFn: () => api<{ amountWords: { ar: string; en: string } | null; qr: { modules: string[] } }>(`/documents/${id}/extras`),
+    queryFn: () => queries.paperExtras(id),
   });
   const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) });
   if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />;

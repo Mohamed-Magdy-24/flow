@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Card, useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './ThemePicker.css';
@@ -82,7 +82,7 @@ export function ThemePicker() {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const save = useMutation({
-    mutationFn: (body: { theme?: Appearance; accent?: Accent }) => api('/me', { method: 'PATCH', body }),
+    mutationFn: (body: { theme?: Appearance; accent?: Accent }) => queries.updateMe(body),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       toast('success', t('theme.saved'));

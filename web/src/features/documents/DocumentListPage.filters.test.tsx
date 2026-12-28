@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DocumentListItem, Paged } from '../../shared/api/types';
+import { DocumentStatus, DocumentListItem, Paged } from '../../shared/api/types';
 import { DocumentListPage } from './DocumentListPage';
 const auth = vi.hoisted(() => ({
   value: {
@@ -30,13 +30,11 @@ const queriesMock = vi.hoisted(() => ({
   savedFilterShare: vi.fn(),
   savedFilterUnshare: vi.fn(),
   savedFilterRemove: vi.fn(),
+  directory: vi.fn(),
 }));
 
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth.value }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
-vi.mock('../../shared/api/client', () => ({
-  api: vi.fn(async () => ({ items: [{ id: 'u2', fullName: 'Omar Employee' }] })),
-}));
 
 const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   id: 'd1',
@@ -45,7 +43,7 @@ const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   summary: 'Office chairs for HQ',
   amount: '1500.00',
   currency: 'EGP',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 2,
   stepRole: 'cfo',
   stepTotal: 3,
@@ -75,6 +73,8 @@ function renderPage(scope: 'mine' | 'visible' = 'mine') {
 beforeEach(() => {
   vi.clearAllMocks();
   queriesMock.savedFilters.mockResolvedValue({ items: [] });
+  // Creator options come through the queries boundary now, like every fetch.
+  queriesMock.directory.mockResolvedValue({ items: [{ id: 'u2', fullName: 'Omar Employee' }] });
   // The filter offers the installation's own types, so the test supplies them the way the API does.
   queriesMock.documentTypes.mockResolvedValue({
     items: [

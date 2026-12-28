@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DocumentStatus } from '../../shared/api/types';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -41,7 +42,7 @@ const doc = {
   summary: 'Spare parts',
   amount: '1500.00',
   currency: 'EGP',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 1,
   stepRole: 'manager',
   stepTotal: 2,

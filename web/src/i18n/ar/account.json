@@ -94,6 +94,8 @@
     "signatureDeleteConfirm": "تأكيد الحذف",
     "signatureRename": "إعادة تسمية",
     "signatureReplace": "استبدال الصورة",
-    "signatureReplaceTitle": "استبدال «{{label}}»"
+    "signatureReplaceTitle": "استبدال «{{label}}»",
+    "singleSession": "جلسة واحدة فقط",
+    "singleSessionHint": "تسجيل الدخول في أي مكان يسجّل الخروج من كل الأجهزة الأخرى. تفعيل هذا يسجّل الخروج منها الآن."
   }
 }

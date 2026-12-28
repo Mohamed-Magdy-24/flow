@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, QueryError, SkeletonRows, Sparkline } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
 import { DocumentStatus } from '../../../shared/api/types';
+import { documentStatusView } from '../../documents/documentStatusView';
 import { appLocale } from '../../../shared/format';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { one } from './One';
@@ -40,7 +41,11 @@ export function useHomePageModel() {
   const countsFailed = (approver && awaiting.isError) || review.isError || returned.isError;
   const countsLine = countsFailed ? t('home.subtitleUnknown') : mine === undefined ? null
     : !approver ? t('home.subtitleMine', { mine }) : awaitingTotal === undefined ? null : t('home.subtitle', { awaiting: awaitingTotal, mine });
-  return { profile, approver, canDash, locale, dash, summary, byMonth, thisMonth, pendingTotal, returnedPct, cleanPct, delta, deltaApproved, spark, sparkApproved, awaitingTotal, reviewTotal, returnedTotal, countsLine, recent };
+  const recentRows = (recent.data?.items ?? []).map((doc) => {
+    const statusView = documentStatusView(doc.status);
+    return { ...doc, statusTone: statusView.finished ? 'success' as const : statusView.returned ? 'danger' as const : 'neutral' as const };
+  });
+  return { profile, approver, canDash, locale, dash, summary, byMonth, thisMonth, pendingTotal, returnedPct, cleanPct, delta, deltaApproved, spark, sparkApproved, awaitingTotal, reviewTotal, returnedTotal, countsLine, recent, recentRows };
 }
 
 type Model = ReturnType<typeof useHomePageModel>;
@@ -89,9 +94,9 @@ function HomeTiles({ model }: { model: Model }) {
   const { thisMonth, awaitingTotal, reviewTotal, returnedTotal, spark, sparkApproved, deltaApproved, approver } = model;
   const tiles = [
     { icon: <Inbox size={16} />, label: t('home.awaiting'), value: awaitingTotal, data: spark, to: '/approvals', show: approver, hl: true },
-    { icon: <CheckCircle2 size={16} />, label: t('home.approvedMonth'), value: thisMonth?.approved, data: sparkApproved, to: '/documents?status=APPROVED', show: true, chip: deltaApproved !== null ? `${deltaApproved >= 0 ? '↑' : '↓'} ${Math.abs(deltaApproved)}%` : null, chipCaption: t('home.vsLastMonth') },
-    { icon: <Reply size={16} />, label: t('home.returned'), value: returnedTotal, data: spark, to: '/documents?status=RETURNED', show: true },
-    { icon: <Inbox size={16} />, label: t('home.inReview'), value: reviewTotal, data: spark, to: '/documents?status=IN_REVIEW', show: true },
+    { icon: <CheckCircle2 size={16} />, label: t('home.approvedMonth'), value: thisMonth?.approved, data: sparkApproved, to: `/documents?status=${DocumentStatus.Approved}`, show: true, chip: deltaApproved !== null ? `${deltaApproved >= 0 ? '↑' : '↓'} ${Math.abs(deltaApproved)}%` : null, chipCaption: t('home.vsLastMonth') },
+    { icon: <Reply size={16} />, label: t('home.returned'), value: returnedTotal, data: spark, to: `/documents?status=${DocumentStatus.Returned}`, show: true },
+    { icon: <Inbox size={16} />, label: t('home.inReview'), value: reviewTotal, data: spark, to: `/documents?status=${DocumentStatus.InReview}`, show: true },
   ];
   return <div className="tiles">{tiles.filter((tile) => tile.show).map((tile) => <Link key={tile.label} to={tile.to} className={`tile${tile.hl ? ' tile--hl' : ''}`}>
     <div className="tile__head"><span className="tile__icon">{tile.icon}</span><span className="tile__label">{tile.label}</span></div>
@@ -105,14 +110,14 @@ function HomeTiles({ model }: { model: Model }) {
 
 function HomeRecent({ model }: { model: Model }) {
   const { t } = useTranslation();
-  const { recent, locale } = model;
+  const { recent, recentRows, locale } = model;
   return <section className="card recent">
     <div className="recent__head"><h3 className="card__title">{t('home.recent')}</h3><Link to="/documents" className="recent__all">{t('home.viewAll')}</Link></div>
-    {recent.isLoading ? <SkeletonRows rows={3} label={t('common.loading')} /> : recent.isError ? <QueryError onRetry={() => void recent.refetch()} /> : (recent.data?.items.length ?? 0) === 0 ? <EmptyState title={t('home.recentEmpty')} /> : <ul className="recent__list">
-      {recent.data!.items.map((doc) => <li key={doc.id}><Link to={`/documents/${doc.id}`} className="recent__row">
+    {recent.isLoading ? <SkeletonRows rows={3} label={t('common.loading')} /> : recent.isError ? <QueryError onRetry={() => void recent.refetch()} /> : recentRows.length === 0 ? <EmptyState title={t('home.recentEmpty')} /> : <ul className="recent__list">
+      {recentRows.map((doc) => <li key={doc.id}><Link to={`/documents/${doc.id}`} className="recent__row">
         <Avatar name={doc.creatorName} userId={doc.creatorUserId} hasPhoto={doc.creatorHasAvatar} />
         <div className="recent__meta"><div className="recent__title">{doc.summary}</div><div className="recent__sub">{doc.number ?? t(`status.${doc.status}`)} · {new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-Math.max(1, Math.round((Date.now() - new Date(doc.updatedAt).getTime()) / 86_400_000)), 'day')}</div></div>
-        <Badge tone={(doc.status === DocumentStatus.Approved || doc.status === DocumentStatus.Paid) ? 'success' : doc.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${doc.status}`)}</Badge>
+        <Badge tone={doc.statusTone}>{t(`status.${doc.status}`)}</Badge>
       </Link></li>)}
     </ul>}
   </section>;

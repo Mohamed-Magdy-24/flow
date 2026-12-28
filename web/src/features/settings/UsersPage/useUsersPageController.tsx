@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import { UserAccountStatus, type UserWithSites } from '../../../shared/api/types';
 import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
 import { useToast } from '../../../design-system/components';
@@ -37,11 +37,11 @@ export function useUsersPageController() {
   };
   const accountAction = useMutation({
     mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete' | 'twoFactor'; user: UserWithSites }) => {
-      if (c.kind === 'suspend' || c.kind === 'reactivate') return api(`/access/users/${c.user.id}/status`, { method: 'PATCH', body: { status: c.kind === 'suspend' ? UserAccountStatus.Disabled : UserAccountStatus.Active } });
-      if (c.kind === 'reset') return api<{ temporaryPassword: string }>(`/access/users/${c.user.id}/password-reset`, { method: 'POST' });
-      if (c.kind === 'delete') return api(`/access/users/${c.user.id}`, { method: 'DELETE' });
-      if (c.kind === 'twoFactor') return api(`/access/users/${c.user.id}/totp-reset`, { method: 'POST' });
-      return api(`/access/users/${c.user.id}/sessions`, { method: 'DELETE' });
+      if (c.kind === 'suspend' || c.kind === 'reactivate') return queries.setUserStatus(c.user.id, c.kind === 'suspend' ? UserAccountStatus.Disabled : UserAccountStatus.Active);
+      if (c.kind === 'reset') return queries.resetUserPassword(c.user.id);
+      if (c.kind === 'delete') return queries.deleteAccessUser(c.user.id);
+      if (c.kind === 'twoFactor') return queries.resetUserTotp(c.user.id);
+      return queries.endUserSessions(c.user.id);
     },
     onSuccess: async (r, c) => {
       setConfirm(null);
@@ -52,7 +52,7 @@ export function useUsersPageController() {
     onError: (e) => { setConfirm(null); toast('error', apiError(e)); },
   });
   const create = useMutation({
-    mutationFn: () => api('/users', { method: 'POST', body: { ...form, email: form.email.trim(), departmentId: form.departmentId || undefined, roleCodes: roles, siteIds } }),
+    mutationFn: () => queries.createUser({ ...form, email: form.email.trim(), departmentId: form.departmentId || undefined, roleCodes: roles, siteIds }),
     onSuccess: async () => {
       setCreating(false); setForm({ fullName: '', email: '', password: '', departmentId: '' });
       setRoles(['standard_user']); setSiteIds([]); setErrors({});
@@ -61,7 +61,7 @@ export function useUsersPageController() {
     onError: (e) => { setErrors(fieldErrors(e)); toast('error', apiError(e)); },
   });
   const saveRoles = useMutation({
-    mutationFn: () => api(`/users/${editing!.id}/roles`, { method: 'PUT', body: { roleCodes: editRoles } }),
+    mutationFn: () => queries.setUserRoles(editing!.id, editRoles),
     onSuccess: async () => { setEditing(null); toast('success', t('settings.saved')); await refreshPeople(); },
     onError: (e) => toast('error', apiError(e)),
   });

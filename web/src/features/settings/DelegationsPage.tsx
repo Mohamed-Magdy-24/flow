@@ -3,7 +3,6 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Button, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -29,12 +28,12 @@ export function DelegationsPage() {
   const setCreating = setter('creating'); const setAsking = setter('asking');
   const setAskNote = setter('askNote'); const setForm = setter('form');
   const ask = useMutation({
-    mutationFn: () => api('/delegations/request', { method: 'POST', body: { note: askNote.trim() } }),
+    mutationFn: () => queries.requestDelegation(askNote.trim()),
     onSuccess: () => { setAsking(false); setAskNote(''); toast('success', t('granular.requested')); },
     onError: (error) => toast('error', apiError(error)),
   });
   const create = useMutation({
-    mutationFn: () => api('/delegations', { method: 'POST', body: { delegateId: form.delegateId, startsAt: new Date(form.startsAt).toISOString(), endsAt: new Date(form.endsAt).toISOString(), ...(form.delegatorId ? { delegatorId: form.delegatorId } : {}) } }),
+    mutationFn: () => queries.createDelegation({ delegateId: form.delegateId, startsAt: new Date(form.startsAt).toISOString(), endsAt: new Date(form.endsAt).toISOString(), ...(form.delegatorId ? { delegatorId: form.delegatorId } : {}) }),
     onSuccess: async () => {
       setCreating(false);
       setForm({ delegatorId: '', delegateId: '', startsAt: '', endsAt: '' });
@@ -44,7 +43,7 @@ export function DelegationsPage() {
     onError: (error) => toast('error', apiError(error)),
   });
   const remove = useMutation({
-    mutationFn: (id: string) => api(`/delegations/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => queries.deleteDelegation(id),
     onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['delegations'] }); },
     onError: (error) => toast('error', apiError(error)),
   });

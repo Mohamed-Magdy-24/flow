@@ -9,6 +9,8 @@ export interface DocumentStatusView {
   finished: boolean;
   inReview: boolean;
   returnedToAdmin: boolean;
+  /** Sent back to its maker or to Accounts Admin (not cancelled). */
+  returned: boolean;
   cancelled: boolean;
   /** A returned/cancelled paper shows the banner carrying the reason. */
   showReturnedBanner: boolean;
@@ -23,6 +25,7 @@ export function documentStatusView(status: DocumentStatus, currentStep: number |
     finished,
     inReview,
     returnedToAdmin: status === DocumentStatus.ReturnedToAdmin,
+    returned: status === DocumentStatus.Returned || status === DocumentStatus.ReturnedToAdmin,
     cancelled: status === DocumentStatus.Cancelled,
     showReturnedBanner: status === DocumentStatus.Returned || status === DocumentStatus.ReturnedToAdmin || status === DocumentStatus.Cancelled,
     currentStage: inReview ? currentStep : null,

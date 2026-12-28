@@ -3,6 +3,10 @@
     "empty": "No messages yet. Start the conversation about this document.",
     "placeholder": "Write a message",
     "send": "Send",
-    "edited": "edited"
+    "edited": "edited",
+    "mentionLabel": "Mention someone",
+    "mentionHint": "They get a notification. Only people who can open this paper can be mentioned.",
+    "mentionNone": "Nobody matches",
+    "mentioned": "Mentioned: {{names}}"
   }
 }

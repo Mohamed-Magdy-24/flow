@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DocumentStatus } from '../../shared/api/types';
 import { cycleGraphState, graphForDocument, type CycleGraphEdgeInput, type CycleGraphNodeInput } from './cycleGraphState';
 import type { DocumentDetail } from '../../shared/api/types';
 /** Trigger -> admin (condition) --true--> CFO -> GM; --false--> dept manager -> GM. */
@@ -20,13 +21,13 @@ const approved = (stepNo: number, at: string) => ({ stepNo, revision: 1, decisio
 
 describe('the live cycle graph state mapping', () => {
   it('lights the admin node while the paper waits there, both branches ahead', () => {
-    const state = cycleGraphState({ nodes, edges, status: 'IN_REVIEW', currentStep: 1, revision: 1, decisions: [] });
+    const state = cycleGraphState({ nodes, edges, status: DocumentStatus.InReview, currentStep: 1, revision: 1, decisions: [] });
     expect(state.nodeStates).toEqual({ trigger: 'completed', admin: 'current', cfo: 'upcoming', dept: 'upcoming', gm: 'upcoming' });
     expect(state.edgeStates).toEqual(['current', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
   });
 
   it('moves the light down the false side and dims the true side after the decision', () => {
-    const state = cycleGraphState({ nodes, edges, status: 'IN_REVIEW', currentStep: 3, revision: 1, decisions: [approved(1, '2026-12-24T10:00:00Z')] });
+    const state = cycleGraphState({ nodes, edges, status: DocumentStatus.InReview, currentStep: 3, revision: 1, decisions: [approved(1, '2026-12-24T10:00:00Z')] });
     expect(state.nodeStates).toMatchObject({ admin: 'completed', dept: 'current', cfo: 'not_taken', gm: 'upcoming' });
     expect(state.takenBranchByNode).toEqual({ admin: 'false' });
     expect(state.edgeStates).toEqual(['taken', 'not_taken', 'current', 'not_taken', 'upcoming']);
@@ -34,7 +35,7 @@ describe('the live cycle graph state mapping', () => {
 
   it('shows the walked path and the branch not taken once the paper finishes', () => {
     const state = cycleGraphState({
-      nodes, edges, status: 'APPROVED', currentStep: null, revision: 1,
+      nodes, edges, status: DocumentStatus.Approved, currentStep: null, revision: 1,
       decisions: [approved(1, '2026-12-24T10:00:00Z'), approved(2, '2026-12-24T11:00:00Z'), approved(4, '2026-12-24T12:00:00Z')],
     });
     expect(state.nodeStates).toEqual({ trigger: 'completed', admin: 'completed', cfo: 'completed', dept: 'not_taken', gm: 'completed' });
@@ -43,7 +44,7 @@ describe('the live cycle graph state mapping', () => {
 
   it('synthesises a graph from the stages when the payload carries no canvas', () => {
     const doc = {
-      status: 'IN_REVIEW', currentStep: 2, revision: 1,
+      status: DocumentStatus.InReview, currentStep: 2, revision: 1,
       workflowSteps: [
         { stepNo: 1, roleCode: 'dept_manager' },
         { stepNo: 2, roleCode: 'factory_manager' },
@@ -58,7 +59,7 @@ describe('the live cycle graph state mapping', () => {
 
   it('prefers the server graph with its states when the payload carries one', () => {
     const server = { nodes: [{ id: 'x', kind: 'approval', label: 'cfo', icon: 'check', posX: 0, posY: 0, ownerKind: 'role', ownerName: null, ownerRole: 'cfo', stepNo: 1, condition: null, requiresSignature: false, state: 'current' as const }], edges: [], takenBranchByNode: {} };
-    const doc = { status: 'IN_REVIEW', currentStep: 1, revision: 1, workflowSteps: [], steps: [], cycleGraph: server } as unknown as DocumentDetail;
+    const doc = { status: DocumentStatus.InReview, currentStep: 1, revision: 1, workflowSteps: [], steps: [], cycleGraph: server } as unknown as DocumentDetail;
     expect(graphForDocument(doc)).toBe(server);
   });
 });

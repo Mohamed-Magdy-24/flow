@@ -32,7 +32,10 @@ export function NotificationNotice({ item }: { item: NotificationItem }) {
     // something stopped, while the sentence explaining it and the number of the paper sat unread in
     // the payload.
     const workflow = (lang === 'ar' ? dto.workflowNameAr : dto.workflowNameEn) || dto.workflowNameEn || dto.workflowNameAr;
-    const reason = dto.reasonCode ? t(`errors.detail.${dto.reasonCode}`, { defaultValue: '' }) : '';
+    // exists(), not t(..., { defaultValue: '' }): an empty default is read as
+    // a missing key and comes back as the neutral phrase, never as ''.
+    const reasonKey = `errors.detail.${dto.reasonCode}`;
+    const reason = dto.reasonCode && i18n.exists(reasonKey) ? t(reasonKey) : '';
     const head = dto.paperNumber
       ? t('notifications.events.automation_run_failed_paper', { workflow, number: dto.paperNumber })
       : t('notifications.events.automation_run_failed', { workflow });
@@ -48,7 +51,7 @@ export function NotificationNotice({ item }: { item: NotificationItem }) {
       />
     );
   }
-  if (t(key, { defaultValue: '' }) !== '') {
+  if (i18n.exists(key)) {
     return (
       <Trans
         i18nKey={key}
@@ -75,7 +78,7 @@ export function NotificationNotice({ item }: { item: NotificationItem }) {
   }
   // A type we have no sentence for still has to read as a sentence: name the paper where the type is a
   // document type, and say "a paper" where it is not, rather than inlining a code like chat_message.
-  const typeName = dto.typeCode ? t(`docTypes.${dto.typeCode}`, { defaultValue: '' }) : '';
+  const typeName = dto.typeCode && i18n.exists(`docTypes.${dto.typeCode}`) ? t(`docTypes.${dto.typeCode}`) : '';
   return typeName ? (
     <Trans i18nKey="notifications.events.unknownEvent" values={{ type: typeName, number: dto.number }} />
   ) : (

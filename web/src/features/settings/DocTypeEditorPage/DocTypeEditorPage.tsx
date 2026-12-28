@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, QueryError, SkeletonRows } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
-import { api } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import '.././DocTypeEditorPage.css';
@@ -19,7 +18,7 @@ export function DocTypeEditorPage() {
   const { can, profile } = useAuth();
   const allowed = can('manageDocuments');
   const list = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: allowed });
-  const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<{ items: { id: string; fullName: string }[] }>('/directory'), enabled: allowed });
+  const directory = useQuery({ queryKey: ['directory'], queryFn: () => queries.directory(), enabled: allowed });
   const existing = list.data?.items.find((d) => d.id === id);
   const controller = useDocTypeEditorController({ id: id ?? '', creating, allowed, existing });
   const people = directory.data?.items ?? [];

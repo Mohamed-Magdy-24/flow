@@ -162,6 +162,15 @@
     "autobuildDone": "Cycle built on the board — review, then save",
     "autobuildFailed": "That could not be built. Check the roles and try again.",
     "copyCycle": "Copy this cycle",
-    "copyDone": "Cycle copied — the copy is selected"
+    "copyDone": "Cycle copied — the copy is selected",
+    "stagePermissions": "Stage permissions",
+    "stagePermissionsHint": "Beyond the holder: who may open this paper while it stands at this stage, and who may edit its content there. Editing never approves.",
+    "stageViewRoles": "May view — roles",
+    "stageEditRoles": "May edit — roles",
+    "stageViewPeople": "May view — people",
+    "stageEditPeople": "May edit — people",
+    "stagePermissionsNone": "Nobody extra",
+    "stageAccessView": "You may view this paper at this stage",
+    "stageAccessEdit": "You may view and edit this paper at this stage"
   }
 }

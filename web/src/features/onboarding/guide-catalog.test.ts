@@ -67,13 +67,14 @@ describe('guide catalogue', () => {
     // Shared screens: several entries explain different features of one screen.
     expect(byRoute.get('/settings/locations')).toEqual(['departments', 'locations']);
     expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'liveGraph', 'myDocuments', 'paperTools', 'transferPaper']);
-    expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity']);
+    expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity', 'sso']);
     expect(byRoute.get('/settings/cycles')).toEqual(['canvas', 'cycles', 'subflowNode']);
     expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm', 'scanForm']);
     expect(byRoute.get('/settings/integrations')).toEqual(['integrations', 'navisionLink']);
     expect(byRoute.get('/documents/new')).toEqual(['newDocument', 'resilience']);
     expect(byRoute.get('/settings/audit')).toEqual(['audit', 'productionOps', 'securityReference']);
     expect(byRoute.get('/?onboarding=replay')).toEqual(['startHere']);
+    expect(byRoute.get('/reports')).toEqual(['emailPaper', 'whatsapp']);
   });
 });
 

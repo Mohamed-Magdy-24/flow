@@ -3,7 +3,6 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { Site, UserWithSites } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -33,18 +32,18 @@ export function useFactoriesPage() {
   const { form, dept, errors } = state;
   const setForm = setter('form'); const setDept = setter('dept'); const setErrors = setter('errors');
   const create = useMutation({
-    mutationFn: () => api('/sites', { method: 'POST', body: { ...form, code: form.code.trim().toUpperCase() } }),
+    mutationFn: () => queries.createSite({ ...form, code: form.code.trim().toUpperCase() }),
     onSuccess: async () => { setForm({ code: '', nameEn: '', nameAr: '' }); setErrors({}); toast('success', t('settings.saved')); await queryClient.invalidateQueries(); },
     onError: (error) => { setErrors(fieldErrors(error)); toast('error', apiError(error)); },
   });
   const toggle = useMutation({
-    mutationFn: (site: Site) => api(`/sites/${site.id}`, { method: 'PATCH', body: { active: !site.active } }),
+    mutationFn: (site: Site) => queries.setSiteActive(site.id, !site.active),
     onSuccess: () => { void queryClient.invalidateQueries(); },
     onError: (error) => toast('error', apiError(error)),
   });
   const assign = useMutation({
     mutationFn: ({ user, siteIds }: { user: UserWithSites; siteIds: string[] }) =>
-      api(`/users/${user.id}/sites`, { method: 'PUT', body: { siteIds } }),
+      queries.setUserSites(user.id, siteIds),
     onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['users'] }); },
     onError: (error) => toast('error', apiError(error)),
   });

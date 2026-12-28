@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Button, Card } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { WhatsAppReadiness } from './productivityDto';
+import { demoTenantToggle } from './productivityDto';
+import { ImapStatusLines } from './ImapStatusLines';
+import { WhatsAppCard } from './WhatsAppCard';
+import { ReportFormatButtons } from './ReportFormatButtons';
 import { useProductivityPage } from './useProductivityPage';
 
 export function ProductivityPage() {
   const {
-    t, i18n, rawEmail, setRawEmail, phone, setPhone, message, setMessage, manualLink,
-    setup, whatsapp, emailPaper, sendWhatsApp, formatButtons, status,
+    t, i18n, rawEmail, setRawEmail, phone, setPhone, message, setMessage,
+    templateParameters, setTemplateParameters, templateParameterList, templateParametersOk, manualLink,
+    setup, whatsapp, whatsAppDeliveries, download, emailPaper, sendWhatsApp, status, demo, demoAction, imap, imapStatus, imapLastPoll,
   } = useProductivityPage();
   return (
     <>
@@ -31,29 +35,45 @@ export function ProductivityPage() {
       </Card>
       <Card>
         <h2>{t('productivity.reports')}</h2>
-        <p>{t('productivity.byDepartment')} {formatButtons('/reports/departments', 'papers-by-department')}</p>
-        <p>{t('productivity.byPerson')} {formatButtons('/reports/people', 'papers-by-person')}</p>
-        <p>{t('productivity.auditExport')} {formatButtons('/audit-log/export', 'audit-log')}</p>
+        <p>{t('productivity.byDepartment')} <ReportFormatButtons path="/reports/departments" stem="papers-by-department" download={download} /></p>
+        <p>{t('productivity.byPerson')} <ReportFormatButtons path="/reports/people" stem="papers-by-person" download={download} /></p>
+        <p>{t('productivity.auditExport')} <ReportFormatButtons path="/audit-log/export" stem="audit-log" download={download} /></p>
       </Card>
       <Card>
         <h2>{t('productivity.emailPaper')}</h2>
         <p>{t('productivity.emailPaperHint')}</p>
+        <ImapStatusLines data={imap.data} status={imapStatus} lastPoll={imapLastPoll} />
         <textarea value={rawEmail} onChange={(e) => setRawEmail(e.target.value)} rows={8} style={{ width: '100%' }} />
         <Button loading={emailPaper.isPending} disabled={!rawEmail.trim()} onClick={() => emailPaper.mutate()}>
           {t('productivity.emailPaperAction')}
         </Button>
       </Card>
-      <Card>
-        <h2>{t('productivity.whatsapp')}</h2>
-        {status === WhatsAppReadiness.Ready && <p>{t('productivity.whatsappReady')}</p>}
-        {status === WhatsAppReadiness.Missing && <p>{t('productivity.whatsappMissing', { missing: (whatsapp.data?.missing ?? []).join(', ') })}</p>}
-        <label>{t('productivity.whatsappPhone')}<input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" /></label>
-        <label>{t('productivity.whatsappMessage')}<input value={message} onChange={(e) => setMessage(e.target.value)} /></label>
-        <Button loading={sendWhatsApp.isPending} disabled={!phone.trim() || !message.trim()} onClick={() => sendWhatsApp.mutate()}>
-          {t('productivity.whatsappSend')}
-        </Button>
-        {manualLink && <p><a href={manualLink} target="_blank" rel="noreferrer">{t('productivity.whatsappLink')}</a></p>}
-      </Card>
+      <WhatsAppCard
+        t={t} phone={phone} setPhone={setPhone} message={message} setMessage={setMessage}
+        templateParameters={templateParameters} setTemplateParameters={setTemplateParameters}
+        templateParameterList={templateParameterList} templateParametersOk={templateParametersOk}
+        manualLink={manualLink} whatsapp={whatsapp} whatsAppDeliveries={whatsAppDeliveries}
+        sendWhatsApp={sendWhatsApp} status={status}
+      />
+      {demo.data && (
+        <Card>
+          <h2>{t('productivity.demo')}</h2>
+          <p>{t('productivity.demoHint')}</p>
+          <p>{t('productivity.demoCount', { count: demo.data.demoDrafts })}</p>
+          <p>{demo.data.demoTenant?.active ? t('productivity.demoTenantOn') : t('productivity.demoTenantOff')}</p>
+          <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            <Button loading={demoAction.isPending} onClick={() => demoAction.mutate('create')}>
+              {t('productivity.demoCreate')}
+            </Button>
+            <Button variant="secondary" loading={demoAction.isPending} disabled={demo.data.demoDrafts === 0} onClick={() => demoAction.mutate('remove')}>
+              {t('productivity.demoRemove')}
+            </Button>
+            <Button variant="secondary" loading={demoAction.isPending} onClick={() => demoAction.mutate(demoTenantToggle(demo.data))}>
+              {demo.data.demoTenant?.active ? t('productivity.demoTenantTurnOff') : t('productivity.demoTenantTurnOn')}
+            </Button>
+          </span>
+        </Card>
+      )}
     </>
   );
 }

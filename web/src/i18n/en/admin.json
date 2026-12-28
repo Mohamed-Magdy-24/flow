@@ -19,7 +19,8 @@
       "myActivity": "Your own actions, in your own words, without the rest of the installation.",
       "rules": "Every rule that decides who may do what, why a person was refused, and who changed a rule.",
       "eInvoicing": "The factory's registration number, its rates, and the invoice a paper carries.",
-      "pendingChanges": "Privilege changes that widen access, waiting for a second person to check them before they apply."
+      "pendingChanges": "Privilege changes that widen access, waiting for a second person to check them before they apply.",
+      "csvImport": "Bring accounts or papers in from a CSV file, checked line by line first."
     }
   }
 }

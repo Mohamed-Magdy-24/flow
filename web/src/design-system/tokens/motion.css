@@ -28,5 +28,23 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   /* The live point breathing: one slow pulse, never a blink. */
   --duration-pulse: 1800ms;
+
+  /* Micro-interactions (#33): a press answers under the finger, a count
+     arriving settles with the spring, a theme change morphs instead of
+     snapping, and a confirmation draws itself where the action was.
+     Transform/opacity only; colours and contrast never move. */
+  --press-scale: 0.985;
+  --press-shift: 1px;
+  --badge-pop-scale: 0.6;
+  --duration-theme-morph: var(--duration-3);
+  --duration-confirm: var(--duration-3);
+}
+
+/* Theme morph: the old look cross-fades into the new one. Browsers
+   without view transitions simply swap, as before. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-theme-morph);
+  animation-timing-function: var(--ease-standard);
 }
 

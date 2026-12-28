@@ -2,7 +2,7 @@ import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { Button, Card, IconButton, Select } from '../../../design-system/components';
-import type { AdminStep } from '../../../shared/api/types';
+import { DocumentStatus, type AdminStep } from '../../../shared/api/types';
 import type { State } from './State';
 import { resolverFor } from './ResolverFor';
 import { move } from './Move';
@@ -35,7 +35,7 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
       </ol>
       <div className="docedit__foot">
         <Button variant="secondary" size="sm" disabled={state.steps.length >= 15} onClick={() => setSteps([...state.steps, { roleCode: 'accounts_manager', resolver: 'fixed_role', actionKind: 'approve', returnTo: 'creator', requiresSignature: false }])}>{t('docadmin.addStage')}</Button>
-        <Select label={t('docadmin.terminal')} value={state.terminalState} onChange={(e) => set({ terminalState: e.target.value as State['terminalState'] })}><option value="APPROVED">{t('docadmin.terminalApproved')}</option><option value="AT_PURCHASING">{t('docadmin.terminalPurchasing')}</option></Select>
+        <Select label={t('docadmin.terminal')} value={state.terminalState} onChange={(e) => set({ terminalState: e.target.value as State['terminalState'] })}><option value={DocumentStatus.Approved}>{t('docadmin.terminalApproved')}</option><option value={DocumentStatus.AtPurchasing}>{t('docadmin.terminalPurchasing')}</option></Select>
       </div>
     </Card>
   );

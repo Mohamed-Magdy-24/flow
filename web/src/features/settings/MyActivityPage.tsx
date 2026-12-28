@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Card, EmptyState, QueryError, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 
 import { DateText } from '../../shared/DateText';
 
@@ -11,7 +11,7 @@ type Row = { id: string; action: string; entity: string; entityId: string | null
 /** The account's own audit trail (security.ownAudit). Only your own actions, never anyone else's. */
 export function MyActivityPage() {
   const { t } = useTranslation();
-  const q = useQuery({ queryKey: ['my-audit'], queryFn: () => api<{ items: Row[] }>('/me/audit') });
+  const q = useQuery({ queryKey: ['my-audit'], queryFn: () => queries.myAudit() });
   if (q.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (q.isError || !q.data) return <QueryError onRetry={() => { void q.refetch(); }} />;
   const columns: Column<Row>[] = [

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Select } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 /** A colleague picker backed by the staff directory (needs users.viewDirectory; the list is empty without it). */
 export function PersonSelect({
@@ -20,7 +20,7 @@ export function PersonSelect({
 }) {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const dir = useQuery({ queryKey: ['directory'], queryFn: () => api<{ items: { id: string; fullName: string }[] }>('/directory') });
+  const dir = useQuery({ queryKey: ['directory'], queryFn: () => queries.directory() });
   const items = (dir.data?.items ?? []).filter((u) => includeSelf || u.id !== profile?.id);
   return (
     <Select label={label} value={value} onChange={(e) => onChange(e.target.value)}>

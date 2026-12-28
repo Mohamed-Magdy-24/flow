@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../design-system/components';
-import { api } from '../../../shared/api/client';
+import { queries } from '../../../shared/api/queries';
 import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
 import { CORE_APPROVAL_KEYS } from './CoreApprovalKeys';
 import type { State } from './State';
@@ -26,10 +26,10 @@ export function useDocTypeSaveMutation(state: State | null, creating: boolean, i
         fields: state.fields.map((f) => ({ key: f.key, type: f.type, required: f.required, labelKey: f.labelKey || `custom.${f.key}`, labelEn: f.labelEn?.trim(), labelAr: f.labelAr?.trim(), ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}), ...(f.reference ? { reference: true } : {}) })),
         attachmentSlots: state.attachmentSlots.map((slot) => ({ key: slot.key.trim(), nameEn: slot.nameEn.trim(), nameAr: slot.nameAr.trim(), required: slot.required })),
         signaturePlacements: state.signaturePlacements,
-        steps: state.steps.map((step) => ({ roleCode: step.assigneeUserId ? null : step.roleCode, assigneeUserId: step.assigneeUserId ?? null, resolver: step.assigneeUserId ? 'fixed_role' : step.resolver, actionKind: step.actionKind, returnTo: step.returnTo, requiresSignature: step.requiresSignature })),
+        steps: state.steps.map((step) => ({ roleCode: step.assigneeUserId ? null : step.roleCode, assigneeUserId: step.assigneeUserId ?? null, resolver: step.assigneeUserId ? 'fixed_role' : step.resolver, actionKind: step.actionKind, returnTo: step.returnTo, requiresSignature: step.requiresSignature, approvalQuorum: step.approvalQuorum ?? 1, stagePermissions: step.stagePermissions })),
         statuses: state.statuses.map((x) => ({ code: x.code, nameEn: x.nameEn?.trim() || null, nameAr: x.nameAr?.trim() || null })),
       };
-      return creating ? api('/admin/document-types', { method: 'POST', body: { ...body, code: state.code } }) : api(`/admin/document-types/${id}`, { method: 'PUT', body });
+      return creating ? queries.createDocType({ ...body, code: state.code }) : queries.updateDocType(id, body);
     },
     onSuccess: async () => {
       toast('success', creating ? t('docadmin.created') : t('docadmin.saved'));

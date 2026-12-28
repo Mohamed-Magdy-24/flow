@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BookOpen, RotateCcw, Sparkles } from 'lucide-react';
@@ -19,7 +20,8 @@ import './GuidePage.css';
 export function GuidePage() {
   const { t, i18n } = useTranslation();
   const { profile, can } = useAuth();
-  const [term, setTerm] = useState('');
+  const { state, setter } = useViewModelState({ term: '' });
+  const { term } = state; const setTerm = setter('term');
 
   const entries = useMemo(() => {
     const visible = visibleGuideEntries({ can, integrationsUsable: profile?.integrations?.usable ?? 0 });

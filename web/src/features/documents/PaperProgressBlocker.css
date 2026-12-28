@@ -42,3 +42,15 @@
 .paper-progress__blocked-label { color: var(--color-text-muted); font-weight: 600; }
 .paper-progress__holder { display: inline-flex; align-items: center; gap: var(--space-1, 4px); }
 .paper-progress__waiting { color: var(--color-text-muted); }
+.paper-progress__reason-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.paper-progress__reason-form .field { flex: 1; min-width: 12rem; }
+.paper-progress__stageAccess {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

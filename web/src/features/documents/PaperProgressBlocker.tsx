@@ -1,5 +1,11 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../design-system/components/Avatar/Avatar';
+import { Button, Input, useToast } from '../../design-system/components';
+import { queries } from '../../shared/api/queries';
+import { DateText } from '../../shared/DateText';
+import { useApiError } from '../../shared/hooks/useApiError';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
 import { documentStatusView } from './documentStatusView';
@@ -37,6 +43,11 @@ export function PaperProgressBlocker({ doc }: { doc: DocumentDetail }) {
   if (progress.total === 0 && !blocker) return null;
   return (
     <div className="paper-progress">
+      {doc.myStageAccess?.view && (
+        <p className="paper-progress__stageAccess">
+          {doc.myStageAccess.edit ? t('canvas.stageAccessEdit') : t('canvas.stageAccessView')}
+        </p>
+      )}
       <div className="paper-progress__row">
         <span className="paper-progress__stage">{t('flow.stageOf', { n: progress.stage, total: progress.total })}</span>
         {progress.daysLeft !== null && (
@@ -62,6 +73,21 @@ export function PaperProgressBlocker({ doc }: { doc: DocumentDetail }) {
           <span className="paper-progress__blocked-label">{t('flow.quorum', { approved: doc.quorum.approved, required: doc.quorum.required })}</span>
         </div>
       )}
+      {doc.forecast && (
+        <div className="paper-progress__blocker">
+          <span className="paper-progress__blocked-label">{t('flow.forecast')}</span>
+          <DateText value={doc.forecast.estimatedAt} withTime />
+          <span className="paper-progress__waiting">{t('flow.forecastBasis', { samples: doc.forecast.samples })}</span>
+        </div>
+      )}
+      {doc.waitingReason && (
+        <div className="paper-progress__blocker">
+          <span className="paper-progress__blocked-label">{t('flow.waitingReason')}</span>
+          <span>{doc.waitingReason.reason}</span>
+          {doc.waitingReason.byName && <span className="paper-progress__waiting">{t('flow.waitingReasonBy', { name: doc.waitingReason.byName })}</span>}
+        </div>
+      )}
+      {doc.actions.waitingReason && <WaitingReasonEditor doc={doc} />}
       {blocker && blocker.holders.length > 0 && (
         <div className="paper-progress__blocker">
           <span className="paper-progress__blocked-label">{t('flow.blockedBy')}</span>
@@ -77,5 +103,39 @@ export function PaperProgressBlocker({ doc }: { doc: DocumentDetail }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** The holder says why the paper waits (#22); everyone who can open it reads it above. */
+function WaitingReasonEditor({ doc }: { doc: DocumentDetail }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const { state, setter } = useViewModelState({ reason: doc.waitingReason?.reason ?? '' });
+  const save = useMutation({
+    mutationFn: (reason: string | null) => queries.setWaitingReason(doc.id, reason),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['document', doc.id] }); },
+    onError: (err) => toast('error', apiError(err)),
+  });
+  return (
+    <form
+      className="paper-progress__reason-form"
+      onSubmit={(e) => { e.preventDefault(); save.mutate(state.reason.trim() || null); }}
+    >
+      <Input
+        label={t('flow.waitingReasonLabel')}
+        placeholder={t('flow.waitingReasonPlaceholder')}
+        value={state.reason}
+        maxLength={500}
+        onChange={(e) => setter('reason')(e.target.value)}
+      />
+      <Button type="submit" size="sm" loading={save.isPending}>{t('flow.waitingReasonSave')}</Button>
+      {doc.waitingReason && (
+        <Button type="button" variant="ghost" size="sm" loading={save.isPending} onClick={() => { setter('reason')(''); save.mutate(null); }}>
+          {t('flow.waitingReasonClear')}
+        </Button>
+      )}
+    </form>
   );
 }

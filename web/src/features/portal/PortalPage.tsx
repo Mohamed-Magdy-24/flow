@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../layout/PageHeader';
-import { downloadFile, fetchBlobUrl } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { PortalPaper } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -57,13 +56,13 @@ export function PortalPage() {
   });
   const openPdf = async (paper: PortalPaper, print: boolean) => {
     if (!selected) return;
-    const url = await fetchBlobUrl(`/portal/connections/${selected.id}/papers/${encodeURIComponent(paper.uuid)}/pdf`);
+    const url = await queries.portalPaperPdfBlob(selected.id, paper.uuid);
     if (!url) return toast('error', t('errors.unknown'));
     const opened = window.open(url, '_blank', 'noopener');
     if (print && opened) opened.addEventListener('load', () => opened.print());
   };
   const downloadPdf = (paper: PortalPaper) => {
-    if (selected) void downloadFile(`/portal/connections/${selected.id}/papers/${encodeURIComponent(paper.uuid)}/pdf?download=1`, `eta-${paper.uuid}.pdf`).catch((error) => toast('error', apiError(error)));
+    if (selected) void queries.downloadPortalPaperPdf(selected.id, paper.uuid, `eta-${paper.uuid}.pdf`).catch((error) => toast('error', apiError(error)));
   };
   return (
     <>

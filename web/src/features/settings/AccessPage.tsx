@@ -3,7 +3,6 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AccessUser } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -43,7 +42,7 @@ export function AccessPage() {
   };
   const noticePending = usePendingOutcomeNotice();
   const save = useMutation({
-    mutationFn: () => api(`/access/users/${editing!.id}`, { method: 'PUT', body: { typeCodes, siteIds, departmentId: departmentId || null, ...(canRoles ? { roleCodes } : {}) } }),
+    mutationFn: () => queries.setAccessUser(editing!.id, { typeCodes, siteIds, departmentId: departmentId || null, ...(canRoles ? { roleCodes } : {}) }),
     onSuccess: async (result) => {
       setEditing(null);
       if (!(await noticePending(result))) toast('success', t('access.saved'));

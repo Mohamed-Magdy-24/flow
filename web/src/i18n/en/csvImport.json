@@ -1,0 +1,32 @@
+{
+  "csvImport": {
+    "checking": "Checking…",
+    "chooseFile": "CSV, Excel (.xlsx) or PDF file",
+    "chosen": "Chosen file: {{name}}",
+    "commit": "Import the ready rows",
+    "committing": "Importing…",
+    "created": "Created",
+    "detail": "Detail",
+    "doneTitle": "What this import did",
+    "error": "Error",
+    "fileTooLarge": "That file is larger than 1 MB. Split it and import each part.",
+    "imported": "Import finished: {{created}} created, {{failed}} with errors.",
+    "line": "Line",
+    "noAccess": "Your account cannot import accounts or papers.",
+    "orPaste": "Or paste the CSV here",
+    "papers": "Papers",
+    "papersBody": "Columns: type_code, site_code, summary, and optionally amount, currency and one field_<key> column per form field (for example field_payee). Papers arrive as your own drafts, under your own create grants, ready to review and submit.",
+    "pdfHint": "A PDF must contain a text table whose header row names the same columns; a scanned PDF cannot be imported.",
+    "preview": "Check the file",
+    "previewTitle": "What this import would do",
+    "ready": "Ready",
+    "row": "Row",
+    "status": "Result",
+    "subtitle": "Bring accounts or papers in from a spreadsheet or a PDF table, checked line by line before anything is written.",
+    "summary": "{{total}} rows: {{ready}} ready, {{created}} created, {{failed}} with errors.",
+    "title": "Spreadsheet import",
+    "unsupportedFile": "Choose a CSV, Excel (.xlsx) or PDF file. Other files cannot be imported as rows.",
+    "users": "Accounts",
+    "usersBody": "Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one: set a password, enable the account, then grant its access on the access screen. Passwords are never imported from a file."
+  }
+}

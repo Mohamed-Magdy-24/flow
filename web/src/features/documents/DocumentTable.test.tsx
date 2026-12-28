@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { DocumentListItem, Paged } from '../../shared/api/types';
+import { DocumentStatus, DocumentListItem, Paged } from '../../shared/api/types';
 import { formatAmount } from '../../shared/format';
 import { DocumentTable } from './DocumentTable';
 const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
@@ -12,7 +12,7 @@ const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   summary: 'Office chairs for HQ',
   amount: '1500.00',
   currency: 'EGP',
-  status: 'IN_REVIEW',
+  status: DocumentStatus.InReview,
   currentStep: 2,
   stepRole: 'cfo',
   stepTotal: 3,
@@ -52,7 +52,7 @@ describe('DocumentTable', () => {
   it('renders one row per document with number link, type, summary, amount, status and holder', () => {
     renderTable(
       <DocumentTable
-        data={page([doc(), doc({ id: 'd2', number: 'CDV-2026-014', typeCode: 'CDV', summary: 'Fuel advance', status: 'PAID' })])}
+        data={page([doc(), doc({ id: 'd2', number: 'CDV-2026-014', typeCode: 'CDV', summary: 'Fuel advance', status: DocumentStatus.Paid })])}
         emptyTitle="Nothing here"
       />,
     );
@@ -78,7 +78,7 @@ describe('DocumentTable', () => {
   });
 
   it('shows the draft label instead of a link for documents without a number', () => {
-    renderTable(<DocumentTable data={page([doc({ number: null, status: 'DRAFT' })])} emptyTitle="Nothing here" />);
+    renderTable(<DocumentTable data={page([doc({ number: null, status: DocumentStatus.Draft })])} emptyTitle="Nothing here" />);
     const row = screen.getAllByRole('row')[1]!;
     // both the number cell (draft placeholder) and the status badge read "Draft"
     expect(within(row).getAllByText('Draft')).toHaveLength(2);

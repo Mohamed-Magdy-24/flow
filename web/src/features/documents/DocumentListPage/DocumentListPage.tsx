@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { Download } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, SkeletonRows } from '../../../design-system/components';
@@ -27,7 +27,8 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   // The filter offers the types the installation actually has, never a fixed list.
   const types = useQuery({ queryKey: ['document-types'], queryFn: queries.documentTypes });
   const typeName = (t: DocumentType) => (i18n.language === 'ar' ? t.nameAr : t.nameEn) || t.code;
-  const [selectedSavedId, setSelectedSavedId] = useState('');
+  const { state, setter } = useViewModelState({ selectedSavedId: '' });
+  const { selectedSavedId } = state; const setSelectedSavedId = setter('selectedSavedId');
   const activeSaved = savedFilters.data?.items.find((f) => FILTER_KEYS.every((k) => (f.params[k] ?? '') === (params.get(k) ?? '')));
   // The filter being managed stays selected while its controls are edited, so "update to
   // current filters" can save the edited set back into it.

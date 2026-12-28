@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ArchiveImportRowStatus } from '../../../shared/api/types';
 import { archiveImportRowViews, isZipImport } from './archiveImportReport';
 
 describe('archiveImportRowViews', () => {
@@ -6,9 +7,9 @@ describe('archiveImportRowViews', () => {
     const rows = archiveImportRowViews({
       created: 1, duplicates: 1, failed: 1,
       rows: [
-        { file: 'a.pdf', status: 'created' },
-        { file: 'b.pdf', status: 'duplicate' },
-        { file: 'c.pdf', status: 'failed', error: 'bad scan' },
+        { file: 'a.pdf', status: ArchiveImportRowStatus.Created },
+        { file: 'b.pdf', status: ArchiveImportRowStatus.Duplicate },
+        { file: 'c.pdf', status: ArchiveImportRowStatus.Failed, error: 'bad scan' },
       ],
     });
     expect(rows).toEqual([

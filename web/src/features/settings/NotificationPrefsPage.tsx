@@ -5,6 +5,7 @@ import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { WebPushCard } from './WebPushCard';
+import { QuietHoursCard } from './QuietHoursCard';
 import './NotificationPrefsPage.css';
 
 const EVENTS = [
@@ -17,6 +18,7 @@ const EVENTS = [
   'purchased',
   'cancelled',
   'chat_message',
+  'chat_mention',
   'dm_message',
   'delegation_started',
   'access_granted',
@@ -41,6 +43,11 @@ const EVENTS = [
   'automation_run_failed',
   'followed_paper_update',
   'recurring_paper_created',
+  'privilege_change_submitted',
+  'privilege_change_approved',
+  'privilege_change_rejected',
+  'privilege_change_cancelled',
+  'privilege_change_conflict',
 ];
 
 export function NotificationPrefsPage() {
@@ -72,6 +79,7 @@ export function NotificationPrefsPage() {
     <>
       <PageHeader title={t('notifprefs.title')} subtitle={t('notifprefs.subtitle')} />
       <WebPushCard />
+      <QuietHoursCard />
       <Card>
         {prefs.isLoading ? (
           <SkeletonRows label={t('common.loading')} />

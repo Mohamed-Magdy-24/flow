@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DocumentStatus } from '../../shared/api/types';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +14,7 @@ const sheet = {
     id: '11111111-1111-1111-1111-111111111111',
     number: 'CDV-2026-000001',
     typeCode: 'CDV',
-    status: 'APPROVED',
+    status: DocumentStatus.Approved,
     currentStatus: { nameEn: 'Approved', nameAr: 'معتمد' },
     summary: 'كهرباء المصنع',
     amount: '1200.00',

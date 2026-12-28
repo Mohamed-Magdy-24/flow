@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, QueryError, SkeletonRows, Table } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
-import type { PersonMonitoring } from '../../shared/api/types';
+import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { appLocale } from '../../shared/format';
 import './MonitoringPage.css';
@@ -20,12 +19,13 @@ export function MonitoringPage() {
   const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
   const lang = appLocale(i18n.language);
-  const [year, setYear] = useState(() => new Date().getFullYear());
+  const { state, setter } = useViewModelState(() => ({ year: new Date().getFullYear() }));
+  const { year } = state; const setYear = setter('year');
   const allowed = can('monitoring');
 
   const people = useQuery({
     queryKey: ['monitoring', year, activeSite],
-    queryFn: () => api<{ year: number; items: PersonMonitoring[] }>(`/monitoring/people?year=${year}`, { siteId: activeSite }),
+    queryFn: () => queries.monitoringPeople(year, activeSite),
     enabled: allowed,
   });
 

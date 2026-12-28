@@ -26,6 +26,18 @@
     "hoursValue": "{{hours}}h",
     "kpi.avgDecision": "Avg decision time",
     "kpi.avgDecisionNote": "per step, decided steps",
-    "lessThanHour": "<1h"
+    "lessThanHour": "<1h",
+    "cycleHealth": "Cycle health",
+    "cycleHealthHint": "Last 6 months, plus papers still waiting. Score needs a decided stage.",
+    "healthScore": "Score",
+    "healthNoScore": "No decided stage yet",
+    "healthReturnRate": "Return rate",
+    "healthAvgStage": "Avg stage time",
+    "healthBlocking": "Blocking stage",
+    "healthBlockingNone": "Nothing waiting",
+    "healthPending": "{{count}} waiting",
+    "healthOldest": "oldest {{hours}}h",
+    "healthSubmitted": "{{count}} submitted",
+    "healthDecided": "{{count}} decided"
   }
 }

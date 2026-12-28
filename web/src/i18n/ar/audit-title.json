@@ -61,6 +61,9 @@
       "regenerate_recovery_codes": "أصدر رموز استرداد جديدة",
       "totp_challenge_exhausted": "استنفد محاولات رمز الدخول",
       "totp_recovery_code_used": "دخل برمز استرداد",
+      "oidc_login": "دخل بتسجيل الدخول الموحد",
+      "oidc_identity_linked": "ربط تسجيل الدخول الموحد بهذا الحساب",
+      "oidc_login_refused": "رُفض تسجيل الدخول الموحد لهذا الحساب",
       "announce": "أرسل إعلانًا",
       "automation_set_field": "ضبط حقلًا بالأتمتة",
       "break_glass": "فتح وصولًا طارئًا",
@@ -71,6 +74,7 @@
       "forward": "حوّل",
       "generate": "أنشأ",
       "import": "استورد",
+      "csv_import_create": "أُنشئ باستيراد CSV",
       "manual_reminder": "أرسل تذكيرًا",
       "paper_received": "استلم الأصل الورقي",
       "paper_sent": "أرسل الأصل الورقي",
@@ -122,7 +126,13 @@
       "approved": "اعتمد تغيير صلاحية",
       "rejected": "رفض تغيير صلاحية",
       "cancelled": "ألغى تغيير صلاحية",
-      "conflict": "تعارض تغيير صلاحية مع حالة أحدث"
+      "conflict": "تعارض تغيير صلاحية مع حالة أحدث",
+      "waiting_reason": "حدد سبب انتظار الورقة",
+      "enable_single_session": "فعّل تسجيل الدخول بجلسة واحدة",
+      "disable_single_session": "أوقف تسجيل الدخول بجلسة واحدة",
+      "enable": "فعّل",
+      "disable": "أوقف",
+      "send": "أرسل رسالة"
     },
     "entity": {
       "archive_item": "سجل أرشيف",
@@ -147,6 +157,7 @@
       "announcement": "إعلان",
       "archive_policy": "سياسة الأرشفة",
       "configuration": "إعدادات",
+      "csv_import": "استيراد CSV",
       "department": "إدارة",
       "department_budget": "موازنة إدارة",
       "document_invoice": "فاتورة",
@@ -161,7 +172,9 @@
       "user_paper_permissions": "صلاحيات الورق",
       "workflow": "دورة",
       "portal_connection": "اتصال بوابة الضرائب",
-      "privilege_change_request": "تغيير صلاحية"
+      "privilege_change_request": "تغيير صلاحية",
+      "demo_tenant": "موقع تجريبي",
+      "whatsapp": "واتساب"
     }
   }
 }

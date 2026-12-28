@@ -26,6 +26,18 @@
     "hoursValue": "{{hours}} ساعة",
     "kpi.avgDecision": "متوسط وقت القرار",
     "kpi.avgDecisionNote": "لكل مرحلة، للخطوات المنتهية",
-    "lessThanHour": "أقل من ساعة"
+    "lessThanHour": "أقل من ساعة",
+    "cycleHealth": "صحة الدورة",
+    "cycleHealthHint": "آخر ٦ شهور، إضافة إلى الأوراق التي ما زالت تنتظر. تحتاج الدرجة إلى مرحلة منتهية.",
+    "healthScore": "الدرجة",
+    "healthNoScore": "لا توجد مرحلة منتهية بعد",
+    "healthReturnRate": "معدل الإرجاع",
+    "healthAvgStage": "متوسط وقت المرحلة",
+    "healthBlocking": "المرحلة المعطِّلة",
+    "healthBlockingNone": "لا شيء ينتظر",
+    "healthPending": "{{count}} تنتظر",
+    "healthOldest": "الأقدم {{hours}} ساعة",
+    "healthSubmitted": "{{count}} مُقدَّمة",
+    "healthDecided": "{{count}} منتهية"
   }
 }

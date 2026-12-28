@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button, IconButton, Input, Select } from '../../../design-system/components';
 import { spawnsOf } from './SpawnsOf';
+import { StagePermissionsFields } from './StagePermissionsFields';
 
-export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleName, nodeUpdate, setBranchTarget }: PayloadDto) {
+export function CyclesApprovalFields({ node, board, types, people, roles, i18n, labelOf, roleName, nodeUpdate, setBranchTarget }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <>
@@ -38,6 +39,7 @@ export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleNa
       <Input label={t('canvas.quorum')} hint={t('canvas.quorumHint')} type="number" min={1} max={20} step={1}
         value={typeof node.config.approvalQuorum === 'number' ? node.config.approvalQuorum : 1}
         onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, approvalQuorum: Math.min(20, Math.max(1, Math.floor(Number(e.target.value) || 1))) } })} />
+      <StagePermissionsFields node={node} people={people} roles={roles} roleName={roleName} nodeUpdate={nodeUpdate} />
       <p className="cycles__spawnsHead">{t('canvas.condition')}</p>
       <CyclesConditionFields node={node} board={board} labelOf={labelOf} nodeUpdate={nodeUpdate} setBranchTarget={setBranchTarget} />
     </>

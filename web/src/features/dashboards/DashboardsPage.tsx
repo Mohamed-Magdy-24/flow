@@ -6,6 +6,7 @@ import { PageHeader } from '../../layout/PageHeader';
 import { DEFAULT_CURRENCY, formatAmount } from '../../shared/format';
 import { DashboardCharts, DashboardKpis } from './DashboardParts';
 import { useDashboardsPage } from './useDashboardsPage';
+import { CycleHealthPanel } from './CycleHealthPanel';
 import './DashboardsPage.css';
 
 export function DashboardsPage() {
@@ -49,6 +50,7 @@ export function DashboardsPage() {
         formatAmount={(value) => formatAmount(String(value), DEFAULT_CURRENCY, state.lang)}
         centerAmount={formatAmount(String(state.deptSlices.reduce((sum, slice) => sum + slice.value, 0)), DEFAULT_CURRENCY, state.lang)}
       />
+      <CycleHealthPanel />
     </>
   );
 }

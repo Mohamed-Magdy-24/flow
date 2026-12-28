@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { api, refreshSession } from '../api/client';
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import { useViewModelState } from '../hooks/useViewModelState';
+import { refreshSession } from '../api/client';
+import { queries } from '../api/queries';
 import type { Profile } from '../api/types';
 import { applyLanguage } from '../../i18n';
 import { holdsAction } from './auth-action';
 import { tokenStore } from './token-store';
+import { applyThemeMorph } from './theme-morph';
 
 /** Access tokens are memory-only, so a fresh page load starts by trading the refresh cookie for one. */
 export function useSessionRestore(): boolean {
-  const [restoring, setRestoring] = useState(() => !tokenStore.getAccess());
+  const { state, setter } = useViewModelState(() => ({ restoring: !tokenStore.getAccess() }));
+  const { restoring } = state; const setRestoring = setter('restoring');
 
   useEffect(() => {
     if (!restoring) return;
@@ -18,7 +22,7 @@ export function useSessionRestore(): boolean {
     return () => {
       cancelled = true;
     };
-  }, [restoring]);
+  }, [restoring, setRestoring]);
 
   return restoring;
 }
@@ -39,9 +43,8 @@ export function useAuthPreferences(
   // The appearance and the accent are two separate choices, and every screen reads the same
   // tokens either way.
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = profile?.theme ?? 'light';
-    root.dataset.accent = profile?.accent ?? 'steel';
+    // A changed appearance/accent morphs; the first apply is instant.
+    applyThemeMorph(document.documentElement, profile?.theme ?? 'light', profile?.accent ?? 'steel');
   }, [profile]);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function useAuthPreferences(
     applyLanguage(lng);
     // The account keeps it too, so the next sign-in starts in the same language. If this save fails the
     // screen stays in the language the person chose rather than flipping back under them.
-    void api('/me', { method: 'PATCH', body: { locale: lng } }).catch(() => undefined);
+    void queries.updateMe({ locale: lng }).catch(() => undefined);
   }, []);
 
   return { setLanguage };

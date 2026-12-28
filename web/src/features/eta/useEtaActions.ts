@@ -2,7 +2,7 @@ import type { PayloadDto } from '../../shared/payload';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
-import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
 
 export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDto[], setErrors: (errors: {[key: string]: string}) => void) {
@@ -15,9 +15,7 @@ export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDt
     await queryClient.invalidateQueries({ queryKey: ['eta-attempts', id] });
   };
   const save = useMutation({
-    mutationFn: () => api(`/documents/${id}/eta`, {
-      method: 'PUT',
-      body: {
+    mutationFn: () => queries.saveEtaDocument(id, {
         receiver: {
           type: receiver.type,
           id: receiver.id.trim(),
@@ -51,7 +49,6 @@ export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDt
             taxSubtype: taxSubtype ?? '',
           };
         }),
-      },
     }),
     onSuccess: async () => {
           setErrors({});
@@ -64,7 +61,7 @@ export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDt
     },
   });
   const generate = useMutation({
-    mutationFn: () => api<{ total: string; canonicalHash: string }>(`/documents/${id}/eta/generate`, { method: 'POST' }),
+    mutationFn: () => queries.etaGenerate(id),
     onSuccess: async (result) => {
           toast('success', t('eta.generated', { total: result.total }));
           await invalidate();
@@ -72,12 +69,12 @@ export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDt
     onError: (error) => toast('error', apiError(error)),
   });
   const sign = useMutation({
-    mutationFn: () => api<{ status: string }>(`/documents/${id}/eta/sign`, { method: 'POST' }),
+    mutationFn: () => queries.etaSign(id),
     onSuccess: async () => { toast('success', t('eta.signed')); await invalidate(); },
     onError: (error) => toast('error', apiError(error)),
   });
   const submit = useMutation({
-    mutationFn: () => api<{ outcome: string; httpStatus: number; etaUuid: string | null; errorCode: string | null }>(`/documents/${id}/eta/submit`, { method: 'POST' }),
+    mutationFn: () => queries.etaSubmit(id),
     onSuccess: async (result) => {
           toast(result.outcome === 'accepted' ? 'success' : 'error',
             result.outcome === 'accepted'
