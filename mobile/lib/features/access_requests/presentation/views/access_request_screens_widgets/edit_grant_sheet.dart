@@ -5,8 +5,8 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_request_grant.dart';
 import 'package:flow_mobile/features/access_requests/presentation/dtos/access_options_view_dto.dart';
 import 'package:flow_mobile/features/access_requests/presentation/views/access_request_screens_widgets/access_pick_group.dart';
@@ -20,7 +20,7 @@ class EditGrantSheet extends StatefulWidget {
     required this.opts,
     required this.canRoles,
   });
-  final PayloadDto request;
+  final AccessRequest request;
   final AccessOptions opts;
   final bool canRoles;
 
@@ -176,13 +176,14 @@ class EditGrantActions extends StatelessWidget {
     runSpacing: Tk.s2,
     children: [
       TextButton(
-        onPressed: () => context.safePop<Object?>(null),
+        onPressed: () => FlowPop.safePop<Object?>(context, null),
         child: Text(strings('cancel')),
       ),
       FilledButton(
         onPressed: grant.canSubmit
-            ? () => context.safePop<PayloadDto>(
-                grant.payload(note: noteController.text),
+            ? () => FlowPop.safePop<AccessDecision>(
+                context,
+                grant.decision(note: noteController.text),
               )
             : null,
         child: Text(strings('req.approve')),

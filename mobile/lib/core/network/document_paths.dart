@@ -16,6 +16,8 @@ abstract final class DocumentPaths {
   static String trackingWorkload(String? siteId) =>
       '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
   static const String documents = '/documents';
+  static String globalSearch(String q) =>
+      '/search?q=${Uri.encodeQueryComponent(q)}&limit=10';
   static const String savedFilters = '/saved-filters';
   static String savedFilter(String id) => '/saved-filters/$id';
   static String savedFilterShares(String id) => '/saved-filters/$id/shares';
@@ -26,6 +28,7 @@ abstract final class DocumentPaths {
   static String attachmentDownload(String fileId) =>
       '/attachments/$fileId/download';
   static String documentLinks(String id) => '/documents/$id/links';
+  static String documentMessages(String id) => '/documents/$id/messages';
   static String documentSignature(String id, int stepNo, int revision) =>
       '/documents/$id/signatures/$stepNo?revision=$revision';
   static String documentPdfForm(String id, String mode) =>

@@ -14,8 +14,10 @@
 // not UI text and do not change.
 import 'onboarding_strings_ara.dart';
 import 'onboarding_strings_arb.dart';
+import 'onboarding_strings_arc.dart';
 import 'onboarding_strings_ena.dart';
 import 'onboarding_strings_enb.dart';
+import 'onboarding_strings_enc.dart';
 
 /// The Locations rename, applied to a catalogue sentence.
 String renameToLocations(String value, {required bool isAr}) {
@@ -41,5 +43,13 @@ String? onboardingGuideString(String key, {required bool isAr}) =>
 Set<String> get onboardingGuideEnKeys => _en.keys.toSet();
 Set<String> get onboardingGuideArKeys => _ar.keys.toSet();
 
-const _en = <String, String>{...onboardingEnA, ...onboardingEnB};
-const _ar = <String, String>{...onboardingArA, ...onboardingArB};
+const _en = <String, String>{
+  ...onboardingEnA,
+  ...onboardingEnB,
+  ...onboardingEnC,
+};
+const _ar = <String, String>{
+  ...onboardingArA,
+  ...onboardingArB,
+  ...onboardingArC,
+};

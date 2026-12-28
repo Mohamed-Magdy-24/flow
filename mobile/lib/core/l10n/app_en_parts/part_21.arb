@@ -1,0 +1,194 @@
+{
+  "demoDataTitle": "Demo data",
+  "demoDataHint": "Create clearly marked demo draft papers to explore Flow, then remove them in one action. They are your own drafts and are never submitted.",
+  "demoDataCount": "{count} demo drafts",
+  "@demoDataCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataCreate": "Create demo papers",
+  "demoDataRemove": "Remove demo papers",
+  "demoDataDone": "Demo data updated",
+  "demoDataSkipped": "Some types were skipped: {types}",
+  "@demoDataSkipped": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataRefused": "Only a top approver can manage demo data.",
+  "demoDataTenantOn": "Demo location is on: new demo papers are created there, away from real locations.",
+  "demoDataTenantOff": "Demo location is off: demo papers are created in your own location.",
+  "demoDataTenantTurnOn": "Turn demo location on",
+  "demoDataTenantTurnOff": "Turn demo location off",
+  "emailPaperTitle": "Paper from email",
+  "emailPaperHint": "Paste a raw email you sent yourself. Subject like [CDV] title, body lines amount: and currency: become the paper.",
+  "emailPaperRaw": "Raw email",
+  "emailPaperAction": "Create draft paper",
+  "emailPaperDone": "Draft paper created from the email.",
+  "emailPaperReplayed": "That email was already turned into a paper; nothing was duplicated.",
+  "emailPaperAttachmentsStored": "{count} attachment(s) stored.",
+  "@emailPaperAttachmentsStored": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperAttachmentsRefused": "{count} attachment(s) refused.",
+  "@emailPaperAttachmentsRefused": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperFailed": "That email could not be turned into a paper.",
+  "whatsappTitle": "WhatsApp notifications",
+  "whatsappHint": "Send a WhatsApp message, or open WhatsApp to send it yourself.",
+  "whatsappPhone": "Phone with country code",
+  "whatsappMessage": "Message",
+  "whatsappSend": "Send or get link",
+  "whatsappReady": "Automatic WhatsApp sending is configured.",
+  "whatsappMissing": "Automatic sending is not configured; open the link to send from your own WhatsApp.",
+  "whatsappOpened": "WhatsApp opened.",
+  "whatsappInvalidPhone": "Enter a phone number with country code.",
+  "whatsappTemplateParameters": "Template values, one per line",
+  "whatsappTemplateParametersHint": "In template order, for the automatic send only. Leave empty when the template has none; the message above is for the manual link.",
+  "whatsappTemplateParametersTooMany": "At most 10 template values, each at most 500 characters.",
+  "whatsappDeliveries": "Recent deliveries",
+  "whatsappNoDeliveries": "No WhatsApp messages sent as the company number yet.",
+  "whatsappDeliverySent": "Sent",
+  "whatsappDeliveryDelivered": "Delivered",
+  "whatsappDeliveryRead": "Read",
+  "whatsappDeliveryFailed": "Failed",
+  "whatsappDeliveryError": "Meta error {code}",
+  "@whatsappDeliveryError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRun": "Test route",
+  "canvasTestRunHint": "Try the route with sample values. This only walks the drawing — nothing is saved, sent or approved.",
+  "canvasTestRunGo": "Run test",
+  "canvasTestRunClear": "Clear",
+  "canvasTestRunStopEnd": "The route ends here.",
+  "canvasTestRunStopNoEdge": "The route stops here — no link leaves this card.",
+  "canvasTestRunStopMissingSide": "The {side} side has no link drawn, so the route stops here.",
+  "@canvasTestRunStopMissingSide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRunStopLoopLimit": "The route keeps going around in a circle, so the test stopped.",
+  "canvasTestRunStopEmpty": "Add a card to test a route.",
+  "canvasSideTrue": "True",
+  "canvasSideFalse": "False",
+  "canvasSideBody": "Repeat",
+  "canvasSideDone": "Done",
+  "automationCanvasViewSubtitle": "The trigger, the conditions it checks, and what it does. Drag cards, wire them, and the arrows show which way a run travels.",
+  "automationCanvasEmpty": "This workflow has no cards yet. Add a card to start.",
+  "biometricTitle": "Biometric lock",
+  "biometricHint": "Ask for your fingerprint or face when the app opens.",
+  "biometricNotEnrolled": "No fingerprint or face is set up on this phone yet.",
+  "biometricUnavailable": "Biometrics are not available on this phone.",
+  "biometricUnlock": "Unlock",
+  "biometricUsePassword": "Use password instead",
+  "biometricReason": "Confirm it is you to open Flow",
+  "canvasUndo": "Undo",
+  "canvasRedo": "Redo",
+  "canvasConnectSide": "Connect: {side}",
+  "canvasConnectHintSide": "Drawing the {side} wire — tap the card it leads to.",
+  "canvasSideTaken": "The {side} side is already wired. Remove that link before drawing another.",
+  "canvasLinks": "Links",
+  "automationCanvasUnsaved": "Unsaved changes",
+  "canvasNodeCommentsEmpty": "No comments on this card yet.",
+  "canvasNodeCommentHint": "Leave a note on this card for the next manager…",
+  "canvasNodeCommentAdd": "Add comment",
+  "canvasQuorum": "Approvers needed (parallel)",
+  "canvasQuorumHint": "How many distinct approvers this stage needs before the paper moves. 1 is the usual single approval.",
+  "canvasStagePermissions": "Stage permissions",
+  "canvasStagePermissionsHint": "Beyond the holder: who may open this paper while it stands at this stage, and who may edit its content there. Editing never approves.",
+  "canvasStageViewRoles": "May view — roles",
+  "canvasStageEditRoles": "May edit — roles",
+  "canvasStageViewPeople": "May view — people",
+  "canvasStageEditPeople": "May edit — people",
+  "canvasStagePermissionsNone": "Nobody extra",
+  "canvasLeadsTo": "Leads to",
+  "canvasNeedsStage": "A cycle needs at least one approval or subflow stage.",
+  "canvasNodeNeedsLabel": "Every card needs a name.",
+  "canvasSubflowNeedsType": "A subflow stage needs the paper type it invokes.",
+  "canvasQuorumPerson": "A stage given to one named person cannot need a quorum.",
+  "canvasConditionInvalid": "The branch condition needs a field key, a comparison and a value.",
+  "canvasValidationNoHolder": "{label} has no holder yet",
+  "@canvasValidationNoHolder": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasUnsavedChanges": "Unsaved changes",
+  "canvasDiscardChanges": "Discard changes",
+  "canvasPublishDraft": "Publish draft",
+  "canvasRollback": "Rollback",
+  "canvasHeldByRole": "{role}",
+  "@canvasHeldByRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNamed": "also granted to {names}",
+  "@canvasHeldByNamed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNobody": "no holder yet",
+  "canvasGrantOnePerson": "Give this stage to one person",
+  "canvasOpenGrantRule": "Open the rule that grants it",
+  "canvasNameSeparator": ", ",
+  "canvasNodeLabelTooLong": "A card name is at most 80 characters.",
+  "canvasTooManyCards": "A cycle holds at most 80 cards and 200 wires.",
+  "canvasTemplates": "Cycle templates",
+  "canvasTemplatesHint": "A named starting point, generated onto the board for you to review before saving.",
+  "canvasTemplateSimple": "Simple approval",
+  "canvasTemplatePayment": "Payment voucher",
+  "canvasTemplatePurchase": "Purchase request",
+  "canvasTemplateExecutive": "Executive sign-off",
+  "canvasValidationTitle": "Live check",
+  "canvasValidationOk": "No problems on this canvas",
+  "canvasValidationDuplicateId": "Two cards carry the same id: {label}",
+  "@canvasValidationDuplicateId": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationDuplicateEdge": "The same connection is drawn twice from {label}",
+  "@canvasValidationDuplicateEdge": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationDanglingEdge": "A connection points at a card that is not on the canvas",
+  "canvasValidationSelfEdge": "{label} points at itself",
+  "@canvasValidationSelfEdge": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationBranchSides": "{label} needs exactly one true and one false connection",
+  "@canvasValidationBranchSides": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationBranchWithoutCondition": "{label} has a true/false connection but no condition",
+  "@canvasValidationBranchWithoutCondition": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationTooManyOutgoing": "{label} points at more than one next stage",
+  "@canvasValidationTooManyOutgoing": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationUnreachable": "{label} cannot be reached from the start",
+  "@canvasValidationUnreachable": {"placeholders": {"label": {"type": "String"}}},
+  "canvasOwnerWorkload": "{count} papers waiting on this holder",
+  "@canvasOwnerWorkload": {"placeholders": {"count": {"type": "String"}}},
+  "configTransferEntitiesOutboundDestination": "Outbound destinations (pending approval)",
+  "configTransferEntitiesSodRule": "Separation-of-duties rules",
+  "configTransferEntitiesNotificationPrefs": "Notification quiet hours and mutes",
+  "configTransferEntitiesDepartmentManager": "Department managers"
+}

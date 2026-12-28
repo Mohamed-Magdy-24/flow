@@ -36,14 +36,45 @@ class NavisionRecordDto {
   List<NavisionFieldDto> get printedFields => fields.take(6).toList();
 
   /// The editor's starting values for this record.
-  Map<String, String> get editFields => {
-    for (final field in fields) field.name: field.value,
-  };
+  NavisionEditFieldsDto get editFields =>
+      NavisionEditFieldsDto.fromFields(fields);
 
   /// The editor's starting values for a new record shaped like this one.
-  Map<String, String> get blankFields => {
-    for (final field in fields) field.name: '',
-  };
+  NavisionEditFieldsDto get blankFields =>
+      NavisionEditFieldsDto.fromFields(fields, blank: true);
+}
+
+/// The editor's values for one Navision record, keyed by field name.
+/// Callers pass this typed value around; the raw map stays inside and
+/// only crosses to the payload at the write boundary.
+class NavisionEditFieldsDto {
+  const NavisionEditFieldsDto(this._values);
+
+  const NavisionEditFieldsDto.empty() : _values = const {};
+
+  factory NavisionEditFieldsDto.fromFields(
+    List<NavisionFieldDto> fields, {
+    bool blank = false,
+  }) => NavisionEditFieldsDto({
+    for (final field in fields) field.name: blank ? '' : field.value,
+  });
+
+  final Map<String, String> _values;
+
+  /// Field name and editor value pairs, in record order.
+  Iterable<MapEntry<String, String>> get entries => _values.entries;
+
+  /// The editor value for [name], or null when the record has no such field.
+  String? operator [](String name) => _values[name];
+
+  /// Only the fields the editor left filled.
+  NavisionEditFieldsDto get filled => NavisionEditFieldsDto({
+    for (final entry in _values.entries)
+      if (entry.value.isNotEmpty) entry.key: entry.value,
+  });
+
+  /// The JSON object for the write payload.
+  Object get asJson => _values;
 }
 
 /// One write back to Navision: create, update or delete a record. The
@@ -52,35 +83,34 @@ class NavisionWriteDto {
   const NavisionWriteDto({
     required this.action,
     this.key,
-    this.values = const {},
+    this.values = const NavisionEditFieldsDto.empty(),
   });
 
   const NavisionWriteDto.delete(String recordKey)
     : action = 'delete',
       key = recordKey,
-      values = const {};
+      values = const NavisionEditFieldsDto.empty();
 
   /// A new record (empty [recordKey]) or an edited one, carrying only
   /// the fields the editor left filled.
-  factory NavisionWriteDto.save(String recordKey, Map<String, String> edited) =>
-      NavisionWriteDto(
-        action: recordKey.isEmpty ? 'create' : 'update',
-        key: recordKey.isEmpty ? null : recordKey,
-        values: {
-          for (final entry in edited.entries)
-            if (entry.value.isNotEmpty) entry.key: entry.value,
-        },
-      );
+  factory NavisionWriteDto.save(
+    String recordKey,
+    NavisionEditFieldsDto edited,
+  ) => NavisionWriteDto(
+    action: recordKey.isEmpty ? 'create' : 'update',
+    key: recordKey.isEmpty ? null : recordKey,
+    values: edited.filled,
+  );
 
   final String action;
   final String? key;
-  final Map<String, String> values;
+  final NavisionEditFieldsDto values;
 
-  PayloadDto toPayload() => PayloadDto({
+  Map<String, Object?> toPayload() => {
     'action': action,
     if (key != null) 'key': key,
-    if (action != 'delete') 'values': values,
-  });
+    if (action != 'delete') 'values': values.asJson,
+  };
 }
 
 /// The Navision modules answer: its records, and whether NAV lets this

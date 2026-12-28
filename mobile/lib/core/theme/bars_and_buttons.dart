@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/theme/micro_interactions.dart';
 import 'package:flow_mobile/core/theme/text_styles.dart';
 import 'package:flow_mobile/core/theme/tokens.dart';
 
@@ -25,7 +26,7 @@ class RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
     message: tooltip,
-    child: GestureDetector(
+    child: PressFeedback(
       onTap: onPressed,
       child: Container(
         width: Tk.control,
@@ -78,7 +79,7 @@ class LangPill extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => PressFeedback(
     onTap: onPressed,
     child: Container(
       height: Tk.control,

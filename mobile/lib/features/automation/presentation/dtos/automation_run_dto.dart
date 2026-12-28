@@ -1,5 +1,5 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/automation/domain/entities/automation_workflow.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/automation/domain/automation_text.dart';
@@ -18,23 +18,20 @@ class AutomationRunCardDto {
     required this.whyLabel,
   });
 
-  factory AutomationRunCardDto.fromPayload(
-    PayloadDto run, {
-    required PayloadDto? workflow,
+  factory AutomationRunCardDto.fromRun(
+    AutomationRun run, {
+    required AutomationWorkflow? workflow,
     required Strings strings,
     required DateTime now,
   }) {
-    final status = run.stringOr('status');
-    final paper = run.stringOr('documentNumber').trim();
-    final versionNo = run.string('versionNo')?.trim();
+    final status = run.status;
+    final paper = run.documentNumber.trim();
+    final versionNo = run.versionNo?.trim();
     return AutomationRunCardDto(
-      id: run.stringOr('id'),
+      id: run.id,
       statusLabel: catalogueSentence(strings, 'automation.runStatus', status),
       statusTone: AutomationStatus.fromCode(status).tone,
-      whenLabel: automationWhen(
-        strings,
-        run.value('startedAt') ?? run.value('createdAt'),
-      ),
+      whenLabel: automationWhen(strings, run.beganAt),
       name: workflow == null
           ? strings('automationRunsWorkflowGone')
           : automationName(strings, workflow),
@@ -44,7 +41,7 @@ class AutomationRunCardDto {
         '${strings('automationRunsColumnsTook')} '
             '${durationLine(strings, run, now: now)}',
       ].join(' · '),
-      whyLabel: reasonSentence(strings, run.value('reasonCode')),
+      whyLabel: reasonSentence(strings, run.reasonCode),
     );
   }
 
@@ -79,7 +76,7 @@ class AutomationRunsViewDto {
           ? const []
           : [
               for (final run in data.runs)
-                AutomationRunCardDto.fromPayload(
+                AutomationRunCardDto.fromRun(
                   run,
                   workflow: data.workflowOf(run),
                   strings: strings,

@@ -9,6 +9,7 @@ import 'package:flow_mobile/core/network/account_paths.dart';
 import 'package:flow_mobile/core/network/admin_paths.dart';
 import 'package:flow_mobile/core/network/document_paths.dart';
 import 'package:flow_mobile/core/network/message_paths.dart';
+import 'package:flow_mobile/core/network/productivity_paths.dart';
 
 /// The route table, grouped by area in the files beside this one and
 /// re-exported here so callers keep one name to ask.
@@ -20,6 +21,9 @@ abstract final class ApiPaths {
   static const String refresh = AuthPaths.refresh;
   static const String registrationOptions = AuthPaths.registrationOptions;
   static const String password = AuthPaths.password;
+  static const String oidcStatus = AuthPaths.oidcStatus;
+  static const String oidcStart = AuthPaths.oidcStart;
+  static const String oidcClaim = AuthPaths.oidcClaim;
   static const String archiveItems = ArchivePaths.archiveItems;
   static const String archivePolicy = ArchivePaths.archivePolicy;
   static const String archiveImport = ArchivePaths.archiveImport;
@@ -54,14 +58,28 @@ abstract final class ApiPaths {
   static const mySession = AccountPaths.mySession;
   static const userAvatar = AccountPaths.userAvatar;
   static const String notificationPrefs = AccountPaths.notificationPrefs;
+  static const String quietHours = AccountPaths.quietHours;
+  static const String snooze = AccountPaths.snooze;
+  static const String singleSession = AccountPaths.singleSession;
   static const String pushConfig = AccountPaths.pushConfig;
   static const String pushSubscriptions = AccountPaths.pushSubscriptions;
   static const String pushTest = AccountPaths.pushTest;
   static const budgets = AccountPaths.budgets;
+  static const String budgetSet = AccountPaths.budgetSet;
+  static const monitoring = AccountPaths.monitoring;
   static const String automationWorkflows = AccountPaths.automationWorkflows;
   static const String automationOverview = AccountPaths.automationOverview;
   static const automationRuns = AccountPaths.automationRuns;
   static const automationRun = AccountPaths.automationRun;
+  static const automationWorkflow = AccountPaths.automationWorkflow;
+  static const automationWorkflowDefinition =
+      AccountPaths.automationWorkflowDefinition;
+  static const automationWorkflowPublish =
+      AccountPaths.automationWorkflowPublish;
+  static const automationWorkflowPause = AccountPaths.automationWorkflowPause;
+  static const automationWorkflowResume = AccountPaths.automationWorkflowResume;
+  static const automationRunCancel = AccountPaths.automationRunCancel;
+  static const automationStepReplay = AccountPaths.automationStepReplay;
   static const auditLog = AdminPaths.auditLog;
   static const String delegations = AdminPaths.delegations;
   static const delegation = AdminPaths.delegation;
@@ -85,6 +103,7 @@ abstract final class ApiPaths {
   static const trackingStuck = DocumentPaths.trackingStuck;
   static const trackingWorkload = DocumentPaths.trackingWorkload;
   static const String documents = DocumentPaths.documents;
+  static const globalSearch = DocumentPaths.globalSearch;
   static const String savedFilters = DocumentPaths.savedFilters;
   static const savedFilter = DocumentPaths.savedFilter;
   static const savedFilterShares = DocumentPaths.savedFilterShares;
@@ -93,6 +112,7 @@ abstract final class ApiPaths {
   static const documentAttachments = DocumentPaths.documentAttachments;
   static const attachmentDownload = DocumentPaths.attachmentDownload;
   static const documentLinks = DocumentPaths.documentLinks;
+  static const documentMessages = DocumentPaths.documentMessages;
   static const documentSignature = DocumentPaths.documentSignature;
   static const documentPdfForm = DocumentPaths.documentPdfForm;
   static const String mySignature = AccountPaths.mySignature;
@@ -102,6 +122,8 @@ abstract final class ApiPaths {
   static const mySignatureActivate = AccountPaths.mySignatureActivate;
   static const String inboxCount = DocumentPaths.inboxCount;
   static const String dashboardSummary = AccountPaths.dashboardSummary;
+  static const String dashboardDownload = AccountPaths.dashboardDownload;
+  static const String cycleHealth = AccountPaths.cycleHealth;
   static const String recentMine = DocumentPaths.recentMine;
   static const mineCount = DocumentPaths.mineCount;
   static const String adminDocumentTypes = AdminPaths.adminDocumentTypes;
@@ -109,6 +131,9 @@ abstract final class ApiPaths {
   static const adminPdfTemplate = AdminPaths.adminPdfTemplate;
   static const adminTypeCanvas = AdminPaths.adminTypeCanvas;
   static const String adminCycles = AdminPaths.adminCycles;
+  static const adminCycle = AdminPaths.adminCycle;
+  static const String adminCyclesAutobuild = AdminPaths.adminCyclesAutobuild;
+  static const adminCycleCopy = AdminPaths.adminCycleCopy;
   static const adminCycleDraft = AdminPaths.adminCycleDraft;
   static const adminCycleVersions = AdminPaths.adminCycleVersions;
   static const adminCyclePublish = AdminPaths.adminCyclePublish;
@@ -134,14 +159,41 @@ abstract final class ApiPaths {
   static const String sites = AdminPaths.sites;
   static const site = AdminPaths.site;
   static const String documentTypes = AdminPaths.documentTypes;
+  static const String csvImport = AdminPaths.csvImport;
+  static const String configurationExport = AdminPaths.configurationExport;
+  static const String configurationImport = AdminPaths.configurationImport;
+  static const String configurationTransfers =
+      AdminPaths.configurationTransfers;
+  static const String paperPermissions = AdminPaths.paperPermissions;
+  static const paperPermissionsOf = AdminPaths.paperPermissionsOf;
+  static const String roles = AdminPaths.roles;
+  static const role = AdminPaths.role;
+  static const etaProfile = AdminPaths.etaProfile;
+  static const etaTaxCodes = AdminPaths.etaTaxCodes;
+  static const etaTaxCode = AdminPaths.etaTaxCode;
   static const String notificationsUnread = AccountPaths.notificationsUnread;
   static const String notificationList = AccountPaths.notificationList;
   static const String inbox = DocumentPaths.inbox;
   static const String mineAnyCount = DocumentPaths.mineAnyCount;
   static const String conversations = MessagePaths.conversations;
   static const String accessRequestsList = AccessPaths.accessRequestsList;
+  static const String rules = AccessPaths.rules;
+  static const rule = AccessPaths.rule;
+  static const String ruleStages = AccessPaths.ruleStages;
+  static const String ruleHistory = AccessPaths.ruleHistory;
+  static const rulesWhy = AccessPaths.rulesWhy;
+  static const rulesWhoPerson = AccessPaths.rulesWhoPerson;
+  static const String departments = AccessPaths.departments;
   static const mineList = DocumentPaths.mineList;
   static const visibleList = DocumentPaths.visibleList;
   static const notificationRead = AccountPaths.notificationRead;
+  static const notificationAct = AccountPaths.notificationAct;
   static const String notificationsReadAll = AccountPaths.notificationsReadAll;
+  static const String whatsAppStatus = ProductivityPaths.whatsAppStatus;
+  static const String whatsAppSend = ProductivityPaths.whatsAppSend;
+  static const String whatsAppDeliveries = ProductivityPaths.whatsAppDeliveries;
+  static const String emailPaper = ProductivityPaths.emailPaper;
+  static const String emailImapStatus = ProductivityPaths.emailImapStatus;
+  static const String demoData = ProductivityPaths.demoData;
+  static const String setupAssistant = ProductivityPaths.setupAssistant;
 }

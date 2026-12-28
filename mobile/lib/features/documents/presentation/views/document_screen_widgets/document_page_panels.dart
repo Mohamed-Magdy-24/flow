@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flow_mobile/core/router/flow_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -6,14 +8,16 @@ import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit
 import 'package:flow_mobile/features/documents/presentation/views/document_sections.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_page_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_signer_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_approve_button.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_approve_dialog.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_file_actions.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_page_actions.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_return_card.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_return_dialog.dart';
-import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_screen.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_trail_card.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/paper_eta_panel.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/paper_chat_panel.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/paper_extras_panel.dart';
 
 /// The rest of the loaded paper: actions, linked papers, fields,
@@ -32,13 +36,20 @@ class DocumentPagePanels extends StatelessWidget {
       DocumentLinksPanel(
         dto: dto.links,
         t: t,
-        onOpen: (id) =>
-            Navigator.of(context)
-                .push(flowRoute<Object?>((_) => DocumentScreen(id: id))),
+        onOpen: (id) => context.pushNamed(
+          FlowRoute.document.name,
+          pathParameters: {FlowRoute.idParameter: id},
+        ),
       ),
       DocumentFieldsPanel(dto: dto.fields, t: t),
       if (header.documentId != null)
         PaperExtrasPanel(documentId: '${header.documentId}', t: t),
+      if (header.documentId != null && dto.capabilities.etaInvoice)
+        PaperEtaPanel(
+          documentId: '${header.documentId}',
+          canSubmit: dto.capabilities.etaSubmit,
+          t: t,
+        ),
       DocumentStatusListPanel(dto: dto.statuses, t: t),
       DocumentAttachmentsPanel(
         items: dto.attachments,
@@ -50,6 +61,8 @@ class DocumentPagePanels extends StatelessWidget {
         onUpload: (slotKey) =>
             uploadDocumentAttachment(context, slotKey: slotKey),
       ),
+      if (header.documentId != null && dto.actions.chat)
+        PaperChatPanel(documentId: '${header.documentId}', t: t),
       DocumentTimelinePanel(
         dto: dto.timeline,
         t: t,
@@ -70,7 +83,9 @@ class DocumentPagePanels extends StatelessWidget {
             context,
             header: header,
             t: t,
-            loadMe: () => context.read<ProfileRepository>().me(),
+            loadSigner: () async => DocumentSignerDto.fromMe(
+              await context.read<ProfileRepository>().me(),
+            ),
           ),
         ),
     ];

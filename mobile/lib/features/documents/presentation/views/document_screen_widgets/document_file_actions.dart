@@ -36,6 +36,7 @@ Future<void> downloadDocumentAttachment(
   DocumentAttachmentDto attachment,
 ) async {
   final cubit = context.read<DocumentCubit>();
+  final notice = context.read<NoticeCubit>();
   final bytes = await cubit.attachmentBytes('${attachment.id}');
   if (bytes == null) return;
   try {
@@ -44,7 +45,9 @@ Future<void> downloadDocumentAttachment(
       bytes: Uint8List.fromList(bytes),
     );
   } catch (_) {
-    // No save dialog on this platform; the bytes were still fetched.
+    // No save dialog on this platform: say so, never let the person
+    // believe the file landed on the device.
+    notice.show('extrasFailed');
   }
 }
 
@@ -54,6 +57,7 @@ Future<void> downloadDocumentPdfForm(
   String mode,
   String number,
 ) async {
+  final notice = context.read<NoticeCubit>();
   final bytes = await context.read<DocumentCubit>().pdfFormBytes(mode);
   if (bytes == null) return;
   try {
@@ -62,6 +66,8 @@ Future<void> downloadDocumentPdfForm(
       bytes: Uint8List.fromList(bytes),
     );
   } catch (_) {
-    // No save dialog on this platform; the bytes were still fetched.
+    // No save dialog on this platform: say so, never let the person
+    // believe the file landed on the device.
+    notice.show('extrasFailed');
   }
 }

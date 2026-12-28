@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
@@ -25,14 +25,14 @@ enum MyActivityPhase { loading, failed, ready }
 class MyActivityRowDto {
   const MyActivityRowDto({required this.actionLabel, required this.metaLine});
 
-  factory MyActivityRowDto.fromPayload(
-    PayloadDto row, {
+  factory MyActivityRowDto.fromEntry(
+    AuditEntry entry, {
     required Strings strings,
   }) => MyActivityRowDto(
-    actionLabel: auditName(strings, 'audit.action', row.stringOr('action')),
+    actionLabel: auditName(strings, 'audit.action', entry.action ?? ''),
     metaLine:
-        '${auditName(strings, 'audit.entity', row.stringOr('entity'))}'
-        ' · ${row.stringOr('at').split('T').first}',
+        '${auditName(strings, 'audit.entity', entry.entity ?? '')}'
+        ' · ${(entry.at ?? '').split('T').first}',
   );
 
   final String actionLabel;
@@ -48,25 +48,25 @@ class MyActivityDto {
   });
 
   factory MyActivityDto.fromState(
-    ResourceState<List<PayloadDto>> state, {
+    ResourceState<List<AuditEntry>> state, {
     required Strings strings,
   }) => switch (state) {
-    ResourceLoading<List<PayloadDto>>() => const MyActivityDto(
+    ResourceLoading<List<AuditEntry>>() => const MyActivityDto(
       phase: MyActivityPhase.loading,
       failureLabel: null,
       rows: [],
     ),
-    ResourceFailed<List<PayloadDto>>(:final failure) => MyActivityDto(
+    ResourceFailed<List<AuditEntry>>(:final failure) => MyActivityDto(
       phase: MyActivityPhase.failed,
       failureLabel: failure.sentence(strings),
       rows: const [],
     ),
-    ResourceLoaded<List<PayloadDto>>(:final data) => MyActivityDto(
+    ResourceLoaded<List<AuditEntry>>(:final data) => MyActivityDto(
       phase: MyActivityPhase.ready,
       failureLabel: null,
       rows: [
         for (final row in data)
-          MyActivityRowDto.fromPayload(row, strings: strings),
+          MyActivityRowDto.fromEntry(row, strings: strings),
       ],
     ),
   };
@@ -82,7 +82,7 @@ class MyActivityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (context) => ResourceCubit<List<PayloadDto>>(
+    create: (context) => ResourceCubit<List<AuditEntry>>(
       context.read<CollaborationRepository>().myActivity,
     ),
     child: const MyActivityView(),
@@ -142,8 +142,8 @@ class MyActivityView extends StatelessWidget {
       ),
       body:
           BlocSelector<
-            ResourceCubit<List<PayloadDto>>,
-            ResourceState<List<PayloadDto>>,
+            ResourceCubit<List<AuditEntry>>,
+            ResourceState<List<AuditEntry>>,
             MyActivityDto
           >(
             selector: (state) => MyActivityDto.fromState(state, strings: t),

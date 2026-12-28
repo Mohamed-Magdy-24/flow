@@ -20,9 +20,13 @@ class ThreadState {
     this.data = const ResourceLoading(),
     this.sending = false,
     this.failure,
+    this.draft = '',
   });
   final ResourceState<ThreadData> data;
   final bool sending;
+
+  /// The message being composed, cleared only once it is sent.
+  final String draft;
 
   /// Why the last send failed, shown under the list.
   final Failure? failure;
@@ -41,7 +45,7 @@ class ThreadCubit extends Cubit<ThreadState> {
   Future<void> _load() async {
     try {
       try {
-        _me = (await _profile.me()).string('id');
+        _me = (await _profile.me()).id;
       } catch (e, st) {
         FlowErrorLog.swallowed('thread', e, st);
       }
@@ -52,26 +56,57 @@ class ThreadCubit extends Cubit<ThreadState> {
         FlowErrorLog.swallowed('thread', e, st);
       }
       if (!isClosed) {
-        emit(ThreadState(data: ResourceLoaded(ThreadData(items, _me))));
+        emit(
+          ThreadState(
+            data: ResourceLoaded(ThreadData(items, _me)),
+            draft: state.draft,
+          ),
+        );
       }
     } catch (e) {
-      if (!isClosed) emit(ThreadState(data: ResourceFailed(Failure.from(e))));
+      if (!isClosed) {
+        emit(
+          ThreadState(
+            data: ResourceFailed(Failure.from(e)),
+            draft: state.draft,
+          ),
+        );
+      }
     }
   }
 
-  /// Sends [text]. Returns true when it went through so the screen can clear the composer.
-  Future<bool> send(String text) async {
-    final body = text.trim();
+  void draftChanged(String value) {
+    if (isClosed) return;
+    emit(
+      ThreadState(
+        data: state.data,
+        sending: state.sending,
+        failure: state.failure,
+        draft: value,
+      ),
+    );
+  }
+
+  /// Sends the composed draft and clears it once it went through; a
+  /// failed send keeps the text so it can be retried as written.
+  Future<bool> send() async {
+    final body = state.draft.trim();
     if (body.isEmpty || state.sending) return false;
-    emit(ThreadState(data: state.data, sending: true));
+    emit(ThreadState(data: state.data, sending: true, draft: state.draft));
     try {
       await _messages.send(id, body);
-      await _load();
       if (!isClosed) emit(ThreadState(data: state.data));
+      await _load();
       return true;
     } catch (e) {
       if (!isClosed) {
-        emit(ThreadState(data: state.data, failure: Failure.from(e)));
+        emit(
+          ThreadState(
+            data: state.data,
+            failure: Failure.from(e),
+            draft: state.draft,
+          ),
+        );
       }
       return false;
     }

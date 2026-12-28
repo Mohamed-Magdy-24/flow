@@ -6,4 +6,6 @@
     <string name="flow_notification_channel_description">Documents waiting on you and other Flow events</string>
     <string name="flow_notification_fallback_title">Flow</string>
     <string name="flow_notification_fallback_body">You have a new notification</string>
+    <string name="flow_notification_action_approve">Approve</string>
+    <string name="flow_notification_action_return">Return</string>
 </resources>

@@ -148,7 +148,7 @@
   "navGroupInsight": "Insight",
   "navGroupWork": "Work",
   "printSkipped": "skipped (branch)",
-  "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
+  "cycleBoardNote": "The cycle as it runs. Every stage, its branch and where each side leads — edit a card to change its holder, branch, quorum, raised papers and stage permissions, then save.",
   "cycleNeedsSignature": "Needs a signature",
   "integrationsEmpty": "No connections yet.",
   "integrationsPhoneNote": "The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.",

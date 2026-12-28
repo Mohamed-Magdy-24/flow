@@ -36,6 +36,8 @@
   "twoFactorSubmit": "تحقق وسجّل الدخول",
   "twoFactorInvalid": "هذا الرمز غير صحيح أو انتهت صلاحيته. جرّب الرمز الحالي من التطبيق.",
   "twoFactorBack": "عودة إلى تسجيل الدخول",
+  "ssoSubmit": "الدخول بتسجيل الدخول الموحد",
+  "ssoFailed": "لم يكتمل تسجيل الدخول الموحد. حاول مرة أخرى، أو ادخل ببريدك وكلمة المرور.",
   "network": "تعذر الوصول إلى الخادم.",
   "rateLimited": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.",
   "sessionEnded": "انتهت جلستك. سجّل الدخول مرة أخرى.",
@@ -1137,6 +1139,7 @@
   "actionsApproveBody": "سينتقل إلى المرحلة التالية ولا يمكنك التراجع.",
   "actionsApproveNeedsSignature": "المرحلة دي محتاجة توقيعك قبل الاعتماد.",
   "actionsApproveTitle": "اعتماد هذا المستند؟",
+  "actionsNotifyActionStale": "لم تعد هذه الورقة بانتظار قرارك، فلم تتم الموافقة عليها ولم تُرجع.",
   "actionsCancel": "إلغاء المستند",
   "actionsCancelBody": "سيتوقف عن الحركة في المسار ويُغلق كملغي. سيتم إخطار المنشئ بالسبب.",
   "actionsCancelReason": "السبب الذي سيظهر للمنشئ",
@@ -1313,6 +1316,10 @@
   "automationTitle": "الأتمتة",
   "automationType": "نوع مستند",
   "budgetsAllocated": "المخصص",
+  "budgetsClearLimit": "إلغاء الحد",
+  "budgetsEdit": "تحديد المخصص",
+  "budgetsEditableHint": "حدد كل قسم مسموح له يصرف قد إيه لكل نوع مستند. ومسح المبلغ يلغي حده.",
+  "budgetsInvalidAmount": "ادخل مبلغ صفر أو أكتر، أو سيبه فاضي عشان يبقى بلا حد.",
   "budgetsConsumed": "المحجوز",
   "budgetsEmpty": "مفيش سطور ميزانية للسنة دي لسه",
   "budgetsEmptyHint": "حدد مبلغ لقسم ونوع مستند عشان يبدأ التتبع.",
@@ -1461,15 +1468,24 @@
   "configTransferChosen": "الملف المختار: {name}",
   "configTransferCreated": "أُنشئ",
   "configTransferEntitiesAccess": "الصلاحيات والأنواع",
+  "configTransferEntitiesArchivePolicy": "سياسة الأرشفة",
+  "configTransferEntitiesAutomation": "الأتمتة",
+  "configTransferEntitiesEtaTaxCode": "أكواد ضرائب ETA",
   "configTransferEntitiesAccount": "الحسابات",
   "configTransferEntitiesBudget": "الميزانيات",
   "configTransferEntitiesCycle": "الدورات",
   "configTransferEntitiesDepartment": "الأقسام",
   "configTransferEntitiesDocumentType": "أنواع المستندات",
   "configTransferEntitiesFactory": "المصانع",
+  "configTransferEntitiesRole": "تعريفات الأدوار",
+  "configTransferEntitiesPaperPermission": "صلاحيات الأوراق",
+  "configTransferEntitiesDelegation": "التفويضات",
+  "configTransferEntitiesAccessRule": "قواعد الوصول",
+  "configTransferEntitiesRecurringPaper": "الأوراق المتكررة",
+  "configTransferEntitiesSavedFilter": "المرشحات المحفوظة",
   "configTransferEntity": "الإعداد",
   "configTransferExportAction": "تصدير الإعدادات",
-  "configTransferExportBody": "ينزّل ملف JSON واحدًا بكل الإعدادات: المصانع والأقسام والدورات ومراحلها، وأنواع المستندات بحقولها وقوائم حالاتها، والحسابات النشطة بأدوارها ومصانعها وأنواعها وصلاحياتها، وميزانيات الأقسام. لا يحمل كلمات مرور ولا مستندات.",
+  "configTransferExportBody": "ينزّل ملف JSON واحدًا بكل الإعدادات: المصانع والأقسام ومديريها والدورات ومراحلها، وأنواع المستندات بحقولها وقوائم حالاتها، والحسابات النشطة بأدوارها ومصانعها وأنواعها وصلاحياتها، وميزانيات الأقسام وأكواد ضرائب ETA وتعريفات الأدوار بحزم صلاحياتها وصلاحيات الأوراق لكل شخص والتفويضات السارية وقواعد الوصول اليدوية والأوراق المتكررة والمرشحات المحفوظة ووجهات الاتصال الخارجية (تصل بانتظار الاعتماد) وقواعد فصل المهام وساعات هدوء التنبيهات وكتمها. لا يحمل كلمات مرور ولا مستندات.",
   "configTransferExportTitle": "التصدير",
   "configTransferExported": "تم تصدير الإعدادات",
   "configTransferExporting": "جارٍ التصدير…",
@@ -2172,7 +2188,7 @@
   "navGroupInsight": "المؤشرات",
   "navGroupWork": "العمل",
   "printSkipped": "تم تجاوزها (فرع)",
-  "cycleBoardNote": "الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.",
+  "cycleBoardNote": "الدورة كما تسير. كل مرحلة وفرعها وإلى أين يؤدي كل جانب — عدّل بطاقة لتغيير صاحبها وفرعها وعدد موافقيها والأوراق التي تصدرها وصلاحيات مرحلتها، ثم احفظ.",
   "cycleNeedsSignature": "يحتاج توقيعًا",
   "integrationsEmpty": "لا توجد اتصالات بعد.",
   "integrationsPhoneNote": "الاتصالات وما عبر منها. إضافة نقطة نهاية أو ربط تحتاج الويب، لذا تبقى هناك؛ وإعادة إرسال نداء فاشل تعمل من هنا.",
@@ -2612,8 +2628,8 @@
   "rulesWhyTitle": "لماذا",
   "automationReadOnlyWorkflows": "للقراءة فقط على الهاتف: ترى كل سير عمل وحالته وآخر ما فعله. أما إنشاء سير العمل وتعديله ونشره فتبقى على الويب.",
   "automationReadOnlyRuns": "للقراءة فقط على الهاتف: إلغاء تشغيل وإعادة خطوة تبقى على الويب.",
-  "budgetsReadOnly": "للقراءة فقط على الهاتف: ما تبقّى، وما أُنفق، وما هو محجوز. أما تحديد التخصيص السنوي فيبقى على الويب.",
-  "dashboardsListOnly": "الأرقام في قائمة. أما الرسم البياني وتصدير CSV فعلى الويب.",
+  "budgetsReadOnly": "للقراءة فقط لدورك: ما تبقّى، وما أُنفق، وما هو محجوز. وتحديد المخصص يحتاج صلاحية الميزانيات.",
+  "dashboardsListOnly": "الأرقام والرسوم البيانية وتصدير CSV نفسها كما على الويب.",
   "adminDescEInvoicing": "رقم تسجيل المصنع، ونسبه، والفاتورة التي تحملها الورقة.",
   "automationRunsVerdictWaitingNoDate": "تنتظر عند {where}.",
   "detailFieldsNotShared": "غير متاح لك: {fields}",
@@ -3399,11 +3415,11 @@
     }
   },
   "canvasAutobuild": "بناء تلقائي للدورة",
-  "canvasAutobuildHint": "أعد بناء هذه اللوحة من معتمديها بالترتيب، مع معتمد إضافي اختياري فوق مبلغ معين.",
+  "canvasAutobuildHint": "أعد بناء هذه اللوحة من معتمديها بالترتيب، مع معتمد إضافي اختياري فوق مبلغ معين. تصل غير محفوظة للمراجعة.",
   "canvasAutobuildThreshold": "فوق هذا المبلغ، أضف",
   "canvasAutobuildThresholdRole": "معتمد إضافي",
-  "canvasAutobuildBuild": "ابنِ واحفظ",
-  "canvasAutobuildDone": "أُعيد بناء الدورة وحُفظت",
+  "canvasAutobuildBuild": "ابنِ",
+  "canvasAutobuildDone": "بُنيت اللوحة — راجعها ثم احفظ",
   "canvasAutobuildConfirm": "سيستبدل هذا اللوحة المرسومة بالمُولّدة. المستندات على المسار القديم تبقى عليه.",
   "canvasCopyCycle": "انسخ هذه الدورة",
   "canvasCopyDone": "نُسخت الدورة",
@@ -3422,5 +3438,531 @@
     }
   },
   "notifprefsEventFollowedPaperUpdate": "يتحرك مستند أتابعه",
-  "notifprefsEventRecurringPaperCreated": "يُنشأ مستندي المتكرر"
+  "notifprefsEventRecurringPaperCreated": "يُنشأ مستندي المتكرر",
+  "accountSingleSession": "جلسة واحدة فقط",
+  "accountSingleSessionHint": "تسجيل الدخول في أي مكان يسجّل الخروج من كل الأجهزة الأخرى. تفعيل هذا يسجّل الخروج منها الآن.",
+  "notifprefsEventChatMention": "يشير إليّ أحدهم في ورقة",
+  "notificationsEventsChatMention": "تمت الإشارة إليك في ورقة",
+  "evChatMention": "تمت الإشارة إليك في ورقة",
+  "notifprefsQuietTitle": "ساعات الهدوء",
+  "notifprefsQuietHint": "تُحجز الإشعارات الخارجية والتنبيهات المباشرة في هذه الساعات؛ الإشعارات نفسها تصل هنا.",
+  "notifprefsQuietFrom": "من",
+  "notifprefsQuietTo": "إلى",
+  "notifprefsQuietSave": "حفظ ساعات الهدوء",
+  "notifprefsQuietSnooze": "كتم الإشعارات مؤقتًا",
+  "notifprefsQuietSnooze1h": "ساعة",
+  "notifprefsQuietSnoozeTomorrow": "حتى الغد 7:00",
+  "notifprefsQuietSnoozeOff": "إلغاء الكتم",
+  "notifprefsQuietSnoozedUntil": "مكتومة حتى",
+  "flowForecast": "متوقع أن تنتهي بحلول",
+  "flowForecastBasis": "من {samples} مرحلة محسومة في هذه الدورة",
+  "@flowForecastBasis": {
+    "placeholders": {
+      "samples": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReason": "منتظرة لأن",
+  "flowWaitingReasonBy": "— {name}",
+  "@flowWaitingReasonBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReasonLabel": "لماذا تنتظر هذه الورقة؟",
+  "flowWaitingReasonPlaceholder": "مثال: بانتظار فاتورة المورد",
+  "flowWaitingReasonSave": "حفظ السبب",
+  "flowWaitingReasonClear": "مسح",
+  "chatMentionLabel": "الإشارة إلى شخص",
+  "chatMentionHint": "اكتب @ وجزءًا من الاسم، ثم اختر الشخص. سيصله إشعار. لا يمكن الإشارة إلا لمن يستطيع فتح هذه الورقة.",
+  "chatMentionNone": "لا أحد يطابق",
+  "chatMentioned": "تمت الإشارة إلى: {names}",
+  "@chatMentioned": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportTitle": "الاستيراد من جدول بيانات",
+  "csvImportSubtitle": "استورد حسابات أو أوراقًا من جدول بيانات، بعد فحص كل سطر قبل كتابة أي شيء.",
+  "csvImportUsers": "الحسابات",
+  "csvImportPapers": "الأوراق",
+  "csvImportUsersBody": "الأعمدة: email وfull_name، واختياريًا job_title وlocale (en أو ar) وsite_code وdepartment_name. تصل الحسابات معطّلة وبدون أي أدوار أو صلاحيات عدا الدور الأساسي. لا تُستورد كلمات المرور من ملف أبدًا.",
+  "csvImportPapersBody": "الأعمدة: type_code وsite_code وsummary، واختياريًا amount وcurrency وعمود field_<key> لكل حقل في النموذج (مثل field_payee). تصل الأوراق كمسودات خاصة بك، جاهزة للمراجعة والإرسال.",
+  "csvImportOrPaste": "الصق محتوى CSV هنا",
+  "csvImportPreview": "فحص الملف",
+  "csvImportChecking": "جارٍ الفحص…",
+  "csvImportCommit": "استيراد السطور الجاهزة",
+  "csvImportPreviewTitle": "ما سيفعله هذا الاستيراد",
+  "csvImportDoneTitle": "ما فعله هذا الاستيراد",
+  "csvImportSummary": "{total} سطرًا: {ready} جاهز، و{created} تم إنشاؤه، و{failed} به أخطاء.",
+  "@csvImportSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "ready": {
+        "type": "String"
+      },
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportReady": "جاهز",
+  "csvImportCreated": "تم إنشاؤه",
+  "csvImportError": "خطأ",
+  "csvImportImported": "انتهى الاستيراد: تم إنشاء {created}، و{failed} به أخطاء.",
+  "@csvImportImported": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchTitle": "البحث في الأوراق",
+  "globalSearchHint": "الرقم أو الملخص أو المبلغ أو الشخص أو المرفق",
+  "globalSearchEmpty": "لا توجد ورقة يمكنك فتحها تطابق ذلك.",
+  "stagePermissionsTitle": "صلاحيات المرحلة",
+  "stageViewRoles": "يمكنه العرض: {roles}",
+  "@stageViewRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditRoles": "يمكنه التعديل: {roles}",
+  "@stageEditRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageViewPeople": "يمكنه العرض: {count} أشخاص",
+  "@stageViewPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditPeople": "يمكنه التعديل: {count} أشخاص",
+  "@stageEditPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageAccessView": "يمكنك عرض هذه الورقة في هذه المرحلة",
+  "stageAccessEdit": "يمكنك عرض هذه الورقة وتعديلها في هذه المرحلة",
+  "cycleHealthTitle": "صحة الدورة",
+  "cycleHealthScore": "الدرجة {score} / 100",
+  "@cycleHealthScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthNoScore": "لا توجد مرحلة منتهية بعد",
+  "cycleHealthReturnRate": "معدل الإرجاع {rate}%",
+  "@cycleHealthReturnRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthAvgStage": "متوسط المرحلة {hours} ساعة",
+  "@cycleHealthAvgStage": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlocking": "المعطِّلة: المرحلة {step}، {count} تنتظر",
+  "@cycleHealthBlocking": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlockingNone": "لا شيء ينتظر",
+  "csvImportChooseFile": "اختيار ملف CSV أو Excel ‏(.xlsx) أو PDF",
+  "csvImportChosen": "الملف المختار: {name}",
+  "@csvImportChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportUnsupportedFile": "اختر ملف CSV أو Excel ‏(.xlsx) أو PDF فيه نص قابل للقراءة. لا يمكن استيراد غيرها كسطور، وملف PDF الممسوح ضوئيًا لا نص فيه يُقرأ.",
+  "csvImportFileTooLarge": "هذا الملف أكبر من 1 ميغابايت. قسّمه واستورد كل جزء على حدة.",
+  "demoDataTitle": "بيانات تجريبية",
+  "demoDataHint": "أنشئ مسودات تجريبية موسومة بوضوح لاستكشاف Flow، ثم احذفها بإجراء واحد. هي مسوداتك الخاصة ولا تُرسل أبدًا.",
+  "demoDataCount": "{count} مسودة تجريبية",
+  "@demoDataCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataCreate": "إنشاء أوراق تجريبية",
+  "demoDataRemove": "حذف الأوراق التجريبية",
+  "demoDataDone": "تم تحديث البيانات التجريبية",
+  "demoDataSkipped": "تم تخطي بعض الأنواع: {types}",
+  "@demoDataSkipped": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataRefused": "إدارة البيانات التجريبية متاحة فقط لأعلى مستوى اعتماد.",
+  "demoDataTenantOn": "الموقع التجريبي مفعّل: تُنشأ الأوراق التجريبية الجديدة هناك، بعيدًا عن المواقع الحقيقية.",
+  "demoDataTenantOff": "الموقع التجريبي غير مفعّل: تُنشأ الأوراق التجريبية في موقعك.",
+  "demoDataTenantTurnOn": "تفعيل الموقع التجريبي",
+  "demoDataTenantTurnOff": "إيقاف الموقع التجريبي",
+  "emailPaperTitle": "ورقة من بريد إلكتروني",
+  "emailPaperHint": "الصق بريدًا أرسلته بنفسك بصيغته الخام. العنوان مثل [CDV] ثم العنوان، وسطور المبلغ والعملة في النص تصبح بيانات الورقة.",
+  "emailPaperRaw": "البريد الخام",
+  "emailPaperAction": "إنشاء مسودة ورقة",
+  "emailPaperDone": "أُنشئت مسودة الورقة من البريد.",
+  "emailPaperReplayed": "هذا البريد تحوّل إلى ورقة من قبل؛ لم يتكرر شيء.",
+  "emailPaperAttachmentsStored": "تم حفظ {count} مرفق.",
+  "@emailPaperAttachmentsStored": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperAttachmentsRefused": "تم رفض {count} مرفق.",
+  "@emailPaperAttachmentsRefused": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperFailed": "تعذّر تحويل هذا البريد إلى ورقة.",
+  "whatsappTitle": "تنبيهات واتساب",
+  "whatsappHint": "أرسل رسالة واتساب، أو افتح واتساب للإرسال بنفسك.",
+  "whatsappPhone": "رقم الهاتف مع كود الدولة",
+  "whatsappMessage": "الرسالة",
+  "whatsappSend": "أرسل أو احصل على الرابط",
+  "whatsappReady": "الإرسال التلقائي عبر واتساب مُهيأ.",
+  "whatsappMissing": "الإرسال التلقائي غير مُهيأ؛ افتح الرابط للإرسال من واتساب الخاص بك.",
+  "whatsappOpened": "تم فتح واتساب.",
+  "whatsappInvalidPhone": "أدخل رقم هاتف مع كود الدولة.",
+  "whatsappTemplateParameters": "قيم القالب، قيمة في كل سطر",
+  "whatsappTemplateParametersHint": "بترتيب القالب، للإرسال التلقائي فقط. اتركها فارغة إذا لم يكن للقالب قيم؛ والرسالة أعلاه للرابط اليدوي.",
+  "whatsappTemplateParametersTooMany": "بحد أقصى 10 قيم للقالب، كل قيمة 500 حرف على الأكثر.",
+  "whatsappDeliveries": "أحدث عمليات التسليم",
+  "whatsappNoDeliveries": "لا رسائل واتساب أُرسلت من رقم الشركة بعد.",
+  "whatsappDeliverySent": "أُرسلت",
+  "whatsappDeliveryDelivered": "تم التسليم",
+  "whatsappDeliveryRead": "تمت القراءة",
+  "whatsappDeliveryFailed": "فشلت",
+  "whatsappDeliveryError": "خطأ ميتا {code}",
+  "@whatsappDeliveryError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRun": "تجربة المسار",
+  "canvasTestRunHint": "جرّب المسار بقيم تجريبية. هذا يمشي على الرسم فقط — لا يُحفظ شيء ولا يُرسل ولا يُعتمد.",
+  "canvasTestRunGo": "تشغيل التجربة",
+  "canvasTestRunClear": "مسح",
+  "canvasTestRunStopEnd": "ينتهي المسار هنا.",
+  "canvasTestRunStopNoEdge": "يتوقف المسار هنا — لا خط يخرج من هذه البطاقة.",
+  "canvasTestRunStopMissingSide": "طرف «{side}» بلا خط مرسوم، فيتوقف المسار هنا.",
+  "@canvasTestRunStopMissingSide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRunStopLoopLimit": "المسار يدور في حلقة، فتوقفت التجربة.",
+  "canvasTestRunStopEmpty": "أضف بطاقة لتجربة مسار.",
+  "canvasSideTrue": "تحقّق",
+  "canvasSideFalse": "لم يتحقّق",
+  "canvasSideBody": "تكرار",
+  "canvasSideDone": "انتهى",
+  "automationCanvasViewSubtitle": "المُشغِّل، والشروط التي يفحصها، وما يفعله. اسحب البطاقات واربطها، والأسهم تُظهر اتجاه سير التشغيل.",
+  "automationCanvasEmpty": "لا بطاقات في هذا المسار بعد. أضف بطاقة للبدء.",
+  "biometricTitle": "قفل البصمة",
+  "biometricHint": "اطلب بصمتك أو وجهك عند فتح التطبيق.",
+  "biometricNotEnrolled": "لا توجد بصمة أو وجه مُعدّ على هذا الهاتف بعد.",
+  "biometricUnavailable": "البصمة غير متاحة على هذا الهاتف.",
+  "biometricUnlock": "فتح القفل",
+  "biometricUsePassword": "استخدام كلمة المرور بدلًا من ذلك",
+  "biometricReason": "أكّد هويتك لفتح Flow",
+  "canvasUndo": "تراجع",
+  "canvasRedo": "إعادة",
+  "canvasConnectSide": "ربط: {side}",
+  "canvasConnectHintSide": "ترسم خط «{side}» — اضغط البطاقة التي يؤدي إليها.",
+  "canvasSideTaken": "طرف «{side}» مربوط بالفعل. احذف ذلك الخط قبل رسم غيره.",
+  "canvasLinks": "الروابط",
+  "automationCanvasUnsaved": "تغييرات غير محفوظة",
+  "canvasNodeCommentsEmpty": "لا تعليقات على هذه البطاقة بعد.",
+  "canvasNodeCommentHint": "اترك ملحوظة على هذه البطاقة للمدير التالي…",
+  "canvasNodeCommentAdd": "أضف تعليقاً",
+  "canvasQuorum": "عدد الموافقين المطلوب (بالتوازي)",
+  "canvasQuorumHint": "كم موافق مختلف تحتاج هذه المرحلة قبل أن تتحرك الورقة. ١ هي الموافقة الفردية المعتادة.",
+  "canvasStagePermissions": "صلاحيات المرحلة",
+  "canvasStagePermissionsHint": "بخلاف صاحب المرحلة: من يمكنه فتح هذه الورقة أثناء وجودها في هذه المرحلة، ومن يمكنه تعديل محتواها هناك. التعديل لا يعني الاعتماد أبدًا.",
+  "canvasStageViewRoles": "يمكنه العرض — الأدوار",
+  "canvasStageEditRoles": "يمكنه التعديل — الأدوار",
+  "canvasStageViewPeople": "يمكنه العرض — الأشخاص",
+  "canvasStageEditPeople": "يمكنه التعديل — الأشخاص",
+  "canvasStagePermissionsNone": "لا أحد إضافي",
+  "canvasLeadsTo": "يؤدي إلى",
+  "canvasNeedsStage": "تحتاج الدورة إلى مرحلة اعتماد أو استدعاء ورقة واحدة على الأقل.",
+  "canvasNodeNeedsLabel": "كل بطاقة تحتاج إلى اسم.",
+  "canvasSubflowNeedsType": "مرحلة استدعاء الورقة تحتاج إلى نوع الورقة التي تستدعيها.",
+  "canvasQuorumPerson": "المرحلة الممنوحة لشخص مسمّى واحد لا يمكن أن تحتاج إلى عدد موافقين.",
+  "canvasConditionInvalid": "شرط التفرّع يحتاج إلى مفتاح حقل ومقارنة وقيمة.",
+  "canvasValidationNoHolder": "{label} ليس لها مسؤول بعد",
+  "@canvasValidationNoHolder": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasUnsavedChanges": "تغييرات غير محفوظة",
+  "canvasDiscardChanges": "تجاهل التغييرات",
+  "canvasPublishDraft": "نشر المسودة",
+  "canvasRollback": "الرجوع لهذه النسخة",
+  "canvasHeldByRole": "{role}",
+  "@canvasHeldByRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNamed": "وأيضًا ممنوحة لـ {names}",
+  "@canvasHeldByNamed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNobody": "لا يوجد من يحملها بعد",
+  "canvasGrantOnePerson": "أعطِ هذه المرحلة لشخص محدد",
+  "canvasOpenGrantRule": "افتح القاعدة التي تمنحها",
+  "canvasNameSeparator": "، ",
+  "canvasNodeLabelTooLong": "اسم البطاقة ٨٠ حرفًا على الأكثر.",
+  "canvasTooManyCards": "الدورة تحمل ٨٠ بطاقة و٢٠٠ وصلة على الأكثر.",
+  "canvasTemplates": "قوالب الدورات",
+  "canvasTemplatesHint": "نقطة بداية مسماة، تُبنى على اللوحة لتراجعها قبل الحفظ.",
+  "canvasTemplateSimple": "اعتماد بسيط",
+  "canvasTemplatePayment": "سند صرف",
+  "canvasTemplatePurchase": "طلب شراء",
+  "canvasTemplateExecutive": "اعتماد تنفيذي",
+  "canvasValidationTitle": "فحص مباشر",
+  "canvasValidationOk": "لا توجد مشاكل في هذه اللوحة",
+  "canvasValidationDuplicateId": "بطاقتان تحملان نفس المعرف: {label}",
+  "@canvasValidationDuplicateId": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationDuplicateEdge": "نفس الوصلة مرسومة مرتين من {label}",
+  "@canvasValidationDuplicateEdge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationDanglingEdge": "وصلة تشير إلى بطاقة غير موجودة على اللوحة",
+  "canvasValidationSelfEdge": "{label} تشير إلى نفسها",
+  "@canvasValidationSelfEdge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationBranchSides": "{label} تحتاج وصلة صحيحة واحدة ووصلة خاطئة واحدة بالضبط",
+  "@canvasValidationBranchSides": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationBranchWithoutCondition": "{label} لديها وصلة صح/خطأ بدون شرط",
+  "@canvasValidationBranchWithoutCondition": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationTooManyOutgoing": "{label} تشير إلى أكثر من مرحلة تالية واحدة",
+  "@canvasValidationTooManyOutgoing": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationUnreachable": "لا يمكن الوصول إلى {label} من البداية",
+  "@canvasValidationUnreachable": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasOwnerWorkload": "{count} مستند بانتظار هذا المسؤول",
+  "@canvasOwnerWorkload": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "configTransferEntitiesOutboundDestination": "وجهات الاتصال الخارجية (بانتظار الاعتماد)",
+  "configTransferEntitiesSodRule": "قواعد فصل المهام",
+  "configTransferEntitiesNotificationPrefs": "ساعات هدوء التنبيهات وكتمها",
+  "configTransferEntitiesDepartmentManager": "مديرو الأقسام",
+  "imapTitle": "صندوق بريد الأوراق",
+  "imapPolling": "فحص صندوق البريد مفعّل: يفحص Flow صندوق أوراق البريد كل {seconds} ثانية ويحوّل كل بريد موثّق من حساب صاحبه إلى مسودة ورقة له.",
+  "@imapPolling": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "imapConfiguredOff": "صندوق بريد الأوراق مُهيأ لكن الفحص متوقف. يفعّله المشغّل بضبط EMAIL_IMAP_ENABLED.",
+  "imapMissing": "فحص صندوق البريد غير مُهيأ. يضبط المشغّل: {missing}. لصق البريد الخام أعلاه ما زال يعمل.",
+  "@imapMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastPoll": "آخر فحص لصندوق البريد: {at}",
+  "@imapLastPoll": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastResult": "أنشأ آخر فحص {created} ورقة، وأعاد {replayed} منشأة من قبل، ورفض {failed} (يبقى البريد المرفوض غير مقروء).",
+  "@imapLastResult": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "replayed": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastError": "آخر مشكلة في صندوق البريد: {category}",
+  "@imapLastError": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "imapErrorConnect": "تعذّر الوصول إلى خادم البريد",
+  "imapErrorTls": "فشل الاتصال الآمن بصندوق البريد",
+  "imapErrorAuth": "رُفض تسجيل الدخول إلى صندوق البريد",
+  "imapErrorMailbox": "تعذّر فتح صندوق البريد لتعليم الرسائل كمقروءة",
+  "imapErrorProtocol": "ردّ خادم البريد بشكل غير متوقع",
+  "imapErrorTimeout": "لم يردّ خادم البريد في الوقت المحدد",
+  "imapErrorOversize": "كانت رسالة أكبر من الحد المضبوط",
+  "imapErrorUnreadable": "تعذّرت قراءة رسالة كورقة",
+  "imapErrorSenderUnknown": "مرسِل ليس حسابًا نشطًا في Flow",
+  "imapErrorSenderUnverified": "تعذّر التحقق من مرسِل (DMARC/DKIM)",
+  "imapErrorSenderMismatch": "مرسِل لا يطابق حسابه",
+  "imapErrorMissingType": "رسالة لم تسمِّ نوع الورقة، مثل [CDV] في العنوان",
+  "imapErrorMissingSite": "رسالة لم تسمِّ الموقع (سطر site:)",
+  "imapErrorRefused": "رُفضت ورقة بقواعد الإنشاء المعتادة",
+  "imapErrorMarkSeen": "أُنشئت ورقة لكن تعذّر تعليم الرسالة كمقروءة؛ ستُعاد بأمان",
+  "imapErrorUnknown": "مشكلة غير متوقعة؛ راجع سجل الخادم",
+  "rolesAdminTitle": "الأدوار",
+  "rolesAdminSubtitle": "الأدوار الوظيفية بيانات: أنشئ دورًا وحدد خصائصه وما يستطيع فعله افتراضيًا، فيعمل فورًا.",
+  "rolesAdminNewRole": "دور جديد",
+  "rolesAdminEditRole": "تعديل الدور — {name}",
+  "rolesAdminCodeHint": "حروف صغيرة وأرقام وشرطات سفلية. لا يتغير الرمز بعد الإنشاء.",
+  "rolesAdminFlags": "الخصائص",
+  "rolesAdminBundle": "الصلاحيات الافتراضية",
+  "rolesAdminHolders": "الحاملون",
+  "rolesAdminSystem": "نظامي",
+  "rolesAdminBundleHint": "ما يستطيع حامل هذا الدور فعله افتراضيًا. تظل الاستثناءات الفردية في شاشة الوصول سارية فوقه.",
+  "rolesAdminActiveHint": "الدور غير النشط لا يمكن إسناده ويتوقف عن الاحتساب لمن يحملونه.",
+  "rolesAdminClaimScope": "الاستحقاق",
+  "rolesAdminFlagAllSites": "كل المصانع",
+  "rolesAdminFlagSiteWideView": "رؤية شاملة للمصنع",
+  "rolesAdminFlagTopApprover": "معتمد أعلى",
+  "rolesAdminFlagAdminGrantOnly": "يمنحه المشرف العام فقط",
+  "rolesAdminFlagSignupOffered": "يُعرض عند التسجيل",
+  "rolesAdminFlagHintAllSites": "يصل حاملوه إلى كل مصنع، مُسندًا إليهم أم لا.",
+  "rolesAdminFlagHintSiteWideView": "يرى حاملوه كل مستندات المصانع التي يصلون إليها.",
+  "rolesAdminFlagHintTopApprover": "يعتمد حاملوه في أعلى سلسلة أي مصنع.",
+  "rolesAdminFlagHintAdminGrantOnly": "المشرف العام وحده يمنح هذا الدور؛ لا يستطيع من دونه.",
+  "rolesAdminFlagHintSignupOffered": "يظهر في نموذج التسجيل ما دام استحقاقه شاغرًا.",
+  "rolesAdminClaimNone": "يُحمل بحرية",
+  "rolesAdminClaimGlobal": "مرة واحدة على مستوى الشركة",
+  "rolesAdminClaimFactory": "مرة واحدة لكل مصنع",
+  "rolesAdminClaimDepartment": "مرة واحدة لكل قسم",
+  "navRoles": "الأدوار",
+  "etaFloor": "الطابق",
+  "etaRoom": "الغرفة",
+  "etaAdditionalInformation": "معلومات إضافية",
+  "adminDescGuide": "كيف يعمل كل شيء هنا لدورك: ماذا تفعل كل شاشة وأين تُنجز كل مهمة.",
+  "adminDescRoles": "الأدوار الوظيفية نفسها: خصائصها وما يستطيع كل دور فعله افتراضيًا.",
+  "adminDescCsvImport": "استيراد حسابات أو أوراق من ملف CSV، بعد فحص كل سطر أولًا.",
+  "cyclesEmpty": "لا توجد دورات اعتماد بعد. أنشئ نوع مستند وستظهر دورته هنا.",
+  "notifprefsEventPrivilegeChangeSubmitted": "تغيير صلاحية بانتظار مراجع",
+  "notifprefsEventPrivilegeChangeApproved": "الموافقة على تغيير صلاحية",
+  "notifprefsEventPrivilegeChangeRejected": "رفض تغيير صلاحية",
+  "notifprefsEventPrivilegeChangeCancelled": "إلغاء تغيير صلاحية",
+  "notifprefsEventPrivilegeChangeConflict": "تغيير صلاحية يحتاج إعادة تقديم",
+  "notificationsEventsPrivilegeChangeSubmitted": "يوجد تغيير صلاحية بانتظار مراجع",
+  "notificationsEventsPrivilegeChangeApproved": "تمت الموافقة على تغيير صلاحية",
+  "notificationsEventsPrivilegeChangeRejected": "تم رفض تغيير صلاحية",
+  "notificationsEventsPrivilegeChangeCancelled": "تم إلغاء تغيير صلاحية",
+  "notificationsEventsPrivilegeChangeConflict": "يحتاج تغيير صلاحية إلى إعادة تقديم"
 }

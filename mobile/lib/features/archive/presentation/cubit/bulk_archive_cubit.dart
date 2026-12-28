@@ -21,14 +21,12 @@ class BulkArchiveCubit extends Cubit<ArchiveSheetState> {
   }) async {
     emit(const ArchiveSheetState(busy: true));
     try {
-      return ArchiveImportSummaryDto.fromPayload(
-        await _repo.importZip(
-          siteId: siteId,
-          typeCode: typeCode.trim(),
-          docDate: isoDate(date),
-          filename: filename,
-          bytes: bytes,
-        ),
+      return await _repo.importZip(
+        siteId: siteId,
+        typeCode: typeCode.trim(),
+        docDate: isoDate(date),
+        filename: filename,
+        bytes: bytes,
       );
     } catch (e) {
       emit(const ArchiveSheetState());

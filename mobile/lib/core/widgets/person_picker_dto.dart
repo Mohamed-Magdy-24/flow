@@ -1,5 +1,5 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/tokens.dart';
 
@@ -24,10 +24,8 @@ enum PersonPickerPhase { loading, failed, ready }
 class PersonRowDto {
   const PersonRowDto({required this.id, required this.name});
 
-  factory PersonRowDto.fromPayload(PayloadDto person) => PersonRowDto(
-    id: person.stringOr('id'),
-    name: Strings.iso(person.stringOr('fullName')),
-  );
+  factory PersonRowDto.fromPerson(DirectoryPerson person) =>
+      PersonRowDto(id: person.id, name: Strings.iso(person.fullName));
 
   final String id;
   final String name;
@@ -42,28 +40,27 @@ class PersonPickerDto {
   });
 
   factory PersonPickerDto.fromState(
-    ResourceState<List<PayloadDto>> state, {
+    ResourceState<List<DirectoryPerson>> state, {
     required String query,
     required Strings strings,
   }) => switch (state) {
-    ResourceLoading<List<PayloadDto>>() => const PersonPickerDto(
+    ResourceLoading<List<DirectoryPerson>>() => const PersonPickerDto(
       phase: PersonPickerPhase.loading,
       failureLabel: null,
       rows: [],
     ),
-    ResourceFailed<List<PayloadDto>>(:final failure) => PersonPickerDto(
+    ResourceFailed<List<DirectoryPerson>>(:final failure) => PersonPickerDto(
       phase: PersonPickerPhase.failed,
       failureLabel: failure.sentence(strings),
       rows: const [],
     ),
-    ResourceLoaded<List<PayloadDto>>(:final data) => PersonPickerDto(
+    ResourceLoaded<List<DirectoryPerson>>(:final data) => PersonPickerDto(
       phase: PersonPickerPhase.ready,
       failureLabel: null,
       rows: [
         for (final person in data)
-          if (query.isEmpty ||
-              person.stringOr('fullName').toLowerCase().contains(query))
-            PersonRowDto.fromPayload(person),
+          if (query.isEmpty || person.fullName.toLowerCase().contains(query))
+            PersonRowDto.fromPerson(person),
       ],
     ),
   };

@@ -37,9 +37,9 @@ class HomePage extends StatelessWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          context.pagePad,
+          FlowResponsive.of(context).pagePad,
           Tk.s5,
-          context.pagePad,
+          FlowResponsive.of(context).pagePad,
           Tk.s8,
         ),
         children: [

@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/cubit/text_entry_cubit.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
@@ -8,23 +11,23 @@ import 'package:flow_mobile/features/messages/presentation/dtos/messages_view_dt
 
 /// Pick who to message: a search field over the people the server lets
 /// this account talk to.
-class ContactSheet extends StatefulWidget {
+class ContactSheet extends StatelessWidget {
   const ContactSheet({super.key, required this.contacts, required this.t});
   final List<ContactDto> contacts;
   final Strings t;
 
   @override
-  State<ContactSheet> createState() => _ContactSheetState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TextEntryCubit(),
+    child: ContactSheetBody(contacts: contacts, t: t),
+  );
 }
 
-class _ContactSheetState extends State<ContactSheet> {
-  final _query = TextEditingController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
+/// The sheet's body; the search query lives in [TextEntryCubit].
+class ContactSheetBody extends StatelessWidget {
+  const ContactSheetBody({super.key, required this.contacts, required this.t});
+  final List<ContactDto> contacts;
+  final Strings t;
 
   @override
   Widget build(BuildContext context) {
@@ -32,35 +35,40 @@ class _ContactSheetState extends State<ContactSheet> {
       screenHeight: MediaQuery.sizeOf(context).height,
       keyboard: MediaQuery.of(context).viewInsets.bottom,
     );
-    final dto = ContactSheetDto.fromContacts(
-      widget.contacts,
-      query: _query.text,
-      strings: widget.t,
-    );
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Tk.s4,
-        Tk.s4,
-        Tk.s4,
-        MediaQuery.of(context).viewInsets.bottom + Tk.s4,
-      ),
-      child: SizedBox(
-        height: layout.height,
-        child: Column(
-          children: [
-            FlowField(
-              label: widget.t('searchPeople'),
-              controller: _query,
-              rtlAware: true,
-              onChanged: (_) => setState(() {}),
+    return BlocSelector<TextEntryCubit, String, String>(
+      selector: (state) => state,
+      builder: (context, query) {
+        final dto = ContactSheetDto.fromContacts(
+          contacts,
+          query: query,
+          strings: t,
+        );
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            Tk.s4,
+            Tk.s4,
+            Tk.s4,
+            MediaQuery.of(context).viewInsets.bottom + Tk.s4,
+          ),
+          child: SizedBox(
+            height: layout.height,
+            child: Column(
+              children: [
+                FlowField(
+                  label: t('searchPeople'),
+                  initialValue: query,
+                  rtlAware: true,
+                  onChanged: context.read<TextEntryCubit>().changed,
+                ),
+                const SizedBox(height: Tk.s3),
+                Expanded(
+                  child: ContactList(strings: t, dto: dto),
+                ),
+              ],
             ),
-            const SizedBox(height: Tk.s3),
-            Expanded(
-              child: ContactList(strings: widget.t, dto: dto),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -94,6 +102,6 @@ class ContactTile extends StatelessWidget {
       contact.rolesLabel,
       style: flowText(Tk.tXs, color: Palette.muted),
     ),
-    onTap: () => context.safePop<Object?>(contact.contact),
+    onTap: () => FlowPop.safePop<Object?>(context, contact.contact),
   );
 }

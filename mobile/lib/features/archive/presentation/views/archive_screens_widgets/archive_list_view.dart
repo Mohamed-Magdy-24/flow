@@ -52,14 +52,14 @@ class _ArchiveListViewState extends State<ArchiveListView> {
         leading: RoundIconButton(
           icon: strings.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: strings('back'),
-          onPressed: () => context.safePop<Object?>(),
+          onPressed: () => FlowPop.safePop<Object?>(context),
         ),
       ),
       body:
           BlocSelector<
             ArchiveListCubit,
-            ResourceState<ArchiveListDto>,
-            ResourceState<ArchiveListDto>
+            ResourceState<List<ArchiveRecordDto>>,
+            ResourceState<List<ArchiveRecordDto>>
           >(
             selector: (state) => state,
             builder: (context, state) => ArchiveListBody(

@@ -36,7 +36,27 @@ class _LoginViewState extends State<LoginView> {
   final _controllers = LoginControllers();
 
   @override
+  void initState() {
+    super.initState();
+    // Single sign-on appears only when this server has a provider
+    // enabled; re-ask when the person edits the server address.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<LoginCubit>().loadSsoStatus(_controllers.server.text);
+      }
+    });
+    _controllers.server.addListener(_onServerChanged);
+  }
+
+  void _onServerChanged() {
+    if (mounted) {
+      context.read<LoginCubit>().loadSsoStatus(_controllers.server.text);
+    }
+  }
+
+  @override
   void dispose() {
+    _controllers.server.removeListener(_onServerChanged);
     _controllers.dispose();
     super.dispose();
   }

@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/role_detail_dto.dart';
 
 /// Every constant the app needs about its server and its session, in one place.
 abstract final class AppConfig {
@@ -17,6 +17,11 @@ abstract final class AppConfig {
 
   static const String apiPrefix = '/api/v1';
   static const String csrfHeader = 'x-requested-with';
+  static const String authorizationHeader = 'authorization';
+  static const String idempotencyKeyHeader = 'idempotency-key';
+  static const String cookieHeader = 'cookie';
+  static const String setCookieHeader = 'set-cookie';
+  static const String contentTypeHeader = 'content-type';
   static const String csrfValue = 'flow';
   static const String refreshCookie = 'flow_rt';
   static const String activeSiteHeader = 'x-active-site';
@@ -47,82 +52,26 @@ abstract final class AppConfig {
   /// (migration 091), flags included: a missing catalog must neither hide a stage role nor
   /// offer an administrator-grant-only one. The server's roleDetails replace this wholesale
   /// whenever /me carries them, so a role created in settings needs no app release.
-  static const List<PayloadDto> fallbackRoleDetails = [
-    PayloadDto({
-      'code': 'standard_user',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'dept_manager',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'factory_manager',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'accounts_admin',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'accountant',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'accounts_supervisor',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'accounts_manager',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'finance_manager',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'treasury_manager',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'treasury_officer',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({'code': 'cfo', 'adminGrantOnly': true, 'topApprover': true}),
-    PayloadDto({'code': 'gm', 'adminGrantOnly': true, 'topApprover': true}),
-    PayloadDto({
-      'code': 'purchasing_manager',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'purchasing_officer',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'system_admin',
-      'adminGrantOnly': false,
-      'topApprover': false,
-    }),
-    PayloadDto({
-      'code': 'administrator',
-      'adminGrantOnly': true,
-      'topApprover': false,
-    }),
+  static const List<RoleDetailDto> fallbackRoleDetails = [
+    RoleDetailDto(code: 'standard_user'),
+    RoleDetailDto(code: 'dept_manager'),
+    RoleDetailDto(code: 'factory_manager'),
+    RoleDetailDto(code: 'accounts_admin'),
+    RoleDetailDto(code: 'accountant'),
+    RoleDetailDto(code: 'accounts_supervisor'),
+    RoleDetailDto(code: 'accounts_manager'),
+    RoleDetailDto(code: 'finance_manager'),
+    RoleDetailDto(code: 'treasury_manager'),
+    RoleDetailDto(code: 'treasury_officer'),
+    RoleDetailDto(code: 'cfo', adminGrantOnly: true, topApprover: true),
+    RoleDetailDto(code: 'gm', adminGrantOnly: true, topApprover: true),
+    RoleDetailDto(code: 'purchasing_manager'),
+    RoleDetailDto(code: 'purchasing_officer'),
+    RoleDetailDto(code: 'system_admin'),
+    RoleDetailDto(code: 'administrator', adminGrantOnly: true),
   ];
 
   static List<String> get fallbackRoles => [
-    for (final r in fallbackRoleDetails) r.string('code')!,
+    for (final r in fallbackRoleDetails) r.code,
   ];
 }

@@ -13,6 +13,8 @@ class LoginState {
     this.departmentId,
     this.signedIn = false,
     this.challengeToken,
+    this.ssoEnabled = false,
+    this.ssoLabel,
   });
 
   final bool registering;
@@ -26,6 +28,10 @@ class LoginState {
 
   /// Set when the password was right and a second-factor code is still owed.
   final String? challengeToken;
+
+  /// Single sign-on (#58): shown only when the server says it is enabled.
+  final bool ssoEnabled;
+  final String? ssoLabel;
   bool get awaitingCode => challengeToken != null;
 
   List<String> get factories =>
@@ -45,6 +51,8 @@ class LoginState {
     String? Function()? departmentId,
     bool? signedIn,
     String? Function()? challengeToken,
+    bool? ssoEnabled,
+    String? Function()? ssoLabel,
   }) => LoginState(
     registering: registering ?? this.registering,
     busy: busy ?? this.busy,
@@ -57,6 +65,8 @@ class LoginState {
     challengeToken: challengeToken != null
         ? challengeToken()
         : this.challengeToken,
+    ssoEnabled: ssoEnabled ?? this.ssoEnabled,
+    ssoLabel: ssoLabel != null ? ssoLabel() : this.ssoLabel,
   );
 }
 

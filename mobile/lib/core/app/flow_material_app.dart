@@ -10,14 +10,15 @@ import 'package:flow_mobile/core/l10n/app_localizations.dart';
 import 'package:flow_mobile/core/l10n/delegates.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flow_mobile/core/network/api_client.dart';
-import 'package:flow_mobile/core/network/api_paths.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart';
 import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen.dart';
 import 'package:flow_mobile/features/push/push_service.dart';
+import 'package:flow_mobile/features/productivity/biometric_lock_gate_widgets.dart';
 
 class FlowMaterialApp extends StatefulWidget {
   const FlowMaterialApp({super.key, this.deviceLanguage});
@@ -29,7 +30,8 @@ class FlowMaterialApp extends StatefulWidget {
 
 class FlowMaterialAppState extends State<FlowMaterialApp> {
   late final _router = buildFlowRouter(
-    home: (ctx) => FlowHomeGate(auth: ctx.watch<AuthCubit>().state),
+    home: (ctx, view) =>
+        FlowHomeGate(auth: ctx.watch<AuthCubit>().state, initialView: view),
   );
   bool _asked = false;
   String? _pushLocale;
@@ -41,13 +43,13 @@ class FlowMaterialAppState extends State<FlowMaterialApp> {
   }
 
   void _followAccount() {
-    final api = context.read<ApiClient>();
+    final profile = context.read<ProfileRepository>();
     final themes = context.read<ThemeCubit>();
-    api
-        .getDto(ApiPaths.me)
+    profile
+        .me()
         .then((me) {
           if (!mounted) return;
-          themes.apply(me.string('theme'), me.string('accent'));
+          themes.apply(me.theme, me.accent);
         })
         .catchError((Object e, StackTrace st) {
           FlowErrorLog.swallowed('flowApp:followAccount', e, st);
@@ -82,9 +84,16 @@ class FlowMaterialAppState extends State<FlowMaterialApp> {
 /// The home route by sign-in state: the loading mark while the session is
 /// restored, the documents behind the onboarding gate, or sign-in.
 class FlowHomeGate extends StatelessWidget {
-  const FlowHomeGate({super.key, required this.auth});
+  const FlowHomeGate({
+    super.key,
+    required this.auth,
+    this.initialView = ShellView.home,
+  });
 
   final AuthStatus auth;
+
+  /// The desk list an addressable desk route opens on.
+  final ShellView initialView;
 
   @override
   Widget build(BuildContext context) => switch (auth) {
@@ -98,7 +107,11 @@ class FlowHomeGate extends StatelessWidget {
         ),
       ),
     ),
-    AuthStatus.signedIn => const OnboardingGate(child: DocumentsScreen()),
+    AuthStatus.signedIn => BiometricLockGate(
+      strings: context.watch<LocaleCubit>().state,
+      onUsePassword: () => context.read<AuthCubit>().signOut(),
+      child: OnboardingGate(child: DocumentsScreen(initialView: initialView)),
+    ),
     AuthStatus.signedOut => const LoginScreen(),
   };
 }

@@ -17,7 +17,7 @@ class NewDocumentFormPage extends StatelessWidget {
       leading: RoundIconButton(
         icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
         tooltip: t('back'),
-        onPressed: () => context.safePop<Object?>(),
+        onPressed: () => FlowPop.safePop<Object?>(context),
       ),
     ),
     body: ListView(

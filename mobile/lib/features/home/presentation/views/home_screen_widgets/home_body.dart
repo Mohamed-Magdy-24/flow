@@ -1,6 +1,6 @@
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
 import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
@@ -23,9 +23,9 @@ class HomeBody extends StatelessWidget {
     required this.now,
   });
 
-  final PayloadDto? me;
+  final HomeAccountDto? me;
   final bool approver;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
   final VoidCallback? onSite;
   final void Function(String id) onOpenDoc;
   final void Function(String target) onGo;

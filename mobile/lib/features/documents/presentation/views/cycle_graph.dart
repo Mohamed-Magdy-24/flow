@@ -17,7 +17,7 @@ library;
 export 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_board_dto.dart';
 export 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
 export 'package:flow_mobile/features/documents/presentation/dtos/paper_progress_dto.dart';
-export 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/cycle_graph_factory.dart';
+export 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_document_dto.dart';
 export 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/cycle_graph_panel.dart';
 export 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/cycle_graph_state_resolver.dart';
 export 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/paper_progress_blocker.dart';

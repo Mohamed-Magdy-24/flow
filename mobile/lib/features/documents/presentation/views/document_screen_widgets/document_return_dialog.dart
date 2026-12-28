@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flow_mobile/core/cubit/text_entry_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
@@ -30,75 +31,80 @@ Future<void> showDocumentReturnDialog(
 }
 
 /// The return dialog itself; pops who it goes to and the reason.
-class DocumentReturnDialog extends StatefulWidget {
+class DocumentReturnDialog extends StatelessWidget {
   const DocumentReturnDialog({super.key, required this.t});
 
   final Strings t;
 
   @override
-  State<DocumentReturnDialog> createState() => _DocumentReturnDialogState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TextEntryCubit(),
+    child: DocumentReturnDialogBody(t: t),
+  );
 }
 
-class _DocumentReturnDialogState extends State<DocumentReturnDialog> {
-  final _comment = TextEditingController();
+/// The return prompt's body; the reason lives in [TextEntryCubit] and
+/// the send actions enable only once it passes the length rule.
+class DocumentReturnDialogBody extends StatelessWidget {
+  const DocumentReturnDialogBody({super.key, required this.t});
 
-  @override
-  void dispose() {
-    _comment.dispose();
-    super.dispose();
-  }
+  final Strings t;
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.t;
-    final ok = documentCommentOk(_comment.text);
-    return AlertDialog(
-      title: Text(t('actionsReturnTitle')),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t('actionsReturnBody'),
-              style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+    return BlocSelector<TextEntryCubit, String, String>(
+      selector: (state) => state,
+      builder: (context, comment) {
+        final ok = documentCommentOk(comment);
+        return AlertDialog(
+          title: Text(t('actionsReturnTitle')),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t('actionsReturnBody'),
+                  style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+                ),
+                const SizedBox(height: Tk.s3),
+                FlowField(
+                  label: t('actionsReturnComment'),
+                  hint: t('actionsReturnHint'),
+                  initialValue: comment,
+                  maxLines: 4,
+                  rtlAware: true,
+                  onChanged: context.read<TextEntryCubit>().changed,
+                ),
+              ],
             ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('actionsReturnComment'),
-              hint: t('actionsReturnHint'),
-              controller: _comment,
-              maxLines: 4,
-              rtlAware: true,
-              onChanged: (_) => setState(() {}),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t('cancel')),
+            ),
+            TextButton(
+              onPressed: ok
+                  ? () => Navigator.pop(context, (
+                      to: 'creator',
+                      comment: comment.trim(),
+                    ))
+                  : null,
+              child: Text(t('actionsReturnToWriter')),
+            ),
+            FilledButton(
+              onPressed: ok
+                  ? () => Navigator.pop(context, (
+                      to: 'accounts_admin',
+                      comment: comment.trim(),
+                    ))
+                  : null,
+              child: Text(t('actionsSendToAdmin')),
             ),
           ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(t('cancel')),
-        ),
-        TextButton(
-          onPressed: ok
-              ? () => Navigator.pop(context, (
-                  to: 'creator',
-                  comment: _comment.text.trim(),
-                ))
-              : null,
-          child: Text(t('actionsReturnToWriter')),
-        ),
-        FilledButton(
-          onPressed: ok
-              ? () => Navigator.pop(context, (
-                  to: 'accounts_admin',
-                  comment: _comment.text.trim(),
-                ))
-              : null,
-          child: Text(t('actionsSendToAdmin')),
-        ),
-      ],
+        );
+      },
     );
   }
 }

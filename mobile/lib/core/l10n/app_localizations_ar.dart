@@ -118,6 +118,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get twoFactorBack => 'عودة إلى تسجيل الدخول';
 
   @override
+  String get ssoSubmit => 'الدخول بتسجيل الدخول الموحد';
+
+  @override
+  String get ssoFailed =>
+      'لم يكتمل تسجيل الدخول الموحد. حاول مرة أخرى، أو ادخل ببريدك وكلمة المرور.';
+
+  @override
   String get network => 'تعذر الوصول إلى الخادم.';
 
   @override
@@ -2259,6 +2266,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionsApproveTitle => 'اعتماد هذا المستند؟';
 
   @override
+  String get actionsNotifyActionStale =>
+      'لم تعد هذه الورقة بانتظار قرارك، فلم تتم الموافقة عليها ولم تُرجع.';
+
+  @override
   String get actionsCancel => 'إلغاء المستند';
 
   @override
@@ -2882,6 +2893,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budgetsAllocated => 'المخصص';
 
   @override
+  String get budgetsClearLimit => 'إلغاء الحد';
+
+  @override
+  String get budgetsEdit => 'تحديد المخصص';
+
+  @override
+  String get budgetsEditableHint =>
+      'حدد كل قسم مسموح له يصرف قد إيه لكل نوع مستند. ومسح المبلغ يلغي حده.';
+
+  @override
+  String get budgetsInvalidAmount =>
+      'ادخل مبلغ صفر أو أكتر، أو سيبه فاضي عشان يبقى بلا حد.';
+
+  @override
   String get budgetsConsumed => 'المحجوز';
 
   @override
@@ -3352,6 +3377,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get configTransferEntitiesAccess => 'الصلاحيات والأنواع';
 
   @override
+  String get configTransferEntitiesArchivePolicy => 'سياسة الأرشفة';
+
+  @override
+  String get configTransferEntitiesAutomation => 'الأتمتة';
+
+  @override
+  String get configTransferEntitiesEtaTaxCode => 'أكواد ضرائب ETA';
+
+  @override
   String get configTransferEntitiesAccount => 'الحسابات';
 
   @override
@@ -3370,6 +3404,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get configTransferEntitiesFactory => 'المصانع';
 
   @override
+  String get configTransferEntitiesRole => 'تعريفات الأدوار';
+
+  @override
+  String get configTransferEntitiesPaperPermission => 'صلاحيات الأوراق';
+
+  @override
+  String get configTransferEntitiesDelegation => 'التفويضات';
+
+  @override
+  String get configTransferEntitiesAccessRule => 'قواعد الوصول';
+
+  @override
+  String get configTransferEntitiesRecurringPaper => 'الأوراق المتكررة';
+
+  @override
+  String get configTransferEntitiesSavedFilter => 'المرشحات المحفوظة';
+
+  @override
   String get configTransferEntity => 'الإعداد';
 
   @override
@@ -3377,7 +3429,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get configTransferExportBody =>
-      'ينزّل ملف JSON واحدًا بكل الإعدادات: المصانع والأقسام والدورات ومراحلها، وأنواع المستندات بحقولها وقوائم حالاتها، والحسابات النشطة بأدوارها ومصانعها وأنواعها وصلاحياتها، وميزانيات الأقسام. لا يحمل كلمات مرور ولا مستندات.';
+      'ينزّل ملف JSON واحدًا بكل الإعدادات: المصانع والأقسام ومديريها والدورات ومراحلها، وأنواع المستندات بحقولها وقوائم حالاتها، والحسابات النشطة بأدوارها ومصانعها وأنواعها وصلاحياتها، وميزانيات الأقسام وأكواد ضرائب ETA وتعريفات الأدوار بحزم صلاحياتها وصلاحيات الأوراق لكل شخص والتفويضات السارية وقواعد الوصول اليدوية والأوراق المتكررة والمرشحات المحفوظة ووجهات الاتصال الخارجية (تصل بانتظار الاعتماد) وقواعد فصل المهام وساعات هدوء التنبيهات وكتمها. لا يحمل كلمات مرور ولا مستندات.';
 
   @override
   String get configTransferExportTitle => 'التصدير';
@@ -5588,7 +5640,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cycleBoardNote =>
-      'الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.';
+      'الدورة كما تسير. كل مرحلة وفرعها وإلى أين يؤدي كل جانب — عدّل بطاقة لتغيير صاحبها وفرعها وعدد موافقيها والأوراق التي تصدرها وصلاحيات مرحلتها، ثم احفظ.';
 
   @override
   String get cycleNeedsSignature => 'يحتاج توقيعًا';
@@ -7064,11 +7116,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetsReadOnly =>
-      'للقراءة فقط على الهاتف: ما تبقّى، وما أُنفق، وما هو محجوز. أما تحديد التخصيص السنوي فيبقى على الويب.';
+      'للقراءة فقط لدورك: ما تبقّى، وما أُنفق، وما هو محجوز. وتحديد المخصص يحتاج صلاحية الميزانيات.';
 
   @override
   String get dashboardsListOnly =>
-      'الأرقام في قائمة. أما الرسم البياني وتصدير CSV فعلى الويب.';
+      'الأرقام والرسوم البيانية وتصدير CSV نفسها كما على الويب.';
 
   @override
   String get adminDescEInvoicing =>
@@ -9559,7 +9611,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get canvasAutobuildHint =>
-      'أعد بناء هذه اللوحة من معتمديها بالترتيب، مع معتمد إضافي اختياري فوق مبلغ معين.';
+      'أعد بناء هذه اللوحة من معتمديها بالترتيب، مع معتمد إضافي اختياري فوق مبلغ معين. تصل غير محفوظة للمراجعة.';
 
   @override
   String get canvasAutobuildThreshold => 'فوق هذا المبلغ، أضف';
@@ -9568,10 +9620,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get canvasAutobuildThresholdRole => 'معتمد إضافي';
 
   @override
-  String get canvasAutobuildBuild => 'ابنِ واحفظ';
+  String get canvasAutobuildBuild => 'ابنِ';
 
   @override
-  String get canvasAutobuildDone => 'أُعيد بناء الدورة وحُفظت';
+  String get canvasAutobuildDone => 'بُنيت اللوحة — راجعها ثم احفظ';
 
   @override
   String get canvasAutobuildConfirm =>
@@ -9601,4 +9653,908 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifprefsEventRecurringPaperCreated => 'يُنشأ مستندي المتكرر';
+
+  @override
+  String get accountSingleSession => 'جلسة واحدة فقط';
+
+  @override
+  String get accountSingleSessionHint =>
+      'تسجيل الدخول في أي مكان يسجّل الخروج من كل الأجهزة الأخرى. تفعيل هذا يسجّل الخروج منها الآن.';
+
+  @override
+  String get notifprefsEventChatMention => 'يشير إليّ أحدهم في ورقة';
+
+  @override
+  String get notificationsEventsChatMention => 'تمت الإشارة إليك في ورقة';
+
+  @override
+  String get evChatMention => 'تمت الإشارة إليك في ورقة';
+
+  @override
+  String get notifprefsQuietTitle => 'ساعات الهدوء';
+
+  @override
+  String get notifprefsQuietHint =>
+      'تُحجز الإشعارات الخارجية والتنبيهات المباشرة في هذه الساعات؛ الإشعارات نفسها تصل هنا.';
+
+  @override
+  String get notifprefsQuietFrom => 'من';
+
+  @override
+  String get notifprefsQuietTo => 'إلى';
+
+  @override
+  String get notifprefsQuietSave => 'حفظ ساعات الهدوء';
+
+  @override
+  String get notifprefsQuietSnooze => 'كتم الإشعارات مؤقتًا';
+
+  @override
+  String get notifprefsQuietSnooze1h => 'ساعة';
+
+  @override
+  String get notifprefsQuietSnoozeTomorrow => 'حتى الغد 7:00';
+
+  @override
+  String get notifprefsQuietSnoozeOff => 'إلغاء الكتم';
+
+  @override
+  String get notifprefsQuietSnoozedUntil => 'مكتومة حتى';
+
+  @override
+  String get flowForecast => 'متوقع أن تنتهي بحلول';
+
+  @override
+  String flowForecastBasis(String samples) {
+    return 'من $samples مرحلة محسومة في هذه الدورة';
+  }
+
+  @override
+  String get flowWaitingReason => 'منتظرة لأن';
+
+  @override
+  String flowWaitingReasonBy(String name) {
+    return '— $name';
+  }
+
+  @override
+  String get flowWaitingReasonLabel => 'لماذا تنتظر هذه الورقة؟';
+
+  @override
+  String get flowWaitingReasonPlaceholder => 'مثال: بانتظار فاتورة المورد';
+
+  @override
+  String get flowWaitingReasonSave => 'حفظ السبب';
+
+  @override
+  String get flowWaitingReasonClear => 'مسح';
+
+  @override
+  String get chatMentionLabel => 'الإشارة إلى شخص';
+
+  @override
+  String get chatMentionHint =>
+      'اكتب @ وجزءًا من الاسم، ثم اختر الشخص. سيصله إشعار. لا يمكن الإشارة إلا لمن يستطيع فتح هذه الورقة.';
+
+  @override
+  String get chatMentionNone => 'لا أحد يطابق';
+
+  @override
+  String chatMentioned(String names) {
+    return 'تمت الإشارة إلى: $names';
+  }
+
+  @override
+  String get csvImportTitle => 'الاستيراد من جدول بيانات';
+
+  @override
+  String get csvImportSubtitle =>
+      'استورد حسابات أو أوراقًا من جدول بيانات، بعد فحص كل سطر قبل كتابة أي شيء.';
+
+  @override
+  String get csvImportUsers => 'الحسابات';
+
+  @override
+  String get csvImportPapers => 'الأوراق';
+
+  @override
+  String get csvImportUsersBody =>
+      'الأعمدة: email وfull_name، واختياريًا job_title وlocale (en أو ar) وsite_code وdepartment_name. تصل الحسابات معطّلة وبدون أي أدوار أو صلاحيات عدا الدور الأساسي. لا تُستورد كلمات المرور من ملف أبدًا.';
+
+  @override
+  String get csvImportPapersBody =>
+      'الأعمدة: type_code وsite_code وsummary، واختياريًا amount وcurrency وعمود field_<key> لكل حقل في النموذج (مثل field_payee). تصل الأوراق كمسودات خاصة بك، جاهزة للمراجعة والإرسال.';
+
+  @override
+  String get csvImportOrPaste => 'الصق محتوى CSV هنا';
+
+  @override
+  String get csvImportPreview => 'فحص الملف';
+
+  @override
+  String get csvImportChecking => 'جارٍ الفحص…';
+
+  @override
+  String get csvImportCommit => 'استيراد السطور الجاهزة';
+
+  @override
+  String get csvImportPreviewTitle => 'ما سيفعله هذا الاستيراد';
+
+  @override
+  String get csvImportDoneTitle => 'ما فعله هذا الاستيراد';
+
+  @override
+  String csvImportSummary(
+    String total,
+    String ready,
+    String created,
+    String failed,
+  ) {
+    return '$total سطرًا: $ready جاهز، و$created تم إنشاؤه، و$failed به أخطاء.';
+  }
+
+  @override
+  String get csvImportReady => 'جاهز';
+
+  @override
+  String get csvImportCreated => 'تم إنشاؤه';
+
+  @override
+  String get csvImportError => 'خطأ';
+
+  @override
+  String csvImportImported(String created, String failed) {
+    return 'انتهى الاستيراد: تم إنشاء $created، و$failed به أخطاء.';
+  }
+
+  @override
+  String get globalSearchTitle => 'البحث في الأوراق';
+
+  @override
+  String get globalSearchHint => 'الرقم أو الملخص أو المبلغ أو الشخص أو المرفق';
+
+  @override
+  String get globalSearchEmpty => 'لا توجد ورقة يمكنك فتحها تطابق ذلك.';
+
+  @override
+  String get stagePermissionsTitle => 'صلاحيات المرحلة';
+
+  @override
+  String stageViewRoles(String roles) {
+    return 'يمكنه العرض: $roles';
+  }
+
+  @override
+  String stageEditRoles(String roles) {
+    return 'يمكنه التعديل: $roles';
+  }
+
+  @override
+  String stageViewPeople(String count) {
+    return 'يمكنه العرض: $count أشخاص';
+  }
+
+  @override
+  String stageEditPeople(String count) {
+    return 'يمكنه التعديل: $count أشخاص';
+  }
+
+  @override
+  String get stageAccessView => 'يمكنك عرض هذه الورقة في هذه المرحلة';
+
+  @override
+  String get stageAccessEdit => 'يمكنك عرض هذه الورقة وتعديلها في هذه المرحلة';
+
+  @override
+  String get cycleHealthTitle => 'صحة الدورة';
+
+  @override
+  String cycleHealthScore(String score) {
+    return 'الدرجة $score / 100';
+  }
+
+  @override
+  String get cycleHealthNoScore => 'لا توجد مرحلة منتهية بعد';
+
+  @override
+  String cycleHealthReturnRate(String rate) {
+    return 'معدل الإرجاع $rate%';
+  }
+
+  @override
+  String cycleHealthAvgStage(String hours) {
+    return 'متوسط المرحلة $hours ساعة';
+  }
+
+  @override
+  String cycleHealthBlocking(String step, String count) {
+    return 'المعطِّلة: المرحلة $step، $count تنتظر';
+  }
+
+  @override
+  String get cycleHealthBlockingNone => 'لا شيء ينتظر';
+
+  @override
+  String get csvImportChooseFile => 'اختيار ملف CSV أو Excel ‏(.xlsx) أو PDF';
+
+  @override
+  String csvImportChosen(String name) {
+    return 'الملف المختار: $name';
+  }
+
+  @override
+  String get csvImportUnsupportedFile =>
+      'اختر ملف CSV أو Excel ‏(.xlsx) أو PDF فيه نص قابل للقراءة. لا يمكن استيراد غيرها كسطور، وملف PDF الممسوح ضوئيًا لا نص فيه يُقرأ.';
+
+  @override
+  String get csvImportFileTooLarge =>
+      'هذا الملف أكبر من 1 ميغابايت. قسّمه واستورد كل جزء على حدة.';
+
+  @override
+  String get demoDataTitle => 'بيانات تجريبية';
+
+  @override
+  String get demoDataHint =>
+      'أنشئ مسودات تجريبية موسومة بوضوح لاستكشاف Flow، ثم احذفها بإجراء واحد. هي مسوداتك الخاصة ولا تُرسل أبدًا.';
+
+  @override
+  String demoDataCount(String count) {
+    return '$count مسودة تجريبية';
+  }
+
+  @override
+  String get demoDataCreate => 'إنشاء أوراق تجريبية';
+
+  @override
+  String get demoDataRemove => 'حذف الأوراق التجريبية';
+
+  @override
+  String get demoDataDone => 'تم تحديث البيانات التجريبية';
+
+  @override
+  String demoDataSkipped(String types) {
+    return 'تم تخطي بعض الأنواع: $types';
+  }
+
+  @override
+  String get demoDataRefused =>
+      'إدارة البيانات التجريبية متاحة فقط لأعلى مستوى اعتماد.';
+
+  @override
+  String get demoDataTenantOn =>
+      'الموقع التجريبي مفعّل: تُنشأ الأوراق التجريبية الجديدة هناك، بعيدًا عن المواقع الحقيقية.';
+
+  @override
+  String get demoDataTenantOff =>
+      'الموقع التجريبي غير مفعّل: تُنشأ الأوراق التجريبية في موقعك.';
+
+  @override
+  String get demoDataTenantTurnOn => 'تفعيل الموقع التجريبي';
+
+  @override
+  String get demoDataTenantTurnOff => 'إيقاف الموقع التجريبي';
+
+  @override
+  String get emailPaperTitle => 'ورقة من بريد إلكتروني';
+
+  @override
+  String get emailPaperHint =>
+      'الصق بريدًا أرسلته بنفسك بصيغته الخام. العنوان مثل [CDV] ثم العنوان، وسطور المبلغ والعملة في النص تصبح بيانات الورقة.';
+
+  @override
+  String get emailPaperRaw => 'البريد الخام';
+
+  @override
+  String get emailPaperAction => 'إنشاء مسودة ورقة';
+
+  @override
+  String get emailPaperDone => 'أُنشئت مسودة الورقة من البريد.';
+
+  @override
+  String get emailPaperReplayed =>
+      'هذا البريد تحوّل إلى ورقة من قبل؛ لم يتكرر شيء.';
+
+  @override
+  String emailPaperAttachmentsStored(String count) {
+    return 'تم حفظ $count مرفق.';
+  }
+
+  @override
+  String emailPaperAttachmentsRefused(String count) {
+    return 'تم رفض $count مرفق.';
+  }
+
+  @override
+  String get emailPaperFailed => 'تعذّر تحويل هذا البريد إلى ورقة.';
+
+  @override
+  String get whatsappTitle => 'تنبيهات واتساب';
+
+  @override
+  String get whatsappHint => 'أرسل رسالة واتساب، أو افتح واتساب للإرسال بنفسك.';
+
+  @override
+  String get whatsappPhone => 'رقم الهاتف مع كود الدولة';
+
+  @override
+  String get whatsappMessage => 'الرسالة';
+
+  @override
+  String get whatsappSend => 'أرسل أو احصل على الرابط';
+
+  @override
+  String get whatsappReady => 'الإرسال التلقائي عبر واتساب مُهيأ.';
+
+  @override
+  String get whatsappMissing =>
+      'الإرسال التلقائي غير مُهيأ؛ افتح الرابط للإرسال من واتساب الخاص بك.';
+
+  @override
+  String get whatsappOpened => 'تم فتح واتساب.';
+
+  @override
+  String get whatsappInvalidPhone => 'أدخل رقم هاتف مع كود الدولة.';
+
+  @override
+  String get whatsappTemplateParameters => 'قيم القالب، قيمة في كل سطر';
+
+  @override
+  String get whatsappTemplateParametersHint =>
+      'بترتيب القالب، للإرسال التلقائي فقط. اتركها فارغة إذا لم يكن للقالب قيم؛ والرسالة أعلاه للرابط اليدوي.';
+
+  @override
+  String get whatsappTemplateParametersTooMany =>
+      'بحد أقصى 10 قيم للقالب، كل قيمة 500 حرف على الأكثر.';
+
+  @override
+  String get whatsappDeliveries => 'أحدث عمليات التسليم';
+
+  @override
+  String get whatsappNoDeliveries =>
+      'لا رسائل واتساب أُرسلت من رقم الشركة بعد.';
+
+  @override
+  String get whatsappDeliverySent => 'أُرسلت';
+
+  @override
+  String get whatsappDeliveryDelivered => 'تم التسليم';
+
+  @override
+  String get whatsappDeliveryRead => 'تمت القراءة';
+
+  @override
+  String get whatsappDeliveryFailed => 'فشلت';
+
+  @override
+  String whatsappDeliveryError(String code) {
+    return 'خطأ ميتا $code';
+  }
+
+  @override
+  String get canvasTestRun => 'تجربة المسار';
+
+  @override
+  String get canvasTestRunHint =>
+      'جرّب المسار بقيم تجريبية. هذا يمشي على الرسم فقط — لا يُحفظ شيء ولا يُرسل ولا يُعتمد.';
+
+  @override
+  String get canvasTestRunGo => 'تشغيل التجربة';
+
+  @override
+  String get canvasTestRunClear => 'مسح';
+
+  @override
+  String get canvasTestRunStopEnd => 'ينتهي المسار هنا.';
+
+  @override
+  String get canvasTestRunStopNoEdge =>
+      'يتوقف المسار هنا — لا خط يخرج من هذه البطاقة.';
+
+  @override
+  String canvasTestRunStopMissingSide(String side) {
+    return 'طرف «$side» بلا خط مرسوم، فيتوقف المسار هنا.';
+  }
+
+  @override
+  String get canvasTestRunStopLoopLimit =>
+      'المسار يدور في حلقة، فتوقفت التجربة.';
+
+  @override
+  String get canvasTestRunStopEmpty => 'أضف بطاقة لتجربة مسار.';
+
+  @override
+  String get canvasSideTrue => 'تحقّق';
+
+  @override
+  String get canvasSideFalse => 'لم يتحقّق';
+
+  @override
+  String get canvasSideBody => 'تكرار';
+
+  @override
+  String get canvasSideDone => 'انتهى';
+
+  @override
+  String get automationCanvasViewSubtitle =>
+      'المُشغِّل، والشروط التي يفحصها، وما يفعله. اسحب البطاقات واربطها، والأسهم تُظهر اتجاه سير التشغيل.';
+
+  @override
+  String get automationCanvasEmpty =>
+      'لا بطاقات في هذا المسار بعد. أضف بطاقة للبدء.';
+
+  @override
+  String get biometricTitle => 'قفل البصمة';
+
+  @override
+  String get biometricHint => 'اطلب بصمتك أو وجهك عند فتح التطبيق.';
+
+  @override
+  String get biometricNotEnrolled =>
+      'لا توجد بصمة أو وجه مُعدّ على هذا الهاتف بعد.';
+
+  @override
+  String get biometricUnavailable => 'البصمة غير متاحة على هذا الهاتف.';
+
+  @override
+  String get biometricUnlock => 'فتح القفل';
+
+  @override
+  String get biometricUsePassword => 'استخدام كلمة المرور بدلًا من ذلك';
+
+  @override
+  String get biometricReason => 'أكّد هويتك لفتح Flow';
+
+  @override
+  String get canvasUndo => 'تراجع';
+
+  @override
+  String get canvasRedo => 'إعادة';
+
+  @override
+  String canvasConnectSide(Object side) {
+    return 'ربط: $side';
+  }
+
+  @override
+  String canvasConnectHintSide(Object side) {
+    return 'ترسم خط «$side» — اضغط البطاقة التي يؤدي إليها.';
+  }
+
+  @override
+  String canvasSideTaken(Object side) {
+    return 'طرف «$side» مربوط بالفعل. احذف ذلك الخط قبل رسم غيره.';
+  }
+
+  @override
+  String get canvasLinks => 'الروابط';
+
+  @override
+  String get automationCanvasUnsaved => 'تغييرات غير محفوظة';
+
+  @override
+  String get canvasNodeCommentsEmpty => 'لا تعليقات على هذه البطاقة بعد.';
+
+  @override
+  String get canvasNodeCommentHint =>
+      'اترك ملحوظة على هذه البطاقة للمدير التالي…';
+
+  @override
+  String get canvasNodeCommentAdd => 'أضف تعليقاً';
+
+  @override
+  String get canvasQuorum => 'عدد الموافقين المطلوب (بالتوازي)';
+
+  @override
+  String get canvasQuorumHint =>
+      'كم موافق مختلف تحتاج هذه المرحلة قبل أن تتحرك الورقة. ١ هي الموافقة الفردية المعتادة.';
+
+  @override
+  String get canvasStagePermissions => 'صلاحيات المرحلة';
+
+  @override
+  String get canvasStagePermissionsHint =>
+      'بخلاف صاحب المرحلة: من يمكنه فتح هذه الورقة أثناء وجودها في هذه المرحلة، ومن يمكنه تعديل محتواها هناك. التعديل لا يعني الاعتماد أبدًا.';
+
+  @override
+  String get canvasStageViewRoles => 'يمكنه العرض — الأدوار';
+
+  @override
+  String get canvasStageEditRoles => 'يمكنه التعديل — الأدوار';
+
+  @override
+  String get canvasStageViewPeople => 'يمكنه العرض — الأشخاص';
+
+  @override
+  String get canvasStageEditPeople => 'يمكنه التعديل — الأشخاص';
+
+  @override
+  String get canvasStagePermissionsNone => 'لا أحد إضافي';
+
+  @override
+  String get canvasLeadsTo => 'يؤدي إلى';
+
+  @override
+  String get canvasNeedsStage =>
+      'تحتاج الدورة إلى مرحلة اعتماد أو استدعاء ورقة واحدة على الأقل.';
+
+  @override
+  String get canvasNodeNeedsLabel => 'كل بطاقة تحتاج إلى اسم.';
+
+  @override
+  String get canvasSubflowNeedsType =>
+      'مرحلة استدعاء الورقة تحتاج إلى نوع الورقة التي تستدعيها.';
+
+  @override
+  String get canvasQuorumPerson =>
+      'المرحلة الممنوحة لشخص مسمّى واحد لا يمكن أن تحتاج إلى عدد موافقين.';
+
+  @override
+  String get canvasConditionInvalid =>
+      'شرط التفرّع يحتاج إلى مفتاح حقل ومقارنة وقيمة.';
+
+  @override
+  String canvasValidationNoHolder(String label) {
+    return '$label ليس لها مسؤول بعد';
+  }
+
+  @override
+  String get canvasUnsavedChanges => 'تغييرات غير محفوظة';
+
+  @override
+  String get canvasDiscardChanges => 'تجاهل التغييرات';
+
+  @override
+  String get canvasPublishDraft => 'نشر المسودة';
+
+  @override
+  String get canvasRollback => 'الرجوع لهذه النسخة';
+
+  @override
+  String canvasHeldByRole(String role) {
+    return '$role';
+  }
+
+  @override
+  String canvasHeldByNamed(String names) {
+    return 'وأيضًا ممنوحة لـ $names';
+  }
+
+  @override
+  String get canvasHeldByNobody => 'لا يوجد من يحملها بعد';
+
+  @override
+  String get canvasGrantOnePerson => 'أعطِ هذه المرحلة لشخص محدد';
+
+  @override
+  String get canvasOpenGrantRule => 'افتح القاعدة التي تمنحها';
+
+  @override
+  String get canvasNameSeparator => '، ';
+
+  @override
+  String get canvasNodeLabelTooLong => 'اسم البطاقة ٨٠ حرفًا على الأكثر.';
+
+  @override
+  String get canvasTooManyCards => 'الدورة تحمل ٨٠ بطاقة و٢٠٠ وصلة على الأكثر.';
+
+  @override
+  String get canvasTemplates => 'قوالب الدورات';
+
+  @override
+  String get canvasTemplatesHint =>
+      'نقطة بداية مسماة، تُبنى على اللوحة لتراجعها قبل الحفظ.';
+
+  @override
+  String get canvasTemplateSimple => 'اعتماد بسيط';
+
+  @override
+  String get canvasTemplatePayment => 'سند صرف';
+
+  @override
+  String get canvasTemplatePurchase => 'طلب شراء';
+
+  @override
+  String get canvasTemplateExecutive => 'اعتماد تنفيذي';
+
+  @override
+  String get canvasValidationTitle => 'فحص مباشر';
+
+  @override
+  String get canvasValidationOk => 'لا توجد مشاكل في هذه اللوحة';
+
+  @override
+  String canvasValidationDuplicateId(String label) {
+    return 'بطاقتان تحملان نفس المعرف: $label';
+  }
+
+  @override
+  String canvasValidationDuplicateEdge(String label) {
+    return 'نفس الوصلة مرسومة مرتين من $label';
+  }
+
+  @override
+  String get canvasValidationDanglingEdge =>
+      'وصلة تشير إلى بطاقة غير موجودة على اللوحة';
+
+  @override
+  String canvasValidationSelfEdge(String label) {
+    return '$label تشير إلى نفسها';
+  }
+
+  @override
+  String canvasValidationBranchSides(String label) {
+    return '$label تحتاج وصلة صحيحة واحدة ووصلة خاطئة واحدة بالضبط';
+  }
+
+  @override
+  String canvasValidationBranchWithoutCondition(String label) {
+    return '$label لديها وصلة صح/خطأ بدون شرط';
+  }
+
+  @override
+  String canvasValidationTooManyOutgoing(String label) {
+    return '$label تشير إلى أكثر من مرحلة تالية واحدة';
+  }
+
+  @override
+  String canvasValidationUnreachable(String label) {
+    return 'لا يمكن الوصول إلى $label من البداية';
+  }
+
+  @override
+  String canvasOwnerWorkload(String count) {
+    return '$count مستند بانتظار هذا المسؤول';
+  }
+
+  @override
+  String get configTransferEntitiesOutboundDestination =>
+      'وجهات الاتصال الخارجية (بانتظار الاعتماد)';
+
+  @override
+  String get configTransferEntitiesSodRule => 'قواعد فصل المهام';
+
+  @override
+  String get configTransferEntitiesNotificationPrefs =>
+      'ساعات هدوء التنبيهات وكتمها';
+
+  @override
+  String get configTransferEntitiesDepartmentManager => 'مديرو الأقسام';
+
+  @override
+  String get imapTitle => 'صندوق بريد الأوراق';
+
+  @override
+  String imapPolling(String seconds) {
+    return 'فحص صندوق البريد مفعّل: يفحص Flow صندوق أوراق البريد كل $seconds ثانية ويحوّل كل بريد موثّق من حساب صاحبه إلى مسودة ورقة له.';
+  }
+
+  @override
+  String get imapConfiguredOff =>
+      'صندوق بريد الأوراق مُهيأ لكن الفحص متوقف. يفعّله المشغّل بضبط EMAIL_IMAP_ENABLED.';
+
+  @override
+  String imapMissing(String missing) {
+    return 'فحص صندوق البريد غير مُهيأ. يضبط المشغّل: $missing. لصق البريد الخام أعلاه ما زال يعمل.';
+  }
+
+  @override
+  String imapLastPoll(String at) {
+    return 'آخر فحص لصندوق البريد: $at';
+  }
+
+  @override
+  String imapLastResult(String created, String replayed, String failed) {
+    return 'أنشأ آخر فحص $created ورقة، وأعاد $replayed منشأة من قبل، ورفض $failed (يبقى البريد المرفوض غير مقروء).';
+  }
+
+  @override
+  String imapLastError(String category) {
+    return 'آخر مشكلة في صندوق البريد: $category';
+  }
+
+  @override
+  String get imapErrorConnect => 'تعذّر الوصول إلى خادم البريد';
+
+  @override
+  String get imapErrorTls => 'فشل الاتصال الآمن بصندوق البريد';
+
+  @override
+  String get imapErrorAuth => 'رُفض تسجيل الدخول إلى صندوق البريد';
+
+  @override
+  String get imapErrorMailbox =>
+      'تعذّر فتح صندوق البريد لتعليم الرسائل كمقروءة';
+
+  @override
+  String get imapErrorProtocol => 'ردّ خادم البريد بشكل غير متوقع';
+
+  @override
+  String get imapErrorTimeout => 'لم يردّ خادم البريد في الوقت المحدد';
+
+  @override
+  String get imapErrorOversize => 'كانت رسالة أكبر من الحد المضبوط';
+
+  @override
+  String get imapErrorUnreadable => 'تعذّرت قراءة رسالة كورقة';
+
+  @override
+  String get imapErrorSenderUnknown => 'مرسِل ليس حسابًا نشطًا في Flow';
+
+  @override
+  String get imapErrorSenderUnverified => 'تعذّر التحقق من مرسِل (DMARC/DKIM)';
+
+  @override
+  String get imapErrorSenderMismatch => 'مرسِل لا يطابق حسابه';
+
+  @override
+  String get imapErrorMissingType =>
+      'رسالة لم تسمِّ نوع الورقة، مثل [CDV] في العنوان';
+
+  @override
+  String get imapErrorMissingSite => 'رسالة لم تسمِّ الموقع (سطر site:)';
+
+  @override
+  String get imapErrorRefused => 'رُفضت ورقة بقواعد الإنشاء المعتادة';
+
+  @override
+  String get imapErrorMarkSeen =>
+      'أُنشئت ورقة لكن تعذّر تعليم الرسالة كمقروءة؛ ستُعاد بأمان';
+
+  @override
+  String get imapErrorUnknown => 'مشكلة غير متوقعة؛ راجع سجل الخادم';
+
+  @override
+  String get rolesAdminTitle => 'الأدوار';
+
+  @override
+  String get rolesAdminSubtitle =>
+      'الأدوار الوظيفية بيانات: أنشئ دورًا وحدد خصائصه وما يستطيع فعله افتراضيًا، فيعمل فورًا.';
+
+  @override
+  String get rolesAdminNewRole => 'دور جديد';
+
+  @override
+  String rolesAdminEditRole(Object name) {
+    return 'تعديل الدور — $name';
+  }
+
+  @override
+  String get rolesAdminCodeHint =>
+      'حروف صغيرة وأرقام وشرطات سفلية. لا يتغير الرمز بعد الإنشاء.';
+
+  @override
+  String get rolesAdminFlags => 'الخصائص';
+
+  @override
+  String get rolesAdminBundle => 'الصلاحيات الافتراضية';
+
+  @override
+  String get rolesAdminHolders => 'الحاملون';
+
+  @override
+  String get rolesAdminSystem => 'نظامي';
+
+  @override
+  String get rolesAdminBundleHint =>
+      'ما يستطيع حامل هذا الدور فعله افتراضيًا. تظل الاستثناءات الفردية في شاشة الوصول سارية فوقه.';
+
+  @override
+  String get rolesAdminActiveHint =>
+      'الدور غير النشط لا يمكن إسناده ويتوقف عن الاحتساب لمن يحملونه.';
+
+  @override
+  String get rolesAdminClaimScope => 'الاستحقاق';
+
+  @override
+  String get rolesAdminFlagAllSites => 'كل المصانع';
+
+  @override
+  String get rolesAdminFlagSiteWideView => 'رؤية شاملة للمصنع';
+
+  @override
+  String get rolesAdminFlagTopApprover => 'معتمد أعلى';
+
+  @override
+  String get rolesAdminFlagAdminGrantOnly => 'يمنحه المشرف العام فقط';
+
+  @override
+  String get rolesAdminFlagSignupOffered => 'يُعرض عند التسجيل';
+
+  @override
+  String get rolesAdminFlagHintAllSites =>
+      'يصل حاملوه إلى كل مصنع، مُسندًا إليهم أم لا.';
+
+  @override
+  String get rolesAdminFlagHintSiteWideView =>
+      'يرى حاملوه كل مستندات المصانع التي يصلون إليها.';
+
+  @override
+  String get rolesAdminFlagHintTopApprover =>
+      'يعتمد حاملوه في أعلى سلسلة أي مصنع.';
+
+  @override
+  String get rolesAdminFlagHintAdminGrantOnly =>
+      'المشرف العام وحده يمنح هذا الدور؛ لا يستطيع من دونه.';
+
+  @override
+  String get rolesAdminFlagHintSignupOffered =>
+      'يظهر في نموذج التسجيل ما دام استحقاقه شاغرًا.';
+
+  @override
+  String get rolesAdminClaimNone => 'يُحمل بحرية';
+
+  @override
+  String get rolesAdminClaimGlobal => 'مرة واحدة على مستوى الشركة';
+
+  @override
+  String get rolesAdminClaimFactory => 'مرة واحدة لكل مصنع';
+
+  @override
+  String get rolesAdminClaimDepartment => 'مرة واحدة لكل قسم';
+
+  @override
+  String get navRoles => 'الأدوار';
+
+  @override
+  String get etaFloor => 'الطابق';
+
+  @override
+  String get etaRoom => 'الغرفة';
+
+  @override
+  String get etaAdditionalInformation => 'معلومات إضافية';
+
+  @override
+  String get adminDescGuide =>
+      'كيف يعمل كل شيء هنا لدورك: ماذا تفعل كل شاشة وأين تُنجز كل مهمة.';
+
+  @override
+  String get adminDescRoles =>
+      'الأدوار الوظيفية نفسها: خصائصها وما يستطيع كل دور فعله افتراضيًا.';
+
+  @override
+  String get adminDescCsvImport =>
+      'استيراد حسابات أو أوراق من ملف CSV، بعد فحص كل سطر أولًا.';
+
+  @override
+  String get cyclesEmpty =>
+      'لا توجد دورات اعتماد بعد. أنشئ نوع مستند وستظهر دورته هنا.';
+
+  @override
+  String get notifprefsEventPrivilegeChangeSubmitted =>
+      'تغيير صلاحية بانتظار مراجع';
+
+  @override
+  String get notifprefsEventPrivilegeChangeApproved =>
+      'الموافقة على تغيير صلاحية';
+
+  @override
+  String get notifprefsEventPrivilegeChangeRejected => 'رفض تغيير صلاحية';
+
+  @override
+  String get notifprefsEventPrivilegeChangeCancelled => 'إلغاء تغيير صلاحية';
+
+  @override
+  String get notifprefsEventPrivilegeChangeConflict =>
+      'تغيير صلاحية يحتاج إعادة تقديم';
+
+  @override
+  String get notificationsEventsPrivilegeChangeSubmitted =>
+      'يوجد تغيير صلاحية بانتظار مراجع';
+
+  @override
+  String get notificationsEventsPrivilegeChangeApproved =>
+      'تمت الموافقة على تغيير صلاحية';
+
+  @override
+  String get notificationsEventsPrivilegeChangeRejected =>
+      'تم رفض تغيير صلاحية';
+
+  @override
+  String get notificationsEventsPrivilegeChangeCancelled =>
+      'تم إلغاء تغيير صلاحية';
+
+  @override
+  String get notificationsEventsPrivilegeChangeConflict =>
+      'يحتاج تغيير صلاحية إلى إعادة تقديم';
 }

@@ -17,10 +17,10 @@ class DocumentAttachmentDto {
       DocumentAttachmentDto(
         id: attachment.value('id'),
         rawFileName: attachment.value('fileName'),
-        fileName: _text(attachment, 'fileName'),
+        fileName: attachment.text('fileName'),
         byteSize: attachment.integer('byteSize'),
-        uploadedByName: _text(attachment, 'uploadedByName'),
-        slotKey: _text(attachment, 'slotKey'),
+        uploadedByName: attachment.text('uploadedByName'),
+        slotKey: attachment.text('slotKey'),
       );
 
   /// The file's identity, handed to the download action as before.
@@ -32,11 +32,6 @@ class DocumentAttachmentDto {
   final int? byteSize;
   final String? uploadedByName;
   final String? slotKey;
-
-  static String? _text(PayloadDto payload, String key) {
-    final value = payload.string(key);
-    return (value == null || value.isEmpty) ? null : value;
-  }
 }
 
 /// One attachment slot the document type asks for.
@@ -50,9 +45,9 @@ class DocumentAttachmentSlotDto {
 
   factory DocumentAttachmentSlotDto.fromPayload(PayloadDto slot) =>
       DocumentAttachmentSlotDto(
-        key: _text(slot, 'key'),
-        nameAr: _text(slot, 'nameAr'),
-        nameEn: _text(slot, 'nameEn'),
+        key: slot.text('key'),
+        nameAr: slot.text('nameAr'),
+        nameEn: slot.text('nameEn'),
         required: slot.boolean('required'),
       );
 
@@ -64,9 +59,4 @@ class DocumentAttachmentSlotDto {
   /// The slot's name in the reader's language; null when the server
   /// sent none, so the row shows nothing rather than "null".
   String? name({required bool isAr}) => isAr ? nameAr : nameEn;
-
-  static String? _text(PayloadDto payload, String key) {
-    final value = payload.string(key);
-    return (value == null || value.isEmpty) ? null : value;
-  }
 }

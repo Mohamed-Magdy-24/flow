@@ -18,7 +18,7 @@ class NavisionRecordCard extends StatelessWidget {
   final Strings strings;
   final NavisionRecordDto record;
   final bool writable;
-  final void Function(String key, Map<String, String> fields) onEdit;
+  final void Function(String key, NavisionEditFieldsDto fields) onEdit;
   final void Function(NavisionWriteDto body) onWrite;
 
   @override

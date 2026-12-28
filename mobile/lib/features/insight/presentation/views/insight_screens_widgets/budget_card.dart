@@ -1,7 +1,12 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/insight/presentation/cubit/insight_cubits.dart';
 import 'package:flow_mobile/features/insight/presentation/dtos/budget_dto.dart';
+import 'package:flow_mobile/features/insight/presentation/views/insight_screens_widgets/budget_edit_dialog.dart';
 
 /// One money figure: its label over its value.
 class BudgetFigure extends StatelessWidget {
@@ -59,6 +64,22 @@ class BudgetCard extends StatelessWidget {
       BudgetFigureRow(figures: line.firstRow),
       const SizedBox(height: Tk.s2),
       BudgetFigureRow(figures: line.secondRow),
+      if (line.editable) ...[
+        const SizedBox(height: Tk.s3),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: OutlinedButton.icon(
+            icon: const Icon(LucideIcons.pencil, size: 16),
+            label: Text(context.watch<LocaleCubit>().state('budgetsEdit')),
+            onPressed: () => showBudgetEditDialog(
+              context,
+              strings: context.read<LocaleCubit>().state,
+              cubit: context.read<BudgetsCubit>(),
+              line: line,
+            ),
+          ),
+        ),
+      ],
     ],
   );
 }

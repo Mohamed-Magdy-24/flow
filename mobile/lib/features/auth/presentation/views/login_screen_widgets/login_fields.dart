@@ -103,7 +103,7 @@ class LoginRegisterFields extends StatelessWidget {
         rtlAware: true,
       ),
       const SizedBox(height: Tk.s4),
-      BlocSelector<LoginCubit, LoginState, Map<String, String>>(
+      BlocSelector<LoginCubit, LoginState, List<FlowPickerOptionDto>>(
         selector: (state) => LoginViewDto.fromState(
           state,
           strings: strings,
@@ -123,7 +123,7 @@ class LoginRegisterFields extends StatelessWidget {
         ),
       ),
       const SizedBox(height: Tk.s4),
-      BlocSelector<LoginCubit, LoginState, Map<String, String>>(
+      BlocSelector<LoginCubit, LoginState, List<FlowPickerOptionDto>>(
         selector: (state) => LoginViewDto.fromState(
           state,
           strings: strings,

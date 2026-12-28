@@ -1,7 +1,9 @@
+import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/navision_record_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/navision_view_dto.dart';
+import 'package:flow_mobile/features/archive/presentation/views/navision_modules_screen_widgets/navision_modules_failure_banner.dart';
 import 'package:flow_mobile/features/archive/presentation/views/navision_modules_screen_widgets/navision_record_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +17,8 @@ class NavisionModulesBody extends StatelessWidget {
     required this.records,
     required this.loaded,
     required this.writable,
+    required this.failure,
+    required this.onRetry,
     required this.queryController,
     required this.onModuleChanged,
     required this.onSearch,
@@ -28,15 +32,18 @@ class NavisionModulesBody extends StatelessWidget {
   final List<NavisionRecordDto> records;
   final bool loaded;
   final bool writable;
+  final Failure? failure;
+  final VoidCallback onRetry;
   final TextEditingController queryController;
   final ValueChanged<NavisionModuleDto?> onModuleChanged;
   final VoidCallback onSearch;
-  final void Function(String key, Map<String, String> fields) onEdit;
+  final void Function(String key, NavisionEditFieldsDto fields) onEdit;
   final void Function(NavisionWriteDto body) onWrite;
 
   @override
   Widget build(BuildContext context) {
     final t = strings;
+    final failure = this.failure;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
@@ -57,9 +64,21 @@ class NavisionModulesBody extends StatelessWidget {
         const SizedBox(height: Tk.s4),
         if (modules.isEmpty && loaded)
           FlowEmpty(t('archive.navNoSources'))
+        else if (modules.isEmpty && failure != null)
+          FlowErrorView(
+            message: failure.sentence(t),
+            onRetry: onRetry,
+            retryLabel: t('retry'),
+          )
         else if (modules.isEmpty)
           const FlowLoadingView(size: 64, inCard: true)
         else ...[
+          if (failure != null)
+            NavisionModulesFailureBanner(
+              strings: t,
+              failure: failure,
+              onRetry: onRetry,
+            ),
           NavisionModulePicker(
             modules: modules,
             selected: selected,
@@ -76,7 +95,7 @@ class NavisionModulesBody extends StatelessWidget {
               onPressed: () => onEdit(
                 '',
                 records.isEmpty
-                    ? const <String, String>{}
+                    ? const NavisionEditFieldsDto.empty()
                     : records.first.blankFields,
               ),
               child: Text(t('archiveAdd')),
@@ -135,7 +154,7 @@ class NavisionRecordEditorDialog extends StatelessWidget {
 
   final Strings strings;
   final String recordKey;
-  final Map<String, TextEditingController> controllers;
+  final List<({String name, TextEditingController controller})> controllers;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -146,10 +165,10 @@ class NavisionRecordEditorDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final entry in controllers.entries)
+          for (final field in controllers)
             FlowField(
-              label: entry.key,
-              controller: entry.value,
+              label: field.name,
+              controller: field.controller,
               rtlAware: true,
             ),
         ],

@@ -1,8 +1,11 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/navision_record_dto.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/navision_view_dto.dart';
 
-/// The legacy archive. The server scopes every call to the account's factories.
+/// The legacy archive. The server scopes every call to the account's
+/// factories, and every answer is parsed into its typed DTO here.
 abstract interface class ArchiveRepository {
-  Future<PayloadDto> search({
+  Future<List<ArchiveRecordDto>> search({
     String? query,
     String? siteId,
     String? type,
@@ -12,8 +15,8 @@ abstract interface class ArchiveRepository {
     bool? hasFiles,
     String? sort,
   });
-  Future<PayloadDto> navSources();
-  Future<PayloadDto> navPapers(
+  Future<List<NavisionSourceDto>> navSources();
+  Future<NavisionPapersDto> navPapers(
     String integrationId,
     String sourceId, {
     String? query,
@@ -21,18 +24,18 @@ abstract interface class ArchiveRepository {
     String? from,
     String? to,
   });
-  Future<PayloadDto> navModules();
-  Future<PayloadDto> navModuleRecords(
+  Future<List<NavisionModuleDto>> navModules();
+  Future<NavisionRecordsDto> navModuleRecords(
     String integrationId,
     String sourceId, {
     String? query,
   });
-  Future<PayloadDto> navModuleWrite(
+  Future<void> navModuleWrite(
     String integrationId,
     String sourceId,
-    PayloadDto body,
+    NavisionWriteDto body,
   );
-  Future<PayloadDto> item(String id);
+  Future<ArchiveItemDto> item(String id);
   Future<int> autoArchiveDays();
   Future<void> setAutoArchiveDays(int days);
   Future<void> create({
@@ -43,7 +46,7 @@ abstract interface class ArchiveRepository {
     required String docDate,
     String? notes,
   });
-  Future<PayloadDto> importZip({
+  Future<ArchiveImportSummaryDto> importZip({
     required String siteId,
     required String typeCode,
     required String docDate,

@@ -109,6 +109,13 @@ class LoginCardBody extends StatelessWidget {
         LoginErrorText(strings: strings, errorKey: dto.errorKey!),
       const SizedBox(height: Tk.s4),
       LoginSubmitButton(strings: strings, dto: dto, onSubmit: onSubmit),
+      if (dto.showSso) ...[
+        const SizedBox(height: Tk.s3),
+        LoginSsoButton(
+          dto: dto,
+          onPressed: () => cubit.signInWithSso(controllers.server.text),
+        ),
+      ],
       const SizedBox(height: Tk.s3),
       LoginModeLinks(
         strings: strings,

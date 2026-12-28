@@ -4,16 +4,23 @@ import 'package:flow_mobile/core/config/app_config.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/login_state.dart';
+import 'package:flow_mobile/features/auth/presentation/cubit/oidc_browser.dart';
 
 export 'package:flow_mobile/features/auth/presentation/cubit/login_state.dart';
 
 /// The view model of the sign-in screen: validates, calls the repository
 /// and maps every failure to its own sentence.
 class LoginCubit extends Cubit<LoginState> {
-  LoginCubit(this._auth, {required this.languageCode})
-    : super(const LoginState());
+  LoginCubit(
+    this._auth, {
+    required this.languageCode,
+    Future<bool> Function(String authorizationUrl)? openBrowser,
+  }) : _openBrowser = openBrowser ?? const OidcBrowser().open,
+       super(const LoginState());
   final AuthRepository _auth;
   final String languageCode;
+  final Future<bool> Function(String authorizationUrl) _openBrowser;
+  String? _ssoCheckedServer;
 
   void toggleMode(String server) {
     emit(state.copyWith(registering: !state.registering, errorKey: () => null));
@@ -130,4 +137,56 @@ class LoginCubit extends Cubit<LoginState> {
 
   void cancelCode() =>
       emit(state.copyWith(challengeToken: () => null, errorKey: () => null));
+
+  /// Asks the server whether single sign-on is enabled there. Silent on
+  /// failure: no answer simply means no SSO button, as when disabled.
+  Future<void> loadSsoStatus(String server) async {
+    final key = server.trim();
+    if (_ssoCheckedServer == key) return;
+    _ssoCheckedServer = key;
+    try {
+      final status = await _auth.oidcStatus(server);
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            ssoEnabled: status.enabled,
+            ssoLabel: () => status.label,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(ssoEnabled: false));
+    }
+  }
+
+  /// Sign-in through the company identity provider (#58). The browser
+  /// step and the claim wait happen in the repository; a two-step
+  /// account lands on the same code step as a password sign-in.
+  Future<void> signInWithSso(String server) async {
+    emit(state.copyWith(busy: true, errorKey: () => null));
+    try {
+      final challenge = await _auth.signInWithSso(
+        server: server,
+        rememberMe: state.rememberMe,
+        openBrowser: _openBrowser,
+      );
+      if (challenge != null) {
+        emit(state.copyWith(challengeToken: () => challenge));
+        return;
+      }
+      emit(state.copyWith(signedIn: true));
+    } catch (e) {
+      final failure = Failure.from(e);
+      emit(
+        state.copyWith(
+          errorKey: () =>
+              failure.isRefusal || (e is ApiException && e.status == 408)
+              ? 'ssoFailed'
+              : failure.messageKey,
+        ),
+      );
+    } finally {
+      if (!isClosed) emit(state.copyWith(busy: false));
+    }
+  }
 }

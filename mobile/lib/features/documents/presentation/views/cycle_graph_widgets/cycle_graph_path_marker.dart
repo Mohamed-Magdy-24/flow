@@ -1,26 +1,43 @@
 import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
 
+/// The graph indexed for walking: outgoing wires per node, nodes by
+/// id and by step, and the latest decision per step.
+final class CycleGraphIndex {
+  const CycleGraphIndex({
+    required this.outgoing,
+    required this.byId,
+    required this.byStep,
+    required this.latest,
+  });
+
+  final Map<String, List<int>> outgoing;
+  final Map<String, CycleGraphNodeData> byId;
+  final Map<int, CycleGraphNodeData> byStep;
+  final Map<int, CycleDecisionData> latest;
+}
+
 ({
   List<CycleEdgeState> edgeStates,
   Set<String> onPath,
-  Map<String, String> takenBranchByNode,
+  TakenBranches takenBranchByNode,
 })
 cycleGraphMarkTakenPaths({
   required List<CycleGraphEdgeData> edges,
-  required Map<String, List<int>> outgoing,
-  required Map<String, CycleGraphNodeData> byId,
-  required Map<int, CycleGraphNodeData> byStep,
+  required CycleGraphIndex index,
   required List<String> anchors,
   required CycleGraphNodeData? currentNode,
   required List<int> visitedSteps,
-  required Map<int, CycleDecisionData> latest,
 }) {
+  final outgoing = index.outgoing;
+  final byId = index.byId;
+  final byStep = index.byStep;
+  final latest = index.latest;
   final edgeStates = List<CycleEdgeState>.filled(
     edges.length,
     CycleEdgeState.upcoming,
   );
   final onPath = anchors.toSet();
-  final takenBranchByNode = <String, String>{};
+  var takenBranchByNode = const TakenBranches.empty();
 
   List<int>? pathBetween(String fromId, String toId) {
     if (fromId == toId) return const [];
@@ -65,7 +82,7 @@ cycleGraphMarkTakenPaths({
           : CycleEdgeState.taken;
       final branch = edges[i].branch;
       if (branch != null && position == 0) {
-        takenBranchByNode[edges[i].from] = branch;
+        takenBranchByNode = takenBranchByNode.withBranch(edges[i].from, branch);
       }
     }
   }
@@ -81,7 +98,7 @@ cycleGraphMarkTakenPaths({
     final side = latest[stepNo]?.branchSide;
     final node = byStep[stepNo];
     if (side == null || node == null) continue;
-    takenBranchByNode[node.id] = side;
+    takenBranchByNode = takenBranchByNode.withBranch(node.id, side);
     for (final i in outgoing[node.id] ?? const <int>[]) {
       if (edges[i].branch == side && edgeStates[i] == CycleEdgeState.upcoming) {
         edgeStates[i] = CycleEdgeState.taken;

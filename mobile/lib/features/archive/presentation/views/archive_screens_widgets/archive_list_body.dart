@@ -73,7 +73,7 @@ class ArchiveListBody extends StatelessWidget {
 
   final Strings strings;
   final ArchiveScreen screen;
-  final ResourceState<ArchiveListDto> state;
+  final ResourceState<List<ArchiveRecordDto>> state;
   final TextEditingController queryController;
   final TextEditingController typeController;
   final String? siteId;
@@ -98,7 +98,7 @@ class ArchiveListBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = strings;
     final items = switch (state) {
-      ResourceLoaded<ArchiveListDto>(:final data) => data.records,
+      ResourceLoaded<List<ArchiveRecordDto>>(:final data) => data,
       _ => const <ArchiveRecordDto>[],
     };
     return ListView(

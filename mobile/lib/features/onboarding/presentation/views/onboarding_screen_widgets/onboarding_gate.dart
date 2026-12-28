@@ -5,17 +5,17 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
 import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen_widgets/tour_view.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 
 /// What the gate draws for one [OnboardingState], failure already worded.
 typedef OnboardingGateView = ({
   OnboardingPhase phase,
   String? failureMessage,
-  PayloadDto? me,
+  MeAccount? me,
   List<OnboardingStep> steps,
   int step,
   bool busy,
@@ -81,7 +81,7 @@ class OnboardingPhaseView extends StatelessWidget {
     ),
     OnboardingPhase.failed => Scaffold(
       body: Padding(
-        padding: EdgeInsets.all(context.pagePad),
+        padding: EdgeInsets.all(FlowResponsive.of(context).pagePad),
         child: Center(
           child: FlowFailed(
             message: view.failureMessage!,

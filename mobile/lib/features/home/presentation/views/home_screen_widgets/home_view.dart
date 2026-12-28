@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
 import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
 import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
@@ -17,11 +17,11 @@ class HomeView extends StatelessWidget {
     this.onSite,
     this.now,
   });
-  final PayloadDto? me;
+  final HomeAccountDto? me;
   final bool approver;
   final void Function(String id) onOpenDoc;
   final void Function(String target) onGo;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
   final VoidCallback? onSite;
 
   /// Clock for the greeting; tests inject a fixed time. Defaults to the real clock.
@@ -32,7 +32,7 @@ class HomeView extends StatelessWidget {
     create: (context) => HomeCubit(
       context.read<HomeRepository>(),
       approver: approver,
-      dashboards: HomeViewDto.dashboardsEnabled(me),
+      dashboards: me?.dashboards ?? false,
     ),
     child: HomeBody(
       me: me,

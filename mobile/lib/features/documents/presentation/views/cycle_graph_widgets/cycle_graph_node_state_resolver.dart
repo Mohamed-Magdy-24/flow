@@ -1,6 +1,6 @@
 import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
 
-Map<String, CycleNodeState> cycleGraphNodeStates({
+CycleNodeStates cycleGraphNodeStates({
   required List<CycleGraphNodeData> nodes,
   required bool draft,
   required bool inReview,
@@ -46,14 +46,14 @@ Map<String, CycleNodeState> cycleGraphNodeStates({
       nodeStates[node.id] = CycleNodeState.upcoming;
     }
   }
-  return nodeStates;
+  return CycleNodeStates(nodeStates);
 }
 
 void cycleGraphMarkNotTakenEdges({
   required List<CycleGraphEdgeData> edges,
   required List<CycleEdgeState> edgeStates,
-  required Map<String, String> takenBranchByNode,
-  required Map<String, CycleNodeState> nodeStates,
+  required TakenBranches takenBranchByNode,
+  required CycleNodeStates nodeStates,
 }) {
   for (var i = 0; i < edges.length; i++) {
     if (edgeStates[i] == CycleEdgeState.taken ||

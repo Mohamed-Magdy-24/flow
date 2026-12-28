@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/format.dart';
 
@@ -22,31 +23,15 @@ enum ArchiveSort {
 class ArchiveSiteDto {
   const ArchiveSiteDto({required this.id, required this.label});
 
-  factory ArchiveSiteDto.fromPayload(PayloadDto site) => ArchiveSiteDto(
-    id: '${site.value('id')}',
-    label: '${site.value('code') ?? site.value('nameEn')}',
-  );
+  factory ArchiveSiteDto.fromSite(SiteDto site) =>
+      ArchiveSiteDto(id: site.id, label: '${site.code ?? site.nameEn}');
 
   final String id;
   final String label;
 
-  static List<ArchiveSiteDto> listFrom(List<PayloadDto> sites) => [
-    for (final site in sites) ArchiveSiteDto.fromPayload(site),
+  static List<ArchiveSiteDto> listFrom(List<SiteDto> sites) => [
+    for (final site in sites) ArchiveSiteDto.fromSite(site),
   ];
-}
-
-/// The archive search answer: its records, display-ready.
-class ArchiveListDto {
-  const ArchiveListDto({required this.records});
-
-  factory ArchiveListDto.fromPayload(PayloadDto result) => ArchiveListDto(
-    records: [
-      for (final record in result.list('items'))
-        ArchiveRecordDto.fromPayload(record),
-    ],
-  );
-
-  final List<ArchiveRecordDto> records;
 }
 
 /// One legacy record in the archive list, display-ready.

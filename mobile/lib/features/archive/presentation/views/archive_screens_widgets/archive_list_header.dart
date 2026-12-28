@@ -4,7 +4,6 @@ import 'package:flow_mobile/core/router/flow_routes.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/views/archive_screens_widgets/archive_record_card.dart';
-import 'package:flow_mobile/features/archive/presentation/views/navision_archive_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,9 +75,8 @@ class ArchiveListHeader extends StatelessWidget {
                 label: Text(t('documents.moreFilters')),
               ),
               OutlinedButton(
-                onPressed: () => Navigator.of(context).push(
-                  flowRoute<Object?>((_) => const NavisionArchiveScreen()),
-                ),
+                onPressed: () =>
+                    context.pushNamed(FlowRoute.navisionArchive.name),
                 child: Text(t('archive.tabNavision')),
               ),
             ],
@@ -100,17 +98,17 @@ class ArchiveListResults extends StatelessWidget {
   });
 
   final Strings strings;
-  final ResourceState<ArchiveListDto> state;
+  final ResourceState<List<ArchiveRecordDto>> state;
   final List<ArchiveRecordDto> items;
   final bool queryEmpty;
 
   @override
   Widget build(BuildContext context) {
     final t = strings;
-    if (state is ResourceLoading<ArchiveListDto>) {
+    if (state is ResourceLoading<List<ArchiveRecordDto>>) {
       return const FlowLoadingView(size: 64, inCard: true);
     }
-    if (state case ResourceFailed<ArchiveListDto>(:final failure)) {
+    if (state case ResourceFailed<List<ArchiveRecordDto>>(:final failure)) {
       return FlowCard(
         child: Text(
           failure.sentence(t),

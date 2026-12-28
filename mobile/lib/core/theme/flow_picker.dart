@@ -11,10 +11,14 @@ class FlowPickerOptionDto {
   final String value;
   final String label;
 
-  static List<FlowPickerOptionDto> listFrom(Map<String, String> options) => [
-    for (final entry in options.entries)
-      FlowPickerOptionDto(value: entry.key, label: entry.value),
-  ];
+  @override
+  bool operator ==(Object other) =>
+      other is FlowPickerOptionDto &&
+      other.value == value &&
+      other.label == label;
+
+  @override
+  int get hashCode => Object.hash(value, label);
 }
 
 /// The sheet a [FlowPicker] opens: every option, the current one marked.
@@ -61,13 +65,18 @@ class FlowPicker extends StatelessWidget {
   final String label;
   final String placeholder;
   final String? value;
-  final Map<String, String> Function() options;
+  final List<FlowPickerOptionDto> Function() options;
   final ValueChanged<String> onChanged;
 
   /// What the closed picker prints: the chosen option's label, or the
   /// placeholder when nothing (or nothing known) is chosen.
-  String get selectedLabel =>
-      value == null ? placeholder : (options()[value] ?? placeholder);
+  String get selectedLabel {
+    if (value == null) return placeholder;
+    for (final option in options()) {
+      if (option.value == value) return option.label;
+    }
+    return placeholder;
+  }
 
   Future<void> _open(BuildContext context) async {
     if (options().isEmpty) await onBeforeOpen?.call();
@@ -75,10 +84,7 @@ class FlowPicker extends StatelessWidget {
     final picked = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Palette.surface,
-      builder: (_) => FlowPickerSheet(
-        options: FlowPickerOptionDto.listFrom(options()),
-        selectedValue: value,
-      ),
+      builder: (_) => FlowPickerSheet(options: options(), selectedValue: value),
     );
     if (picked != null) onChanged(picked);
   }

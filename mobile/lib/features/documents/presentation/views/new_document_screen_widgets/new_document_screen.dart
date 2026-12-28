@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/new_document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_form.dart';
 
 /// New document form. The types, locations and fields all come from
@@ -20,8 +20,8 @@ class NewDocumentScreen extends StatelessWidget {
   });
 
   final bool canOnBehalf;
-  final List<PayloadDto> types;
-  final List<PayloadDto> sites;
+  final List<DocumentTypeDto> types;
+  final List<DocumentSiteDto> sites;
 
   /// The signed-in account, so an autosaved form is only ever
   /// restored to the person who typed it.

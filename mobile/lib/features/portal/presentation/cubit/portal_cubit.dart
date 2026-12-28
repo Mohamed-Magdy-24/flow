@@ -1,11 +1,11 @@
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/portal/domain/entities/portal_rows.dart';
 import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
 
 /// The Portal connections this person holds. Signing in and disconnecting
 /// reload the list; failures are said through the notice, never swallowed.
-class PortalCubit extends ResourceCubit<PayloadDto> {
+class PortalCubit extends ResourceCubit<List<PortalConnectionRow>> {
   PortalCubit(PortalRepository repo, this._notice)
     : _repo = repo,
       super(repo.connections);
@@ -42,7 +42,7 @@ class PortalCubit extends ResourceCubit<PayloadDto> {
     }
   }
 
-  Future<PayloadDto?> papers(
+  Future<List<PortalPaperRow>?> papers(
     String id, {
     String? query,
     String? type,

@@ -3,13 +3,13 @@ import 'package:go_router/go_router.dart';
 
 /// Pops a go_router page when possible, otherwise a dialog/sheet route.
 /// A no-op on the root route instead of asserting in GoRouter.
-extension FlowPop on BuildContext {
-  void safePop<T>([T? result]) {
-    final router = GoRouter.maybeOf(this);
+abstract final class FlowPop {
+  static void safePop<T>(BuildContext context, [T? result]) {
+    final router = GoRouter.maybeOf(context);
     if (router != null && router.canPop()) {
-      pop<T>(result);
-    } else if (Navigator.of(this).canPop()) {
-      Navigator.of(this).pop<T>(result);
+      context.pop<T>(result);
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop<T>(result);
     }
   }
 }

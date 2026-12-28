@@ -3,8 +3,13 @@ import 'dart:convert';
 import 'package:flow_mobile/core/network/api_paths.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/signature_image.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_attachment_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_header_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_links_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_trail_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_draft_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 
 class DocumentRepositoryImpl implements DocumentRepository {
@@ -12,22 +17,30 @@ class DocumentRepositoryImpl implements DocumentRepository {
   final ApiClient _api;
 
   @override
-  Future<PayloadDto> get(String id) => _api.getDto(ApiPaths.document(id));
+  String get offlineCacheScope => '${_api.baseUrl}|${_api.activeSite ?? 'all'}';
 
   @override
-  Future<PayloadDto?> paper(String id) async {
+  Future<DocumentRecordDto> get(String id) async =>
+      DocumentRecordDto.fromPayload(await _api.getDto(ApiPaths.document(id)));
+
+  @override
+  Future<PaperCustodyDto?> paper(String id) async {
     try {
-      return await _api.getDto(ApiPaths.trackingPaper(id));
+      return PaperCustodyDto.fromPayload(
+        await _api.getDto(ApiPaths.trackingPaper(id)),
+      );
     } on ApiException {
       return null;
     }
   }
 
   @override
-  Future<List<dynamic>?> trail(String id) async {
+  Future<List<DocumentTrailEntryDto>?> trail(String id) async {
     try {
-      return (await _api.getDto(ApiPaths.trackingTrail(id)))['events']
-          as List<dynamic>;
+      return (await _api.getDto(ApiPaths.trackingTrail(id)))
+          .list('events')
+          .map(DocumentTrailEntryDto.fromPayload)
+          .toList();
     } on ApiException {
       return null;
     }
@@ -86,9 +99,10 @@ class DocumentRepositoryImpl implements DocumentRepository {
 
   @override
   Future<int> remind(String id) async =>
-      ((await _api.postDto(ApiPaths.trackingAction(id, 'remind'), {}))['sent']
-              as num?)
-          ?.toInt() ??
+      (await _api.postDto(
+        ApiPaths.trackingAction(id, 'remind'),
+        {},
+      )).integer('sent') ??
       0;
 
   @override
@@ -103,10 +117,11 @@ class DocumentRepositoryImpl implements DocumentRepository {
       _api.download(ApiPaths.attachmentsZip(id));
 
   @override
-  Future<List<dynamic>> attachments(String id) async =>
-      ((await _api.getDto(ApiPaths.documentAttachments(id)))['items']
-          as List<dynamic>?) ??
-      const [];
+  Future<List<DocumentAttachmentDto>> attachments(String id) async =>
+      (await _api.getDto(ApiPaths.documentAttachments(id)))
+          .list('items')
+          .map(DocumentAttachmentDto.fromPayload)
+          .toList();
 
   @override
   Future<void> uploadAttachment(
@@ -129,8 +144,10 @@ class DocumentRepositoryImpl implements DocumentRepository {
       _api.download(ApiPaths.documentPdfForm(id, mode));
 
   @override
-  Future<PayloadDto> links(String id) =>
-      _api.getDto(ApiPaths.documentLinks(id));
+  Future<DocumentLinksDto> links(String id) async =>
+      DocumentLinksDto.fromPayload(
+        await _api.getDto(ApiPaths.documentLinks(id)),
+      );
 
   @override
   Future<List<int>> signatureBytes(String id, int stepNo, int revision) =>
@@ -150,8 +167,16 @@ class DocumentRepositoryImpl implements DocumentRepository {
   }, idempotencyKey: idempotencyKey);
 
   @override
-  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) =>
-      _api.postDto(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
+  Future<CreatedDocumentDto> create(
+    DocumentDraft draft, {
+    String? idempotencyKey,
+  }) async => CreatedDocumentDto.fromPayload(
+    await _api.postDto(
+      ApiPaths.documents,
+      draft.toJson(),
+      idempotencyKey: idempotencyKey,
+    ),
+  );
 
   @override
   Future<void> submit(String id, Object? version, {String? idempotencyKey}) =>

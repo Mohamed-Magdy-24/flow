@@ -1,6 +1,6 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
 
 /// The kind of one form field, as the document type declares it.
 enum NewDocumentFieldType {
@@ -28,7 +28,6 @@ class NewDocumentFieldDto {
     required this.type,
     required this.required,
     required this.options,
-    required this.payload,
     this.labelAr,
     this.labelEn,
     this.labelKey,
@@ -36,11 +35,10 @@ class NewDocumentFieldDto {
 
   factory NewDocumentFieldDto.fromPayload(PayloadDto field) =>
       NewDocumentFieldDto(
-        key: '${field.value('key')}',
+        key: '${field.value('key') ?? ''}',
         type: NewDocumentFieldType.fromWire(field.value('type')),
         required: field.boolean('required'),
         options: field.strings('options'),
-        payload: field,
         labelAr: field.value('labelAr'),
         labelEn: field.value('labelEn'),
         labelKey: field.value('labelKey'),
@@ -50,9 +48,6 @@ class NewDocumentFieldDto {
   final NewDocumentFieldType type;
   final bool required;
   final List<String> options;
-
-  /// The untouched field payload, for the autosave sensitivity check.
-  final PayloadDto payload;
   final Object? labelAr;
   final Object? labelEn;
   final Object? labelKey;
@@ -87,15 +82,28 @@ class DocumentTypeDto {
     required this.fields,
   });
 
-  factory DocumentTypeDto.fromPayload(PayloadDto type) {
-    final schema = type.dto('formSchema');
+  /// The same type from the shell catalogue's typed row, whose form
+  /// schema is parsed here at the documents boundary instead of being
+  /// rebuilt into a payload for the route to carry.
+  factory DocumentTypeDto.fromCatalog({
+    required String code,
+    required Object? nameAr,
+    required Object? nameEn,
+    required Object? minAttachments,
+    required Object? formSchema,
+  }) {
+    final schema = PayloadDto.fromDynamic(formSchema);
+    final minimum = minAttachments is num
+        ? minAttachments
+        : num.tryParse('${minAttachments ?? ''}');
     return DocumentTypeDto(
-      code: type.string('code'),
-      nameAr: type.value('nameAr'),
-      nameEn: type.value('nameEn'),
-      minAttachments: (type.number('minAttachments'))?.toInt() ?? 0,
+      code: code,
+      nameAr: nameAr,
+      nameEn: nameEn,
+      minAttachments: minimum?.toInt() ?? 0,
       amountRequired: schema.value('amountRequired') == true,
-      fields: payloadRows(schema.value('fields'))
+      fields: schema
+          .rows('fields')
           .map(NewDocumentFieldDto.fromPayload)
           .toList(),
     );
@@ -120,11 +128,13 @@ class DocumentSiteDto {
     required this.isDefault,
   });
 
-  factory DocumentSiteDto.fromPayload(PayloadDto site) => DocumentSiteDto(
-    id: site.string('id'),
-    nameAr: site.value('nameAr'),
-    nameEn: site.value('nameEn'),
-    isDefault: site.boolean('isDefault'),
+  /// The shell's location row as the form takes it. The shell row
+  /// carries no default flag, so none is invented here.
+  factory DocumentSiteDto.fromSite(SiteDto site) => DocumentSiteDto(
+    id: site.id,
+    nameAr: site.nameAr,
+    nameEn: site.nameEn,
+    isDefault: false,
   );
 
   final String? id;

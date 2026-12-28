@@ -77,7 +77,7 @@ class _AddArchiveFormState extends State<AddArchiveForm> {
         onSiteChanged: (value) => setState(() => _site = value),
         onDatePicked: (date) => setState(() => _date = date),
         onChanged: () => setState(() {}),
-        onCancel: () => context.safePop<Object?>(false),
+        onCancel: () => FlowPop.safePop<Object?>(context, false),
         onSave: _save,
       ),
     );
@@ -92,6 +92,6 @@ class _AddArchiveFormState extends State<AddArchiveForm> {
       date: _date!,
       notes: _notes.text,
     );
-    if (ok && mounted) context.safePop<Object?>(true);
+    if (ok && mounted) FlowPop.safePop<Object?>(context, true);
   }
 }

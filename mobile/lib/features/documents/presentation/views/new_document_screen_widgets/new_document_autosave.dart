@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
+import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
 
 /// Keeps the non-sensitive part of the form on the device as it is
 /// typed, debounced so a keystroke is not a keystore write. Figures
@@ -58,7 +59,7 @@ class NewDocumentAutosave {
 }
 
 /// The non-sensitive values of [fields] worth keeping from [typed].
-Map<String, String> newDocumentAutosavableValues(
+FieldValues newDocumentAutosavableValues(
   List<NewDocumentFieldDto> fields,
-  Map<String, String> typed,
-) => autosavableValues([for (final field in fields) field.payload], typed);
+  FieldValues typed,
+) => autosavableValues(fields, typed);

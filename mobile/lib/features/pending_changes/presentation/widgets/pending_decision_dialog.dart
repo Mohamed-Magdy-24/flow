@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/cubit/text_entry_cubit.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -22,7 +25,7 @@ Future<String?> showPendingDecisionDialog(
   ),
 );
 
-class PendingDecisionDialog extends StatefulWidget {
+class PendingDecisionDialog extends StatelessWidget {
   const PendingDecisionDialog({
     super.key,
     required this.strings,
@@ -35,44 +38,54 @@ class PendingDecisionDialog extends StatefulWidget {
   final PendingDecision decision;
 
   @override
-  State<PendingDecisionDialog> createState() => _PendingDecisionDialogState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TextEntryCubit(),
+    child: PendingDecisionDialogBody(
+      strings: strings,
+      change: change,
+      decision: decision,
+    ),
+  );
 }
 
-class _PendingDecisionDialogState extends State<PendingDecisionDialog> {
-  final _note = TextEditingController();
+/// The decision prompt's body; the note lives in [TextEntryCubit].
+class PendingDecisionDialogBody extends StatelessWidget {
+  const PendingDecisionDialogBody({
+    super.key,
+    required this.strings,
+    required this.change,
+    required this.decision,
+  });
 
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
+  final Strings strings;
+  final PendingChange change;
+  final PendingDecision decision;
 
-  String get _confirmLabel => switch (widget.decision) {
-    PendingDecision.approve => widget.strings('pendingChanges.approve'),
-    PendingDecision.reject => widget.strings('pendingChanges.reject'),
-    PendingDecision.cancel => widget.strings('pendingChanges.cancelMine'),
+  String get _confirmLabel => switch (decision) {
+    PendingDecision.approve => strings('pendingChanges.approve'),
+    PendingDecision.reject => strings('pendingChanges.reject'),
+    PendingDecision.cancel => strings('pendingChanges.cancelMine'),
   };
 
   @override
   Widget build(BuildContext context) {
-    final strings = widget.strings;
     return AlertDialog(
-      title: Text(strings(widget.decision.titleKey)),
+      title: Text(strings(decision.titleKey)),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              strings(widget.decision.hintKey),
+              strings(decision.hintKey),
               style: flowText(Tk.tSm, color: Palette.muted),
             ),
             const SizedBox(height: Tk.s3),
-            PendingDiffList(strings: strings, diff: widget.change.diff),
-            if (widget.decision != PendingDecision.cancel) ...[
+            PendingDiffList(strings: strings, diff: change.diff),
+            if (decision != PendingDecision.cancel) ...[
               const SizedBox(height: Tk.s3),
               TextField(
-                controller: _note,
+                onChanged: context.read<TextEntryCubit>().changed,
                 maxLength: 500,
                 maxLines: 3,
                 decoration: InputDecoration(
@@ -90,7 +103,8 @@ class _PendingDecisionDialogState extends State<PendingDecisionDialog> {
           child: Text(strings('cancel')),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(_note.text),
+          onPressed: () =>
+              Navigator.of(context).pop(context.read<TextEntryCubit>().state),
           child: Text(_confirmLabel),
         ),
       ],

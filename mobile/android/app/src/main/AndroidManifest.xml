@@ -3,6 +3,8 @@
     <!-- Outside-app push (FCM). Asked for at runtime on Android 13+ only
          when the person turns push on in Notification preferences. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Biometric lock (#37): the platform prompt only, no credential access. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Flow"
         android:networkSecurityConfig="${networkSecurityConfig}"

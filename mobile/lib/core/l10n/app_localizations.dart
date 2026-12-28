@@ -305,6 +305,18 @@ abstract class AppLocalizations {
   /// **'Back to sign in'**
   String get twoFactorBack;
 
+  /// No description provided for @ssoSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with single sign-on'**
+  String get ssoSubmit;
+
+  /// No description provided for @ssoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on did not finish. Try again, or sign in with your email and password.'**
+  String get ssoFailed;
+
   /// No description provided for @network.
   ///
   /// In en, this message translates to:
@@ -4211,6 +4223,12 @@ abstract class AppLocalizations {
   /// **'Approve this document?'**
   String get actionsApproveTitle;
 
+  /// No description provided for @actionsNotifyActionStale.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper is no longer waiting for your decision, so nothing was approved or returned.'**
+  String get actionsNotifyActionStale;
+
   /// No description provided for @actionsCancel.
   ///
   /// In en, this message translates to:
@@ -5267,6 +5285,30 @@ abstract class AppLocalizations {
   /// **'Allocated'**
   String get budgetsAllocated;
 
+  /// No description provided for @budgetsClearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear limit'**
+  String get budgetsClearLimit;
+
+  /// No description provided for @budgetsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set allocation'**
+  String get budgetsEdit;
+
+  /// No description provided for @budgetsEditableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set what each department may spend per document type. Clearing an amount removes its limit.'**
+  String get budgetsEditableHint;
+
+  /// No description provided for @budgetsInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount of zero or more, or leave it empty for no limit.'**
+  String get budgetsInvalidAmount;
+
   /// No description provided for @budgetsConsumed.
   ///
   /// In en, this message translates to:
@@ -6155,6 +6197,24 @@ abstract class AppLocalizations {
   /// **'Grants and permissions'**
   String get configTransferEntitiesAccess;
 
+  /// No description provided for @configTransferEntitiesArchivePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive policy'**
+  String get configTransferEntitiesArchivePolicy;
+
+  /// No description provided for @configTransferEntitiesAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Automations'**
+  String get configTransferEntitiesAutomation;
+
+  /// No description provided for @configTransferEntitiesEtaTaxCode.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA tax codes'**
+  String get configTransferEntitiesEtaTaxCode;
+
   /// No description provided for @configTransferEntitiesAccount.
   ///
   /// In en, this message translates to:
@@ -6191,6 +6251,42 @@ abstract class AppLocalizations {
   /// **'Factories'**
   String get configTransferEntitiesFactory;
 
+  /// No description provided for @configTransferEntitiesRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role definitions'**
+  String get configTransferEntitiesRole;
+
+  /// No description provided for @configTransferEntitiesPaperPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper permissions'**
+  String get configTransferEntitiesPaperPermission;
+
+  /// No description provided for @configTransferEntitiesDelegation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegations'**
+  String get configTransferEntitiesDelegation;
+
+  /// No description provided for @configTransferEntitiesAccessRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Access rules'**
+  String get configTransferEntitiesAccessRule;
+
+  /// No description provided for @configTransferEntitiesRecurringPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring papers'**
+  String get configTransferEntitiesRecurringPaper;
+
+  /// No description provided for @configTransferEntitiesSavedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters'**
+  String get configTransferEntitiesSavedFilter;
+
   /// No description provided for @configTransferEntity.
   ///
   /// In en, this message translates to:
@@ -6206,7 +6302,7 @@ abstract class AppLocalizations {
   /// No description provided for @configTransferExportBody.
   ///
   /// In en, this message translates to:
-  /// **'Downloads one JSON file with every setting: factories, departments, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, and the department budgets. It carries no passwords and no documents.'**
+  /// **'Downloads one JSON file with every setting: factories, departments and their managers, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, the department budgets, the ETA tax codes, the role definitions with their capability bundles, the paper permissions each person holds, the live delegations, the manual access rules, the recurring papers, the saved filters, the outbound destinations (they land pending approval), the separation-of-duties rules and the notification quiet hours and mutes. It carries no passwords and no documents.'**
   String get configTransferExportBody;
 
   /// No description provided for @configTransferExportTitle.
@@ -10072,7 +10168,7 @@ abstract class AppLocalizations {
   /// No description provided for @cycleBoardNote.
   ///
   /// In en, this message translates to:
-  /// **'The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.'**
+  /// **'The cycle as it runs. Every stage, its branch and where each side leads — edit a card to change its holder, branch, quorum, raised papers and stage permissions, then save.'**
   String get cycleBoardNote;
 
   /// No description provided for @cycleNeedsSignature.
@@ -12717,13 +12813,13 @@ abstract class AppLocalizations {
   /// No description provided for @budgetsReadOnly.
   ///
   /// In en, this message translates to:
-  /// **'Read-only on the phone: what is left, what is spent and what is spoken for. Setting an annual allocation stays on the web.'**
+  /// **'Read-only for your role: what is left, what is spent and what is spoken for. Setting an allocation needs the budgets permission.'**
   String get budgetsReadOnly;
 
   /// No description provided for @dashboardsListOnly.
   ///
   /// In en, this message translates to:
-  /// **'The figures as a list. The chart and the CSV export are on the web.'**
+  /// **'The same figures, charts and CSV export as the web.'**
   String get dashboardsListOnly;
 
   /// No description provided for @adminDescEInvoicing.
@@ -17298,7 +17394,7 @@ abstract class AppLocalizations {
   /// No description provided for @canvasAutobuildHint.
   ///
   /// In en, this message translates to:
-  /// **'Regenerate this board from its approvers in order, with an optional extra approver over an amount.'**
+  /// **'Regenerate this board from its approvers in order, with an optional extra approver over an amount. It lands unsaved for review.'**
   String get canvasAutobuildHint;
 
   /// No description provided for @canvasAutobuildThreshold.
@@ -17316,13 +17412,13 @@ abstract class AppLocalizations {
   /// No description provided for @canvasAutobuildBuild.
   ///
   /// In en, this message translates to:
-  /// **'Build and save'**
+  /// **'Build'**
   String get canvasAutobuildBuild;
 
   /// No description provided for @canvasAutobuildDone.
   ///
   /// In en, this message translates to:
-  /// **'Cycle rebuilt and saved'**
+  /// **'Board generated — review it, then save'**
   String get canvasAutobuildDone;
 
   /// No description provided for @canvasAutobuildConfirm.
@@ -17372,6 +17468,1529 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My recurring paper is raised'**
   String get notifprefsEventRecurringPaperCreated;
+
+  /// No description provided for @accountSingleSession.
+  ///
+  /// In en, this message translates to:
+  /// **'One session only'**
+  String get accountSingleSession;
+
+  /// No description provided for @accountSingleSessionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in anywhere signs out every other device. Turning this on signs out the others now.'**
+  String get accountSingleSessionHint;
+
+  /// No description provided for @notifprefsEventChatMention.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone mentions me on a paper'**
+  String get notifprefsEventChatMention;
+
+  /// No description provided for @notificationsEventsChatMention.
+  ///
+  /// In en, this message translates to:
+  /// **'You were mentioned on a paper'**
+  String get notificationsEventsChatMention;
+
+  /// No description provided for @evChatMention.
+  ///
+  /// In en, this message translates to:
+  /// **'You were mentioned on a paper'**
+  String get evChatMention;
+
+  /// No description provided for @notifprefsQuietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get notifprefsQuietTitle;
+
+  /// No description provided for @notifprefsQuietHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Push and live pings are held during these hours; notifications still land here.'**
+  String get notifprefsQuietHint;
+
+  /// No description provided for @notifprefsQuietFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get notifprefsQuietFrom;
+
+  /// No description provided for @notifprefsQuietTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get notifprefsQuietTo;
+
+  /// No description provided for @notifprefsQuietSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save quiet hours'**
+  String get notifprefsQuietSave;
+
+  /// No description provided for @notifprefsQuietSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze notifications'**
+  String get notifprefsQuietSnooze;
+
+  /// No description provided for @notifprefsQuietSnooze1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get notifprefsQuietSnooze1h;
+
+  /// No description provided for @notifprefsQuietSnoozeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Until tomorrow 7:00'**
+  String get notifprefsQuietSnoozeTomorrow;
+
+  /// No description provided for @notifprefsQuietSnoozeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn snooze off'**
+  String get notifprefsQuietSnoozeOff;
+
+  /// No description provided for @notifprefsQuietSnoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until'**
+  String get notifprefsQuietSnoozedUntil;
+
+  /// No description provided for @flowForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected to finish by'**
+  String get flowForecast;
+
+  /// No description provided for @flowForecastBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'from {samples} decided stages of this cycle'**
+  String flowForecastBasis(String samples);
+
+  /// No description provided for @flowWaitingReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting because'**
+  String get flowWaitingReason;
+
+  /// No description provided for @flowWaitingReasonBy.
+  ///
+  /// In en, this message translates to:
+  /// **'— {name}'**
+  String flowWaitingReasonBy(String name);
+
+  /// No description provided for @flowWaitingReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is this paper waiting?'**
+  String get flowWaitingReasonLabel;
+
+  /// No description provided for @flowWaitingReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Waiting for the supplier invoice'**
+  String get flowWaitingReasonPlaceholder;
+
+  /// No description provided for @flowWaitingReasonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reason'**
+  String get flowWaitingReasonSave;
+
+  /// No description provided for @flowWaitingReasonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get flowWaitingReasonClear;
+
+  /// No description provided for @chatMentionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention someone'**
+  String get chatMentionLabel;
+
+  /// No description provided for @chatMentionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type @ and part of a name, then pick the person. They get a notification. Only people who can open this paper can be mentioned.'**
+  String get chatMentionHint;
+
+  /// No description provided for @chatMentionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches'**
+  String get chatMentionNone;
+
+  /// No description provided for @chatMentioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentioned: {names}'**
+  String chatMentioned(String names);
+
+  /// No description provided for @csvImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet import'**
+  String get csvImportTitle;
+
+  /// No description provided for @csvImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring accounts or papers in from a spreadsheet, checked line by line before anything is written.'**
+  String get csvImportSubtitle;
+
+  /// No description provided for @csvImportUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get csvImportUsers;
+
+  /// No description provided for @csvImportPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers'**
+  String get csvImportPapers;
+
+  /// No description provided for @csvImportUsersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one. Passwords are never imported from a file.'**
+  String get csvImportUsersBody;
+
+  /// No description provided for @csvImportPapersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns: type_code, site_code, summary, and optionally amount, currency and one field_<key> column per form field (for example field_payee). Papers arrive as your own drafts, ready to review and submit.'**
+  String get csvImportPapersBody;
+
+  /// No description provided for @csvImportOrPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the CSV here'**
+  String get csvImportOrPaste;
+
+  /// No description provided for @csvImportPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the file'**
+  String get csvImportPreview;
+
+  /// No description provided for @csvImportChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get csvImportChecking;
+
+  /// No description provided for @csvImportCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the ready rows'**
+  String get csvImportCommit;
+
+  /// No description provided for @csvImportPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this import would do'**
+  String get csvImportPreviewTitle;
+
+  /// No description provided for @csvImportDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this import did'**
+  String get csvImportDoneTitle;
+
+  /// No description provided for @csvImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} rows: {ready} ready, {created} created, {failed} with errors.'**
+  String csvImportSummary(
+    String total,
+    String ready,
+    String created,
+    String failed,
+  );
+
+  /// No description provided for @csvImportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get csvImportReady;
+
+  /// No description provided for @csvImportCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get csvImportCreated;
+
+  /// No description provided for @csvImportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get csvImportError;
+
+  /// No description provided for @csvImportImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished: {created} created, {failed} with errors.'**
+  String csvImportImported(String created, String failed);
+
+  /// No description provided for @globalSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search papers'**
+  String get globalSearchTitle;
+
+  /// No description provided for @globalSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number, summary, amount, person or attachment'**
+  String get globalSearchHint;
+
+  /// No description provided for @globalSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No paper you may open matches that.'**
+  String get globalSearchEmpty;
+
+  /// No description provided for @stagePermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage permissions'**
+  String get stagePermissionsTitle;
+
+  /// No description provided for @stageViewRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'May view: {roles}'**
+  String stageViewRoles(String roles);
+
+  /// No description provided for @stageEditRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'May edit: {roles}'**
+  String stageEditRoles(String roles);
+
+  /// No description provided for @stageViewPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'May view: {count} people'**
+  String stageViewPeople(String count);
+
+  /// No description provided for @stageEditPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'May edit: {count} people'**
+  String stageEditPeople(String count);
+
+  /// No description provided for @stageAccessView.
+  ///
+  /// In en, this message translates to:
+  /// **'You may view this paper at this stage'**
+  String get stageAccessView;
+
+  /// No description provided for @stageAccessEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'You may view and edit this paper at this stage'**
+  String get stageAccessEdit;
+
+  /// No description provided for @cycleHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle health'**
+  String get cycleHealthTitle;
+
+  /// No description provided for @cycleHealthScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score} / 100'**
+  String cycleHealthScore(String score);
+
+  /// No description provided for @cycleHealthNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'No decided stage yet'**
+  String get cycleHealthNoScore;
+
+  /// No description provided for @cycleHealthReturnRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Return rate {rate}%'**
+  String cycleHealthReturnRate(String rate);
+
+  /// No description provided for @cycleHealthAvgStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg stage {hours}h'**
+  String cycleHealthAvgStage(String hours);
+
+  /// No description provided for @cycleHealthBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking: stage {step}, {count} waiting'**
+  String cycleHealthBlocking(String step, String count);
+
+  /// No description provided for @cycleHealthBlockingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting'**
+  String get cycleHealthBlockingNone;
+
+  /// No description provided for @csvImportChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a CSV, Excel (.xlsx) or PDF file'**
+  String get csvImportChooseFile;
+
+  /// No description provided for @csvImportChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen file: {name}'**
+  String csvImportChosen(String name);
+
+  /// No description provided for @csvImportUnsupportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a CSV, Excel (.xlsx) or text-layer PDF file. Other files cannot be imported as rows, and a scanned PDF has no text to read.'**
+  String get csvImportUnsupportedFile;
+
+  /// No description provided for @csvImportFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is larger than 1 MB. Split it and import each part.'**
+  String get csvImportFileTooLarge;
+
+  /// No description provided for @demoDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data'**
+  String get demoDataTitle;
+
+  /// No description provided for @demoDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create clearly marked demo draft papers to explore Flow, then remove them in one action. They are your own drafts and are never submitted.'**
+  String get demoDataHint;
+
+  /// No description provided for @demoDataCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} demo drafts'**
+  String demoDataCount(String count);
+
+  /// No description provided for @demoDataCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create demo papers'**
+  String get demoDataCreate;
+
+  /// No description provided for @demoDataRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove demo papers'**
+  String get demoDataRemove;
+
+  /// No description provided for @demoDataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data updated'**
+  String get demoDataDone;
+
+  /// No description provided for @demoDataSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Some types were skipped: {types}'**
+  String demoDataSkipped(String types);
+
+  /// No description provided for @demoDataRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a top approver can manage demo data.'**
+  String get demoDataRefused;
+
+  /// No description provided for @demoDataTenantOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo location is on: new demo papers are created there, away from real locations.'**
+  String get demoDataTenantOn;
+
+  /// No description provided for @demoDataTenantOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo location is off: demo papers are created in your own location.'**
+  String get demoDataTenantOff;
+
+  /// No description provided for @demoDataTenantTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn demo location on'**
+  String get demoDataTenantTurnOn;
+
+  /// No description provided for @demoDataTenantTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn demo location off'**
+  String get demoDataTenantTurnOff;
+
+  /// No description provided for @emailPaperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper from email'**
+  String get emailPaperTitle;
+
+  /// No description provided for @emailPaperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a raw email you sent yourself. Subject like [CDV] title, body lines amount: and currency: become the paper.'**
+  String get emailPaperHint;
+
+  /// No description provided for @emailPaperRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw email'**
+  String get emailPaperRaw;
+
+  /// No description provided for @emailPaperAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create draft paper'**
+  String get emailPaperAction;
+
+  /// No description provided for @emailPaperDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft paper created from the email.'**
+  String get emailPaperDone;
+
+  /// No description provided for @emailPaperReplayed.
+  ///
+  /// In en, this message translates to:
+  /// **'That email was already turned into a paper; nothing was duplicated.'**
+  String get emailPaperReplayed;
+
+  /// No description provided for @emailPaperAttachmentsStored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attachment(s) stored.'**
+  String emailPaperAttachmentsStored(String count);
+
+  /// No description provided for @emailPaperAttachmentsRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attachment(s) refused.'**
+  String emailPaperAttachmentsRefused(String count);
+
+  /// No description provided for @emailPaperFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That email could not be turned into a paper.'**
+  String get emailPaperFailed;
+
+  /// No description provided for @whatsappTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp notifications'**
+  String get whatsappTitle;
+
+  /// No description provided for @whatsappHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a WhatsApp message, or open WhatsApp to send it yourself.'**
+  String get whatsappHint;
+
+  /// No description provided for @whatsappPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone with country code'**
+  String get whatsappPhone;
+
+  /// No description provided for @whatsappMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get whatsappMessage;
+
+  /// No description provided for @whatsappSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send or get link'**
+  String get whatsappSend;
+
+  /// No description provided for @whatsappReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic WhatsApp sending is configured.'**
+  String get whatsappReady;
+
+  /// No description provided for @whatsappMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic sending is not configured; open the link to send from your own WhatsApp.'**
+  String get whatsappMissing;
+
+  /// No description provided for @whatsappOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp opened.'**
+  String get whatsappOpened;
+
+  /// No description provided for @whatsappInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number with country code.'**
+  String get whatsappInvalidPhone;
+
+  /// No description provided for @whatsappTemplateParameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Template values, one per line'**
+  String get whatsappTemplateParameters;
+
+  /// No description provided for @whatsappTemplateParametersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In template order, for the automatic send only. Leave empty when the template has none; the message above is for the manual link.'**
+  String get whatsappTemplateParametersHint;
+
+  /// No description provided for @whatsappTemplateParametersTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 10 template values, each at most 500 characters.'**
+  String get whatsappTemplateParametersTooMany;
+
+  /// No description provided for @whatsappDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent deliveries'**
+  String get whatsappDeliveries;
+
+  /// No description provided for @whatsappNoDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'No WhatsApp messages sent as the company number yet.'**
+  String get whatsappNoDeliveries;
+
+  /// No description provided for @whatsappDeliverySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get whatsappDeliverySent;
+
+  /// No description provided for @whatsappDeliveryDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get whatsappDeliveryDelivered;
+
+  /// No description provided for @whatsappDeliveryRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get whatsappDeliveryRead;
+
+  /// No description provided for @whatsappDeliveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get whatsappDeliveryFailed;
+
+  /// No description provided for @whatsappDeliveryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Meta error {code}'**
+  String whatsappDeliveryError(String code);
+
+  /// No description provided for @canvasTestRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Test route'**
+  String get canvasTestRun;
+
+  /// No description provided for @canvasTestRunHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the route with sample values. This only walks the drawing — nothing is saved, sent or approved.'**
+  String get canvasTestRunHint;
+
+  /// No description provided for @canvasTestRunGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Run test'**
+  String get canvasTestRunGo;
+
+  /// No description provided for @canvasTestRunClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get canvasTestRunClear;
+
+  /// No description provided for @canvasTestRunStopEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'The route ends here.'**
+  String get canvasTestRunStopEnd;
+
+  /// No description provided for @canvasTestRunStopNoEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'The route stops here — no link leaves this card.'**
+  String get canvasTestRunStopNoEdge;
+
+  /// No description provided for @canvasTestRunStopMissingSide.
+  ///
+  /// In en, this message translates to:
+  /// **'The {side} side has no link drawn, so the route stops here.'**
+  String canvasTestRunStopMissingSide(String side);
+
+  /// No description provided for @canvasTestRunStopLoopLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The route keeps going around in a circle, so the test stopped.'**
+  String get canvasTestRunStopLoopLimit;
+
+  /// No description provided for @canvasTestRunStopEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a card to test a route.'**
+  String get canvasTestRunStopEmpty;
+
+  /// No description provided for @canvasSideTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'True'**
+  String get canvasSideTrue;
+
+  /// No description provided for @canvasSideFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False'**
+  String get canvasSideFalse;
+
+  /// No description provided for @canvasSideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get canvasSideBody;
+
+  /// No description provided for @canvasSideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get canvasSideDone;
+
+  /// No description provided for @automationCanvasViewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The trigger, the conditions it checks, and what it does. Drag cards, wire them, and the arrows show which way a run travels.'**
+  String get automationCanvasViewSubtitle;
+
+  /// No description provided for @automationCanvasEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow has no cards yet. Add a card to start.'**
+  String get automationCanvasEmpty;
+
+  /// No description provided for @biometricTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric lock'**
+  String get biometricTitle;
+
+  /// No description provided for @biometricHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your fingerprint or face when the app opens.'**
+  String get biometricHint;
+
+  /// No description provided for @biometricNotEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint or face is set up on this phone yet.'**
+  String get biometricNotEnrolled;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics are not available on this phone.'**
+  String get biometricUnavailable;
+
+  /// No description provided for @biometricUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get biometricUnlock;
+
+  /// No description provided for @biometricUsePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use password instead'**
+  String get biometricUsePassword;
+
+  /// No description provided for @biometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it is you to open Flow'**
+  String get biometricReason;
+
+  /// No description provided for @canvasUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get canvasUndo;
+
+  /// No description provided for @canvasRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get canvasRedo;
+
+  /// No description provided for @canvasConnectSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect: {side}'**
+  String canvasConnectSide(Object side);
+
+  /// No description provided for @canvasConnectHintSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the {side} wire — tap the card it leads to.'**
+  String canvasConnectHintSide(Object side);
+
+  /// No description provided for @canvasSideTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'The {side} side is already wired. Remove that link before drawing another.'**
+  String canvasSideTaken(Object side);
+
+  /// No description provided for @canvasLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get canvasLinks;
+
+  /// No description provided for @automationCanvasUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get automationCanvasUnsaved;
+
+  /// No description provided for @canvasNodeCommentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments on this card yet.'**
+  String get canvasNodeCommentsEmpty;
+
+  /// No description provided for @canvasNodeCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a note on this card for the next manager…'**
+  String get canvasNodeCommentHint;
+
+  /// No description provided for @canvasNodeCommentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add comment'**
+  String get canvasNodeCommentAdd;
+
+  /// No description provided for @canvasQuorum.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvers needed (parallel)'**
+  String get canvasQuorum;
+
+  /// No description provided for @canvasQuorumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many distinct approvers this stage needs before the paper moves. 1 is the usual single approval.'**
+  String get canvasQuorumHint;
+
+  /// No description provided for @canvasStagePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage permissions'**
+  String get canvasStagePermissions;
+
+  /// No description provided for @canvasStagePermissionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Beyond the holder: who may open this paper while it stands at this stage, and who may edit its content there. Editing never approves.'**
+  String get canvasStagePermissionsHint;
+
+  /// No description provided for @canvasStageViewRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'May view — roles'**
+  String get canvasStageViewRoles;
+
+  /// No description provided for @canvasStageEditRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'May edit — roles'**
+  String get canvasStageEditRoles;
+
+  /// No description provided for @canvasStageViewPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'May view — people'**
+  String get canvasStageViewPeople;
+
+  /// No description provided for @canvasStageEditPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'May edit — people'**
+  String get canvasStageEditPeople;
+
+  /// No description provided for @canvasStagePermissionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody extra'**
+  String get canvasStagePermissionsNone;
+
+  /// No description provided for @canvasLeadsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Leads to'**
+  String get canvasLeadsTo;
+
+  /// No description provided for @canvasNeedsStage.
+  ///
+  /// In en, this message translates to:
+  /// **'A cycle needs at least one approval or subflow stage.'**
+  String get canvasNeedsStage;
+
+  /// No description provided for @canvasNodeNeedsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Every card needs a name.'**
+  String get canvasNodeNeedsLabel;
+
+  /// No description provided for @canvasSubflowNeedsType.
+  ///
+  /// In en, this message translates to:
+  /// **'A subflow stage needs the paper type it invokes.'**
+  String get canvasSubflowNeedsType;
+
+  /// No description provided for @canvasQuorumPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'A stage given to one named person cannot need a quorum.'**
+  String get canvasQuorumPerson;
+
+  /// No description provided for @canvasConditionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The branch condition needs a field key, a comparison and a value.'**
+  String get canvasConditionInvalid;
+
+  /// No description provided for @canvasValidationNoHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} has no holder yet'**
+  String canvasValidationNoHolder(String label);
+
+  /// No description provided for @canvasUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get canvasUnsavedChanges;
+
+  /// No description provided for @canvasDiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get canvasDiscardChanges;
+
+  /// No description provided for @canvasPublishDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish draft'**
+  String get canvasPublishDraft;
+
+  /// No description provided for @canvasRollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Rollback'**
+  String get canvasRollback;
+
+  /// No description provided for @canvasHeldByRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{role}'**
+  String canvasHeldByRole(String role);
+
+  /// No description provided for @canvasHeldByNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'also granted to {names}'**
+  String canvasHeldByNamed(String names);
+
+  /// No description provided for @canvasHeldByNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'no holder yet'**
+  String get canvasHeldByNobody;
+
+  /// No description provided for @canvasGrantOnePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this stage to one person'**
+  String get canvasGrantOnePerson;
+
+  /// No description provided for @canvasOpenGrantRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the rule that grants it'**
+  String get canvasOpenGrantRule;
+
+  /// No description provided for @canvasNameSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get canvasNameSeparator;
+
+  /// No description provided for @canvasNodeLabelTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A card name is at most 80 characters.'**
+  String get canvasNodeLabelTooLong;
+
+  /// No description provided for @canvasTooManyCards.
+  ///
+  /// In en, this message translates to:
+  /// **'A cycle holds at most 80 cards and 200 wires.'**
+  String get canvasTooManyCards;
+
+  /// No description provided for @canvasTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle templates'**
+  String get canvasTemplates;
+
+  /// No description provided for @canvasTemplatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A named starting point, generated onto the board for you to review before saving.'**
+  String get canvasTemplatesHint;
+
+  /// No description provided for @canvasTemplateSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple approval'**
+  String get canvasTemplateSimple;
+
+  /// No description provided for @canvasTemplatePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment voucher'**
+  String get canvasTemplatePayment;
+
+  /// No description provided for @canvasTemplatePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase request'**
+  String get canvasTemplatePurchase;
+
+  /// No description provided for @canvasTemplateExecutive.
+  ///
+  /// In en, this message translates to:
+  /// **'Executive sign-off'**
+  String get canvasTemplateExecutive;
+
+  /// No description provided for @canvasValidationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live check'**
+  String get canvasValidationTitle;
+
+  /// No description provided for @canvasValidationOk.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems on this canvas'**
+  String get canvasValidationOk;
+
+  /// No description provided for @canvasValidationDuplicateId.
+  ///
+  /// In en, this message translates to:
+  /// **'Two cards carry the same id: {label}'**
+  String canvasValidationDuplicateId(String label);
+
+  /// No description provided for @canvasValidationDuplicateEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'The same connection is drawn twice from {label}'**
+  String canvasValidationDuplicateEdge(String label);
+
+  /// No description provided for @canvasValidationDanglingEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection points at a card that is not on the canvas'**
+  String get canvasValidationDanglingEdge;
+
+  /// No description provided for @canvasValidationSelfEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} points at itself'**
+  String canvasValidationSelfEdge(String label);
+
+  /// No description provided for @canvasValidationBranchSides.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} needs exactly one true and one false connection'**
+  String canvasValidationBranchSides(String label);
+
+  /// No description provided for @canvasValidationBranchWithoutCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} has a true/false connection but no condition'**
+  String canvasValidationBranchWithoutCondition(String label);
+
+  /// No description provided for @canvasValidationTooManyOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} points at more than one next stage'**
+  String canvasValidationTooManyOutgoing(String label);
+
+  /// No description provided for @canvasValidationUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} cannot be reached from the start'**
+  String canvasValidationUnreachable(String label);
+
+  /// No description provided for @canvasOwnerWorkload.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} papers waiting on this holder'**
+  String canvasOwnerWorkload(String count);
+
+  /// No description provided for @configTransferEntitiesOutboundDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound destinations (pending approval)'**
+  String get configTransferEntitiesOutboundDestination;
+
+  /// No description provided for @configTransferEntitiesSodRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Separation-of-duties rules'**
+  String get configTransferEntitiesSodRule;
+
+  /// No description provided for @configTransferEntitiesNotificationPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification quiet hours and mutes'**
+  String get configTransferEntitiesNotificationPrefs;
+
+  /// No description provided for @configTransferEntitiesDepartmentManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Department managers'**
+  String get configTransferEntitiesDepartmentManager;
+
+  /// No description provided for @imapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers mailbox'**
+  String get imapTitle;
+
+  /// No description provided for @imapPolling.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox polling is on: Flow checks the papers mailbox every {seconds} seconds and turns each verified email from a person\'s own account into their draft paper.'**
+  String imapPolling(String seconds);
+
+  /// No description provided for @imapConfiguredOff.
+  ///
+  /// In en, this message translates to:
+  /// **'A papers mailbox is configured but polling is off. The operator enables it with EMAIL_IMAP_ENABLED=true.'**
+  String get imapConfiguredOff;
+
+  /// No description provided for @imapMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox polling is not configured. The operator sets: {missing}. Pasting a raw email above still works.'**
+  String imapMissing(String missing);
+
+  /// No description provided for @imapLastPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Last mailbox check: {at}'**
+  String imapLastPoll(String at);
+
+  /// No description provided for @imapLastResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check created {created} papers, replayed {replayed} already-created, and refused {failed} (refused mail stays unread).'**
+  String imapLastResult(String created, String replayed, String failed);
+
+  /// No description provided for @imapLastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Last mailbox problem: {category}'**
+  String imapLastError(String category);
+
+  /// No description provided for @imapErrorConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'the mailbox server could not be reached'**
+  String get imapErrorConnect;
+
+  /// No description provided for @imapErrorTls.
+  ///
+  /// In en, this message translates to:
+  /// **'the secure connection to the mailbox failed'**
+  String get imapErrorTls;
+
+  /// No description provided for @imapErrorAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'the mailbox login was refused'**
+  String get imapErrorAuth;
+
+  /// No description provided for @imapErrorMailbox.
+  ///
+  /// In en, this message translates to:
+  /// **'the mailbox could not be opened for marking mail read'**
+  String get imapErrorMailbox;
+
+  /// No description provided for @imapErrorProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'the mailbox server answered unexpectedly'**
+  String get imapErrorProtocol;
+
+  /// No description provided for @imapErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'the mailbox server did not answer in time'**
+  String get imapErrorTimeout;
+
+  /// No description provided for @imapErrorOversize.
+  ///
+  /// In en, this message translates to:
+  /// **'a message was larger than the configured limit'**
+  String get imapErrorOversize;
+
+  /// No description provided for @imapErrorUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'a message could not be read as a paper'**
+  String get imapErrorUnreadable;
+
+  /// No description provided for @imapErrorSenderUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'a sender is not an active Flow account'**
+  String get imapErrorSenderUnknown;
+
+  /// No description provided for @imapErrorSenderUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'a sender could not be verified (DMARC/DKIM)'**
+  String get imapErrorSenderUnverified;
+
+  /// No description provided for @imapErrorSenderMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'a sender did not match its account'**
+  String get imapErrorSenderMismatch;
+
+  /// No description provided for @imapErrorMissingType.
+  ///
+  /// In en, this message translates to:
+  /// **'a message named no paper type, e.g. [CDV] in the subject'**
+  String get imapErrorMissingType;
+
+  /// No description provided for @imapErrorMissingSite.
+  ///
+  /// In en, this message translates to:
+  /// **'a message named no location (site: line)'**
+  String get imapErrorMissingSite;
+
+  /// No description provided for @imapErrorRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'a paper was refused by the usual creation rules'**
+  String get imapErrorRefused;
+
+  /// No description provided for @imapErrorMarkSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'a paper was created but the message could not be marked read; it will replay safely'**
+  String get imapErrorMarkSeen;
+
+  /// No description provided for @imapErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'an unexpected problem; check the server log'**
+  String get imapErrorUnknown;
+
+  /// No description provided for @rolesAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get rolesAdminTitle;
+
+  /// No description provided for @rolesAdminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Position roles are data: create one, set its flags and what it may do by default, and it works at once.'**
+  String get rolesAdminSubtitle;
+
+  /// No description provided for @rolesAdminNewRole.
+  ///
+  /// In en, this message translates to:
+  /// **'New role'**
+  String get rolesAdminNewRole;
+
+  /// No description provided for @rolesAdminEditRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit role — {name}'**
+  String rolesAdminEditRole(Object name);
+
+  /// No description provided for @rolesAdminCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower-case letters, digits and underscores. The code never changes after creation.'**
+  String get rolesAdminCodeHint;
+
+  /// No description provided for @rolesAdminFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Flags'**
+  String get rolesAdminFlags;
+
+  /// No description provided for @rolesAdminBundle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default capabilities'**
+  String get rolesAdminBundle;
+
+  /// No description provided for @rolesAdminHolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Holders'**
+  String get rolesAdminHolders;
+
+  /// No description provided for @rolesAdminSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get rolesAdminSystem;
+
+  /// No description provided for @rolesAdminBundleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What a holder of this role may do by default. Per-person overrides on the access screen still apply on top.'**
+  String get rolesAdminBundleHint;
+
+  /// No description provided for @rolesAdminActiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An inactive role cannot be assigned and stops counting for the people who hold it.'**
+  String get rolesAdminActiveHint;
+
+  /// No description provided for @rolesAdminClaimScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get rolesAdminClaimScope;
+
+  /// No description provided for @rolesAdminFlagAllSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Every factory'**
+  String get rolesAdminFlagAllSites;
+
+  /// No description provided for @rolesAdminFlagSiteWideView.
+  ///
+  /// In en, this message translates to:
+  /// **'Site-wide view'**
+  String get rolesAdminFlagSiteWideView;
+
+  /// No description provided for @rolesAdminFlagTopApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'Top approver'**
+  String get rolesAdminFlagTopApprover;
+
+  /// No description provided for @rolesAdminFlagAdminGrantOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator grants only'**
+  String get rolesAdminFlagAdminGrantOnly;
+
+  /// No description provided for @rolesAdminFlagSignupOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered at sign-up'**
+  String get rolesAdminFlagSignupOffered;
+
+  /// No description provided for @rolesAdminFlagHintAllSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Holders reach every factory, assigned or not.'**
+  String get rolesAdminFlagHintAllSites;
+
+  /// No description provided for @rolesAdminFlagHintSiteWideView.
+  ///
+  /// In en, this message translates to:
+  /// **'Holders see every document of the factories they can access.'**
+  String get rolesAdminFlagHintSiteWideView;
+
+  /// No description provided for @rolesAdminFlagHintTopApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'Holders approve at the top of any factory\'s chain.'**
+  String get rolesAdminFlagHintTopApprover;
+
+  /// No description provided for @rolesAdminFlagHintAdminGrantOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the Administrator may grant this role; lower admins cannot.'**
+  String get rolesAdminFlagHintAdminGrantOnly;
+
+  /// No description provided for @rolesAdminFlagHintSignupOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the sign-up form while its claim is free.'**
+  String get rolesAdminFlagHintSignupOffered;
+
+  /// No description provided for @rolesAdminClaimNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Freely held'**
+  String get rolesAdminClaimNone;
+
+  /// No description provided for @rolesAdminClaimGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Once, company-wide'**
+  String get rolesAdminClaimGlobal;
+
+  /// No description provided for @rolesAdminClaimFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Once per factory'**
+  String get rolesAdminClaimFactory;
+
+  /// No description provided for @rolesAdminClaimDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Once per department'**
+  String get rolesAdminClaimDepartment;
+
+  /// No description provided for @navRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get navRoles;
+
+  /// No description provided for @etaFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get etaFloor;
+
+  /// No description provided for @etaRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get etaRoom;
+
+  /// No description provided for @etaAdditionalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional information'**
+  String get etaAdditionalInformation;
+
+  /// No description provided for @adminDescGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'How everything here works, for your role: what each screen does and where each task is done.'**
+  String get adminDescGuide;
+
+  /// No description provided for @adminDescRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'The position roles themselves: their flags and what each one may do by default.'**
+  String get adminDescRoles;
+
+  /// No description provided for @adminDescCsvImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring accounts or papers in from a CSV file, checked line by line first.'**
+  String get adminDescCsvImport;
+
+  /// No description provided for @cyclesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No approval cycles yet. Create a document type and its cycle appears here.'**
+  String get cyclesEmpty;
+
+  /// No description provided for @notifprefsEventPrivilegeChangeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Privilege change waiting for a checker'**
+  String get notifprefsEventPrivilegeChangeSubmitted;
+
+  /// No description provided for @notifprefsEventPrivilegeChangeApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Privilege change approved'**
+  String get notifprefsEventPrivilegeChangeApproved;
+
+  /// No description provided for @notifprefsEventPrivilegeChangeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Privilege change declined'**
+  String get notifprefsEventPrivilegeChangeRejected;
+
+  /// No description provided for @notifprefsEventPrivilegeChangeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Privilege change cancelled'**
+  String get notifprefsEventPrivilegeChangeCancelled;
+
+  /// No description provided for @notifprefsEventPrivilegeChangeConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Privilege change needs proposing again'**
+  String get notifprefsEventPrivilegeChangeConflict;
+
+  /// No description provided for @notificationsEventsPrivilegeChangeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'A privilege change is waiting for a checker'**
+  String get notificationsEventsPrivilegeChangeSubmitted;
+
+  /// No description provided for @notificationsEventsPrivilegeChangeApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'A privilege change was approved'**
+  String get notificationsEventsPrivilegeChangeApproved;
+
+  /// No description provided for @notificationsEventsPrivilegeChangeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'A privilege change was declined'**
+  String get notificationsEventsPrivilegeChangeRejected;
+
+  /// No description provided for @notificationsEventsPrivilegeChangeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'A privilege change was cancelled'**
+  String get notificationsEventsPrivilegeChangeCancelled;
+
+  /// No description provided for @notificationsEventsPrivilegeChangeConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A privilege change needs proposing again'**
+  String get notificationsEventsPrivilegeChangeConflict;
 }
 
 class _AppLocalizationsDelegate

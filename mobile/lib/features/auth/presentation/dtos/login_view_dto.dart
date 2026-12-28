@@ -21,6 +21,8 @@ class LoginViewDto {
     required this.departmentId,
     required this.factoryOptions,
     required this.departmentOptions,
+    required this.showSso,
+    required this.ssoLabel,
   });
 
   factory LoginViewDto.fromState(
@@ -52,11 +54,18 @@ class LoginViewDto {
     errorKey: state.errorKey,
     factory: state.factory,
     departmentId: state.departmentId,
-    factoryOptions: {for (final f in state.factories) f: f},
-    departmentOptions: {
+    factoryOptions: [
+      for (final f in state.factories) FlowPickerOptionDto(value: f, label: f),
+    ],
+    departmentOptions: [
       for (final d in state.factoryDepartments)
-        d.id: d.name(arabic: strings.isAr),
-    },
+        FlowPickerOptionDto(
+          value: d.id,
+          label: d.name(arabic: strings.isAr),
+        ),
+    ],
+    showSso: state.ssoEnabled && !state.awaitingCode && !state.registering,
+    ssoLabel: state.ssoLabel ?? strings('ssoSubmit'),
   );
 
   final bool registering;
@@ -71,8 +80,10 @@ class LoginViewDto {
   final String? errorKey;
   final String? factory;
   final String? departmentId;
-  final Map<String, String> factoryOptions;
-  final Map<String, String> departmentOptions;
+  final List<FlowPickerOptionDto> factoryOptions;
+  final List<FlowPickerOptionDto> departmentOptions;
+  final bool showSso;
+  final String ssoLabel;
 
   bool get showRegisterFields => !awaitingCode && registering;
   bool get showCredentials => !awaitingCode;
@@ -94,8 +105,10 @@ class LoginViewDto {
       other.errorKey == errorKey &&
       other.factory == factory &&
       other.departmentId == departmentId &&
-      _mapEquals(other.factoryOptions, factoryOptions) &&
-      _mapEquals(other.departmentOptions, departmentOptions);
+      _optionsEqual(other.factoryOptions, factoryOptions) &&
+      _optionsEqual(other.departmentOptions, departmentOptions) &&
+      other.showSso == showSso &&
+      other.ssoLabel == ssoLabel;
 
   @override
   int get hashCode => Object.hash(
@@ -111,16 +124,18 @@ class LoginViewDto {
     errorKey,
     factory,
     departmentId,
-    Object.hashAll(
-      factoryOptions.entries.map((e) => Object.hash(e.key, e.value)),
-    ),
-    Object.hashAll(
-      departmentOptions.entries.map((e) => Object.hash(e.key, e.value)),
-    ),
+    Object.hashAll(factoryOptions),
+    Object.hashAll(departmentOptions),
+    showSso,
+    ssoLabel,
   );
 
-  static bool _mapEquals(Map<String, String> a, Map<String, String> b) =>
-      a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+  static bool _optionsEqual(
+    List<FlowPickerOptionDto> a,
+    List<FlowPickerOptionDto> b,
+  ) =>
+      a.length == b.length &&
+      [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((same) => same);
 }
 
 /// Card padding and logo size follow the available width: tight on a small

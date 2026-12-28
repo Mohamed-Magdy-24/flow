@@ -52,7 +52,7 @@ class _NavisionArchiveScreenState extends State<NavisionArchiveScreen> {
         leading: RoundIconButton(
           icon: strings.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: strings('back'),
-          onPressed: () => context.safePop<Object?>(),
+          onPressed: () => FlowPop.safePop<Object?>(context),
         ),
       ),
       body: NavisionArchiveBody(
@@ -78,13 +78,10 @@ class _NavisionArchiveScreenState extends State<NavisionArchiveScreen> {
 
   Future<void> _loadSources() async {
     try {
-      final result = await context.read<ArchiveRepository>().navSources();
+      final sources = await context.read<ArchiveRepository>().navSources();
       if (!mounted) return;
       setState(() {
-        _sources = [
-          for (final source in result.list('items'))
-            NavisionSourceDto.fromPayload(source),
-        ];
+        _sources = sources;
         _selected = _sources.isEmpty ? null : _sources.first;
         if (_sources.isEmpty) _loaded = true;
       });
@@ -98,7 +95,7 @@ class _NavisionArchiveScreenState extends State<NavisionArchiveScreen> {
     final source = _selected;
     if (source == null) return;
     try {
-      final result = await context.read<ArchiveRepository>().navPapers(
+      final papers = await context.read<ArchiveRepository>().navPapers(
         source.integrationId,
         source.sourceId,
         query: _query.text.trim().isEmpty ? null : _query.text.trim(),
@@ -107,7 +104,6 @@ class _NavisionArchiveScreenState extends State<NavisionArchiveScreen> {
         to: _to,
       );
       if (!mounted) return;
-      final papers = NavisionPapersDto.fromPayload(result);
       setState(() {
         _papers = papers.papers;
         _truncated = papers.truncated;

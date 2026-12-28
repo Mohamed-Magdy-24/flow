@@ -13,6 +13,17 @@ abstract interface class AuthRepository {
     required bool rememberMe,
   });
 
+  /// Whether single sign-on is enabled on this server, and its label.
+  Future<({bool enabled, String? label})> oidcStatus(String server);
+
+  /// Single sign-on through the system browser. A challenge token when
+  /// a second-factor code is still owed, else null (signed in).
+  Future<String?> signInWithSso({
+    required String server,
+    required bool rememberMe,
+    required Future<bool> Function(String authorizationUrl) openBrowser,
+  });
+
   Future<void> verifyTwoFactor({
     required String challengeToken,
     required String code,

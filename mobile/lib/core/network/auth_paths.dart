@@ -7,4 +7,7 @@ abstract final class AuthPaths {
   static const String refresh = '/auth/refresh';
   static const String registrationOptions = '/auth/registration-options';
   static const String password = '/me/password';
+  static const String oidcStatus = '/auth/oidc/status';
+  static const String oidcStart = '/auth/oidc/start';
+  static const String oidcClaim = '/auth/oidc/claim';
 }

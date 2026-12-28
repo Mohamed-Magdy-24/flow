@@ -4,38 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/idempotency.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_draft_dto.dart';
+import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
 
-/// What the form sends. The server decides what is valid; the form only collects it.
-class DocumentDraft {
-  const DocumentDraft({
-    required this.typeCode,
-    required this.siteId,
-    this.onBehalfOfId,
-    required this.summary,
-    this.amount,
-    this.currency,
-    required this.payload,
-  });
-  final String typeCode;
-  final String siteId;
-  final String? onBehalfOfId;
-  final String summary;
-  final String? amount;
-  final String? currency;
-  final PayloadDto payload;
-
-  PayloadDto toJson() => PayloadDto({
-    'typeCode': typeCode,
-    'siteId': siteId,
-    if (onBehalfOfId != null) 'onBehalfOfId': onBehalfOfId,
-    'summary': summary,
-    'amount': amount,
-    'currency': currency,
-    'payload': payload,
-  });
-}
+export 'package:flow_mobile/features/documents/presentation/dtos/new_document_draft_dto.dart'
+    show DocumentDraft;
 
 /// How a save ended. [draftId] is set whenever a draft exists, even when submitting it failed, so the screen opens it and nothing is created twice.
 class SaveOutcome {
@@ -48,7 +22,7 @@ class NewDocumentState {
   const NewDocumentState({
     this.busy = false,
     this.errorKey,
-    this.fieldErrors = const {},
+    this.fieldErrors = const FieldErrors.empty(),
   });
   final bool busy;
 
@@ -57,7 +31,7 @@ class NewDocumentState {
 
   /// The server's refusal per field (field key to reason code), so each one
   /// is shown under its own field instead of as one sentence at the bottom.
-  final Map<String, String> fieldErrors;
+  final FieldErrors fieldErrors;
 }
 
 class NewDocumentCubit extends Cubit<NewDocumentState> {
@@ -84,7 +58,7 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
     return _submitKey!;
   }
 
-  String _keyFor(PayloadDto body) {
+  String _keyFor(Map<String, Object?> body) {
     final fingerprint = jsonEncode(body);
     if (_createBody != fingerprint || _createKey == null) {
       _createBody = fingerprint;
@@ -98,11 +72,13 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
     emit(const NewDocumentState(busy: true));
     String? id;
     try {
-      final body = draft.toJson();
-      final created = await _docs.create(body, idempotencyKey: _keyFor(body));
+      final created = await _docs.create(
+        draft,
+        idempotencyKey: _keyFor(draft.toJson()),
+      );
       // A creation answer without an id names no draft: surface it as
       // a failure instead of crashing on a force-unwrap.
-      id = created.string('id');
+      id = created.id;
       if (id == null || id.isEmpty) {
         id = null;
         throw StateError('Created document has no id');
@@ -110,8 +86,8 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
       if (submit) {
         await _docs.submit(
           id,
-          created.value('version'),
-          idempotencyKey: _keyForSubmit(id, created.value('version')),
+          created.version,
+          idempotencyKey: _keyForSubmit(id, created.version),
         );
       }
       if (!isClosed) emit(const NewDocumentState());
@@ -121,16 +97,11 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
         if (!isClosed) emit(const NewDocumentState());
         return SaveOutcome(draftId: id, submitFailed: true);
       }
-      final fieldErrors = <String, String>{};
-      if (e is ApiException) {
-        final fields = PayloadDto.fromDynamic(e.body)
-            .dto('error')
-            .dto('fields');
-        for (final key in fields.keys) {
-          final reason = fields.value(key);
-          if (reason is String) fieldErrors[key] = reason;
-        }
-      }
+      // Failure already parsed the refusal's per-field reasons once;
+      // each one is shown under its own field.
+      final fieldErrors = e is ApiException
+          ? FieldErrors(Failure.from(e).details)
+          : const FieldErrors.empty();
       if (!isClosed) {
         emit(
           NewDocumentState(

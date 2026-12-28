@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -21,10 +22,12 @@ class ArchiveItemActions {
   Strings get _strings => _context.read<LocaleCubit>().state;
 
   Future<void> upload() async {
+    final notice = _context.read<NoticeCubit>();
     fp.PlatformFile? file;
     try {
       file = await fp.FilePicker.pickFile();
     } catch (_) {
+      notice.show('attachments.pickerUnavailable');
       return;
     }
     if (file == null) return;
@@ -32,6 +35,7 @@ class ArchiveItemActions {
   }
 
   Future<void> download(ArchiveFileDto file) async {
+    final notice = _context.read<NoticeCubit>();
     final bytes = await _cubit.download(file.id);
     if (bytes == null) return;
     try {
@@ -40,7 +44,9 @@ class ArchiveItemActions {
         bytes: Uint8List.fromList(bytes),
       );
     } catch (_) {
-      // No save dialog on this platform; the bytes were still fetched.
+      // No save dialog on this platform: say so, never let the person
+      // believe the file landed on the device.
+      notice.show('extrasFailed');
     }
   }
 
@@ -62,7 +68,7 @@ class ArchiveItemActions {
     );
     if (ok != true) return;
     if (await _cubit.delete() && _context.mounted) {
-      _context.safePop<Object?>();
+      FlowPop.safePop<Object?>(_context);
     }
   }
 }

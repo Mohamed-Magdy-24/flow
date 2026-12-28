@@ -1,0 +1,180 @@
+{
+  "accountSingleSession": "One session only",
+  "accountSingleSessionHint": "Signing in anywhere signs out every other device. Turning this on signs out the others now.",
+  "notifprefsEventChatMention": "Someone mentions me on a paper",
+  "notificationsEventsChatMention": "You were mentioned on a paper",
+  "evChatMention": "You were mentioned on a paper",
+  "notifprefsQuietTitle": "Quiet hours",
+  "notifprefsQuietHint": "Push and live pings are held during these hours; notifications still land here.",
+  "notifprefsQuietFrom": "From",
+  "notifprefsQuietTo": "Until",
+  "notifprefsQuietSave": "Save quiet hours",
+  "notifprefsQuietSnooze": "Snooze notifications",
+  "notifprefsQuietSnooze1h": "1 hour",
+  "notifprefsQuietSnoozeTomorrow": "Until tomorrow 7:00",
+  "notifprefsQuietSnoozeOff": "Turn snooze off",
+  "notifprefsQuietSnoozedUntil": "Snoozed until",
+  "flowForecast": "Expected to finish by",
+  "flowForecastBasis": "from {samples} decided stages of this cycle",
+  "@flowForecastBasis": {
+    "placeholders": {
+      "samples": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReason": "Waiting because",
+  "flowWaitingReasonBy": "— {name}",
+  "@flowWaitingReasonBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReasonLabel": "Why is this paper waiting?",
+  "flowWaitingReasonPlaceholder": "e.g. Waiting for the supplier invoice",
+  "flowWaitingReasonSave": "Save reason",
+  "flowWaitingReasonClear": "Clear",
+  "chatMentionLabel": "Mention someone",
+  "chatMentionHint": "Type @ and part of a name, then pick the person. They get a notification. Only people who can open this paper can be mentioned.",
+  "chatMentionNone": "Nobody matches",
+  "chatMentioned": "Mentioned: {names}",
+  "@chatMentioned": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportTitle": "Spreadsheet import",
+  "csvImportSubtitle": "Bring accounts or papers in from a spreadsheet, checked line by line before anything is written.",
+  "csvImportUsers": "Accounts",
+  "csvImportPapers": "Papers",
+  "csvImportUsersBody": "Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one. Passwords are never imported from a file.",
+  "csvImportPapersBody": "Columns: type_code, site_code, summary, and optionally amount, currency and one field_<key> column per form field (for example field_payee). Papers arrive as your own drafts, ready to review and submit.",
+  "csvImportOrPaste": "Paste the CSV here",
+  "csvImportPreview": "Check the file",
+  "csvImportChecking": "Checking…",
+  "csvImportCommit": "Import the ready rows",
+  "csvImportPreviewTitle": "What this import would do",
+  "csvImportDoneTitle": "What this import did",
+  "csvImportSummary": "{total} rows: {ready} ready, {created} created, {failed} with errors.",
+  "@csvImportSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "ready": {
+        "type": "String"
+      },
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportReady": "Ready",
+  "csvImportCreated": "Created",
+  "csvImportError": "Error",
+  "csvImportImported": "Import finished: {created} created, {failed} with errors.",
+  "@csvImportImported": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchTitle": "Search papers",
+  "globalSearchHint": "Number, summary, amount, person or attachment",
+  "globalSearchEmpty": "No paper you may open matches that.",
+  "stagePermissionsTitle": "Stage permissions",
+  "stageViewRoles": "May view: {roles}",
+  "@stageViewRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditRoles": "May edit: {roles}",
+  "@stageEditRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageViewPeople": "May view: {count} people",
+  "@stageViewPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditPeople": "May edit: {count} people",
+  "@stageEditPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageAccessView": "You may view this paper at this stage",
+  "stageAccessEdit": "You may view and edit this paper at this stage",
+  "cycleHealthTitle": "Cycle health",
+  "cycleHealthScore": "Score {score} / 100",
+  "@cycleHealthScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthNoScore": "No decided stage yet",
+  "cycleHealthReturnRate": "Return rate {rate}%",
+  "@cycleHealthReturnRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthAvgStage": "Avg stage {hours}h",
+  "@cycleHealthAvgStage": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlocking": "Blocking: stage {step}, {count} waiting",
+  "@cycleHealthBlocking": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlockingNone": "Nothing waiting",
+  "csvImportChooseFile": "Choose a CSV, Excel (.xlsx) or PDF file",
+  "csvImportChosen": "Chosen file: {name}",
+  "@csvImportChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportUnsupportedFile": "Choose a CSV, Excel (.xlsx) or text-layer PDF file. Other files cannot be imported as rows, and a scanned PDF has no text to read.",
+  "csvImportFileTooLarge": "That file is larger than 1 MB. Split it and import each part."
+}

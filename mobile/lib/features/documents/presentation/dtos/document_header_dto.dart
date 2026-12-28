@@ -2,14 +2,15 @@ import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/format.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_attachment_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
 
 /// One person currently holding the paper.
 class DocumentHolderDto {
   const DocumentHolderDto({this.name, this.onBehalfOfName});
 
   factory DocumentHolderDto.fromPayload(PayloadDto holder) => DocumentHolderDto(
-    name: _text(holder, 'name'),
-    onBehalfOfName: _text(holder, 'onBehalfOfName'),
+    name: holder.text('name'),
+    onBehalfOfName: holder.text('onBehalfOfName'),
   );
 
   final String? name;
@@ -23,11 +24,6 @@ class DocumentHolderDto {
     return onBehalf == null
         ? Strings.iso(holder)
         : '${Strings.iso(holder)} (${t('onBehalf')} ${Strings.iso(onBehalf)})';
-  }
-
-  static String? _text(PayloadDto payload, String key) {
-    final value = payload.string(key);
-    return (value == null || value.isEmpty) ? null : value;
   }
 }
 
@@ -56,32 +52,24 @@ class DocumentHeaderDto {
     this.signatureRequired = false,
   });
 
-  factory DocumentHeaderDto.fromDocument(PayloadDto doc) {
-    final where = doc.dto('where');
-    final workflowSteps = doc.list('workflowSteps');
+  factory DocumentHeaderDto.fromDocument(DocumentRecordDto doc) {
     return DocumentHeaderDto(
-      number: _text(doc, 'number'),
-      status: _text(doc, 'status'),
-      summary: _text(doc, 'summary'),
-      currentStep: doc.integer('currentStep'),
-      totalSteps: workflowSteps.isEmpty ? null : workflowSteps.length,
-      whereStep: where.hasValue('step') ? where.integer('step') : null,
-      holders: where
-          .list('holders')
-          .map(DocumentHolderDto.fromPayload)
-          .toList(),
-      attachmentSlots: doc
-          .list('attachmentSlots')
-          .map(DocumentAttachmentSlotDto.fromPayload)
-          .toList(),
-      amount: doc.value('amount'),
-      currency: '${doc.value('currency') ?? ''}',
-      creatorName: doc.value('creatorName'),
-      version: doc.value('version'),
-      documentId: doc.value('id'),
-      rawNumber: doc.value('number'),
-      signatureOnFile: doc.boolean('signatureOnFile'),
-      signatureRequired: doc.boolean('signatureRequired'),
+      number: _textValue(doc.number),
+      status: _textValue(doc.status),
+      summary: _textValue(doc.summary),
+      currentStep: doc.currentStep,
+      totalSteps: doc.workflowStepCount == 0 ? null : doc.workflowStepCount,
+      whereStep: doc.whereStep,
+      holders: doc.whereHolders,
+      attachmentSlots: doc.attachmentSlots,
+      amount: doc.amount,
+      currency: '${doc.currency ?? ''}',
+      creatorName: doc.creatorName,
+      version: doc.version,
+      documentId: doc.id,
+      rawNumber: doc.number,
+      signatureOnFile: doc.signatureOnFile,
+      signatureRequired: doc.signatureRequired,
     );
   }
 
@@ -130,8 +118,8 @@ class DocumentHeaderDto {
       .where((label) => label.isNotEmpty)
       .join(t.isAr ? '، ' : ', ');
 
-  static String? _text(PayloadDto payload, String key) {
-    final value = payload.string(key);
+  static String? _textValue(Object? raw) {
+    final value = raw?.toString();
     return (value == null || value.isEmpty) ? null : value;
   }
 }
@@ -140,18 +128,13 @@ class DocumentHeaderDto {
 class PaperCustodyDto {
   const PaperCustodyDto({this.holder, this.location});
 
-  factory PaperCustodyDto.fromPayload(PayloadDto? paper) => PaperCustodyDto(
-    holder: paper == null ? null : _text(paper, 'holder'),
-    location: paper == null ? null : _text(paper, 'location'),
+  factory PaperCustodyDto.fromPayload(PayloadDto paper) => PaperCustodyDto(
+    holder: paper.text('holder'),
+    location: paper.text('location'),
   );
 
   final String? holder;
   final String? location;
 
   bool get isEmpty => holder == null && location == null;
-
-  static String? _text(PayloadDto payload, String key) {
-    final value = payload.string(key);
-    return (value == null || value.isEmpty) ? null : value;
-  }
 }

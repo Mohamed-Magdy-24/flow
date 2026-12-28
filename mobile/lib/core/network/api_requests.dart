@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:flow_mobile/core/config/app_config.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/network/api_transport.dart';
@@ -22,7 +23,8 @@ class ApiRequests {
   }) async {
     final request = http.MultipartRequest('POST', _transport.uri(path));
     if (_transport.accessToken != null) {
-      request.headers['authorization'] = 'Bearer $_transport.accessToken';
+      request.headers[AppConfig.authorizationHeader] =
+          'Bearer $_transport.accessToken';
     }
     fields.forEach((key, value) => request.fields[key] = value);
     request.files.add(
@@ -50,7 +52,8 @@ class ApiRequests {
   }) async {
     final request = http.Request('GET', _transport.uri(path));
     if (_transport.accessToken != null) {
-      request.headers['authorization'] = 'Bearer $_transport.accessToken';
+      request.headers[AppConfig.authorizationHeader] =
+          'Bearer $_transport.accessToken';
     }
     late http.Response response;
     try {
@@ -77,8 +80,22 @@ class ApiRequests {
   Future<void> delete(String path, {Object? body}) =>
       _transport.send('DELETE', path, body: body);
 
+  /// A patch whose answer matters: a privilege write held for a checker
+  /// answers 202 with the pending outcome, an applied one 204 empty.
+  Future<PayloadDto> patchDto(String path, Object body) async =>
+      PayloadDto.fromDynamic(await _transport.send('PATCH', path, body: body));
+
+  /// A delete whose answer matters, for the same 202 outcome.
+  Future<PayloadDto> deleteDto(String path) async =>
+      PayloadDto.fromDynamic(await _transport.send('DELETE', path));
+
   Future<PayloadDto> getDto(String path) async =>
       PayloadDto.fromDynamic(await _transport.send('GET', path));
+
+  /// A read whose answer is a bare list (tax codes, ETA attempts): each
+  /// row crosses as its own DTO, parsed by the caller's data layer.
+  Future<List<PayloadDto>> getListDto(String path) async =>
+      PayloadDto.listFromDynamic(await _transport.send('GET', path));
 
   Future<void> post(String path, Object body, {String? idempotencyKey}) =>
       _transport.send('POST', path, body: body, idempotencyKey: idempotencyKey);

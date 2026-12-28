@@ -2,10 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
 import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
-import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 
 enum OnboardingPhase { loading, tour, done, failed }
@@ -20,7 +19,7 @@ class OnboardingState {
     this.failure,
   });
   final OnboardingPhase phase;
-  final PayloadDto? me;
+  final MeAccount? me;
   final List<OnboardingStep> steps;
   final int step;
 
@@ -35,7 +34,7 @@ class OnboardingState {
 
   OnboardingState copyWith({
     OnboardingPhase? phase,
-    PayloadDto? me,
+    MeAccount? me,
     List<OnboardingStep>? steps,
     int? step,
     bool? busy,
@@ -106,13 +105,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// when the Guide is opened (GuideCubit), so the drawer badge and the
   /// Guide's "new for you" section still show it until then. First load on
   /// a device records the baseline silently.
-  Future<void> _announceNewGrants(PayloadDto me) async {
+  Future<void> _announceNewGrants(MeAccount me) async {
     // The server marks a granted role/capability's guide pending and sends
     // the access_granted notification; this notice is the in-app pointer to
     // the Guide the moment the person signs in.
     try {
       final guides = await _profile.guideState();
-      final pending = guides.strings('pendingGuideRoles');
+      final pending = guides.pending;
       if (pending.isNotEmpty) {
         _notice.show('guide.newGrantNotice');
         return;
@@ -122,10 +121,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
     final progress = await _store.read();
     if (progress.seenGrants == null) {
-      await _store.write(progress.copyWith(seenGrants: grantsOf(me)));
+      await _store.write(progress.copyWith(seenGrants: me.grants));
       return;
     }
-    if (newGrantsOf(me, progress).isEmpty) return;
+    if (me.newGrants(progress.seenGrants).isEmpty) return;
     // No names in the notice: a role code is a machine word, and the Guide
     // is where the new grant is named in the person's language.
     _notice.show('guide.newGrantNotice');
@@ -153,7 +152,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       final me = state.me;
       if (me != null) {
         final progress = await _store.read();
-        await _store.write(progress.copyWith(seenGrants: grantsOf(me)));
+        await _store.write(progress.copyWith(seenGrants: me.grants));
       }
       if (!isClosed) {
         emit(state.copyWith(phase: OnboardingPhase.done, busy: false));

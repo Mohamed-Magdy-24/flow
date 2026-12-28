@@ -88,7 +88,7 @@ class TourStepText extends StatelessWidget {
           strings(dto.current.titleKey),
           textAlign: TextAlign.center,
           style: flowText(
-            context.isCompact ? Tk.t2xl : Tk.tHero,
+            FlowResponsive.of(context).isCompact ? Tk.t2xl : Tk.tHero,
             w: FontWeight.w700,
             height: 1.2,
           ),

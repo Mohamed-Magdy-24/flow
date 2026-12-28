@@ -3,6 +3,7 @@ package com.flow.flow_mobile
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
@@ -44,6 +45,39 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Opening an outside link: wa.me only for WhatsApp (#63), and
+        // https only for the identity-provider sign-in (#58) — never an
+        // arbitrary URL a payload could smuggle in. Plain http is
+        // accepted only on loopback/emulator hosts, for a local test
+        // provider; the Dart side applies the same rule.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.flow.flow_mobile/links")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "openUrl" && call.method != "openAuthUrl") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val url = call.argument<String>("url") ?: ""
+                val uri = try { Uri.parse(url) } catch (_: Exception) { null }
+                val loopback = uri?.host in setOf("localhost", "127.0.0.1", "10.0.2.2")
+                val allowed = uri != null && when (call.method) {
+                    "openUrl" -> uri.scheme == "https" && uri.host == "wa.me"
+                    else -> uri.scheme == "https" || (uri.scheme == "http" && loopback)
+                }
+                if (!allowed) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    result.success(true)
+                } catch (_: Exception) {
+                    result.success(false)
+                }
+            }
+        FlowBiometric.register(
+            this,
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FlowBiometric.CHANNEL),
+        )
         // The tap that cold-started us: park it until Dart asks, after
         // sign-in, so it is never routed into a signed-out shell.
         consumeIntentPayload()

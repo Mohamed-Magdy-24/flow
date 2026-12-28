@@ -29,7 +29,7 @@ class LinkedPaperRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  paper.numberLabel,
+                  paper.numberLabel(t),
                   style: flowText(Tk.tSm, w: FontWeight.w600),
                 ),
                 if (paper.navCodeLabel != null)

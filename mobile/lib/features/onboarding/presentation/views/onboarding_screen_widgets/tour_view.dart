@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
 import 'package:flow_mobile/features/onboarding/presentation/dtos/onboarding_view_dto.dart';
 import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen_widgets/aurora.dart';
 import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen_widgets/tour_actions.dart';
 import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen_widgets/tour_card.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/presentation/views/guide_targets.dart';
 import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen_widgets/tour_progress.dart';
 
@@ -36,7 +36,7 @@ class TourView extends StatefulWidget {
     required this.onBack,
     required this.onFinish,
   });
-  final PayloadDto me;
+  final MeAccount me;
   final List<OnboardingStep> steps;
   final int step;
   final bool busy;
@@ -126,7 +126,7 @@ class TourContent extends StatelessWidget {
         maxWidth: box.maxWidth,
         maxHeight: box.maxHeight,
         shortestSide: MediaQuery.sizeOf(context).shortestSide,
-        pagePad: context.pagePad,
+        pagePad: FlowResponsive.of(context).pagePad,
       );
       return Center(
         child: SizedBox(

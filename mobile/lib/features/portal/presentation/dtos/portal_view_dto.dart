@@ -1,5 +1,5 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/portal/domain/entities/portal_rows.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 
 /// Which of the three resource states the portal screen is showing.
@@ -40,14 +40,13 @@ String portalDateIso(DateTime date) =>
 class PortalConnectionDto {
   const PortalConnectionDto({required this.id, required this.label});
 
-  factory PortalConnectionDto.fromPayload(
-    PayloadDto connection,
-  ) => PortalConnectionDto(
-    id: connection.stringOr('id'),
-    label:
-        '${connection.string('companyName') ?? connection.stringOr('username')}'
-        ' · ${connection.stringOr('taxRegistrationNo')}',
-  );
+  factory PortalConnectionDto.fromRow(PortalConnectionRow connection) =>
+      PortalConnectionDto(
+        id: connection.id,
+        label:
+            '${connection.companyName ?? connection.username}'
+            ' · ${connection.taxRegistrationNo}',
+      );
 
   final String id;
   final String label;
@@ -63,18 +62,16 @@ class PortalPaperDto {
     required this.amountLine,
   });
 
-  factory PortalPaperDto.fromPayload(
-    PayloadDto paper, {
+  factory PortalPaperDto.fromRow(
+    PortalPaperRow paper, {
     required Strings strings,
   }) => PortalPaperDto(
-    uuid: paper.stringOr('uuid'),
-    title: paper.string('internalId') ?? paper.stringOr('uuid'),
-    typeLabel: paper.stringOr('type'),
-    metaLine:
-        '${paper.stringOr('issueDate')} · ${paper.stringOr('receiverName')}'
-        ' · ${paper.stringOr('status')}',
+    uuid: paper.uuid,
+    title: paper.internalId ?? paper.uuid,
+    typeLabel: paper.type,
+    metaLine: '${paper.issueDate} · ${paper.receiverName} · ${paper.status}',
     amountLine:
-        '${paper.stringOr('totalAmount')} ${paper.stringOr('currency')}'
+        '${paper.totalAmount} ${paper.currency}'
         ' · ${strings('portal.download')}',
   );
 
@@ -85,11 +82,10 @@ class PortalPaperDto {
   final String amountLine;
 
   static List<PortalPaperDto> listFrom(
-    PayloadDto result, {
+    List<PortalPaperRow> papers, {
     required Strings strings,
   }) => [
-    for (final paper in result.list('items'))
-      PortalPaperDto.fromPayload(paper, strings: strings),
+    for (final paper in papers) PortalPaperDto.fromRow(paper, strings: strings),
   ];
 }
 
@@ -102,26 +98,25 @@ class PortalViewDto {
   });
 
   factory PortalViewDto.fromState(
-    ResourceState<PayloadDto> state, {
+    ResourceState<List<PortalConnectionRow>> state, {
     required Strings strings,
     required DateTime now,
   }) => switch (state) {
-    ResourceLoading<PayloadDto>() => const PortalViewDto(
+    ResourceLoading<List<PortalConnectionRow>>() => const PortalViewDto(
       phase: PortalPhase.loading,
       failureLabel: null,
       connections: [],
     ),
-    ResourceFailed<PayloadDto>(:final failure) => PortalViewDto(
+    ResourceFailed<List<PortalConnectionRow>>(:final failure) => PortalViewDto(
       phase: PortalPhase.failed,
       failureLabel: failure.sentence(strings),
       connections: const [],
     ),
-    ResourceLoaded<PayloadDto>(:final data) => PortalViewDto(
+    ResourceLoaded<List<PortalConnectionRow>>(:final data) => PortalViewDto(
       phase: PortalPhase.ready,
       failureLabel: null,
       connections: [
-        for (final connection in data.list('items'))
-          PortalConnectionDto.fromPayload(connection),
+        for (final connection in data) PortalConnectionDto.fromRow(connection),
       ],
     ),
   };

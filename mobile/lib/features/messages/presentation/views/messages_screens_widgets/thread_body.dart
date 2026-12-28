@@ -91,12 +91,14 @@ class ThreadComposer extends StatelessWidget {
   const ThreadComposer({
     super.key,
     required this.strings,
-    required this.controller,
+    required this.draft,
+    required this.onDraftChanged,
     required this.onSend,
   });
 
   final Strings strings;
-  final TextEditingController controller;
+  final String draft;
+  final ValueChanged<String> onDraftChanged;
   final VoidCallback onSend;
 
   @override
@@ -108,7 +110,8 @@ class ThreadComposer extends StatelessWidget {
           Expanded(
             child: FlowField(
               label: strings('composer'),
-              controller: controller,
+              initialValue: draft,
+              onChanged: onDraftChanged,
               rtlAware: true,
               onSubmitted: (_) => onSend(),
             ),

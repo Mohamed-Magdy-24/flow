@@ -10,38 +10,23 @@ import 'package:flow_mobile/features/messages/presentation/cubit/thread_cubit.da
 import 'package:flow_mobile/features/messages/presentation/dtos/messages_view_dto.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens_widgets/thread_body.dart';
 
-class ThreadView extends StatefulWidget {
+class ThreadView extends StatelessWidget {
   const ThreadView({super.key, required this.peer});
   final String peer;
 
   @override
-  State<ThreadView> createState() => _ThreadViewState();
-}
-
-class _ThreadViewState extends State<ThreadView> {
-  final _text = TextEditingController();
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    if (await context.read<ThreadCubit>().send(_text.text)) _text.clear();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
+    final cubit = context.read<ThreadCubit>();
     return BlocSelector<ThreadCubit, ThreadState, ThreadViewDto>(
       selector: (state) => ThreadViewDto.fromState(state, strings: t),
       builder: (context, dto) => ThreadPage(
         strings: t,
-        peer: widget.peer,
+        peer: peer,
         dto: dto,
-        controller: _text,
-        onSend: _send,
+        draft: dto.draft,
+        onDraftChanged: cubit.draftChanged,
+        onSend: cubit.send,
       ),
     );
   }
@@ -54,14 +39,16 @@ class ThreadPage extends StatelessWidget {
     required this.strings,
     required this.peer,
     required this.dto,
-    required this.controller,
+    required this.draft,
+    required this.onDraftChanged,
     required this.onSend,
   });
 
   final Strings strings;
   final String peer;
   final ThreadViewDto dto;
-  final TextEditingController controller;
+  final String draft;
+  final ValueChanged<String> onDraftChanged;
   final VoidCallback onSend;
 
   @override
@@ -78,7 +65,8 @@ class ThreadPage extends StatelessWidget {
             ThreadSendFailure(strings: strings, errorKey: dto.sendFailureKey!),
           ThreadComposer(
             strings: strings,
-            controller: controller,
+            draft: draft,
+            onDraftChanged: onDraftChanged,
             onSend: onSend,
           ),
         ],
@@ -108,7 +96,7 @@ class ThreadTopBar extends StatelessWidget implements PreferredSizeWidget {
     leading: RoundIconButton(
       icon: strings.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
       tooltip: strings('back'),
-      onPressed: () => context.safePop<Object?>(),
+      onPressed: () => FlowPop.safePop<Object?>(context),
     ),
     actions: [
       Padding(
