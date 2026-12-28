@@ -4,6 +4,8 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/automation/domain/automation_text.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/automation/domain/entities/automation_run_detail.dart';
+import 'package:flow_mobile/features/automation/domain/entities/automation_step.dart';
 
 /// The run page is read by a person checking what an automation did to a paper, so these are the
 /// lines that must never lie: the verdict, what a step sent, and what a rule left out of it.
@@ -11,18 +13,23 @@ void main() {
   const en = Strings('en');
   const ar = Strings('ar');
 
-  PayloadDto step({
+  AutomationAttempt? lastAttemptOf(AutomationStep s) => s.lastAttempt;
+
+  AutomationStep step({
     String status = 'succeeded',
+    String? reasonCode,
+    String? raisedPaperId,
     PayloadDto? request,
     List<String> dropped = const [],
-  }) => PayloadDto({
+  }) => AutomationStep.fromPayload(PayloadDto({
     'id': 's1',
     'nodeId': 'n1',
     'nodeKind': 'action',
     'seq': 2,
     'status': status,
+    if (raisedPaperId != null) 'output': {'paperId': raisedPaperId},
     'attempt': 1,
-    'reasonCode': null,
+    'reasonCode': reasonCode,
     'attempts': [
       {
         'attemptNo': 1,
@@ -32,13 +39,13 @@ void main() {
         'droppedFields': dropped,
       },
     ],
-  });
+  }));
 
-  PayloadDto detail({
+  AutomationRunDetail detail({
     String status = 'succeeded',
-    List<PayloadDto>? steps,
+    List<AutomationStep>? steps,
     String? reason,
-  }) => PayloadDto({
+  }) => AutomationRunDetail.fromPayload(PayloadDto({
     'run': {
       'status': status,
       'reasonCode': reason,
@@ -63,7 +70,7 @@ void main() {
       },
     },
     'steps': steps ?? [step()],
-  });
+  }));
 
   test(
     'a finished run says so in both languages, in the catalogue\'s words',
@@ -78,7 +85,7 @@ void main() {
       en,
       detail(
         status: 'failed',
-        steps: [step(status: 'dead')..['reasonCode'] = 'no_holder'],
+        steps: [step(status: 'dead', reasonCode: 'no_holder')],
       ),
     );
     expect(line, contains('Step 2'));
@@ -106,7 +113,7 @@ void main() {
           'body': {'amount': 1250},
         }),
       ),
-      lastAttempt(
+      lastAttemptOf(
         step(
           request: PayloadDto({
             'method': 'POST',
@@ -121,16 +128,16 @@ void main() {
 
   test('the fields a rule left out are named, in the body spelling', () {
     final s = step(dropped: ['salary', 'nationalId']);
-    expect(leftOutLine(en, lastAttempt(s)), contains('salary, nationalId'));
-    expect(leftOutLine(ar, lastAttempt(s)), contains('salary, nationalId'));
-    expect(leftOutLine(en, lastAttempt(step())), isEmpty);
+    expect(leftOutLine(en, lastAttemptOf(s)), contains('salary, nationalId'));
+    expect(leftOutLine(ar, lastAttemptOf(s)), contains('salary, nationalId'));
+    expect(leftOutLine(en, lastAttemptOf(step())), isEmpty);
   });
 
   test(
     'a step that raised a paper says so instead of showing an empty body',
     () {
-      final s = step()..['output'] = {'paperId': 'p1'};
-      expect(didLine(en, s, lastAttempt(s)), en('automationRunsDidRaisePaper'));
+      final s = step(raisedPaperId: 'p1');
+      expect(didLine(en, s, lastAttemptOf(s)), en('automationRunsDidRaisePaper'));
     },
   );
 }
