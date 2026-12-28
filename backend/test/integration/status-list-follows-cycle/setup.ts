@@ -124,6 +124,20 @@ export async function startFreshInstallation(): Promise<Installation> {
   // The Administrator holds the top approval roles' grants, so the import lands exactly as it left the
   // installation it came from. It is also a CFO, because the cycle the file describes ends with one.
   await pool.query(`INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code IN ('administrator', 'cfo')`, [made.rows[0].id]);
+  // The configuration names two department managers by email. A fresh installation that already has
+  // those people imports the file without a warning, which is the case this test describes; the
+  // status lists, not the manager binding, are what it proves.
+  await pool.query(
+    `INSERT INTO users (email, full_name, password_hash, job_title)
+     VALUES ('deptmanager@flow.test', 'Fresh Dept Manager', $1, 'Department Manager'),
+            ('deptmanager2@flow.test', 'Fresh Dept Manager Two', $1, 'Department Manager')`,
+    [await hashPassword(TEST_PASSWORD)],
+  );
+  await pool.query(
+    `INSERT INTO user_roles (user_id, role_id)
+     SELECT u.id, r.id FROM users u JOIN roles r ON r.code = 'dept_manager'
+      WHERE u.email IN ('deptmanager@flow.test', 'deptmanager2@flow.test')`,
+  );
   // Maker-checker: an expanding import waits for a second administrator to check it.
   const checker = await pool.query(`INSERT INTO users (email, full_name, password_hash, job_title) VALUES ('fresh.checker@flow.test', 'Fresh Checker', $1, 'Administrator') RETURNING id`, [
     await hashPassword(TEST_PASSWORD),
