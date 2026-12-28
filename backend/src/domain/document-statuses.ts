@@ -1,3 +1,4 @@
+import { DocumentStatus } from './document-state.js';
 import { invalid } from '../shared/errors.js';
 
 /**
@@ -37,7 +38,7 @@ export const stageStatusCode = (stepNo: number): string => `STAGE_${stepNo}`;
  * domain that owns the codes, so the sheet, the PDF and the screen read one list: the web dictionary
  * repeats them only because a browser cannot import this file, and a test holds the two together.
  */
-export const STATUS_NAMES: Readonly<Record<string, { en: string; ar: string }>> = {
+export const STATUS_NAMES: { readonly [code: string]: { en: string; ar: string } } = {
   DRAFT: { en: 'Draft', ar: 'مسودة' },
   IN_REVIEW: { en: 'In review', ar: 'قيد المراجعة' },
   AT_PURCHASING: { en: 'At purchasing', ar: 'لدى المشتريات' },
@@ -124,7 +125,7 @@ export function statusesForCycle(existing: readonly StatusEntry[], defaults: rea
 
 /** The status code a document is in now, from its own type's list. */
 export function statusCodeOf(doc: { status: string; currentStep: number | null }): string {
-  return doc.status === 'IN_REVIEW' && doc.currentStep !== null ? stageStatusCode(doc.currentStep) : doc.status;
+  return doc.status === DocumentStatus.InReview && doc.currentStep !== null ? stageStatusCode(doc.currentStep) : doc.status;
 }
 
 export interface StatusLabelInput {

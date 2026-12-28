@@ -3,6 +3,9 @@ import type { Services } from '../context.js';
 import { ReadinessChecker } from '../readiness.js';
 import { MIGRATIONS_DIR } from '../../../infrastructure/db/migrate.js';
 
+/** Liveness answers with this one status when the process is up. */
+const HealthStatus = { Ok: 'ok' } as const;
+
 /**
  * Liveness and readiness, deliberately separate probes.
  *
@@ -26,7 +29,7 @@ export function systemRoutes(app: FastifyInstance, s: Services): void {
     realtimeConnected: () => s.hub.listenerConnected,
   });
 
-  app.get('/health', async () => ({ status: 'ok' }));
+  app.get('/health', async () => ({ status: HealthStatus.Ok }));
   app.get('/ready', async (_req, reply) => {
     const report = await readiness.check();
     const body = {

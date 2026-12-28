@@ -6,7 +6,7 @@ import type { AutomationReason } from '../../../domain/automation-policy.js';
 import { AutomationLookupRepository } from '../automation-lookup-repository.js';
 import { AutomationRunRepository } from '../automation-run-repository.js';
 import { AutomationWorkflowRepository } from '../automation-workflow-repository.js';
-import type { AttemptRow, EventRow, RunCursor, RunRow, RunStatus, StepRow, VersionRow, WorkflowRow, WorkflowStatus } from '../automation-rows.js';
+import type { AttemptRow, EventRow, RunCursor, RunRow, RunStatus, StepFailureStatus, StepRow, VersionRow, WorkflowRow, WorkflowStatus } from '../automation-rows.js';
 
 export class AutomationRepository {
  readonly workflowRepo = new AutomationWorkflowRepository();
@@ -120,7 +120,7 @@ async overview(db: Db): Promise<{ workflows: number; live: number; runs24h: numb
   runs(db: Db, filter: { workflowId?: string; status?: string; documentId?: string; limit: number }): Promise<RunRow[]> { return __delegate_AutomationRepository_runs.call(this, db, filter); }
   insertStep(db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: {[key: string]: unknown} }): Promise<StepRow> { return __delegate_AutomationRepository_insertStep.call(this, db, p); }
   succeedStep(db: Db, p: { id: string; output: {[key: string]: unknown} | null; durationMs: number }): Promise<void> { return __delegate_AutomationRepository_succeedStep.call(this, db, p); }
-  failStep(db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void> { return __delegate_AutomationRepository_failStep.call(this, db, p); }
+  failStep(db: Db, p: { id: string; status: StepFailureStatus; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void> { return __delegate_AutomationRepository_failStep.call(this, db, p); }
   recordDelivery(db: Db, p: { eventId: string; workflowId: string; outcome: 'run' | 'filtered' | 'failed'; reasonCode: AutomationReason | null; runId: string | null }): Promise<boolean> { return __delegate_AutomationRepository_recordDelivery.call(this, db, p); }
   updateDocumentContent(db: Db, p: { id: string; amount?: string | null; currency?: string | null; summary?: string; payload?: {[key: string]: unknown} }): Promise<void> { return __delegate_AutomationRepository_updateDocumentContent.call(this, db, p); }
   listWorkflows(db: Db, includeArchived?: boolean): Promise<WorkflowRow[]> { return __delegate_AutomationRepository_listWorkflows.call(this, db, includeArchived); }

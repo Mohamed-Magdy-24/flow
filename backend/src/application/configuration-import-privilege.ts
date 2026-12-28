@@ -27,6 +27,8 @@ import type { ImportReport } from './configuration-import-service/run-factories-
 /** Who gains, read off the classification diff: accounts, creator roles, stage holders. */
 function beneficiaries(
   classification: Classification, candidates: readonly string[],
+  accounts: readonly { email: string; siteCodes: readonly string[];
+    department: { siteCode: string; nameEn: string } | null }[] = [],
 ): { emails: string[]; roleCodes: string[] } {
   const emails = new Set<string>();
   const roleCodes = new Set<string>();
@@ -35,8 +37,30 @@ function beneficiaries(
     for (const email of candidates) {
       if (entry.path.startsWith(`account:${email}`)) emails.add(email.toLowerCase());
     }
+    // A role definition that widens (#59) benefits everyone holding it.
+    const roleDef = entry.path.match(/^role:([a-z][a-z0-9_]*)/);
+    if (roleDef) roleCodes.add(roleDef[1]!);
+    // A department's incoming manager (#59) gains its stages and reach.
+    if (entry.path.startsWith('department:') && typeof entry.after === 'string') {
+      emails.add(entry.after.toLowerCase());
+    }
     const creator = entry.reason.match(/creator-roles:added:(.+)$/);
     if (creator) for (const code of creator[1]!.split(',')) roleCodes.add(code);
+    // A manual rule (#59) for a factory or a department benefits its members.
+    if (entry.path.startsWith('accessRule:') && entry.after && typeof entry.after === 'object') {
+      const subject = (entry.after as { subject?: { kind?: string; siteCode?: string | null;
+        department?: { siteCode: string; nameEn: string } | null } }).subject;
+      for (const account of accounts) {
+        if (subject?.kind === 'factory' && subject.siteCode && account.siteCodes.includes(subject.siteCode)) {
+          emails.add(account.email.toLowerCase());
+        }
+        if (subject?.kind === 'department' && subject.department && account.department &&
+            account.department.siteCode === subject.department.siteCode &&
+            account.department.nameEn === subject.department.nameEn) {
+          emails.add(account.email.toLowerCase());
+        }
+      }
+    }
     if (entry.path.startsWith('cycle:') && Array.isArray(entry.after)) {
       for (const holder of entry.after as string[]) {
         const [, roleCode, assigneeEmail] = holder.split(':');
@@ -87,13 +111,18 @@ export async function gateConfigImport(
       const report = await svc.write(tx, p, file);
       return { report, after: await configProjection(tx) };
     });
+    const makerRoles = p.roles as readonly string[];
     const classification = mergeClassifications(
-      classifyPrivilegeChange({ kind: 'config-import', makerId: p.id, makerEmail, before, after: file }),
-      classifyPrivilegeChange({ kind: 'config-import', makerId: p.id, makerEmail, before, after: dry.after }),
+      classifyPrivilegeChange({ kind: 'config-import', makerId: p.id, makerEmail, makerRoles, before, after: file }),
+      classifyPrivilegeChange({ kind: 'config-import', makerId: p.id, makerEmail, makerRoles, before, after: dry.after }),
     );
     if (classification.decision === 'pending') {
-      const candidates = [...file.accounts.map((a) => a.email), ...before.accounts.map((a) => a.email)];
-      const gains = beneficiaries(classification, [...new Set(candidates)]);
+      const candidates = [...file.accounts.map((a) => a.email), ...before.accounts.map((a) => a.email),
+        ...(file.paperPermissions ?? []).map((g) => g.email),
+        ...(file.delegations ?? []).map((d) => d.delegateEmail),
+        ...(file.accessRules ?? []).flatMap((r) => (r.subject.email ? [r.subject.email] : [])),
+        ...file.departments.flatMap((d) => (d.managerEmail ? [d.managerEmail] : []))];
+      const gains = beneficiaries(classification, [...new Set(candidates)], before.accounts);
       const ids = gains.emails.length
         ? (await tx.query('SELECT id FROM users WHERE lower(email) = ANY($1::text[])', [gains.emails])).rows.map((x) => x.id as string)
         : [];

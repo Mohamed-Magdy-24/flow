@@ -120,7 +120,7 @@ export class OutboundDestinationRepository {
         }
         return governing;
       }
-      if (governing?.status === 'approved') return governing;
+      if (governing?.status === DestinationStatus.Approved) return governing;
       const r = await tx.query<RawRow>(
         `INSERT INTO outbound_destinations
            (scheme, host, port, base_path, status, purpose, allow_private, requested_by_user_id, note)
@@ -150,7 +150,7 @@ export class OutboundDestinationRepository {
     const wanted = destinationFromUrl(url, 'registry', { status: DestinationStatus.Pending });
     const existing = await this.forHost(wanted.host, db);
     const governing = longestContaining(existing, url);
-    if (governing?.status === 'approved') return governing as ApprovedDestination;
+    if (governing?.status === DestinationStatus.Approved) return governing as ApprovedDestination;
     if (!governing) await this.ensurePending(url, purpose, requestedByUserId, db);
     const state = governing?.status ?? 'pending';
     throw new DestinationNotApprovedError(state, url);

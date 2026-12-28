@@ -7,6 +7,7 @@ import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { type Principal } from '../../domain/authorization.js';
 import { mayUseBoundConnection, paperMatchesConnection } from '../../domain/factory-binding.js';
 import { IntegrationCore, type CallRecord } from '../integration-core.js';
+import type { WebhookReceiptStatus } from '../../domain/webhook-receipt.js';
 
 export class IntegrationDispatchService extends IntegrationCore {
   // ---------------------------------------------------------------- inbound
@@ -72,7 +73,7 @@ async replay(p: Principal, callId: string): Promise<void> {
 
   applyMapping(map: {[key: string]: unknown}, body: {[key: string]: unknown}, tokenId: string, integrationId: string, callId?: string | null): Promise<string | null> { return __delegate_IntegrationDispatchService_applyMapping.call(this, map, body, tokenId, integrationId, callId); }
   dispatchDue(limit?: number): Promise<{ sent: number; failed: number; dead: number; held: number; stopped: number }> { return __delegate_IntegrationDispatchService_dispatchDue.call(this, limit); }
-  receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> { return __delegate_IntegrationDispatchService_receiveWebhook.call(this, token, payload, headers); }
+  receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}): Promise<{ status: WebhookReceiptStatus; callId: string }> { return __delegate_IntegrationDispatchService_receiveWebhook.call(this, token, payload, headers); }
   send(p: Principal, integrationId: string, paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null }): Promise<{ queued: number }> { return __delegate_IntegrationDispatchService_send.call(this, p, integrationId, paper); }
   enqueue(event: string, integrationId: string | null, documentId: string | null, payload: {[key: string]: unknown}, nodeId?: string | null, actor?: Principal): Promise<number> { return __delegate_IntegrationDispatchService_enqueue.call(this, event, integrationId, documentId, payload, nodeId, actor); }
   calls(p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }): Promise<CallRecord[]> { return __delegate_IntegrationDispatchService_calls.call(this, p, filter); }

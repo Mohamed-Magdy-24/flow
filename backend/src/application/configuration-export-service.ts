@@ -8,64 +8,62 @@ import type { StatusEntry } from '../domain/document-statuses.js';
 import { formSchemaDef } from '../domain/form-schema.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
-import type { ConfigTransferRepository } from '../infrastructure/repositories/config-transfer-repository.js';
+import { ConfigTransferStatus, type ConfigTransferRepository } from '../infrastructure/repositories/config-transfer-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
+import { exportAutomations } from './configuration-automations.js';
+import { exportEtaTaxCodes } from './configuration-eta-tax-codes.js'; import { exportRoles } from './configuration-roles.js'; import { exportPaperPermissions } from './configuration-paper-permissions.js';
+import { exportDelegations } from './configuration-delegations.js'; import { exportAccessRules } from './configuration-access-rules.js'; import { exportRecurringPapers } from './configuration-recurring.js'; import { exportSavedFilters } from './configuration-saved-filters.js';
+import { exportNotificationPrefs, exportOutboundDestinations, exportSodRules } from './configuration-operations.js';
+import { exportNotificationMutes } from './configuration-notification-mutes.js';
 export interface ExportedConfiguration {
   file: ConfigurationFile;
   /** The exact bytes of the file, so the download and its checksum are the same thing. */
-  json: string;
-  checksum: string;
-  transferId: string;
+  json: string; checksum: string; transferId: string;
 }
 export const checksumOf = (text: string): string => createHash('sha256').update(text).digest('hex');
 /**
- * Writes the whole configuration out as one file: factories, departments, cycles, document types
+ * Writes the whole configuration out as one file: factories, departments with their managers by email, cycles, document types
  * with their fields and status lists, active accounts with their roles, factories, type grants and
- * capability overrides, and the department budgets. Read from the database every time, so the file
- * is a picture of the settings as they are now, not a remembered copy.
+ * capability overrides, the department budgets, the ETA tax codes, the role definitions with their capability bundles, the paper rights each person holds, the live delegations, the manual access rules, the recurring papers, the saved filters, the outbound destinations (approval never travels), the separation-of-duties rules, the notification quiet hours and the notification mutes (critical events excluded); the demo tenant (#51) never travels.
  */
 export class ConfigurationExportService {
   constructor(
-    private readonly pool: pg.Pool,
-    private readonly audit: AuditRepository,
-    private readonly statuses: DocumentStatusRepository,
-    private readonly transfers: ConfigTransferRepository,
+    private readonly pool: pg.Pool, private readonly audit: AuditRepository,
+    private readonly statuses: DocumentStatusRepository, private readonly transfers: ConfigTransferRepository,
   ) {}
   async export(p: Principal): Promise<ExportedConfiguration> {
     if (!can(p, 'admin.configTransfer')) throw forbidden('Only a top approver can export the configuration');
     const file = await this.build();
     const json = JSON.stringify(file, null, 2);
     const checksum = checksumOf(json);
-    const counts = {
-      factories: file.factories.length,
-      departments: file.departments.length,
-      cycles: file.cycles.length,
-      documentTypes: file.documentTypes.length,
-      accounts: file.accounts.length,
-      budgets: file.budgets.length,
-    };
+    const counts = { factories: file.factories.length, departments: file.departments.length, departmentManagers: file.departments.filter((d) => d.managerEmail).length, cycles: file.cycles.length, documentTypes: file.documentTypes.length, accounts: file.accounts.length, budgets: file.budgets.length,
+      automations: file.automations?.length ?? 0, etaTaxCodes: file.etaTaxCodes?.length ?? 0, roles: file.roles?.length ?? 0, paperPermissions: file.paperPermissions?.length ?? 0, delegations: file.delegations?.length ?? 0,
+      accessRules: file.accessRules?.length ?? 0, recurringPapers: file.recurringPapers?.length ?? 0, savedFilters: file.savedFilters?.length ?? 0,
+      outboundDestinations: file.outboundDestinations?.length ?? 0, sodRules: file.sodRules?.length ?? 0, notificationPrefs: file.notificationPrefs?.length ?? 0, notificationMutes: file.notificationMutes?.length ?? 0 };
     const transferId = await withTransaction(this.pool, async (tx) => {
-      const id = await this.transfers.record(tx, { kind: 'export', formatVersion: file.version, actorId: p.id, status: 'applied', checksum, summary: counts });
+      const id = await this.transfers.record(tx, { kind: 'export', formatVersion: file.version, actorId: p.id, status: ConfigTransferStatus.Applied, checksum, summary: counts });
       await this.audit.append(tx, { actorId: p.id, entity: 'configuration', entityId: id, action: 'export', before: null, after: { checksum, counts } });
       return id;
     });
     return { file, json, checksum, transferId };
   }
   private async build(): Promise<ConfigurationFile> {
-    const [sites, departments, types, steps, accounts, capabilities, budgets] = await Promise.all([
-      this.pool.query('SELECT code, name_en, name_ar, address, active FROM sites ORDER BY code'),
-      this.pool.query('SELECT s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id ORDER BY s.code, d.name_en'),
+    const [sites, departments, types, steps, accounts, capabilities, budgets, archivePolicy] = await Promise.all([
+      this.pool.query('SELECT code, name_en, name_ar, address, active FROM sites WHERE NOT is_demo ORDER BY code'),
+      this.pool.query('SELECT s.code AS site_code, d.name_en, d.name_ar, lower(m.email) AS manager_email FROM departments d JOIN sites s ON s.id = d.site_id LEFT JOIN users m ON m.id = d.manager_user_id AND m.status <> \'deleted\' WHERE NOT s.is_demo ORDER BY s.code, d.name_en'),
       this.pool.query(
         `SELECT t.id, t.code, t.name_en, t.name_ar, t.numbering_prefix, t.enabled, t.creator_roles, t.min_attachments,
                 t.requires_signature, t.allow_self_payment, t.form_schema, t.approval_fields, t.attachment_slots, t.signature_placements,
                 w.id AS workflow_id, w.code AS cycle_code, w.name AS cycle_name, w.terminal_state
          FROM document_types t JOIN workflows w ON w.id = t.workflow_id ORDER BY t.code`,
       ),
-      this.pool.query('SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature, ws.approval_quorum FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no'),
+      this.pool.query(`SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature, ws.approval_quorum,
+        ws.view_role_codes, ws.edit_role_codes, COALESCE((SELECT array_agg(u2.email ORDER BY u2.email) FROM users u2 WHERE u2.id = ANY(ws.view_user_ids)), '{}') AS view_emails,
+        COALESCE((SELECT array_agg(u3.email ORDER BY u3.email) FROM users u3 WHERE u3.id = ANY(ws.edit_user_ids)), '{}') AS edit_emails FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no`),
       this.pool.query(
-        `SELECT u.email, u.full_name, u.locale, dep.name_en AS department_name_en, ds.code AS department_site_code,
-                COALESCE((SELECT array_agg(s2.code ORDER BY s2.code) FROM user_sites us JOIN sites s2 ON s2.id = us.site_id WHERE us.user_id = u.id), '{}') AS site_codes,
+        `SELECT u.email, u.full_name, u.locale, CASE WHEN ds.is_demo THEN NULL ELSE dep.name_en END AS department_name_en, CASE WHEN ds.is_demo THEN NULL ELSE ds.code END AS department_site_code,
+                COALESCE((SELECT array_agg(s2.code ORDER BY s2.code) FROM user_sites us JOIN sites s2 ON s2.id = us.site_id WHERE us.user_id = u.id AND NOT s2.is_demo), '{}') AS site_codes,
                 COALESCE((SELECT array_agg(r.code ORDER BY r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
                 COALESCE((SELECT array_agg(t.code ORDER BY t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = u.id), '{}') AS type_codes
          FROM users u
@@ -82,7 +80,7 @@ export class ConfigurationExportService {
          LEFT JOIN sites s ON s.id = c.site_id
          LEFT JOIN departments dep ON dep.id = c.department_id
          LEFT JOIN sites ds ON ds.id = dep.site_id
-         WHERE u.status = 'active'
+         WHERE u.status = 'active' AND NOT COALESCE(s.is_demo, false) AND NOT COALESCE(ds.is_demo, false)
          ORDER BY u.email, c.capability`,
       ),
       this.pool.query(
@@ -91,8 +89,10 @@ export class ConfigurationExportService {
          JOIN departments dep ON dep.id = b.department_id
          JOIN sites s ON s.id = dep.site_id
          JOIN document_types t ON t.id = b.doc_type_id
+         WHERE NOT s.is_demo
          ORDER BY s.code, dep.name_en, t.code, b.fiscal_year`,
       ),
+      this.pool.query('SELECT auto_archive_days FROM archive_policy WHERE id = 1'),
     ]);
     const stepsByWorkflow = new Map<string, ConfigCycle['steps']>();
     for (const x of steps.rows) {
@@ -105,6 +105,7 @@ export class ConfigurationExportService {
         actionKind: x.action_kind as ConfigCycle['steps'][number]['actionKind'],
         returnTo: x.return_to as ConfigCycle['steps'][number]['returnTo'],
         requiresSignature: x.requires_signature as boolean, approvalQuorum: (x.approval_quorum as number | null) ?? 1,
+        stagePermissions: { viewRoleCodes: x.view_role_codes ?? [], editRoleCodes: x.edit_role_codes ?? [], viewEmails: x.view_emails ?? [], editEmails: x.edit_emails ?? [] },
       });
       stepsByWorkflow.set(x.workflow_id as string, list);
     }
@@ -150,7 +151,6 @@ export class ConfigurationExportService {
         ),
       };
     });
-
     const capabilitiesByEmail = new Map<string, ConfigCapability[]>();
     for (const x of capabilities.rows) {
       const list = capabilitiesByEmail.get(x.email as string) ?? [];
@@ -163,7 +163,6 @@ export class ConfigurationExportService {
       });
       capabilitiesByEmail.set(x.email as string, list);
     }
-
     const accountList: ConfigAccount[] = accounts.rows.map((x) => ({
       email: x.email as string,
       fullName: x.full_name as string,
@@ -189,11 +188,13 @@ export class ConfigurationExportService {
       version: CONFIG_VERSION,
       exportedAt: new Date().toISOString(),
       factories: sites.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar, address: (x.address as string | null) ?? null, active: x.active })),
-      departments: departments.rows.map((x) => ({ siteCode: x.site_code, nameEn: x.name_en, nameAr: x.name_ar })),
+      departments: departments.rows.map((x) => ({ siteCode: x.site_code, nameEn: x.name_en, nameAr: x.name_ar, managerEmail: (x.manager_email as string | null) ?? null })),
       cycles: [...cycles.values()].sort((a, b) => a.code.localeCompare(b.code)),
       documentTypes,
       accounts: accountList,
-      budgets: budgetList,
+      budgets: budgetList, archivePolicy: { autoArchiveDays: (archivePolicy.rows[0]?.auto_archive_days as number | undefined) ?? 30 },
+      automations: await exportAutomations(this.pool), etaTaxCodes: await exportEtaTaxCodes(this.pool), roles: await exportRoles(this.pool), paperPermissions: await exportPaperPermissions(this.pool), delegations: await exportDelegations(this.pool), accessRules: await exportAccessRules(this.pool), recurringPapers: await exportRecurringPapers(this.pool), savedFilters: await exportSavedFilters(this.pool),
+      outboundDestinations: await exportOutboundDestinations(this.pool), sodRules: await exportSodRules(this.pool), notificationPrefs: await exportNotificationPrefs(this.pool), notificationMutes: await exportNotificationMutes(this.pool),
     };
   }
 }

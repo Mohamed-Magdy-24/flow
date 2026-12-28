@@ -1,4 +1,4 @@
-import { currentTenant } from '../../infrastructure/db/tenant-context.js';
+import { currentTenant } from '../../shared/tenant-context.js';
 
 /** What a request log line keeps: method, path, request id and tenant sites. The query string is dropped because it can carry tickets. */
 export function requestLogView(req: { method?: string; url?: string; id?: unknown }): { method?: string; url: string; id?: unknown; sites?: string } {

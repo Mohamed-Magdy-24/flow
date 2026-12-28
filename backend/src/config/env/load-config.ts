@@ -1,4 +1,6 @@
 import { buildPushConfig } from '../push-config.js';
+import { buildImapConfig } from '../imap-config.js';
+import { buildOidcConfig } from '../oidc-config.js';
 import { parseCorsOrigins } from './env-defaults.js';
 import { schema, withDbPassword } from './config-schema.js';
 import type { AppConfig } from './config-schema.js';
@@ -116,6 +118,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       blockedExtensions: e.UPLOAD_BLOCKED_EXTENSIONS.split(',').map((t) => t.trim()).filter(Boolean),
     },
     push: buildPushConfig(e),
+    imap: buildImapConfig(e),
+    oidc: buildOidcConfig(e),
     eta: {
       signingBridgeUrl: e.ETA_SIGNING_BRIDGE_URL ?? null,
       signingBridgeToken: e.ETA_SIGNING_BRIDGE_TOKEN ?? null,

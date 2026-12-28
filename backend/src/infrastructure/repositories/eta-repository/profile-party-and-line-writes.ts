@@ -27,7 +27,7 @@ export const __EtaRepository_saveProfile: EtaRepository['saveProfile'] = async f
          landmark = EXCLUDED.landmark,
          additional_information = EXCLUDED.additional_information,
          client_id = EXCLUDED.client_id,
-         client_secret_sealed = EXCLUDED.client_secret_sealed,
+         client_secret_sealed = $18,
          environment = EXCLUDED.environment,
          verification_url_template = EXCLUDED.verification_url_template,
          updated_by = EXCLUDED.updated_by,
@@ -62,7 +62,7 @@ export const __EtaRepository_profile: EtaRepository['profile'] = async function(
     const r = await db.query(
       `SELECT site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, serial_prefix, country, governate,
               region_city, street, building_number, postal_code, floor, room, landmark, additional_information,
-              client_id, client_secret_sealed, environment, verification_url_template, updated_at
+              client_id, flow_eta_client_secret(site_id) AS client_secret_sealed, environment, verification_url_template, updated_at
        FROM eta_issuer_profiles WHERE site_id = $1`,
       [siteId],
     );

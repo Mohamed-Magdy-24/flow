@@ -29,7 +29,8 @@ export class RefreshTokenRepository {
 
   async findForUpdate(db: Db, tokenHash: string): Promise<StoredRefresh | null> {
     const r = await db.query(
-      'SELECT id, user_id, family_id, expires_at, revoked_at FROM refresh_tokens WHERE token_hash = $1 FOR UPDATE',
+      // Secret column (119): lookup by hash inside the definer accessor, row locked there.
+      'SELECT id, user_id, family_id, expires_at, revoked_at FROM flow_refresh_by_hash($1)',
       [tokenHash],
     );
     const row = r.rows[0];

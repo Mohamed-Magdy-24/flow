@@ -1,7 +1,11 @@
 import type { Db } from '../db/pool.js';
 
+/** Where a configuration transfer stands: applied, previewed only, or failed. */
+export const ConfigTransferStatus = { Applied: 'applied', Preview: 'preview', Failed: 'failed' } as const;
+export type ConfigTransferStatus = (typeof ConfigTransferStatus)[keyof typeof ConfigTransferStatus];
+
 /** What a configuration file can touch, one name per kind of setting. */
-export type TransferEntity = 'factory' | 'department' | 'cycle' | 'document_type' | 'account' | 'access' | 'budget';
+export type TransferEntity = 'factory' | 'department' | 'cycle' | 'document_type' | 'account' | 'access' | 'budget' | 'archive_policy' | 'automation' | 'eta_tax_code' | 'role' | 'paper_permission' | 'delegation' | 'access_rule' | 'recurring_paper' | 'saved_filter' | 'outbound_destination' | 'sod_rule' | 'notification_prefs' | 'department_manager';
 
 export interface EntityCounts {
   created: number;
@@ -21,7 +25,7 @@ export interface TransferRow {
   id: string;
   kind: 'export' | 'import';
   formatVersion: number;
-  status: 'applied' | 'preview' | 'failed';
+  status: ConfigTransferStatus;
   checksum: string;
   summary: unknown;
   error: string | null;
@@ -35,7 +39,7 @@ export const emptyEntityCounts = (): EntityCounts => ({ created: 0, updated: 0, 
 export class ConfigTransferRepository {
   async record(
     db: Db,
-    input: { kind: 'export' | 'import'; formatVersion: number; actorId: string; status: 'applied' | 'preview' | 'failed'; checksum: string; summary: unknown; error?: string | null },
+    input: { kind: 'export' | 'import'; formatVersion: number; actorId: string; status: ConfigTransferStatus; checksum: string; summary: unknown; error?: string | null },
   ): Promise<string> {
     const r = await db.query(
       `INSERT INTO config_transfers (kind, format_version, actor_id, status, checksum, summary, error)

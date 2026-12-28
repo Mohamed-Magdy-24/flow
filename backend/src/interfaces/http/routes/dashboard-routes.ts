@@ -21,4 +21,9 @@ export function dashboardRoutes(app: FastifyInstance, s: Services): void {
     if (q.download && !can(requirePrincipal(req), 'reports.download.summary')) throw forbidden('Downloading this report is not allowed for your account');
     return s.dashboards.summary(requirePrincipal(req), { siteId, months: q.months, timeZone: q.tz });
   });
+  // Per-cycle health (#46): same scope and capability as the summary.
+  app.get('/dashboards/cycle-health', { preHandler: authenticate(s) }, async (req) => {
+    const q = parse(query, req.query);
+    return s.cycleHealth.list(requirePrincipal(req), activeSite(req), q.months);
+  });
 }

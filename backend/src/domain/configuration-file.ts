@@ -3,7 +3,27 @@ import { z } from 'zod';
 import { formSchemaDef } from './form-schema.js';
 import { RETURN_TARGETS } from './workflow.js';
 import { attachmentSlotsSchema } from './paper-form.js';
-import { normalizeEmail, normalizeFullName } from './identity-text.js';
+import { normalizeEmail } from './identity-text.js';
+import { configAutomation } from './configuration-automations.js';
+import { configAccount } from './configuration-accounts.js';
+import { configEmail, departmentName, label, roleCode, siteCode, typeCode } from './configuration-fields.js';
+import { configRole } from './configuration-roles.js';
+import { configPaperPermission } from './configuration-paper-permissions.js';
+import { configDelegation } from './configuration-delegations.js';
+import { configAccessRule } from './configuration-access-rules.js';
+import { configRecurringPaper } from './configuration-recurring.js';
+import { configSavedFilter } from './configuration-saved-filters.js';
+import { configNotificationMute, configNotificationPrefs, configOutboundDestination, configSodRule } from './configuration-operations.js';
+export { configNotificationMute, configNotificationPrefs, configOutboundDestination, configSodRule, notificationMuteKey, outboundDestinationKey, sodRuleKey } from './configuration-operations.js';
+export type { ConfigNotificationMute, ConfigNotificationPrefs, ConfigOutboundDestination, ConfigSodRule } from './configuration-operations.js';
+
+export { configRole } from './configuration-roles.js'; export type { ConfigRole } from './configuration-roles.js';
+export { configPaperPermission, paperPermissionKey } from './configuration-paper-permissions.js'; export type { ConfigPaperPermission } from './configuration-paper-permissions.js';
+export { configDelegation, delegationKey } from './configuration-delegations.js'; export type { ConfigDelegation } from './configuration-delegations.js';
+export { configAccessRule } from './configuration-access-rules.js'; export type { ConfigAccessRule, ConfigRuleResource, ConfigRuleSubject } from './configuration-access-rules.js';
+export { configRecurringPaper, recurringKey } from './configuration-recurring.js'; export type { ConfigRecurringPaper } from './configuration-recurring.js';
+export { configSavedFilter, savedFilterKey, savedFilterShareKey } from './configuration-saved-filters.js'; export type { ConfigSavedFilter, ConfigSavedFilterParams, ConfigSavedFilterShare } from './configuration-saved-filters.js';
+export { configAccount, configCapability, configDepartmentRef } from './configuration-accounts.js'; export type { ConfigAccount, ConfigCapability, ConfigDepartmentRef } from './configuration-accounts.js';
 
 /**
  * The configuration file: everything an administrator sets up, in one file that can be read into
@@ -13,13 +33,6 @@ import { normalizeEmail, normalizeFullName } from './identity-text.js';
  */
 export const CONFIG_FORMAT = 'flow.configuration';
 export const CONFIG_VERSION = 1;
-
-/** A catalogue code's shape; the import checks the code exists in this installation's catalogue. */
-const roleCode = z.string().regex(/^[a-z][a-z0-9_]{1,59}$/, 'unknown role');
-const siteCode = z.string().regex(/^[A-Z0-9]{1,8}$/);
-const typeCode = z.string().regex(/^[A-Z]{2,6}$/);
-const departmentName = z.string().trim().min(1).max(80);
-const label = z.string().trim().min(1).max(80);
 
 export const configStep = z
   .object({
@@ -34,6 +47,16 @@ export const configStep = z
     requiresSignature: z.boolean(),
     /** Distinct approvers the stage needs (#15); older files omit it and mean 1. */
     approvalQuorum: z.number().int().min(1).max(20).default(1),
+    /** Stage view/edit matrix (#41): roles by code, people by email; older files omit it and mean empty. */
+    stagePermissions: z
+      .object({
+        viewRoleCodes: z.array(roleCode).max(20).default([]),
+        editRoleCodes: z.array(roleCode).max(20).default([]),
+        viewEmails: z.array(z.string().trim().toLowerCase().email().max(254).transform(normalizeEmail)).max(20).default([]),
+        editEmails: z.array(z.string().trim().toLowerCase().email().max(254).transform(normalizeEmail)).max(20).default([]),
+      })
+      .strict()
+      .default({ viewRoleCodes: [], editRoleCodes: [], viewEmails: [], editEmails: [] }),
   })
   .strict()
   .refine((s) => s.actionKind === 'subflow' || s.roleCode !== null || s.assigneeEmail !== null, 'holder');
@@ -59,7 +82,8 @@ export const configFactory = z
   })
   .strict();
 
-export const configDepartment = z.object({ siteCode, nameEn: departmentName, nameAr: departmentName }).strict();
+/** The manager travels by email (#59): absent in an older file leaves the assignment alone, null clears it. */
+export const configDepartment = z.object({ siteCode, nameEn: departmentName, nameAr: departmentName, managerEmail: configEmail.nullable().optional() }).strict();
 
 export const configCycle = z
   .object({
@@ -99,34 +123,6 @@ export const configDocumentType = z
   .strict()
   .refine((type) => !type.approvalFields || !invalidApprovalField(type.approvalFields, type.formSchema.fields), { path: ['approvalFields'], message: 'unknown field' });
 
-/** A department reference: a department has no code, so it is named by its factory and its English name. */
-export const configDepartmentRef = z.object({ siteCode, nameEn: departmentName }).strict();
-
-export const configCapability = z
-  .object({
-    capability: z.string().trim().min(1).max(60),
-    effect: z.enum(['allow', 'deny']),
-    /** The factory the override is limited to; null means everywhere. */
-    siteCode: siteCode.nullable(),
-    /** The department it is limited to (the departments.* capabilities); null means not department-scoped. */
-    department: configDepartmentRef.nullable(),
-    expiresAt: z.string().datetime().nullable(),
-  })
-  .strict();
-
-export const configAccount = z
-  .object({
-    email: z.string().trim().toLowerCase().email().max(254).transform(normalizeEmail),
-    fullName: z.string().trim().min(1).max(120).transform(normalizeFullName),
-    locale: z.enum(['en', 'ar']),
-    department: configDepartmentRef.nullable(),
-    siteCodes: z.array(siteCode).max(50),
-    roleCodes: z.array(roleCode).max(20),
-    typeCodes: z.array(typeCode).max(100),
-    capabilities: z.array(configCapability).max(200),
-  })
-  .strict();
-
 export const configBudget = z
   .object({
     siteCode,
@@ -135,6 +131,19 @@ export const configBudget = z
     fiscalYear: z.number().int().min(2000).max(2100),
     allocated: z.number().min(0).max(1_000_000_000_000),
     currency: z.string().trim().length(3).toUpperCase(),
+  })
+  .strict();
+
+/** One ETA tax code a factory invoices with; the issuer profile and its secret never travel. */
+export const configEtaTaxCode = z
+  .object({
+    siteCode,
+    code: z.string().regex(/^T([1-9]|1[0-9]|20)$/),
+    subtype: z.string().trim().max(10).default(''),
+    nameEn: z.string().trim().min(1).max(120),
+    nameAr: z.string().trim().min(1).max(120),
+    rate: z.number().min(0).max(999),
+    active: z.boolean(),
   })
   .strict();
 
@@ -149,20 +158,40 @@ export const configurationFile = z
     documentTypes: z.array(configDocumentType).max(200),
     accounts: z.array(configAccount).max(2000),
     budgets: z.array(configBudget).max(5000),
+    /** Auto-archive rule (#59); older files omit it and leave the rule alone. */
+    archivePolicy: z.object({ autoArchiveDays: z.number().int().min(0).max(3650) }).strict().optional(),
+    /** Automations (#59), secrets stripped, landing paused; older files omit them. */
+    automations: z.array(configAutomation).max(200).optional(),
+    /** ETA tax codes per factory (#59); older files omit them and leave the codes alone. */
+    etaTaxCodes: z.array(configEtaTaxCode).max(5000).optional(),
+    /** Role definitions with their capability bundles (#59); older files omit them and leave the catalogue alone. */
+    roles: z.array(configRole).max(200).optional(),
+    /** Paper rights per person and factory (#59); older files omit them and leave every right alone. */
+    paperPermissions: z.array(configPaperPermission).max(20000).optional(),
+    /** Live manual delegations (#59); older files omit them and leave every delegation alone. */
+    delegations: z.array(configDelegation).max(5000).optional(),
+    /** Manual access rules (#59); older files omit them and leave every rule alone. */
+    accessRules: z.array(configAccessRule).max(5000).optional(),
+    /** Recurring papers, landing paused (#59); older files omit them and leave every one alone. */
+    recurringPapers: z.array(configRecurringPaper).max(5000).optional(),
+    /** Saved filters with their shares (#59); older files omit them and leave every one alone. */
+    savedFilters: z.array(configSavedFilter).max(5000).optional(),
+    /** Outbound destinations, landing pending — approval never travels (#59); older files omit them. */
+    outboundDestinations: z.array(configOutboundDestination).max(1000).optional(),
+    /** Separation-of-duties rules, strengthen-only on import (#59); older files omit them. */
+    sodRules: z.array(configSodRule).max(1000).optional(),
+    /** Notification quiet hours per person, snooze excluded (#59); older files omit them. */
+    notificationPrefs: z.array(configNotificationPrefs).max(5000).optional(),
+    /** Notification mutes per person, additive, critical events excluded (#59); older files omit them. */
+    notificationMutes: z.array(configNotificationMute).max(20000).optional(),
   })
   .strict();
 
-export type ConfigurationFile = z.infer<typeof configurationFile>;
-export type ConfigStep = z.infer<typeof configStep>;
-export type ConfigStatus = z.infer<typeof configStatus>;
-export type ConfigFactory = z.infer<typeof configFactory>;
-export type ConfigDepartment = z.infer<typeof configDepartment>;
-export type ConfigCycle = z.infer<typeof configCycle>;
-export type ConfigDocumentType = z.infer<typeof configDocumentType>;
-export type ConfigAccount = z.infer<typeof configAccount>;
-export type ConfigBudget = z.infer<typeof configBudget>;
-export type ConfigCapability = z.infer<typeof configCapability>;
-export type ConfigDepartmentRef = z.infer<typeof configDepartmentRef>;
+export type ConfigurationFile = z.infer<typeof configurationFile>; export type ConfigStep = z.infer<typeof configStep>;
+export type ConfigStatus = z.infer<typeof configStatus>; export type ConfigFactory = z.infer<typeof configFactory>;
+export type ConfigDepartment = z.infer<typeof configDepartment>; export type ConfigCycle = z.infer<typeof configCycle>;
+export type ConfigDocumentType = z.infer<typeof configDocumentType>; export type ConfigBudget = z.infer<typeof configBudget>;
+export type ConfigEtaTaxCode = z.infer<typeof configEtaTaxCode>;
 
 /** The natural key of a department: its factory code and its English name, in one string. */
 export const departmentKey = (siteCode: string, nameEn: string): string => `${siteCode}/${nameEn}`;

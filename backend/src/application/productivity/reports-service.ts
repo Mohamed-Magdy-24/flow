@@ -61,8 +61,8 @@ export class ReportsService {
   async setupCounts(): Promise<SetupCounts> {
     const count = async (sql: string): Promise<number> => Number((await this.pool.query(sql)).rows[0]?.n ?? 0);
     const [sites, departments, users, documentTypes, workflowsWithSteps, papers, integrations] = await Promise.all([
-      count('SELECT count(*)::int AS n FROM sites'),
-      count('SELECT count(*)::int AS n FROM departments'),
+      count('SELECT count(*)::int AS n FROM sites WHERE NOT is_demo'),
+      count('SELECT count(*)::int AS n FROM departments d JOIN sites s ON s.id = d.site_id WHERE NOT s.is_demo'),
       count('SELECT count(*)::int AS n FROM users'),
       count('SELECT count(*)::int AS n FROM document_types'),
       count('SELECT count(DISTINCT workflow_id)::int AS n FROM workflow_steps'),

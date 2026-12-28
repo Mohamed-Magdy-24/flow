@@ -134,7 +134,12 @@ export const __CanvasService_ensureCycleCanvas: CanvasService['ensureCycleCanvas
 export const __CanvasService_loadCycle: CanvasService['loadCycle'] = async function(this: CanvasService, db: pg.Pool | pg.PoolClient, workflowId: string) {
     const nodes = await db.query('SELECT cn.*, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y', [workflowId]);
     const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
-    const runtimeSteps = await db.query<{ id: string; step_no: number }>('SELECT id, step_no FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
+    const runtimeSteps = await db.query<{ id: string; step_no: number; view_role_codes: string[]; edit_role_codes: string[]; view_user_ids: string[]; edit_user_ids: string[] }>(
+      'SELECT id, step_no, view_role_codes, edit_role_codes, view_user_ids, edit_user_ids FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
+    const matrixByNo = new Map(runtimeSteps.rows.map((r) => [r.step_no, {
+      viewRoleCodes: r.view_role_codes ?? [], editRoleCodes: r.edit_role_codes ?? [],
+      viewUserIds: r.view_user_ids ?? [], editUserIds: r.edit_user_ids ?? [],
+    }]));
     const stepByNo = new Map(runtimeSteps.rows.map((r) => [r.step_no, r.id]));
     const canvas: Canvas = {
       id: workflowId,
@@ -152,7 +157,13 @@ export const __CanvasService_loadCycle: CanvasService['loadCycle'] = async funct
         stepNo: (n.step_no as number | null) ?? null,
         // The papers a stage raises come back from the column the engine reads, so the panel shows
         // exactly what will run.
-        config: { ...((n.config ?? {}) as {[key: string]: unknown}), spawns: (n.spawns ?? []) as unknown[] },
+        config: {
+          ...((n.config ?? {}) as {[key: string]: unknown}),
+          spawns: (n.spawns ?? []) as unknown[],
+          // The runtime step is the matrix the engine enforces; the board shows that, not a stale node copy.
+          ...((n.step_no as number | null) !== null && matrixByNo.has(n.step_no as number)
+            ? { stagePermissions: matrixByNo.get(n.step_no as number) } : {}),
+        },
         condition: (n.condition ?? null) as {[key: string]: unknown} | null,
         stageGrant: null,
       })),

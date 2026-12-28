@@ -70,7 +70,7 @@ function serviceWith(net: { resolveHost?: (h: string) => Promise<readonly string
   const pool = {
     query: async () => ({
       rowCount: 1,
-      rows: [{ service_url: 'https://erp.example.com/OData', entity_set: 'Invoices', headers: {}, secret_cipher: 'sealed', enabled: true }],
+      rows: [{ service_url: 'https://erp.example.com/OData', entity_set: 'Invoices', headers_sealed: { cipher: null, stored: {} }, secret_cipher: 'sealed', enabled: true }],
     }),
   };
   return new ODataSourceService(

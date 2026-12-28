@@ -32,4 +32,4 @@ export const ACTION_ROLES = {
   allSites: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Deleting accounts (which frees their role claims) is the Administrator alone. */
   deleteUsers: [ROLE.ADMINISTRATOR],
-} as const satisfies Record<string, readonly RoleCode[]>;
+} as const satisfies { [capability: string]: readonly RoleCode[] };

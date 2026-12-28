@@ -23,6 +23,10 @@ export function suggestionsRoutes(app: FastifyInstance, s: Services): void {
     s.paperExtras.setFollow(requirePrincipal(req), parse(idParam, req.params).id, true));
   app.delete('/documents/:id/follow', guard, async (req) =>
     s.paperExtras.setFollow(requirePrincipal(req), parse(idParam, req.params).id, false));
+  app.put('/documents/:id/waiting-reason', guard, async (req) => {
+    const body = parse(z.object({ reason: z.string().trim().max(500).nullable() }).strict(), req.body);
+    return s.paperExtras.setWaitingReason(requirePrincipal(req), parse(idParam, req.params).id, body.reason);
+  });
 
   app.get('/recurring-papers', guard, async (req) => ({ items: await s.paperExtras.listRecurring(requirePrincipal(req)) }));
   app.post('/documents/:id/recurring', guard, async (req, reply) => {

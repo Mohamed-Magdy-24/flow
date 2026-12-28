@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../../domain/document-state.js';
 import type { Db } from '../../db/pool.js';
 import { canActOnBehalf, canRelay, resolveScopeSiteIds, stepAuthorityDecision, siteScope, type Principal, type StepContext } from '../../../domain/authorization.js';
 import { UserRepository } from '../user-repository.js';
@@ -113,7 +114,7 @@ export const __DocumentRepository_holderRows: DocumentRepository['holderRows'] =
 
     const held: { id: string; onBehalf: boolean }[] = [];
     for (const row of candidates.rows) {
-      if (row.status === 'RETURNED_TO_ADMIN') {
+      if (row.status === DocumentStatus.ReturnedToAdmin) {
         if (canRelay(p, row.site_id)) held.push({ id: row.id, onBehalf: false });
         continue;
       }

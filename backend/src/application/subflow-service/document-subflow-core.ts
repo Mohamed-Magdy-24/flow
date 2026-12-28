@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../domain/document-state.js';
 import { __DocumentSubflowCore_enterSubflow as __delegate_DocumentSubflowCore_enterSubflow } from './subflow-entry.js';
 import { conflict } from '../../shared/errors.js';
 import { MAX_SUBFLOW_DEPTH, subflowOutcome } from '../../domain/subflow.js';
@@ -45,7 +46,7 @@ export abstract class DocumentSubflowCore extends DocumentCore {
     );
     if ((consumed.rowCount ?? 0) === 0) return;
     const childType = await this.typeById(tx, child.docTypeId);
-    if (parent.status !== 'IN_REVIEW' || parent.currentStep !== row.parent_step_no || parent.revision !== row.parent_revision) {
+    if (parent.status !== DocumentStatus.InReview || parent.currentStep !== row.parent_step_no || parent.revision !== row.parent_revision) {
       await this.audit.append(tx, {
         actorId,
         entity: 'document',
@@ -114,7 +115,7 @@ export abstract class DocumentSubflowCore extends DocumentCore {
       if (next.actionKind === 'subflow') await this.enterSubflow(tx, moved, wf, actorId);
     } else {
       const parentType = await this.typeById(tx, parent.docTypeId);
-      await this.notifyCreator(tx, parent, status === 'APPROVED' ? 'approved' : 'at_purchasing', parentType.code);
+      await this.notifyCreator(tx, parent, status === DocumentStatus.Approved ? 'approved' : 'at_purchasing', parentType.code);
     }
     await this.emitAutomation(tx, {
       type: 'paper_status',

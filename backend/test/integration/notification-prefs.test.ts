@@ -52,4 +52,40 @@ describe('notification preferences', () => {
     expect((await h.call('PUT', '/notification-prefs', { token: tokens.employee!, body: { event: 'nonsense', muted: true } })).status).toBe(422);
     expect((await h.call('PUT', '/notification-prefs', { token: tokens.employee!, body: { event: 'returned', muted: true, extra: 1 } })).status).toBe(422);
   });
+
+  it('validates quiet hours, digest and snooze writes', async () => {
+    const put = (url: string, body: Record<string, unknown>) =>
+      h.call('PUT', url, { token: tokens.employee!, body });
+    // An enabled window with no length is refused; the same window stored
+    // disabled is fine, since it holds nothing.
+    expect((await put('/notification-prefs/quiet-hours',
+      { enabled: true, startMinute: 600, endMinute: 600, timeZone: 'UTC' })).status).toBe(422);
+    expect((await put('/notification-prefs/quiet-hours',
+      { enabled: false, startMinute: 600, endMinute: 600, timeZone: 'UTC', digestMinutes: 0 })).status).toBe(200);
+    // Only the offered digest windows exist; minutes stay inside the day.
+    expect((await put('/notification-prefs/quiet-hours',
+      { enabled: false, startMinute: 1320, endMinute: 420, timeZone: 'UTC', digestMinutes: 30 })).status).toBe(422);
+    expect((await put('/notification-prefs/quiet-hours',
+      { enabled: true, startMinute: 1440, endMinute: 420, timeZone: 'UTC' })).status).toBe(422);
+    expect((await put('/notification-prefs/quiet-hours',
+      { enabled: false, startMinute: 1320, endMinute: 420, timeZone: 'UTC', extra: 1 })).status).toBe(422);
+    // Snooze ends in the future and within a week, or not at all.
+    expect((await put('/notification-prefs/snooze',
+      { until: new Date(Date.now() - 60_000).toISOString() })).status).toBe(422);
+    expect((await put('/notification-prefs/snooze',
+      { until: new Date(Date.now() + 8 * 86_400_000).toISOString() })).status).toBe(422);
+    expect((await put('/notification-prefs/snooze', { until: 'tomorrow' })).status).toBe(422);
+    const cleared = await put('/notification-prefs/snooze', { until: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.snoozedUntil).toBeNull();
+  });
+
+  it('mutes a privilege-change event like any other', async () => {
+    expect((await h.call('PUT', '/notification-prefs',
+      { token: tokens.employee!, body: { event: 'privilege_change_submitted', muted: true } })).status).toBe(204);
+    const prefs = await h.call('GET', '/notification-prefs', { token: tokens.employee! });
+    expect((prefs.body as { muted: string[] }).muted).toContain('privilege_change_submitted');
+    expect((await h.call('PUT', '/notification-prefs',
+      { token: tokens.employee!, body: { event: 'privilege_change_submitted', muted: false } })).status).toBe(204);
+  });
 });

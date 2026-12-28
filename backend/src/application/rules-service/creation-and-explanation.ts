@@ -20,12 +20,12 @@ export const __RulesService_normalise: RulesService['normalise'] = function(this
     // rule can override. The screen offers the soft kind as its own choice, labelled as such.
     const hardDeny = input.hardDeny ?? input.effect === 'deny';
     if (hardDeny && input.effect !== 'deny') throw invalid('A hard deny is always a deny', { hardDeny: 'effect' });
-    const needs: Record<SubjectKind, keyof RuleInput['subject'] | null> = { person: 'userId', role: 'roleCode', department: 'departmentId', factory: 'siteId', everyone: null };
+    const needs: { [K in SubjectKind]: keyof RuleInput['subject'] | null } = { person: 'userId', role: 'roleCode', department: 'departmentId', factory: 'siteId', everyone: null };
     const needed = needs[subject.kind];
     if (!needed) {
       if (subject.userId || subject.roleCode || subject.siteId || subject.departmentId) throw invalid('A rule on everyone names nobody', { subject: 'shape' });
     } else if (!subject[needed]) throw invalid('The subject is missing', { subject: 'shape' });
-    const resourceNeeds: Partial<Record<ResourceKind, keyof RuleInput['resource']>> = {
+    const resourceNeeds: { [K in ResourceKind]?: keyof RuleInput['resource'] } = {
       factory: 'siteId', department: 'departmentId', documentType: 'documentTypeId', step: 'stepId', paper: 'paperId',
       field: 'name', report: 'name', screen: 'name', route: 'siteId',
     };

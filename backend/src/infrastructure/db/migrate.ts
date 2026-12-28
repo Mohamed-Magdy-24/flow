@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
+import { runAsSystem } from '../../shared/tenant-context.js';
 
 /**
  * The migrations this build ships, beside the backend package. The same
@@ -23,7 +24,10 @@ export async function listMigrationFiles(dir: string): Promise<string[]> {
  */
 export async function pendingMigrations(pool: pg.Pool, dir: string, shipped?: string[]): Promise<string[]> {
   const files = shipped ?? (await listMigrationFiles(dir));
-  const done = new Set((await pool.query<{ name: string }>('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
+  // The readiness probe is unauthenticated and schema_migrations is
+  // context-required under RLS (migration 118); reading the applied list
+  // is a named system caller, like the migration runner itself.
+  const done = new Set((await runAsSystem(() => pool.query<{ name: string }>('SELECT name FROM schema_migrations'))).rows.map((r) => r.name));
   return files.filter((f) => !done.has(f));
 }
 

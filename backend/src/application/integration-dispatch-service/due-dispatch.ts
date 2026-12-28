@@ -2,8 +2,13 @@ import { backoffSeconds, givesUpAfter } from '../../domain/integration-retry.js'
 import { CALL_STOPPED_BY_REVOKED_CONNECTION, CALL_STOPPED_BY_REVOKED_SHARE } from '../integration-core.js';
 import { IntegrationDispatchService } from './integration-dispatch-service.js';
 import { DestinationNotApprovedError } from '../outbound-destination-service.js';
+import { resolveSealedHeaders, sweepLegacyHeaders } from '../sealed-headers-store.js';
+import { HeadersUnsealableError, type SealedHeadersRow } from '../../domain/sealed-headers.js';
 
 export const __IntegrationDispatchService_dispatchDue: IntegrationDispatchService['dispatchDue'] = async function(this: IntegrationDispatchService, limit = 20) {
+    // Migrate pre-122 plaintext headers a bounded batch per sweep; the
+    // call paths below also seal any legacy row they touch first.
+    await sweepLegacyHeaders(this.pool, this.secrets).catch(() => 0);
     const stoppedConnection = await this.pool.query(
       `WITH stopped AS (
          UPDATE integration_calls c SET state = 'dead', error = $1, next_attempt_at = NULL, updated_at = now()
@@ -59,7 +64,7 @@ export const __IntegrationDispatchService_dispatchDue: IntegrationDispatchServic
       [limit],
     );
     const due = claimed.rows.length === 0 ? { rows: [] as {[key: string]: unknown}[] } : await this.pool.query(
-      `SELECT c.id, c.attempt, c.request, c.event, c.integration_id, e.url, e.method, e.headers, e.timeout_ms, e.secret_cipher
+      `SELECT c.id, c.attempt, c.request, c.event, c.integration_id, e.id AS endpoint_id, e.url, e.method, flow_endpoint_headers_sealed(e.id) AS headers_sealed, e.timeout_ms, flow_endpoint_secret_cipher(e.id) AS secret_cipher
        FROM integration_calls c
        LEFT JOIN integration_endpoints e ON e.id = c.endpoint_id
        WHERE c.id = ANY($1::uuid[])
@@ -88,12 +93,24 @@ export const __IntegrationDispatchService_dispatchDue: IntegrationDispatchServic
           continue;
         }
       }
-      const result = row.url && destination
+      let callHeaders: {[key: string]: string} | null = null;
+      let headersError: string | null = null;
+      if (row.url && destination) {
+        try {
+          callHeaders = await resolveSealedHeaders(this.pool, this.secrets, 'integration_endpoints', row.endpoint_id as string, row.headers_sealed as SealedHeadersRow | null);
+        } catch (err) {
+          if (!(err instanceof HeadersUnsealableError)) throw err;
+          headersError = err.message;
+        }
+      }
+      const result = headersError
+        ? { ok: false, status: null, text: '', latencyMs: 0, error: headersError }
+        : row.url && destination && callHeaders
         ? await this.transport.attempt({
             url: row.url as string,
             destination,
             method: (row.method as string) ?? 'POST',
-            headers: (row.headers as {[key: string]: string}) ?? {},
+            headers: callHeaders,
             timeoutMs: (row.timeout_ms as number) ?? 10_000,
             secretCipher: (row.secret_cipher as string | null) ?? null,
             body: row.request ?? {},

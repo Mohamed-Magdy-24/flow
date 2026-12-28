@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../domain/document-state.js';
 import type pg from 'pg';
 import { canActOnBehalf, stepAuthorityDecision, creatorWouldHoldStep, type Principal, type StageAuthorityStep, type StepContext } from '../domain/authorization.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
@@ -117,7 +118,7 @@ export async function resolveStageHolders(
   // A quorum seat that already voted (#15) is not waiting on anyone: the paper
   // waits on the seats that have not. Only the open stage has votes to read.
   let openHolders = holders;
-  if (step.stepNo !== undefined && doc.currentStep === step.stepNo && doc.status === 'IN_REVIEW') {
+  if (step.stepNo !== undefined && doc.currentStep === step.stepNo && doc.status === DocumentStatus.InReview) {
     const voted = await db.query(
       'SELECT approver_id, authority_id FROM step_approvals WHERE document_id = $1 AND revision = $2 AND step_no = $3',
       [doc.id, doc.revision, step.stepNo],

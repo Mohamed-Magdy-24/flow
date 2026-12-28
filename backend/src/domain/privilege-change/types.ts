@@ -116,41 +116,7 @@ export interface AccessGrantSets {
   readonly capabilityKeys: readonly string[];
 }
 
-/**
- * The privilege-relevant projection of a configuration file. The full file carries form
- * schemas and budgets; only what can widen access is classified, and a shape the
- * projection cannot read is unclassifiable rather than waved through.
- */
-export interface ConfigSnapshot {
-  readonly accounts: readonly {
-    readonly email: string;
-    readonly roleCodes: readonly string[];
-    readonly siteCodes: readonly string[];
-    readonly typeCodes: readonly string[];
-    readonly capabilities: readonly {
-      readonly capability: string;
-      readonly effect: 'allow' | 'deny';
-      readonly siteCode: string | null;
-      readonly department: { readonly siteCode: string; readonly nameEn: string } | null;
-      readonly expiresAt: string | null;
-    }[];
-  }[];
-  readonly documentTypes: readonly {
-    readonly code: string;
-    readonly enabled: boolean;
-    readonly creatorRoles: readonly string[];
-    readonly allowSelfPayment: boolean;
-  }[];
-  readonly cycles: readonly {
-    readonly code: string;
-    readonly steps: readonly {
-      readonly stepNo: number;
-      readonly roleCode: string | null;
-      readonly assigneeEmail: string | null;
-    }[];
-  }[];
-  readonly factories: readonly { readonly code: string; readonly active: boolean }[];
-}
+export type { ConfigSnapshot } from './config-snapshot.js';
 
 export type PrivilegeChangeInput =
   | (MakerContext & { readonly kind: 'rules'; readonly before: RuleSnapshot | null; readonly after: RuleSnapshot | null })
@@ -186,8 +152,5 @@ export type { Condition, ResourceKind, RuleEffect, RuleResource, RuleSubject, Su
 
 /** Capabilities whose holders check privilege changes; losing the last holder is a lockout. */
 export const CHECKER_CAPABILITIES: readonly string[] = [
-  'access.rules.manage',
-  'admin.userRoles',
-  'admin.access',
-  'admin.configTransfer',
+  'access.rules.manage', 'admin.userRoles', 'admin.access', 'admin.configTransfer',
 ];

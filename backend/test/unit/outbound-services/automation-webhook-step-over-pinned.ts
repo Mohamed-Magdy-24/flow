@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { AutomationActionHandlers } from '../../../src/application/automation-action-handlers.js';
 import { actionConfigSchema } from '../../../src/domain/automation-definition.js';
 import { approvingGate } from '../../fixtures/approved-destination.js';
+import { sealHeadersForStorage } from '../../../src/domain/sealed-headers.js';
+import { IntegrationSecret, secretKeyFrom } from '../../../src/infrastructure/security/integration-secret.js';
 
 describe('an automation webhook step over pinned outbound', () => {
 interface AttemptRow {
@@ -17,7 +19,12 @@ type CallWebhook = (
     args: { run: unknown; step: { id: string; idempotencyKey: string }; context: unknown },
     config: unknown,
   ) => Promise<{ kind: string; output: Record<string, unknown> }>;
-const engineWith = (options: { fetchImpl?: typeof fetch; secret?: string | null } = {}) => {
+// Stored-definition contract (migration 124): the config carries the secret and the
+// header map sealed under the installation key; the engine opens them fail-closed.
+// A config with no sealed secret is the legitimate no-credential case.
+const secrets = new IntegrationSecret(secretKeyFrom('outbound-services-webhook-test-key'));
+const storedSecret = secrets.seal('webhook-secret');
+const engineWith = (options: { fetchImpl?: typeof fetch } = {}) => {
     const attempts: AttemptRow[] = [];
     const engine = new AutomationActionHandlers({
       pool: {},
@@ -26,7 +33,7 @@ const engineWith = (options: { fetchImpl?: typeof fetch; secret?: string | null 
           attempts.push(row);
         },
       },
-      secrets: { open: () => options.secret ?? null },
+      secrets,
       config: { httpTimeoutMs: 5_000 },
       destinations: approvingGate,
       ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
@@ -39,13 +46,17 @@ const args = {
     step: { id: 'step-1', idempotencyKey: 'idem-1' },
     context: { paper: { number: 'PR-1', amount: null } },
   };
-const configFor = (url: string, over: Record<string, unknown> = {}) =>
-    actionConfigSchema.parse({
+const configFor = (url: string, over: Record<string, unknown> = {}) => {
+    const { headers, ...rest } = over as { headers?: Record<string, string> } & Record<string, unknown>;
+    const sealed = headers ? sealHeadersForStorage(secrets, headers) : null;
+    return actionConfigSchema.parse({
       action: 'webhook',
       url,
       body: '{"number":"{{paper.number}}","amount":"{{paper.amount}}"}',
-      ...over,
+      ...(sealed ? { headers: sealed.stored, headersCipher: sealed.cipher } : {}),
+      ...rest,
     });
+  };
 const scripted = (script: readonly (Response | Error)[]) => {
     const calls: { url: string; method: string; headers: Record<string, string>; body: string | undefined }[] = [];
     const fetchImpl: typeof fetch = async (input, init) => {
@@ -67,8 +78,8 @@ it.each([
     [503, 'failed', true],
   ])('records an HTTP %i answer as %s and fails the step (retryable: %s)', async (status, outcome, retryable) => {
     const { fetchImpl } = scripted([new Response('no', { status })]);
-    const { callWebhook, attempts } = engineWith({ fetchImpl, secret: 'webhook-secret' });
-    await expect(callWebhook(args, configFor('http://127.0.0.1:9/hook'))).rejects.toMatchObject({
+    const { callWebhook, attempts } = engineWith({ fetchImpl });
+    await expect(callWebhook(args, configFor('http://127.0.0.1:9/hook', { secret: storedSecret }))).rejects.toMatchObject({
       reasonCode: 'outbound_http_error',
       retryable,
       message: `HTTP ${status}: no`,
@@ -83,8 +94,8 @@ it.each([
   });
 it('sends the rendered body with the secret and idempotency key, and records success', async () => {
     const { fetchImpl, calls } = scripted([new Response('{"ok":true}', { status: 200 })]);
-    const { callWebhook, attempts } = engineWith({ fetchImpl, secret: 'webhook-secret' });
-    const result = await callWebhook(args, configFor('http://127.0.0.1:9/hook', { headers: { 'x-source': 'flow' } }));
+    const { callWebhook, attempts } = engineWith({ fetchImpl });
+    const result = await callWebhook(args, configFor('http://127.0.0.1:9/hook', { headers: { 'x-source': 'flow' }, secret: storedSecret }));
     expect(result).toEqual({ kind: 'continue', output: { status: 200, url: 'http://127.0.0.1:9/hook' } });
     expect(calls[0]?.headers).toEqual({
       'content-type': 'application/json',
@@ -131,8 +142,8 @@ it('records a transport failure as a retryable network error', async () => {
   });
 it('never dials a metadata address, and records the refusal', async () => {
     const { fetchImpl, calls } = scripted([new Response('never')]);
-    const { callWebhook, attempts } = engineWith({ fetchImpl, secret: 'webhook-secret' });
-    await expect(callWebhook(args, configFor('http://169.254.169.254/latest/meta-data/'))).rejects.toMatchObject({
+    const { callWebhook, attempts } = engineWith({ fetchImpl });
+    await expect(callWebhook(args, configFor('http://169.254.169.254/latest/meta-data/', { secret: storedSecret }))).rejects.toMatchObject({
       reasonCode: 'outbound_network_error',
       retryable: true,
     });
@@ -145,8 +156,8 @@ it('drops the credential across a redirect origin and refuses a metadata redirec
       new Response(null, { status: 307, headers: { location: 'http://127.0.0.1:10/hook' } }),
       new Response('landed', { status: 200 }),
     ]);
-    const first = engineWith({ fetchImpl: across.fetchImpl, secret: 'webhook-secret' });
-    await expect(first.callWebhook(args, configFor('http://127.0.0.1:9/hook'))).rejects.toMatchObject({
+    const first = engineWith({ fetchImpl: across.fetchImpl });
+    await expect(first.callWebhook(args, configFor('http://127.0.0.1:9/hook', { secret: storedSecret }))).rejects.toMatchObject({
       reasonCode: 'outbound_network_error',
     });
     expect(across.calls).toHaveLength(1);
@@ -156,8 +167,8 @@ it('drops the credential across a redirect origin and refuses a metadata redirec
       new Response(null, { status: 307, headers: { location: 'http://169.254.169.254/latest/meta-data/' } }),
       new Response('never'),
     ]);
-    const second = engineWith({ fetchImpl: metadata.fetchImpl, secret: 'webhook-secret' });
-    await expect(second.callWebhook(args, configFor('http://127.0.0.1:9/hook'))).rejects.toMatchObject({
+    const second = engineWith({ fetchImpl: metadata.fetchImpl });
+    await expect(second.callWebhook(args, configFor('http://127.0.0.1:9/hook', { secret: storedSecret }))).rejects.toMatchObject({
       reasonCode: 'outbound_network_error',
     });
     expect(metadata.calls).toHaveLength(1);

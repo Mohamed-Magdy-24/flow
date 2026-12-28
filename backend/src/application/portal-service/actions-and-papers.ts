@@ -115,7 +115,6 @@ export interface ConnectionRow {
   site_id: string | null;
   environment: PortalEnvironment;
   username: string;
-  secret_cipher: string;
   company_name: string | null;
   tax_registration_no: string | null;
   last_checked_at: Date | null;
@@ -123,6 +122,9 @@ export interface ConnectionRow {
   created_at: Date;
 }
 
-export const SELECT = `SELECT id, owner_user_id, site_id, environment, username, secret_cipher,
+// No secret_cipher here: the column is not readable by the runtime role
+// (migration 121). The one reader that needs it, tokenFor, fetches it
+// through flow_portal_secret_cipher under the owner's pinned context.
+export const SELECT = `SELECT id, owner_user_id, site_id, environment, username,
        company_name, tax_registration_no, last_checked_at, last_error, created_at
   FROM portal_connections`;

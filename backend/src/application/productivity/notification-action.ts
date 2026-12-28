@@ -1,5 +1,6 @@
 import type { Principal } from '../../domain/authorization.js';
 import { conflict, invalid } from '../../shared/errors.js';
+import { ACTIONABLE_NOTIFICATION_EVENTS } from '../../domain/push.js';
 
 /**
  * Approve / return straight from a notification. The action runs through the
@@ -16,7 +17,7 @@ export interface ActionableNotification {
   payload: { [key: string]: unknown };
 }
 
-const ACTIONABLE_EVENTS = new Set(['awaiting_action', 'step_reminder', 'step_escalated', 'document_forwarded', 'document_reassigned']);
+const ACTIONABLE_EVENTS = ACTIONABLE_NOTIFICATION_EVENTS;
 
 /** Actions a client may render on this notification (push buttons, inbox row, web banner). */
 export function notificationActions(n: Pick<ActionableNotification, 'documentId' | 'event'>): NotificationAction[] {

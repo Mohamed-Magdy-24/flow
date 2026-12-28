@@ -1,4 +1,5 @@
 import type { RoleCode } from './roles.js';
+import type { StagePermissions } from './stage-permissions.js';
 import { ROLE } from './roles.js';
 
 export type Resolver = 'creator_department_manager' | 'creator_factory_manager' | 'fixed_role';
@@ -24,6 +25,8 @@ export interface WorkflowStep {
   readonly requiresSignature: boolean;
   /** Distinct approvers this stage needs before the paper moves (#15); absent means 1. */
   readonly approvalQuorum?: number;
+  /** Who beyond the holder may view/edit while the paper stands here (#41); absent means nobody extra. */
+  readonly stagePermissions?: StagePermissions;
 }
 
 export interface WorkflowDefinition {

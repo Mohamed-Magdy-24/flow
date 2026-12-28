@@ -23,7 +23,6 @@ function service(actionImpl: () => Promise<{ uuid: string; status: string | null
     site_id: null,
     environment: 'production',
     username: 'portal-user',
-    secret_cipher: 'sealed',
     company_name: 'Example Co',
     tax_registration_no: '123456789',
     last_checked_at: null,
@@ -37,7 +36,9 @@ function service(actionImpl: () => Promise<{ uuid: string; status: string | null
   const audit = { append: vi.fn(async () => undefined) };
   const tx = { query: vi.fn(async () => ({ rows: [], rowCount: 0 })), release: vi.fn() };
   const pool = {
-    query: vi.fn(async (sql: string) => (sql.includes('FROM portal_connections') ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 })),
+    query: vi.fn(async (sql: string) => (sql.includes('flow_portal_secret_cipher')
+      ? { rows: [{ cipher: 'sealed' }], rowCount: 1 }
+      : sql.includes('FROM portal_connections') ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 })),
     connect: vi.fn(async () => tx),
   };
   const secrets = { available: true, seal: (v: string) => v, open: () => 'pw' };

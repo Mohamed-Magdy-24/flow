@@ -12,6 +12,7 @@ import type { RefreshTokenRepository } from '../../infrastructure/repositories/r
 import { randomUUID } from 'node:crypto';
 import { can } from '../../domain/capabilities.js';
 import { assertUserInScope } from '../user-scope.js';
+import { runAsSystem } from '../../shared/tenant-context.js';
 import { normalizeEmail } from '../../domain/identity-text.js';
 import { MS_PER_SECOND } from '../../shared/constants.js';
 import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
@@ -52,6 +53,23 @@ async endSession(userId: string, familyId: string): Promise<void> {
       if (n > 0) await this.audit.append(tx, { actorId: userId, entity: 'session', entityId: familyId, action: 'end_session', before: null, after: null });
     });
   }
+async singleSession(userId: string): Promise<{ enabled: boolean }> {
+    return { enabled: await this.users.singleSessionEnabled(this.pool, userId) };
+  }
+async setSingleSession(userId: string, enabled: boolean, currentRefreshToken: string | null): Promise<{ enabled: boolean }> {
+    // A client that does not present its refresh cookie (mobile) must not
+    // sign itself out by turning this on: keep its newest session then.
+    const currentFamily = await this.familyOf(currentRefreshToken)
+      ?? (await this.refreshTokens.activeSessions(this.pool, userId, 1))[0]?.familyId ?? null;
+    await withTransaction(this.pool, async (tx) => {
+      await this.users.setSingleSession(tx, userId, enabled);
+      // Turning it on takes effect now, not at the next sign-in: every other
+      // session ends here, access tokens included (revokeAllForUser records them).
+      if (enabled) await this.refreshTokens.revokeAllForUser(tx, userId, currentFamily);
+      await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: enabled ? 'enable_single_session' : 'disable_single_session', before: { singleSession: !enabled }, after: { singleSession: enabled } });
+    });
+    return { enabled };
+  }
 async endOtherSessions(userId: string, currentRefreshToken: string | null): Promise<void> {
     const currentFamily = await this.familyOf(currentRefreshToken);
     await withTransaction(this.pool, async (tx) => {
@@ -61,7 +79,11 @@ async endOtherSessions(userId: string, currentRefreshToken: string | null): Prom
   }
  async familyOf(token: string | null): Promise<string | null> {
     if (!token) return null;
-    const stored = await this.refreshTokens.findForUpdate(this.pool, this.refreshCodec.digest(token));
+    // The by-hash accessor answers only under the system context (119);
+    // presenting the refresh token is the credential, and callers here
+    // are the authenticated session routes acting on their own token.
+    const stored = await runAsSystem(() =>
+      this.refreshTokens.findForUpdate(this.pool, this.refreshCodec.digest(token)));
     return stored?.familyId ?? null;
   }
  loginScopes(email: string, address: string): Array<{ key: string; max: number; clearOnSuccess: boolean }> {

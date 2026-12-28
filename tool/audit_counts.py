@@ -1,8 +1,8 @@
 """Audit ratchet: every count pinned at its current value (2026-12-27).
 
 Zero-tolerance: any increase fails. Baselines only move down as debt is
-fixed; mobile_part/web_part are at 0 and must stay there. `payload` is
-report-only (more PayloadDto boundary refs is DTO adoption, not debt).
+fixed; mobile_part/web_part are at 0 and must stay there. `payload`
+(PayloadDto boundary refs) is pinned at its current count too.
 Run from anywhere: python3 tool/audit_counts.py
 """
 import json
@@ -27,12 +27,12 @@ non_test = lambda p: '.test.' not in p.name  # noqa: E731
 counts = {
     'mobile_part': cnt(r'^part( of)? ', ['mobile/lib'], '*.dart'),
     'extensions': cnt(r'^extension ', ['mobile/lib'], '*.dart'),
-    'raw_index': cnt(r"\['[A-Za-z_]", ['mobile/lib'], '*.dart'),
+    'raw_index': cnt(r"[\w\)\]]\['[A-Za-z_]", ['mobile/lib'], '*.dart'),
     'payload': cnt(r'PayloadDto', ['mobile/lib'], '*.dart'),
     'pres_part': cnt(r'^part( of)? ', ['mobile/lib'], '*.dart', pres),
     'pres_extension': cnt(r'^extension ', ['mobile/lib'], '*.dart', pres),
     'pres_dynamic': cnt(r'\bdynamic\b', ['mobile/lib'], '*.dart', pres),
-    'pres_raw_index': cnt(r"\['[A-Za-z_]", ['mobile/lib'], '*.dart', pres),
+    'pres_raw_index': cnt(r"[\w\)\]]\['[A-Za-z_]", ['mobile/lib'], '*.dart', pres),
     'pres_section_part_helper': cnt(r'class \w*(?:Section|Part|Helper)\w*', ['mobile/lib'], '*.dart', pres),
     'pres_widget_methods': cnt(r'^\s+Widget\s+(?!build\b)\w+\s*\(', ['mobile/lib'], '*.dart', pres),
     'web_part': len([p for p in (R / 'web/src').rglob('*') if p.is_file() and any(x.endswith('_parts') for x in p.parts)]),
@@ -43,13 +43,22 @@ counts = {
     'record': cnt(r'Record<', ['web/src', 'backend/src']),
     'status': cnt(r"status: '", ['web/src', 'backend/src']),
 }
-# Pinned 2026-12-27 at current counts; only ever lower these.
+# Pinned 2026-12-27 at current counts; only ever lower these, except a
+# genuinely new server boundary documented in
+# .omega/payload-boundary-audit.md (payload 150 -> 151, 2026-12-28:
+# the new IMAP poller status endpoint's typed DTO factory;
+# 151 -> 170, 2026-12-28 integrator: the mobile rules builder's
+# data-boundary parsers + the PATCH/DELETE DTO boundary it needed;
+# 170 -> 173, 2026-12-28 integrator: paper-chat DTO adapters (2) +
+# reports setup-checklist DTO adapter (1), new server boundaries;
+# 173 -> 175, 2026-12-28 Slice D: WhatsApp deliveries list (#63)
+# boundary parsers (2), classified in the audit doc).
 base = {
-    'mobile_part': 0, 'extensions': 2, 'raw_index': 83,
+    'mobile_part': 0, 'extensions': 0, 'raw_index': 0, 'payload': 175,
     'pres_part': 0, 'pres_extension': 0, 'pres_dynamic': 0, 'pres_raw_index': 0,
     'pres_section_part_helper': 0, 'pres_widget_methods': 0,
     'web_part': 0, 'backend_part': 0, 'web_status_literals': 0,
-    'useState': 70, 'record': 37, 'status': 96,
+    'useState': 2, 'record': 0, 'status': 0,
 }
 print(json.dumps(counts))
 bad = {k: (v, base[k]) for k, v in counts.items() if k in base and v > base[k]}

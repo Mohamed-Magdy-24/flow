@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../../domain/document-state.js';
 import type { Db } from '../../db/pool.js';
 import { type Principal } from '../../../domain/authorization.js';
 import { containsPattern } from '../../db/like.js';
@@ -15,7 +16,7 @@ export const __DocumentRepository_list: DocumentRepository['list'] = async funct
     } else {
       // Holding the current stage (or relaying a return) opens a paper, so it also lists it:
       // the same exact holder resolution the inbox uses, bounded by this list's own filters.
-      const holderIds = !f.status || f.status === 'IN_REVIEW' || f.status === 'RETURNED_TO_ADMIN'
+      const holderIds = !f.status || f.status === DocumentStatus.InReview || f.status === DocumentStatus.ReturnedToAdmin
         ? (await this.holderRows(db, p, { activeSiteId: f.siteId ?? f.activeSiteId, typeCode: f.typeCode, q: f.q })).map((r) => r.id)
         : [];
       where.push(this.visibility(p, params, holderIds));

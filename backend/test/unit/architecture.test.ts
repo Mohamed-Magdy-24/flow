@@ -61,7 +61,10 @@ describe('layering', () => {
     for (const entry of readdirSync(src, { recursive: true })) {
       if (typeof entry !== 'string' || !entry.endsWith('.ts')) continue;
       const code = readFileSync(join(src, entry), 'utf8');
-      if (code.split('\n').length > cap && !knownDebt.has(entry)) over.push(entry);
+      // A trailing newline ends the last line; it is not a line of its own, so a file of exactly
+      // `cap` lines is at the cap, not over it. The cap itself is unchanged.
+      const lines = code.split('\n').length - (code.endsWith('\n') ? 1 : 0);
+      if (lines > cap && !knownDebt.has(entry)) over.push(entry);
     }
     expect(over).toEqual([]);
   });

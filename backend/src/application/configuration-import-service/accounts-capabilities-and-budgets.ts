@@ -5,6 +5,7 @@ import type { Principal } from '../../domain/authorization.js';
 import { departmentKey, type ConfigAccount, type ConfigurationFile } from '../../domain/configuration-file.js';
 import type { TransferChange, TransferEntity } from '../../infrastructure/repositories/config-transfer-repository.js';
 import { GLOBAL_SITE } from '../../shared/constants.js';
+import { AccountStatus } from '../../domain/account-status.js';
 import { ConfigurationImportService } from './configuration-import-service.js';
 
 export const __ConfigurationImportService_applyAccounts: ConfigurationImportService['applyAccounts'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, file: ConfigurationFile, refs: { factories: Map<string, { id: string }>; departments: Map<string, string>; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: {[key: string]: unknown}) => void, warnings: string[], accountsNeedingPassword: string[]) {
@@ -35,7 +36,7 @@ export const __ConfigurationImportService_applyAccounts: ConfigurationImportServ
         userId = r.rows[0].id as string;
         users.set(account.email, { id: userId, fullName: account.fullName, locale: account.locale, departmentId });
         accountsNeedingPassword.push(account.email);
-        record('account', account.email, 'created', { status: 'disabled' });
+        record('account', account.email, 'created', { status: AccountStatus.Disabled });
       } else {
         userId = current.id;
         const fields: string[] = [];

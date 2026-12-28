@@ -145,4 +145,109 @@ it('creates what a file brings in, previews it first, and leaves what the file d
     expect(await count(`SELECT count(*)::int AS n FROM document_types WHERE code = 'PR'`)).toBe(1);
     expect(await count(`SELECT count(*)::int AS n FROM users WHERE lower(email) = 'employee@flow.test'`)).toBe(1);
   });
+
+it('carries the ETA tax codes a factory invoices with, and only those', async () => {
+    const site = (await h.value.pool.query(`SELECT id FROM sites WHERE code = 'BNF'`)).rows[0];
+    await h.value.pool.query(
+      `INSERT INTO eta_tax_codes (site_id, code, subtype, name_en, name_ar, rate, active)
+       VALUES ($1, 'T1', 'CFG59', 'VAT standard', 'ضريبة القيمة المضافة', 14, true)
+       ON CONFLICT (site_id, code, subtype) DO UPDATE SET rate = 14, active = true`,
+      [site.id],
+    );
+    const file = await exportConfiguration();
+    const mine = (file.etaTaxCodes ?? []).find((c) => c.siteCode === 'BNF' && c.subtype === 'CFG59');
+    expect(mine).toMatchObject({ code: 'T1', rate: 14, active: true });
+    // The issuer profile and its secret never travel in the file.
+    expect(JSON.stringify(file)).not.toMatch(/taxpayer|clientSecret|client_secret/i);
+
+    const next: ConfigFile = structuredClone(file);
+    next.etaTaxCodes = [
+      ...(next.etaTaxCodes ?? []).map((c) => (c.subtype === 'CFG59' ? { ...c, rate: 15 } : c)),
+      { siteCode: 'BNF', code: 'T2', subtype: 'CFG59', nameEn: 'Withholding', nameAr: 'خصم من المنبع', rate: 3, active: true },
+      { siteCode: 'ZZZ', code: 'T1', subtype: '', nameEn: 'Nowhere', nameAr: 'لا مكان', rate: 1, active: true },
+    ];
+    const preview = await importFile(next, true);
+    expect(preview.status).toBe(200);
+    expect(preview.body.counts.eta_tax_code).toMatchObject({ created: 1, updated: 1, skipped: 1 });
+    expect(preview.body.warnings.some((w) => w.includes('ZZZ'))).toBe(true);
+
+    const applied = await importFile(next);
+    expect(applied.status).toBe(200);
+    expect(applied.body.counts.eta_tax_code).toMatchObject({ created: 1, updated: 1, skipped: 1 });
+    const rows = (await h.value.pool.query(
+      `SELECT code, rate FROM eta_tax_codes WHERE site_id = $1 AND subtype = 'CFG59' ORDER BY code`,
+      [site.id],
+    )).rows;
+    expect(rows.map((r) => [r.code, Number(r.rate)])).toEqual([['T1', 15], ['T2', 3]]);
+
+    // Reading the same file again changes no tax code.
+    const again = await importFile(next);
+    expect(again.body.counts.eta_tax_code).toMatchObject({ created: 0, updated: 0 });
+  });
+
+it('carries role definitions, so grants and cycle stages naming a custom role land', async () => {
+    const file = await exportConfiguration();
+    const standard = (file.roles ?? []).find((r) => r.code === 'standard_user');
+    expect(standard).toMatchObject({ isDefault: true, active: true });
+    expect((file.roles ?? []).find((r) => r.code === 'cfo')).toMatchObject({ topApprover: true });
+    // Which roles are system roles is this installation's own marker.
+    expect(JSON.stringify(file.roles)).not.toContain('isSystem');
+
+    const next: ConfigFile = structuredClone(file);
+    next.roles = [...(next.roles ?? []), {
+      code: 'cfg59_reviewer', nameEn: 'CFG59 Reviewer', nameAr: 'مراجع', active: true,
+      allSites: false, siteWideView: false, topApprover: false, adminGrantOnly: false,
+      signupOffered: false, isDefault: false, claimScope: 'none', sortOrder: 900,
+      capabilities: ['documents.approve', 'nope.not_a_capability'],
+    }];
+    next.cycles = [...next.cycles, {
+      code: 'CFG59_CYCLE', name: 'CFG59 cycle', terminalState: 'APPROVED',
+      steps: [{ stepNo: 1, roleCode: 'cfg59_reviewer', resolver: 'fixed_role', actionKind: 'approve', returnTo: 'creator', requiresSignature: false }],
+    }];
+    const employee = next.accounts.find((a) => a.email === 'employee@flow.test')!;
+    employee.roleCodes = [...employee.roleCodes, 'cfg59_reviewer'];
+
+    const preview = await importFile(next, true);
+    expect(preview.status).toBe(200);
+    expect(preview.body.counts.role).toMatchObject({ created: 1, updated: 0 });
+    expect(preview.body.warnings.some((w) => w.includes('nope.not_a_capability'))).toBe(true);
+
+    // A widening bundle waits for a checker; the helper approves as the GM.
+    const applied = await importFile(next);
+    expect(applied.status).toBe(200);
+    expect(applied.body.counts.role).toMatchObject({ created: 1, updated: 0 });
+    const role = (await h.value.pool.query(
+      `SELECT is_system, top_approver FROM roles WHERE code = 'cfg59_reviewer'`)).rows[0];
+    expect(role).toMatchObject({ is_system: false, top_approver: false });
+    expect(await count(`SELECT count(*)::int AS n FROM role_capabilities WHERE role_code = 'cfg59_reviewer'`)).toBe(1);
+    expect(await count(
+      `SELECT count(*)::int AS n FROM access_rules WHERE code = 'cap:documents.approve:role:cfg59_reviewer' AND origin = 'generated'`)).toBe(1);
+    expect(await count(
+      `SELECT count(*)::int AS n FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+         JOIN users u ON u.id = ur.user_id WHERE r.code = 'cfg59_reviewer' AND lower(u.email) = 'employee@flow.test'`)).toBe(1);
+    expect(await count(
+      `SELECT count(*)::int AS n FROM workflow_steps ws JOIN workflows w ON w.id = ws.workflow_id
+        WHERE w.code = 'CFG59_CYCLE' AND ws.role_code = 'cfg59_reviewer'`)).toBe(1);
+
+    // Reading the same file again changes no role (the dropped capability
+    // is dropped again, with the same warning, and nothing else moves).
+    const again = await importFile(next);
+    expect(again.body.counts.role).toMatchObject({ created: 0, updated: 0 });
+
+    // Only the Administrator may raise a role to top approver: the CFO's
+    // file lands clamped, with the warning naming what was not applied.
+    const raising: ConfigFile = structuredClone(await exportConfiguration());
+    raising.roles = [...(raising.roles ?? []), {
+      code: 'cfg59_top', nameEn: 'CFG59 Top', nameAr: 'قمة', active: true,
+      allSites: true, siteWideView: true, topApprover: true, adminGrantOnly: true,
+      signupOffered: false, isDefault: false, claimScope: 'global', sortOrder: 910,
+      capabilities: ['documents.approve'],
+    }];
+    const clamped = await importFile(raising);
+    expect(clamped.status).toBe(200);
+    expect(clamped.body.warnings.some((w) => w.includes('cfg59_top') && w.includes('Administrator'))).toBe(true);
+    const top = (await h.value.pool.query(
+      `SELECT top_approver, all_sites, admin_grant_only FROM roles WHERE code = 'cfg59_top'`)).rows[0];
+    expect(top).toMatchObject({ top_approver: false, all_sites: false, admin_grant_only: true });
+  });
 });

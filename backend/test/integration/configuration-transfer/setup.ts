@@ -28,7 +28,7 @@ export interface ConfigFile {
   version: number;
   exportedAt: string;
   factories: { code: string; nameEn: string; nameAr: string; address: string | null; active: boolean }[];
-  departments: { siteCode: string; nameEn: string; nameAr: string }[];
+  departments: { siteCode: string; nameEn: string; nameAr: string; managerEmail?: string | null }[];
   cycles: { code: string; name: string; terminalState: string; steps: { stepNo: number; roleCode: string; resolver: string; actionKind: string; returnTo: string; requiresSignature: boolean }[] }[];
   documentTypes: {
     code: string;
@@ -56,6 +56,27 @@ export interface ConfigFile {
     capabilities: { capability: string; effect: string; siteCode: string | null; department: { siteCode: string; nameEn: string } | null; expiresAt: string | null }[];
   }[];
   budgets: { siteCode: string; departmentNameEn: string; typeCode: string; fiscalYear: number; allocated: number; currency: string }[];
+  etaTaxCodes?: { siteCode: string; code: string; subtype: string; nameEn: string; nameAr: string; rate: number; active: boolean }[];
+  paperPermissions?: { email: string; permission: string; siteCode: string; counterpartSiteCode: string | null }[];
+  delegations?: { delegatorEmail: string; delegateEmail: string; startsAt: string; endsAt: string; typeCodes: string[] | null }[];
+  accessRules?: {
+    code: string;
+    subject: { kind: string; email: string | null; roleCode: string | null; department: { siteCode: string; nameEn: string } | null; siteCode: string | null };
+    action: string;
+    resource: { kind: string; siteCode: string | null; department: { siteCode: string; nameEn: string } | null; typeCode: string | null; cycleCode: string | null; stepNo: number | null; name: string | null; counterpartSiteCode: string | null };
+    condition: unknown; effect: string; hardDeny: boolean; priority: number; expiresAt: string | null; note: string | null;
+  }[];
+  recurringPapers?: { ownerEmail: string; typeCode: string; siteCode: string; summary: string; amount: string | null; currency: string | null; payload: Record<string, unknown>; cadence: string; active: boolean; nextRunAt: string }[];
+  savedFilters?: { ownerEmail: string; name: string; params: Record<string, unknown>; shares: { subjectKind: string; email: string | null; roleCode: string | null; siteCode: string | null }[] }[];
+  outboundDestinations?: { scheme: string; host: string; port: number; basePath: string; allowPrivate: boolean; purpose: string }[];
+  sodRules?: { action: string; creatorRole: string; approverRole: string; enabled: boolean }[];
+  notificationPrefs?: { email: string; enabled: boolean; startMinute: number; endMinute: number; timeZone: string; digestMinutes: number }[];
+  notificationMutes?: { email: string; event: string }[];
+  roles?: {
+    code: string; nameEn: string; nameAr: string; active: boolean; allSites: boolean;
+    siteWideView: boolean; topApprover: boolean; adminGrantOnly: boolean; signupOffered: boolean;
+    isDefault: boolean; claimScope: string; sortOrder: number; capabilities: string[];
+  }[];
 }
 
 export const STATUS_KINDS: Record<string, string> = {

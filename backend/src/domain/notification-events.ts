@@ -9,6 +9,7 @@ export const NOTIFICATION_EVENTS = [
   'purchased',
   'cancelled',
   'chat_message',
+  'chat_mention',
   'dm_message',
   'delegation_started',
   'access_granted',

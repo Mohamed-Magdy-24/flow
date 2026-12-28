@@ -1,5 +1,6 @@
 import { __AccessRequestService_approve as __delegate_AccessRequestService_approve, __AccessRequestService_create as __delegate_AccessRequestService_create, __AccessRequestService_computeGrant as __delegate_AccessRequestService_computeGrant, __AccessRequestService_applyGrant as __delegate_AccessRequestService_applyGrant } from './approval-and-grants.js';
 import { ACCESS_REQUESTS_REVIEW_LIMIT, MY_ACCESS_REQUESTS_LIMIT } from '../../shared/constants.js';
+import { AccessRequestStatuses } from '../../domain/account-status.js';
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { can, CAPABILITIES } from '../../domain/capabilities.js';
@@ -94,7 +95,7 @@ async cancel(p: Principal, id: string): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const r = await tx.query(`UPDATE access_requests SET status = 'cancelled', decided_at = now() WHERE id = $1 AND user_id = $2 AND status = 'pending' RETURNING id`, [id, p.id]);
       if (!r.rows.length) throw conflict('This request is no longer waiting for an answer');
-      await this.audit.append(tx, { actorId: p.id, entity: 'access_request', entityId: id, action: 'cancel', before: { status: 'pending' }, after: { status: 'cancelled' }, siteId: (await this.requesterSiteIds(tx, p.id))[0] ?? null });
+      await this.audit.append(tx, { actorId: p.id, entity: 'access_request', entityId: id, action: 'cancel', before: { status: AccessRequestStatuses.Pending }, after: { status: AccessRequestStatuses.Cancelled }, siteId: (await this.requesterSiteIds(tx, p.id))[0] ?? null });
     });
   }
  requireApprover(p: Principal): void {
@@ -125,7 +126,7 @@ async list(p: Principal, status?: string): Promise<{ items: AccessRequestView[];
  async loadPending(tx: pg.PoolClient, p: Principal, id: string): Promise<{ userId: string; reason: string; roleCodes: string[]; typeCodes: string[]; siteIds: string[]; capabilityKeys: string[] }> {
     const r = await tx.query(`SELECT * FROM access_requests WHERE id = $1 FOR UPDATE`, [id]);
     if (!r.rows.length) throw notFound('Request not found');
-    if (r.rows[0].status !== 'pending') throw conflict('This request was already answered');
+    if (r.rows[0].status !== AccessRequestStatuses.Pending) throw conflict('This request was already answered');
     await assertUserInScope(tx, p, r.rows[0].user_id);
     return { userId: r.rows[0].user_id, reason: r.rows[0].reason, roleCodes: r.rows[0].role_codes ?? [], typeCodes: r.rows[0].type_codes ?? [], siteIds: r.rows[0].site_ids ?? [], capabilityKeys: r.rows[0].capability_keys ?? [] };
   }
@@ -137,7 +138,7 @@ async reject(p: Principal, id: string, note: string | undefined): Promise<void> 
       await tx.query(`UPDATE access_requests SET status = 'rejected', decided_by = $2, decided_at = now(), decision_note = $3 WHERE id = $1`, [id, p.id, note ?? null]);
       await this.audit.append(tx, {
         actorId: p.id, entity: 'access_request', entityId: id, action: 'reject',
-        before: { status: 'pending' }, after: { status: 'rejected', note: note ?? null },
+        before: { status: AccessRequestStatuses.Pending }, after: { status: AccessRequestStatuses.Rejected, note: note ?? null },
         siteId: (await this.requesterSiteIds(tx, req.userId))[0] ?? null,
       });
       await this.notifications.insertMany(tx, [{ userId: req.userId, documentId: null, event: 'access_request_rejected', payload: { requestId: id, note: note ?? '' } }]);

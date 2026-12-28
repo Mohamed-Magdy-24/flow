@@ -94,10 +94,13 @@ export const __CanvasService_syncTypeFromCanvas: CanvasService['syncTypeFromCanv
 
 export const __CanvasService_stepsSignature: CanvasService['stepsSignature'] = async function(this: CanvasService, tx: pg.PoolClient, workflowId: string) {
     const r = await tx.query(
-      'SELECT step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum, view_role_codes, edit_role_codes, view_user_ids, edit_user_ids FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
-    const steps = r.rows.map((x) => [x.step_no, x.role_code, x.assignee_user_id, x.resolver, x.action_kind, x.return_to, x.requires_signature, x.approval_quorum ?? 1].join(':')).join('|');
+    const steps = r.rows.map((x) => [x.step_no, x.role_code, x.assignee_user_id, x.resolver, x.action_kind, x.return_to, x.requires_signature, x.approval_quorum ?? 1,
+      // A matrix change widens/narrows who may open in-flight papers, so it versions like a route change.
+      [...(x.view_role_codes ?? [])].sort().join(','), [...(x.edit_role_codes ?? [])].sort().join(','),
+      [...(x.view_user_ids ?? [])].sort().join(','), [...(x.edit_user_ids ?? [])].sort().join(',')].join(':')).join('|');
     // The route is the edges and the conditions too: rewiring a true side to another stage, or
     // changing the value a condition reads, changes where papers in flight go even when the stage
     // list itself is identical, so it versions the cycle like any other route change.

@@ -18,7 +18,7 @@ export interface TotpChallenge {
 export class TotpRepository {
   async find(db: Db, userId: string): Promise<TotpRecord | null> {
     const r = await db.query(
-      'SELECT secret_sealed, pending_secret_sealed, pending_expires_at, enabled_at, last_counter FROM user_totp WHERE user_id = $1',
+      'SELECT secret_sealed, pending_secret_sealed, pending_expires_at, enabled_at, last_counter FROM flow_totp_record($1)',
       [userId],
     );
     const row = r.rows[0];
@@ -44,13 +44,8 @@ export class TotpRepository {
 
   /** Confirms enrollment: the pending secret becomes the live one and the confirming counter is spent. */
   async confirm(db: Db, userId: string, counter: number): Promise<void> {
-    await db.query(
-      `UPDATE user_totp
-          SET secret_sealed = pending_secret_sealed, pending_secret_sealed = NULL, pending_expires_at = NULL,
-              enabled_at = now(), last_counter = $2, updated_at = now()
-        WHERE user_id = $1`,
-      [userId, counter],
-    );
+    // Reading pending_secret_sealed to promote it happens in the definer accessor (119).
+    await db.query('SELECT flow_totp_confirm($1, $2)', [userId, counter]);
   }
 
   /** Records the newest accepted counter. Only ever moves forward, so a replay stays refused. */
@@ -78,11 +73,8 @@ export class TotpRepository {
 
   /** Spends one recovery code. True only when an unused code with that hash was there to spend. */
   async spendRecoveryCode(db: Db, userId: string, codeHash: string): Promise<boolean> {
-    const r = await db.query(
-      'UPDATE totp_recovery_codes SET used_at = now() WHERE user_id = $1 AND code_hash = $2 AND used_at IS NULL',
-      [userId, codeHash],
-    );
-    return (r.rowCount ?? 0) > 0;
+    const r = await db.query<{ spent: boolean }>('SELECT flow_totp_spend_recovery($1, $2) AS spent', [userId, codeHash]);
+    return r.rows[0]?.spent === true;
   }
 
   async recoveryCodesLeft(db: Db, userId: string): Promise<number> {
@@ -105,7 +97,7 @@ export class TotpRepository {
   }
 
   async findChallenge(db: Db, tokenHash: string): Promise<TotpChallenge | null> {
-    const r = await db.query('SELECT user_id, attempts, expires_at FROM totp_login_challenges WHERE token_hash = $1', [tokenHash]);
+    const r = await db.query('SELECT user_id, attempts, expires_at FROM flow_totp_challenge_by_hash($1, false)', [tokenHash]);
     const row = r.rows[0];
     return row ? { userId: row.user_id, attempts: row.attempts, expiresAt: row.expires_at } : null;
   }
@@ -116,7 +108,7 @@ export class TotpRepository {
    */
   async findChallengeForUpdate(db: Db, tokenHash: string): Promise<TotpChallenge | null> {
     const r = await db.query(
-      'SELECT user_id, attempts, expires_at FROM totp_login_challenges WHERE token_hash = $1 FOR UPDATE',
+      'SELECT user_id, attempts, expires_at FROM flow_totp_challenge_by_hash($1, true)',
       [tokenHash],
     );
     const row = r.rows[0];
@@ -125,8 +117,8 @@ export class TotpRepository {
 
   /** Counts one failed code against the challenge and returns the new count. */
   async registerChallengeFailure(db: Db, tokenHash: string): Promise<number> {
-    const r = await db.query<{ attempts: number }>(
-      'UPDATE totp_login_challenges SET attempts = attempts + 1 WHERE token_hash = $1 RETURNING attempts',
+    const r = await db.query<{ attempts: number | null }>(
+      'SELECT flow_totp_challenge_fail($1) AS attempts',
       [tokenHash],
     );
     return r.rows[0]?.attempts ?? Number.MAX_SAFE_INTEGER;
@@ -135,14 +127,14 @@ export class TotpRepository {
   /** Deletes up to `limit` expired challenges. Returns the count. */
   async purgeExpiredChallenges(db: Db, limit: number): Promise<number> {
     const r = await db.query(
-      `DELETE FROM totp_login_challenges WHERE token_hash IN (
-         SELECT token_hash FROM totp_login_challenges WHERE expires_at < now() LIMIT $1)`,
+      `DELETE FROM totp_login_challenges WHERE ctid IN (
+         SELECT ctid FROM totp_login_challenges WHERE expires_at < now() LIMIT $1)`,
       [limit],
     );
     return r.rowCount ?? 0;
   }
 
   async deleteChallenge(db: Db, tokenHash: string): Promise<void> {
-    await db.query('DELETE FROM totp_login_challenges WHERE token_hash = $1', [tokenHash]);
+    await db.query('SELECT flow_totp_challenge_delete($1)', [tokenHash]);
   }
 }

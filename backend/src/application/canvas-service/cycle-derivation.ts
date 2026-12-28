@@ -4,6 +4,7 @@ import type { Principal } from '../../domain/authorization.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { approvalOrder } from '../../domain/canvas-routing.js';
 import { parseQuorum } from '../../domain/quorum.js';
+import { EMPTY_STAGE_PERMISSIONS, parseStagePermissions, type StagePermissions } from '../../domain/stage-permissions.js';
 import { subflowTypeCode } from '../../domain/subflow.js';
 import { checkSubflowTargets } from '../subflow-canvas-validation.js';
 import { CanvasService } from './canvas-service.js';
@@ -31,25 +32,41 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
       .filter(Boolean);
     // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
     // that only moves cards must never quietly turn a routed stage into a fixed-role one.
-    const existing = (await tx.query('SELECT role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
+    const existing = (await tx.query('SELECT role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum, view_role_codes, edit_role_codes, view_user_ids, edit_user_ids FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
     const routing = new Map(
       existing
         .filter((r) => (r.assignee_user_id as string | null) !== null || (r.role_code as string | null) !== null)
         .map((r) => [(r.assignee_user_id as string | null) ?? (r.role_code as string), r]),
     );
+    // Stage matrix (#41): node config is the editor's copy; a save that does
+    // not mention it keeps the stage's matrix, like its quorum.
+    const matrixOf = (config: { stagePermissions?: unknown }, kept: { [key: string]: unknown } | undefined): StagePermissions =>
+      config.stagePermissions !== undefined
+        ? parseStagePermissions(config.stagePermissions)
+        : kept
+          ? {
+              viewRoleCodes: (kept.view_role_codes as string[] | null) ?? [],
+              editRoleCodes: (kept.edit_role_codes as string[] | null) ?? [],
+              viewUserIds: (kept.view_user_ids as string[] | null) ?? [],
+              editUserIds: (kept.edit_user_ids as string[] | null) ?? [],
+            }
+          : EMPTY_STAGE_PERMISSIONS;
     await tx.query('DELETE FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
     // Stage numbers are unique per cycle, so they are cleared before the new order is written;
     // otherwise renumbering a board collides with the number a stage still holds.
     await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [workflowId]);
     for (const [index, node] of order.entries()) {
-      const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string; approvalQuorum?: unknown };
+      const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string; approvalQuorum?: unknown; stagePermissions?: unknown };
       if (node.kind === 'subflow') {
         // Held by nobody: the step exists so the paper has somewhere to wait, and its outcome
         // arrives from the linked paper, never from a person deciding this stage.
+        const subflowMatrix = matrixOf(config, undefined);
         await tx.query(
-          `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature)
-           VALUES ($1,$2,NULL,NULL,'fixed_role','subflow','creator',false)`,
-          [workflowId, index + 1],
+          `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature,
+                                       view_role_codes, edit_role_codes, view_user_ids, edit_user_ids)
+           VALUES ($1,$2,NULL,NULL,'fixed_role','subflow','creator',false,$3,$4,$5,$6)`,
+          [workflowId, index + 1, [...subflowMatrix.viewRoleCodes], [...subflowMatrix.editRoleCodes],
+           [...subflowMatrix.viewUserIds], [...subflowMatrix.editUserIds]],
         );
         await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
         continue;
@@ -66,9 +83,11 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
       const approvalQuorum = assigneeUserId
         ? 1
         : (parseQuorum(config.approvalQuorum) ?? parseQuorum(kept?.approval_quorum) ?? 1);
+      const matrix = matrixOf(config, kept as { [key: string]: unknown } | undefined);
       await tx.query(
-        `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum,
+                                     view_role_codes, edit_role_codes, view_user_ids, edit_user_ids)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
         [
           workflowId, index + 1, roleCode, assigneeUserId,
           assigneeUserId ? 'fixed_role' : (config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role'),
@@ -76,6 +95,7 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
           config.returnTo ?? (kept?.return_to as string | undefined) ?? 'creator',
           config.requiresSignature === true || kept?.requires_signature === true,
           approvalQuorum,
+          [...matrix.viewRoleCodes], [...matrix.editRoleCodes], [...matrix.viewUserIds], [...matrix.editUserIds],
         ],
       );
       await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
@@ -105,6 +125,7 @@ export const __CanvasService_saveCycle: CanvasService['saveCycle'] = async funct
     // Every approval node names its holder: a role, or one employee. A node with
     // neither would derive no stage and the paper would silently skip it.
     for (const node of input.nodes) {
+      if (node.kind === 'approval' || node.kind === 'subflow') parseStagePermissions(node.config.stagePermissions);
       if (node.kind !== 'approval') continue;
       const role = node.ownerRole ?? (node.config.roleCode as string | undefined);
       if (!role && !node.ownerUserId) throw invalid('An approval node needs a role or a named person', { nodes: 'no_holder' });
@@ -119,6 +140,21 @@ export const __CanvasService_saveCycle: CanvasService['saveCycle'] = async funct
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id, code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
+      // A matrix naming a role or person that does not exist would promise
+      // access nobody can use; refuse it at save, like a holderless stage.
+      for (const node of input.nodes) {
+        const matrix = parseStagePermissions(node.config.stagePermissions);
+        const roleCodes = [...new Set([...matrix.viewRoleCodes, ...matrix.editRoleCodes])];
+        if (roleCodes.length > 0) {
+          const found = await tx.query('SELECT code FROM roles WHERE code = ANY($1::text[]) AND active', [roleCodes]);
+          if (found.rowCount !== roleCodes.length) throw invalid('Stage permissions name a role that does not exist', { stagePermissions: 'role' });
+        }
+        const userIds = [...new Set([...matrix.viewUserIds, ...matrix.editUserIds])];
+        if (userIds.length > 0) {
+          const found = await tx.query("SELECT id FROM users WHERE id = ANY($1::uuid[]) AND status = 'active'", [userIds]);
+          if (found.rowCount !== userIds.length) throw invalid('Stage permissions name a person who does not exist', { stagePermissions: 'person' });
+        }
+      }
       await checkSubflowTargets(tx, workflowId, input.nodes.filter((n) => n.kind === 'subflow').map((n) => subflowTypeCode(n.config)!));
       const used = await tx.query('SELECT count(*)::int AS n FROM documents WHERE workflow_id = $1', [workflowId]);
       // With no paper on this route the board can be rewritten in place: there is nobody to disturb.

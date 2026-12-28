@@ -88,6 +88,8 @@ export interface DocumentRow {
   version: number;
   revision: number;
   returnedComment: string | null;
+  /** Demo paper (#51): a marked draft that must never enter a real route. */
+  isDemo: boolean;
 }
 
 export interface PaymentRow {
@@ -119,7 +121,7 @@ export interface ListFilters {
 }
 
 export const DOC_COLUMNS = `d.id, d.doc_type_id, d.workflow_id, d.number, d.site_id, d.department_id, d.creator_id, d.status,
-  d.current_step, d.amount, d.currency, d.summary, d.payload, d.version, d.revision, d.returned_comment`;
+  d.current_step, d.amount, d.currency, d.summary, d.payload, d.version, d.revision, d.returned_comment, d.is_demo`;
 
 export const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   id: r.id,
@@ -138,6 +140,7 @@ export const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   version: r.version,
   revision: r.revision,
   returnedComment: r.returned_comment,
+  isDemo: r.is_demo === true,
 });
 
 export const LIST_SELECT = `SELECT d.id, d.number, d.site_id, d.doc_type_id, d.department_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar, d.summary, d.amount, d.currency, d.status, d.current_step,

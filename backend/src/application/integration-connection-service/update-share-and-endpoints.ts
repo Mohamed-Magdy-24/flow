@@ -4,6 +4,7 @@ import { boundConnectionUsableBy, isPersonalLink, shareMatchesConnection } from 
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { type EndpointInput, type IntegrationInput, type ShareInput } from '../integration-core.js';
 import { IntegrationConnectionService } from './integration-connection-service.js';
+import { headerWriteError, sealHeadersForStorage } from '../../domain/sealed-headers.js';
 
 export const __IntegrationConnectionService_update: IntegrationConnectionService['update'] = async function(this: IntegrationConnectionService, p: Principal, id: string, input: Partial<IntegrationInput>) {
     const row = await this.loadConnection(id);
@@ -121,16 +122,26 @@ export const __IntegrationConnectionService_addEndpoint: IntegrationConnectionSe
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
     }
+    // Headers are write-only credential material (migration 122): the map
+    // is sealed whole, only masked names are stored beside the cipher,
+    // and a masked value echoed back is refused, never stored literally.
+    const headerError = headerWriteError(input.headers);
+    if (headerError) throw invalid('These headers cannot be stored as given', { headers: headerError });
+    if (Object.keys(input.headers).length > 0 && !this.secrets.available) {
+      throw invalid('This installation has no INTEGRATION_SECRET_KEY, so headers cannot be stored safely', { headers: 'no_key' });
+    }
+    const sealedHeaders = sealHeadersForStorage(this.secrets, input.headers);
     return withTransaction(this.pool, async (tx) => {
       const r = await tx.query(
-        `INSERT INTO integration_endpoints (integration_id, direction, url, method, headers, body_template, timeout_ms, secret_cipher, cycle_node_id, owner_user_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+        `INSERT INTO integration_endpoints (integration_id, direction, url, method, headers, headers_cipher, body_template, timeout_ms, secret_cipher, cycle_node_id, owner_user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
         [
           integrationId,
           input.direction,
           input.url ?? null,
           input.method,
-          JSON.stringify(input.headers),
+          JSON.stringify(sealedHeaders.stored),
+          sealedHeaders.cipher,
           input.bodyTemplate ?? null,
           input.timeoutMs,
           input.secret ? this.secrets.seal(input.secret) : null,

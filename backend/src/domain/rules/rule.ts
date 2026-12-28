@@ -75,7 +75,7 @@ export interface Rule {
  * How specific a subject is. A rule on a person beats a rule on a role, a role beats a department,
  * a department beats a factory, and a factory beats a rule on everyone.
  */
-export const SUBJECT_RANK: Readonly<Record<SubjectKind, number>> = {
+export const SUBJECT_RANK: { readonly [K in SubjectKind]: number } = {
   person: 5,
   role: 4,
   department: 3,
@@ -87,7 +87,7 @@ export const SUBJECT_RANK: Readonly<Record<SubjectKind, number>> = {
  * beats a rule about one paper, which beats a rule about a document type, which beats a rule about a route, a department or a factory, which beats a
  * rule that names no resource at all.
  */
-export const RESOURCE_NARROWNESS: Readonly<Record<ResourceKind, number>> = {
+export const RESOURCE_NARROWNESS: { readonly [K in ResourceKind]: number } = {
   step: 10,
   field: 9,
   paper: 8,

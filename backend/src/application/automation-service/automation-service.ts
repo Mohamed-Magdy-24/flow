@@ -19,6 +19,11 @@ import type { AutomationEngine } from '../automation-engine.js';
 import { workflowInput } from './creation-and-inputs.js';
 import type { DestinationGate } from '../outbound-destination-service.js';
 import type { WorkflowHealth } from './creation-and-inputs.js';
+import type { WebhookReceiptStatus } from '../../domain/webhook-receipt.js';
+import { WorkflowStatus } from '../../domain/automation-status.js';
+
+/** The audit name for an archived workflow; the row itself is paused with archived_at set. */
+const ARCHIVED_WORKFLOW_AUDIT_STATUS = 'archived' as const;
 
 export class AutomationService {
 constructor(
@@ -58,18 +63,18 @@ async pause(p: Principal, id: string): Promise<void> {
     this.require(p);
     const workflow = await this.repo.workflow(this.pool, id);
     if (!workflow) throw notFound('Workflow not found');
-    if (workflow.status !== 'live') throw conflict('Only a live workflow can be paused');
-    await this.repo.setWorkflowStatus(this.pool, id, 'paused');
-    await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'pause', before: { status: 'live' }, after: { status: 'paused' } });
+    if (workflow.status !== WorkflowStatus.Live) throw conflict('Only a live workflow can be paused');
+    await this.repo.setWorkflowStatus(this.pool, id, WorkflowStatus.Paused);
+    await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'pause', before: { status: WorkflowStatus.Live }, after: { status: WorkflowStatus.Paused } });
   }
 async resume(p: Principal, id: string): Promise<void> {
     this.require(p);
     const workflow = await this.repo.workflow(this.pool, id);
     if (!workflow) throw notFound('Workflow not found');
-    if (workflow.status !== 'paused') throw conflict('Only a paused workflow can be resumed');
+    if (workflow.status !== WorkflowStatus.Paused) throw conflict('Only a paused workflow can be resumed');
     if (!workflow.currentVersionId) throw conflict('This workflow has never been published');
-    await this.repo.setWorkflowStatus(this.pool, id, 'live');
-    await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'resume', before: { status: 'paused' }, after: { status: 'live' } });
+    await this.repo.setWorkflowStatus(this.pool, id, WorkflowStatus.Live);
+    await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'resume', before: { status: WorkflowStatus.Paused }, after: { status: WorkflowStatus.Live } });
   }
 async archive(p: Principal, id: string): Promise<void> {
     this.require(p);
@@ -77,7 +82,7 @@ async archive(p: Principal, id: string): Promise<void> {
     if (!workflow) throw notFound('Workflow not found');
     await this.repo.archiveWorkflow(this.pool, id);
     await this.repo.clearTriggerIndex(this.pool, id);
-    await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'archive', before: { status: workflow.status }, after: { status: 'archived' } });
+    await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'archive', before: { status: workflow.status }, after: { status: ARCHIVED_WORKFLOW_AUDIT_STATUS } });
   }
 async issueToken(p: Principal, id: string, label: string): Promise<{ token: string }> {
     this.require(p);
@@ -116,13 +121,13 @@ async deliveries(p: Principal, workflowId: string, limit = 50) {
   }
 
   validate(definition: AutomationDefinition, workflow: WorkflowRow): Promise<DefinitionIssue[]> { return __delegate_AutomationService_validate.call(this, definition, workflow); }
-  runForPaper(p: Principal, runId: string): Promise<{ id: string; status: import("../../infrastructure/repositories/automation-rows.js").RunStatus; reasonCode: string | null; error: string | null; createdAt: Date; startedAt: Date | null; finishedAt: Date | null; paper: { id: string; number: string | null; }; steps: { nodeId: string; nodeKind: string; status: import("../../infrastructure/repositories/automation-rows.js").StepStatus; attempt: number; error: string | null; }[]; }> { return __delegate_AutomationService_runForPaper.call(this, p, runId); }
+  runForPaper(p: Principal, runId: string): Promise<{ id: string; status: import("../../domain/automation-status.js").RunStatus; reasonCode: string | null; error: string | null; createdAt: Date; startedAt: Date | null; finishedAt: Date | null; paper: { id: string; number: string | null; }; steps: { nodeId: string; nodeKind: string; status: import("../../domain/automation-status.js").StepStatus; attempt: number; error: string | null; }[]; }> { return __delegate_AutomationService_runForPaper.call(this, p, runId); }
   saveDefinition(p: Principal, id: string, raw: unknown): Promise<{ versionId: string; versionNo: number; issues: DefinitionIssue[] }> { return __delegate_AutomationService_saveDefinition.call(this, p, id, raw); }
   publish(p: Principal, id: string, versionId?: string): Promise<{ versionId: string; versionNo: number }> { return __delegate_AutomationService_publish.call(this, p, id, versionId); }
   health(workflow: WorkflowRow, version: VersionRow | null): Promise<WorkflowHealth> { return __delegate_AutomationService_health.call(this, workflow, version); }
-  receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}, bodyBytes: number): Promise<{ status: 'accepted' | 'duplicate'; eventId: string | null }> { return __delegate_AutomationService_receiveWebhook.call(this, token, payload, headers, bodyBytes); }
-  detail(p: Principal, id: string): Promise<{ versions: { id: string; versionNo: number; status: import("../../infrastructure/repositories/automation-rows.js").VersionStatus; createdAt: Date; publishedAt: Date | null; publishedBy: string | null; }[]; current: { id: string; versionNo: number; definition: AutomationDefinition; } | null; draft: { id: string; versionNo: number; definition: AutomationDefinition; } | null; tokens: { id: string; label: string; createdAt: Date; lastUsedAt: Date | null; revokedAt: Date | null; }[]; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../infrastructure/repositories/automation-rows.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }> { return __delegate_AutomationService_detail.call(this, p, id); }
-  list(p: Principal): Promise<{ version: { id: string; versionNo: number; publishedAt: Date | null; } | null; trigger: { type: string; labelEn: string; labelAr: string; } | null; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../infrastructure/repositories/automation-rows.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }[]> { return __delegate_AutomationService_list.call(this, p); }
+  receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}, bodyBytes: number): Promise<{ status: WebhookReceiptStatus; eventId: string | null }> { return __delegate_AutomationService_receiveWebhook.call(this, token, payload, headers, bodyBytes); }
+  detail(p: Principal, id: string): Promise<{ versions: { id: string; versionNo: number; status: import("../../domain/automation-status.js").VersionStatus; createdAt: Date; publishedAt: Date | null; publishedBy: string | null; }[]; current: { id: string; versionNo: number; definition: AutomationDefinition; } | null; draft: { id: string; versionNo: number; definition: AutomationDefinition; } | null; tokens: { id: string; label: string; createdAt: Date; lastUsedAt: Date | null; revokedAt: Date | null; }[]; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../domain/automation-status.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }> { return __delegate_AutomationService_detail.call(this, p, id); }
+  list(p: Principal): Promise<{ version: { id: string; versionNo: number; publishedAt: Date | null; } | null; trigger: { type: string; labelEn: string; labelAr: string; } | null; health: WorkflowHealth; stats: { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null; }; id: string; nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; status: import("../../domain/automation-status.js").WorkflowStatus; currentVersionId: string | null; createdAt: Date; updatedAt: Date; }[]> { return __delegate_AutomationService_list.call(this, p); }
   create(p: Principal, input: z.infer<typeof workflowInput>): Promise<{ id: string }> { return __delegate_AutomationService_create.call(this, p, input); }
 }
 

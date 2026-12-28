@@ -7,6 +7,7 @@ import { judgeOutboundUrl } from '../../domain/outbound-url.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { ODataSourceService } from './odata-source-service.js';
 import type { SourceInput, SourceAuthMode } from './auth-and-source-inputs.js';
+import { headerWriteError, sealHeadersForStorage } from '../../domain/sealed-headers.js';
 
 export const __ODataSourceService_add: ODataSourceService['add'] = async function(this: ODataSourceService, p: Principal, integrationId: string, input: SourceInput) {
     await this.integrations.assertOwnerOf(p, integrationId);
@@ -28,12 +29,20 @@ export const __ODataSourceService_add: ODataSourceService['add'] = async functio
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
     }
+    // Headers are write-only credential material (migration 122), sealed
+    // whole like the secret; a masked value echoed back is refused.
+    const headerError = headerWriteError(input.headers);
+    if (headerError) throw invalid('These headers cannot be stored as given', { headers: headerError });
+    if (Object.keys(input.headers).length > 0 && !this.secrets.available) {
+      throw invalid('This installation has no INTEGRATION_SECRET_KEY, so headers cannot be stored safely', { headers: 'no_key' });
+    }
+    const sealedHeaders = sealHeadersForStorage(this.secrets, input.headers);
     return withTransaction(this.pool, async (tx) => {
       const integration = await tx.query('SELECT id FROM integrations WHERE id = $1', [integrationId]);
       if (integration.rowCount === 0) throw notFound('Integration not found');
       const r = await tx.query(
-        `INSERT INTO integration_sources (integration_id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, secret_cipher, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
+        `INSERT INTO integration_sources (integration_id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, headers_cipher, secret_cipher, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING id`,
         [
           integrationId,
           input.kind,
@@ -45,7 +54,8 @@ export const __ODataSourceService_add: ODataSourceService['add'] = async functio
           input.orderBy ?? null,
           input.top,
           input.keyField,
-          JSON.stringify(input.headers),
+          JSON.stringify(sealedHeaders.stored),
+          sealedHeaders.cipher,
           input.secret ? this.secrets.seal(input.secret) : null,
           authMode,
           input.authUsername?.trim() || null,

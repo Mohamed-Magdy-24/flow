@@ -5,12 +5,10 @@ import type { AutomationTriggerType } from '../../domain/automation-policy.js';
  * process that dies is resumed and a second replica cannot run the same step at the same time.
  * The queries over them live in the workflow, run and lookup repositories beside this file.
  */
-export type WorkflowStatus = 'draft' | 'live' | 'paused';
-export type VersionStatus = 'draft' | 'published' | 'superseded';
-export type RunStatus = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
-export type StepStatus = 'pending' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'dead' | 'skipped' | 'cancelled';
-export type EventState = 'pending' | 'claimed' | 'done' | 'filtered' | 'failed';
-export interface WorkflowRow { id: string;
+import type { RunStatus, StepStatus, VersionStatus, WorkflowStatus } from '../../domain/automation-status.js';
+export { RunStatus, StepStatus, VersionStatus, WorkflowStatus } from '../../domain/automation-status.js';
+export type { StepFailureStatus } from '../../domain/automation-status.js';
+export type EventState = 'pending' | 'claimed' | 'done' | 'filtered' | 'failed'; export interface WorkflowRow { id: string;
   nameEn: string;
   nameAr: string;
   siteId: string | null;

@@ -15,7 +15,7 @@ import { operatorDestination, publicDestination } from '../../domain/approved-de
  *
  * The secret is passed in and never written to a message, log or error; every error string is scrubbed first.
  */
-export const ETA_ENDPOINTS: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>> = {
+export const ETA_ENDPOINTS: { readonly [K in EtaEnvironment]: { identityBaseUrl: string; apiBaseUrl: string } } = {
   preproduction: { identityBaseUrl: 'https://id.preprod.eta.gov.eg', apiBaseUrl: 'https://api.preprod.invoicing.eta.gov.eg' },
   production: { identityBaseUrl: 'https://id.eta.gov.eg', apiBaseUrl: 'https://api.invoicing.eta.gov.eg' },
 };
@@ -28,7 +28,7 @@ interface CachedToken {
 }
 export interface EtaApiClientOptions {
   /** Overrides the published endpoints, for a test server. Production use leaves this unset. */
-  readonly endpoints?: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
+  readonly endpoints?: { readonly [K in EtaEnvironment]: { identityBaseUrl: string; apiBaseUrl: string } };
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
   /** Seam for tests: how a hostname is resolved (once per hop), so no test resolves a real ETA host. */
@@ -46,7 +46,7 @@ export function redactSecrets(text: string, secrets: readonly string[]): string 
   return out;
 }
 export class EtaApiClient implements EtaApiPort {
-  private readonly endpoints: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
+  private readonly endpoints: { readonly [K in EtaEnvironment]: { identityBaseUrl: string; apiBaseUrl: string } };
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch | undefined;
   private readonly resolveHost: EtaApiClientOptions['resolveHost'];

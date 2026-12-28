@@ -4,6 +4,7 @@ import type { Db } from '../../db/pool.js';
 import type { EtaTaxCodeRow, EtaDocumentRow, EtaProfileRow, EtaPartyRow, EtaLineRow } from './eta-record-reads.js';
 import { iso } from './submission-row-types.js';
 import type { EtaSubmissionRow } from './submission-row-types.js';
+import type { EtaSubmittedStatus } from '../../../domain/eta/invoice/invoice-types.js';
 
 export class EtaRepository {
 async taxCodes(db: Db, siteId: string): Promise<EtaTaxCodeRow[]> {
@@ -81,7 +82,7 @@ async markSigned(tx: Db, documentId: string, signature: EtaDocumentRow['signatur
 async markSubmitted(
     tx: Db,
     documentId: string,
-    result: { status: 'submitted' | 'accepted' | 'rejected'; etaUuid: string | null; longId: string | null; submissionUuid: string | null },
+    result: { status: EtaSubmittedStatus; etaUuid: string | null; longId: string | null; submissionUuid: string | null },
   ): Promise<void> {
     await tx.query(
       `UPDATE eta_documents SET status = $2, eta_uuid = COALESCE($3, eta_uuid), eta_long_id = COALESCE($4, eta_long_id),

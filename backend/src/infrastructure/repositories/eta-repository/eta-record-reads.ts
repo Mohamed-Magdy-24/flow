@@ -1,6 +1,7 @@
 import type { Db } from '../../db/pool.js';
 import { EtaRepository } from './eta-repository.js';
 import { iso } from './submission-row-types.js';
+import type { EtaDocumentStatus } from '../../../domain/eta/invoice/invoice-types.js';
 
 export const __EtaRepository_party: EtaRepository['party'] = async function(this: EtaRepository, db: Db, documentId: string) {
     const r = await db.query(
@@ -153,7 +154,7 @@ export interface EtaDocumentRow {
   documentId: string;
   internalUuid: string;
   environment: 'preproduction' | 'production';
-  status: 'generated' | 'signed' | 'submitted' | 'accepted' | 'rejected' | 'invalid' | 'failed';
+  status: EtaDocumentStatus;
   /** The document JSON exactly as it was signed. */
   payload: string;
   canonicalHash: string | null;

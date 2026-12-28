@@ -9,7 +9,7 @@ export type ErrorCode =
   | 'too_busy'
   | 'password_change_required';
 
-const STATUS: Record<ErrorCode, number> = {
+const STATUS: { [K in ErrorCode]: number } = {
   bad_request: 400,
   unauthorized: 401,
   forbidden: 403,

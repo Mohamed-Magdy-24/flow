@@ -2,7 +2,7 @@ import { Agent as HttpAgent } from 'node:http';
 import { Agent as HttpsAgent } from 'node:https';
 import { isIP } from 'node:net';
 import { judgeOutboundUrl } from '../../domain/outbound-url.js';
-import { destinationContains, destinationLabel } from '../../domain/approved-destination.js';
+import { DestinationStatus, destinationContains, destinationLabel } from '../../domain/approved-destination.js';
 import { defaultResolve, MAX_RESPONSE_BYTES, OutboundRefused, judgeResolvedAddresses, pinnedAgent, readCapped, rawOnce } from './pinned-transport.js';
 import type { PinnedOptions, PinnedResponse } from './pinned-transport.js';
 
@@ -22,7 +22,7 @@ export async function pinnedRequest(
   exchange?: (agent: HttpAgent | HttpsAgent, url: URL) => Promise<PinnedResponse>,
 ): Promise<PinnedResponse> {
   const destination = options.destination;
-  if (!destination || destination.status !== 'approved') {
+  if (!destination || destination.status !== DestinationStatus.Approved) {
     throw new OutboundRefused('This outbound destination is not approved; no call was made');
   }
   const resolveHost = options.resolveHost ?? defaultResolve;

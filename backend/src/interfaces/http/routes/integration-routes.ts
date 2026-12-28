@@ -1,3 +1,4 @@
+import { WebhookReceiptStatus } from '../../../domain/webhook-receipt.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
@@ -5,7 +6,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { ipRateLimitKey } from '../rate-limit-key.js';
-import { runAsSystem } from '../../../infrastructure/db/tenant-context.js';
+import { runAsSystem } from '../../../shared/tenant-context.js';
 import { REVOKE_REASONS, endpointInput, integrationInput, mappingInput, shareInput } from '../../../application/integration-service.js';
 import { sourceInput, writeBackInput } from '../../../application/odata-source-service.js';
 
@@ -122,8 +123,14 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
    */
   app.post('/integrations/push/run', guardManage, async (req) => {
     const p = requirePrincipal(req);
-    const queued = await s.paperPush.queueDue();
-    const pass = await s.paperPush.dispatchDue();
+    // The same system sweep the timer runs, triggered by an administrator:
+    // it reads other owners' source secrets through the definer accessor,
+    // which answers only under the system context (migration 121). The
+    // guard above is who may trigger it; the sweep itself is system work.
+    const { queued, pass } = await runAsSystem(async () => ({
+      queued: await s.paperPush.queueDue(),
+      pass: await s.paperPush.dispatchDue(),
+    }));
     return { queuedForPush: queued, ...pass, by: p.id };
   });
 
@@ -143,6 +150,6 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
     const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v.join(',') : String(v ?? '')]));
     // Named system caller: the token is the credential; there is no principal.
     const result = await runAsSystem(() => s.integrations.receiveWebhook(token, req.body, headers));
-    return reply.status(result.status === 'duplicate' ? 200 : 202).send(result);
+    return reply.status(result.status === WebhookReceiptStatus.Duplicate ? 200 : 202).send(result);
   });
 }

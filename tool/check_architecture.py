@@ -126,17 +126,12 @@ ISOLATED_STATEFUL = {
     'FlowMaterialApp',  # app root: router + push/locale lifecycle
     'FlowRefreshIndicator',  # pull gesture physics
     'SignaturePad',  # drawing strokes
-    'AccessRequestsView',  # sheet-local load/selection
-    '_RequestAccessView',  # card-local asking/cancelling
     'BlockerHolderChip',  # chip-local photo future
     'DocumentApproveDialog',  # dialog-local drawn signature
     'TimelineSignatureImage',  # image-local bytes future
     'AccessSheet',  # sheet-local form selection
-    'DocTypeEditorForm',  # form-local draft/saving
-    'DelegationForm',  # sheet-local delegate/date selection
     'RolesSheet',  # sheet-local role selection
     'UserSitesSheet',  # sheet-local site selection
-    'CycleVersionsPanel',  # panel-local versions future
     'ShareFilterSheet',  # sheet-local share target selection
 }
 STATEFUL_OWNERS = ('Controller', 'FocusNode', 'Timer', 'Animation',

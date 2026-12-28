@@ -22,7 +22,10 @@ function build(opts: { revokedMsAgo: number | null; graceSeconds: number; family
     jwtAccessTtlSeconds: 900,
   };
   const tokens = { signAccess: async (userId: string) => ({ token: `access:${userId}`, jti: `jti-${userId}`, expiresAt: new Date(Date.now() + 900_000) }) };
-  const users = { loadPrincipal: async (_db: unknown, userId: string) => ({ id: userId }) };
+  const users = {
+    loadPrincipal: async (_db: unknown, userId: string) => ({ id: userId }),
+    singleSessionEnabled: async () => false,
+  };
   const refreshTokens = {
     findForUpdate: async () => stored,
     familyStartedAt: async () => new Date(Date.now() - 60_000),

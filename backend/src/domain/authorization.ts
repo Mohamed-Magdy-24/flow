@@ -1,3 +1,4 @@
+import { DocumentStatus } from './document-state.js';
 import { can, stageDecision, capabilityDecision } from './capabilities.js';
 import { deniedSiteIds, scopeIds, siteDecision, siteScope } from './site-scope.js';
 export * from './site-scope.js';
@@ -183,7 +184,7 @@ export interface ViewContext {
 
 export function canView(p: Principal, doc: ViewContext): boolean {
   if (doc.creatorId === p.id) return true;
-  if (doc.status === 'DRAFT') return false;
+  if (doc.status === DocumentStatus.Draft) return false;
   // A factory a deny decides against the account stays closed even when a
   // department or site-wide scope would otherwise reach the paper.
   if (deniedSiteIds(p).includes(doc.siteId)) return false;

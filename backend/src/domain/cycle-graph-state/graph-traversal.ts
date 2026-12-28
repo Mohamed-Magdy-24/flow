@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../document-state.js';
 import type { CycleGraphNodeInput, CycleGraphEdgeInput, CycleDecisionInput, CycleEdgeState, CycleBranch } from './graph-types.js';
 
 export function traverseCycleGraph(input: {
@@ -19,9 +20,9 @@ edges.forEach((edge, index) => {
     if (!byId.has(edge.from) || !byId.has(edge.to)) return;
     outgoing.set(edge.from, [...(outgoing.get(edge.from) ?? []), index]);
   });
-const finished = status === 'APPROVED' || status === 'PAID';
-const inReview = status === 'IN_REVIEW';
-const draft = status === 'DRAFT';
+const finished = status === DocumentStatus.Approved || status === DocumentStatus.Paid;
+const inReview = status === DocumentStatus.InReview;
+const draft = status === DocumentStatus.Draft;
 const returnedPaper = status.startsWith('RETURNED');
 const latest = new Map<number, CycleDecisionInput>();
 for (const decision of input.decisions) {
@@ -96,7 +97,7 @@ for (const stepNo of visitedSteps) {
 if (currentNode && !anchors.includes(currentNode.id)) anchors.push(currentNode.id);
 const edgeStates: CycleEdgeState[] = edges.map(() => 'upcoming');
 const onPath = new Set<string>(anchors);
-const takenBranchByNode: Record<string, CycleBranch> = {};
+const takenBranchByNode: { [nodeId: string]: CycleBranch } = {};
 const markPath = (path: number[], intoCurrent: boolean) => {
     path.forEach((index, position) => {
       const edge = edges[index]!;

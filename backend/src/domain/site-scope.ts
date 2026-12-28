@@ -21,6 +21,8 @@ export type SiteScope =
 /** The two actions that put a factory in reach: assignment, and seeing other factories. */
 const SITE_ACTIONS = ['factory.access', 'visibility.otherFactories'] as const;
 
+const NO_PAPER_STATUS = '';
+
 export interface SiteDecision {
   readonly allowed: boolean;
   /** The rule that decided, when one did. A deny here is a deny that wins. */
@@ -44,8 +46,10 @@ export interface SiteDecision {
  * `paper.factory` condition can decide.
  */
 export function siteDecision(p: Principal, siteId: string, now = new Date().toISOString()): SiteDecision {
+  // No paper stands behind a site decision, so its status is the empty
+  // sentinel that matches no status condition a rule can name.
   const paper = {
-    id: '', siteId, departmentId: null, documentTypeId: '', status: '', creatorId: '', amount: null, stepNo: null,
+    id: '', siteId, departmentId: null, documentTypeId: '', status: NO_PAPER_STATUS, creatorId: '', amount: null, stepNo: null,
   };
   const matched: Rule[] = [];
   for (const action of SITE_ACTIONS) {

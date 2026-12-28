@@ -5,7 +5,7 @@ import { can } from '../../domain/capabilities.js';
 import type { Principal } from '../../domain/authorization.js';
 import { type StatusEntry } from '../../domain/document-statuses.js';
 import { departmentKey, type ConfigCycle, type ConfigurationFile } from '../../domain/configuration-file.js';
-import type { EntityCounts, TransferChange, TransferEntity } from '../../infrastructure/repositories/config-transfer-repository.js';
+import { ConfigTransferStatus, type EntityCounts, type TransferChange, type TransferEntity } from '../../infrastructure/repositories/config-transfer-repository.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { checksumOf } from '../configuration-export-service.js';
 import { ConfigurationImportService } from './configuration-import-service.js';
@@ -30,7 +30,7 @@ export const __ConfigurationImportService_run: ConfigurationImportService['run']
       // and walked away, and a list of those would bury the transfers that did something.
       const wouldChange = Object.values(report!.counts).some((c) => c.created > 0 || c.updated > 0);
       const transferId = wouldChange
-        ? await this.transfers.record(this.pool, { kind: 'import', formatVersion: file.version, actorId: p.id, status: 'preview', checksum, summary: report!.counts })
+        ? await this.transfers.record(this.pool, { kind: 'import', formatVersion: file.version, actorId: p.id, status: ConfigTransferStatus.Preview, checksum, summary: report!.counts })
         : null;
       return { ...report!, transferId, dryRun: true, checksum };
     }
@@ -120,7 +120,7 @@ export interface ImportReport {
   reasons?: readonly string[];
   selfBenefit?: boolean;
   lockoutRisk?: boolean;
-  counts: Record<TransferEntity, EntityCounts>;
+  counts: { [K in TransferEntity]: EntityCounts };
   /** The changes themselves, newest file first, capped for the response; the database keeps them all. */
   changes: TransferChange[];
   warnings: string[];
@@ -130,7 +130,7 @@ export interface ImportReport {
 
 export const importRequest = z.object({ file: z.unknown(), dryRun: z.boolean().default(false) }).strict();
 
-export const ENTITIES: readonly TransferEntity[] = ['factory', 'department', 'cycle', 'document_type', 'account', 'access', 'budget'];
+export const ENTITIES: readonly TransferEntity[] = ['factory', 'department', 'cycle', 'document_type', 'account', 'access', 'budget', 'archive_policy', 'automation', 'eta_tax_code', 'role', 'paper_permission', 'delegation', 'access_rule', 'recurring_paper', 'saved_filter', 'outbound_destination', 'sod_rule', 'notification_prefs', 'department_manager'];
 
 export class PreviewFinished extends Error {}
 
@@ -152,7 +152,11 @@ export const sameSteps = (a: readonly ConfigCycle['steps'][number][], b: readonl
       s.actionKind === b[i]!.actionKind &&
       s.returnTo === b[i]!.returnTo &&
       s.requiresSignature === b[i]!.requiresSignature &&
-      (s.approvalQuorum ?? 1) === (b[i]!.approvalQuorum ?? 1),
+      (s.approvalQuorum ?? 1) === (b[i]!.approvalQuorum ?? 1) &&
+      JSON.stringify([...s.stagePermissions.viewRoleCodes].sort()) === JSON.stringify([...b[i]!.stagePermissions.viewRoleCodes].sort()) &&
+      JSON.stringify([...s.stagePermissions.editRoleCodes].sort()) === JSON.stringify([...b[i]!.stagePermissions.editRoleCodes].sort()) &&
+      JSON.stringify([...s.stagePermissions.viewEmails].sort()) === JSON.stringify([...b[i]!.stagePermissions.viewEmails].sort()) &&
+      JSON.stringify([...s.stagePermissions.editEmails].sort()) === JSON.stringify([...b[i]!.stagePermissions.editEmails].sort()),
   );
 
 export const canonicalJson = (value: unknown): string =>

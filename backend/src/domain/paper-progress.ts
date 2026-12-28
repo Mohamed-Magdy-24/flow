@@ -1,3 +1,4 @@
+import { DocumentStatus } from './document-state.js';
 /**
  * A paper's progress and who is blocking it, in pure form (suggestions #19/#20/#23).
  * The detail read, the stage-owner notice and both clients read the same numbers,
@@ -31,8 +32,8 @@ export function paperProgress(input: {
   now: Date;
 }): PaperProgress {
   const total = Math.max(0, input.totalSteps);
-  const finished = input.status === 'APPROVED' || input.status === 'PAID';
-  const stage = finished ? total : input.status === 'IN_REVIEW' && input.currentStep !== null
+  const finished = input.status === DocumentStatus.Approved || input.status === DocumentStatus.Paid;
+  const stage = finished ? total : input.status === DocumentStatus.InReview && input.currentStep !== null
     ? Math.min(Math.max(input.currentStep, 0), total)
     : 0;
   // Percent counts stages already cleared: standing at stage x of y means x-1 are done.
@@ -48,8 +49,15 @@ export function paperProgress(input: {
 
 /** The summary a stage owner is told, trimmed so a notice stays one readable line. */
 export function noticeSummary(summary: string | null | undefined, max = 140): string {
+  if (max < 1) return '';
   const clean = (summary ?? '').replace(/\s+/g, ' ').trim();
-  return clean.length <= max ? clean : `${clean.slice(0, max - 1).trimEnd()}…`;
+  if (clean.length <= max) return clean;
+  let cut = clean.slice(0, max - 1).trimEnd();
+  // Never split a surrogate pair: half an emoji in the payload is a broken
+  // character on both clients, so the dangling half goes with the rest.
+  const last = cut.charCodeAt(cut.length - 1);
+  if (last >= 0xd800 && last <= 0xdbff) cut = cut.slice(0, -1).trimEnd();
+  return `${cut}…`;
 }
 
 /**

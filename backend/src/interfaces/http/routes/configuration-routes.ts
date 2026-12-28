@@ -1,3 +1,4 @@
+import { PrivilegeOutcomeStatus } from '../../../application/privilege-outcome.js';
 import type { FastifyInstance } from 'fastify';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
@@ -31,7 +32,7 @@ export function configurationRoutes(app: FastifyInstance, s: Services): void {
     try {
       const report = dryRun ? await s.configImport.preview(principal, file) : await s.configImport.apply(principal, file);
       // Maker-checker: an expanding import waits whole for a checker (202).
-      return reply.status(report.status === 'pending' ? 202 : 200).send(report);
+      return reply.status(report.status === PrivilegeOutcomeStatus.Pending ? 202 : 200).send(report);
     } catch (e) {
       // A rule the database refuses (a create grant with no type, a capability with no rules) is a
       // statement about the file, so the person is told what is wrong with it instead of getting a 500.

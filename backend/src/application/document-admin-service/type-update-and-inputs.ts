@@ -6,6 +6,7 @@ import { type Principal } from '../../domain/authorization.js';
 import { fieldSchema, type FormSchema } from '../../domain/form-schema.js';
 import { type StatusEntry } from '../../domain/document-statuses.js';
 import { RETURN_TARGETS } from '../../domain/workflow.js';
+import { stagePermissionsSchema, stagePermissionsSignature, type StagePermissions } from '../../domain/stage-permissions.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { DocumentAdminService } from './document-admin-service.js';
 
@@ -29,7 +30,8 @@ export const __DocumentAdminService_update: DocumentAdminService['update'] = asy
             s.actionKind === input.steps[i]!.actionKind &&
             s.returnTo === input.steps[i]!.returnTo &&
             s.requiresSignature === input.steps[i]!.requiresSignature &&
-            (s.approvalQuorum ?? 1) === input.steps[i]!.approvalQuorum,
+            (s.approvalQuorum ?? 1) === input.steps[i]!.approvalQuorum &&
+            stagePermissionsSignature(s.stagePermissions) === stagePermissionsSignature(input.steps[i]!.stagePermissions),
         );
       const statusList = this.statusList(input, current.statuses);
       let workflowId = current.workflowId;
@@ -73,6 +75,8 @@ export const stepInput = z
     requiresSignature: z.boolean().default(false),
     /** Distinct approvers this stage needs before the paper moves (#15). */
     approvalQuorum: z.number().int().min(1).max(20).default(1),
+    /** Who beyond the holder may view/edit at this stage (#41). */
+    stagePermissions: stagePermissionsSchema,
   })
   .strict()
   .refine((s) => s.actionKind === 'subflow' || s.roleCode !== null || s.assigneeUserId !== null, 'holder');
@@ -128,6 +132,7 @@ export interface AdminStep {
   returnTo: string;
   requiresSignature: boolean;
   approvalQuorum: number;
+  stagePermissions: StagePermissions;
 }
 
 export interface AdminType {

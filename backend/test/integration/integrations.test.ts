@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Principal } from '../../src/domain/authorization.js';
 import { startHarness, type Harness } from './harness.js';
+import { runAsSystem } from '../../src/shared/tenant-context.js';
 let h: Harness;
 const tokens: Record<string, string> = {};
 let integrationId = '';
@@ -104,14 +105,14 @@ describe('an outbound call', () => {
     // Nothing is listening at the .invalid address, so every attempt fails with the network error itself.
     const queued = await h.services.integrations.enqueue('document.approved', integrationId, null, { document: { id: 'doc-1' } }, null, cfoPrincipal);
     expect(queued).toBe(1);
-    const first = await h.services.integrations.dispatchDue();
+    const first = await runAsSystem(() => h.services.integrations.dispatchDue());
     expect(first.failed + first.dead).toBeGreaterThan(0);
     const failedRow = await h.pool.query(`SELECT id, state, attempt, error FROM integration_calls WHERE direction = 'outbound' ORDER BY created_at DESC LIMIT 1`);
     expect(failedRow.rows[0].state).toBe('failed');
     expect(String(failedRow.rows[0].error).length).toBeGreaterThan(0);
     // Force the call to its last attempt and dispatch again: it becomes a dead letter, not silence.
     await h.pool.query(`UPDATE integration_calls SET attempt = 5, next_attempt_at = now() WHERE id = $1`, [failedRow.rows[0].id]);
-    const last = await h.services.integrations.dispatchDue();
+    const last = await runAsSystem(() => h.services.integrations.dispatchDue());
     expect(last.dead).toBe(1);
     const dead = await h.pool.query('SELECT state, error, request FROM integration_calls WHERE id = $1', [failedRow.rows[0].id]);
     expect(dead.rows[0].state).toBe('dead');

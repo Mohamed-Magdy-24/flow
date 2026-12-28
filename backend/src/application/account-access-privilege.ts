@@ -13,6 +13,7 @@ import { withTransaction } from '../infrastructure/db/pool.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import type { PrivilegeApplier, PrivilegeChangeService } from './privilege-change-service.js';
 import { dryRun, mergeClassifications, pendingOutcome, type PendingPrivilegeOutcome } from './privilege-outcome.js';
+import { AccountStatus } from '../domain/account-status.js';
 import type { PrivilegeChangeRow } from '../infrastructure/repositories/privilege-change-repository.js';
 import type { AccountAccessService } from './account-access-service.js';
 import type { AccountLifecycleService } from './account-lifecycle-service.js';
@@ -43,7 +44,7 @@ export interface AccessBase {
 /** What the account holds now, sorted so the base hash is stable; null when gone. */
 export async function accountAccessBase(tx: pg.PoolClient, userId: string): Promise<AccessBase | { missing: string }> {
   const u = await tx.query('SELECT department_id, status FROM users WHERE id = $1', [userId]);
-  if (!u.rows.length || u.rows[0].status === 'deleted') return { missing: userId };
+  if (!u.rows.length || u.rows[0].status === AccountStatus.Deleted) return { missing: userId };
   const r = await tx.query(
     `SELECT COALESCE((SELECT array_agg(ro.code ORDER BY ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = $1), '{}') AS roles,
             COALESCE((SELECT array_agg(t.code ORDER BY t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = $1), '{}') AS types,
@@ -75,7 +76,7 @@ export function classifyAccessBase(makerId: string, userId: string, before: Acce
     classifyPrivilegeChange({ kind: 'account-access', makerId, targetUserId: userId, before: before.access, after: after.access }),
     classifyPrivilegeChange({ kind: 'paper-permissions', makerId, targetUserId: userId, before: before.paper, after: after.paper }),
   );
-  if (before.status !== 'active' && after.status === 'active') {
+  if (before.status !== AccountStatus.Active && after.status === AccountStatus.Active) {
     // Reactivation restores everything the account holds; the snapshots alone miss it.
     return mergeClassifications(merged, {
       decision: 'pending', classification: 'expansion', reasons: ['account-access:reactivated'],
