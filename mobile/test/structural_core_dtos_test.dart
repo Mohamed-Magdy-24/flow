@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/error/failure.dart';
@@ -41,8 +43,8 @@ void main() {
     test('person picker filters by query and sheet height clamps', () {
       final dto = PersonPickerDto.fromState(
         const ResourceLoaded([
-          PayloadDto({'id': '1', 'fullName': 'Mona Ali'}),
-          PayloadDto({'id': '2', 'fullName': 'Omar Samy'}),
+          DirectoryPerson(id: '1', fullName: 'Mona Ali'),
+          DirectoryPerson(id: '2', fullName: 'Omar Samy'),
         ]),
         query: 'mon',
         strings: _t,
@@ -59,12 +61,16 @@ void main() {
 
     test('my activity keeps unknown audit codes readable', () {
       final dto = MyActivityDto.fromState(
-        const ResourceLoaded([
-          PayloadDto({
-            'action': 'mystery_action',
-            'entity': 'mystery_entity',
-            'at': '2026-12-27T10:00:00Z',
-          }),
+        ResourceLoaded([
+          AuditEntry.fromPayload(
+            const SettingsPayload(
+              PayloadDto({
+                'action': 'mystery_action',
+                'entity': 'mystery_entity',
+                'at': '2026-12-27T10:00:00Z',
+              }),
+            ),
+          ),
         ]),
         strings: _t,
       );

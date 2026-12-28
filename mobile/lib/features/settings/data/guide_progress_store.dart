@@ -1,5 +1,3 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
-
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -26,7 +24,8 @@ class SecureGuideProgressStore implements GuideProgressStore {
     try {
       final raw = await _storage.read(key: _key);
       if (raw == null) return const GuideProgress();
-      final decoded = PayloadDto.fromDynamic(jsonDecode(raw));
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const GuideProgress();
       Set<String>? strings(String key) =>
           (decoded[key] as List<dynamic>?)?.map((e) => '$e').toSet();
       return GuideProgress(

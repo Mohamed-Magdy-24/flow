@@ -46,14 +46,14 @@ class _AccessSheetState extends State<AccessSheet> {
           typeCodes: _types,
           siteIds: _sites,
           departmentId: _departmentId,
-        ).toPayload(),
+        ),
       );
       if (!mounted) return;
       gToast(
         context,
         _t(pending == null ? 'access.saved' : 'pendingChanges.submitted'),
       );
-      context.safePop<Object?>(true);
+      FlowPop.safePop<Object?>(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -96,7 +96,7 @@ class _AccessSheetState extends State<AccessSheet> {
       AdminSheetActions(
         cancelLabel: _t('cancel'),
         saveLabel: _t('save'),
-        onCancel: () => context.safePop<Object?>(false),
+        onCancel: () => FlowPop.safePop<Object?>(context, false),
         onSave: _busy ? null : _save,
       ),
     ],

@@ -1,10 +1,12 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/capabilities_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/capabilities_view_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/capability_dtos.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_option_dtos.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 const _en = Strings('en');
 
@@ -22,13 +24,14 @@ void main() {
     });
 
     test('heldByRole follows everyone and the role list', () {
-      final cap = CapabilityDto.fromPayload(
-        const PayloadDto({
-          'key': 'archive.upload',
-          'area': 'archive',
-          'enforced': true,
-          'roles': ['dept_manager'],
-        }),
+      final cap = CapabilityDto.fromCatalog(
+        const MeCatalogCapability(
+          key: 'archive.upload',
+          area: 'archive',
+          everyone: false,
+          roles: ['dept_manager'],
+          enforced: true,
+        ),
       );
       expect(cap.heldByRole(['standard_user']), isFalse);
       expect(cap.heldByRole(['dept_manager']), isTrue);
@@ -39,14 +42,14 @@ void main() {
 
   group('CapabilitiesViewDto', () {
     CapabilityDto cap(String key, String area, {bool everyone = false}) =>
-        CapabilityDto.fromPayload(
-          PayloadDto({
-            'key': key,
-            'area': area,
-            'enforced': true,
-            'everyone': everyone,
-            'roles': ['dept_manager'],
-          }),
+        CapabilityDto.fromCatalog(
+          MeCatalogCapability(
+            key: key,
+            area: area,
+            everyone: everyone,
+            roles: const ['dept_manager'],
+            enforced: true,
+          ),
         );
 
     CapabilitiesViewDto view(CapabilitiesState state) =>
@@ -68,9 +71,9 @@ void main() {
             cap('documents.view', 'documents', everyone: true),
             cap('archive.delete', 'archive'),
           ],
-          values: const {
+          values: const CapabilityValues({
             '': {'archive.upload': 'allow'},
-          },
+          }),
         ),
       );
       expect(dto.groups.map((g) => g.areaWire), ['archive', 'documents']);
@@ -98,15 +101,35 @@ void main() {
           loading: false,
           caps: [cap('archive.upload', 'archive')],
           scope: 's1',
-          values: const {
+          values: const CapabilityValues({
             '': {'archive.upload': 'allow'},
             's1': {'archive.upload': 'maybe'},
-          },
+          }),
         ),
       );
       final row = dto.groups.single.rows.single;
       expect(row.current, isNull);
       expect(row.defaultLabel, contains(_en('capabilities.has')));
+    });
+
+    test('override keeps stored expiry; no expiry key when never', () {
+      final stored = CapabilityOverrideDto.fromPayload(
+        SettingsPayload(
+          const PayloadDto({
+            'key': 'archive',
+            'effect': 'allow',
+            'siteId': 's1',
+            'expiresAt': null,
+          }),
+        ),
+      );
+      expect(stored.mapKey, 'archive|s1|');
+      final resent = stored.toPayload();
+      expect(resent.containsKey('expiresAt'), isTrue);
+      expect(resent['siteId'], 's1');
+      const never = CapabilityOverrideDto(key: 'archive', effect: 'deny');
+      expect(never.toPayload().containsKey('expiresAt'), isFalse);
+      expect(never.toPayload().containsKey('siteId'), isFalse);
     });
 
     test('departments card shows only under visibility with departments', () {

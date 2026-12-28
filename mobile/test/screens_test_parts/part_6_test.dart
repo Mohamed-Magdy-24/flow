@@ -1,3 +1,5 @@
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
@@ -37,11 +39,13 @@ void main() {
     await tester.pumpWidget(
       _app(
         CapabilitiesScreen(
-          user: const PayloadDto({
-            'id': 'u5',
-            'fullName': 'New Nadia',
-            'roleCodes': ['standard_user'],
-          }),
+          user: SettingsUserDto.fromPayload(
+            const PayloadDto({
+              'id': 'u5',
+              'fullName': 'New Nadia',
+              'roleCodes': ['standard_user'],
+            }),
+          ),
         ),
         s,
       ),
@@ -155,13 +159,15 @@ void main() {
       _app(
         Scaffold(
           body: RequestAccessCard(
-            me: PayloadDto({
-              'roles': ['standard_user'],
-              'typeCodes': ['CDV'],
-              'sites': [
-                {'id': 's1', 'code': 'F1'},
-              ],
-            }),
+            me: MeAccount.fromPayload(
+              const PayloadDto({
+                'roles': ['standard_user'],
+                'typeCodes': ['CDV'],
+                'sites': [
+                  {'id': 's1', 'code': 'F1'},
+                ],
+              }),
+            ),
           ),
         ),
         s,

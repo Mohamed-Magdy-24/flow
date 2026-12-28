@@ -124,6 +124,31 @@ void main() {
       );
     });
 
+    test('the notification button action rides with the paper (#36)', () {
+      expect(
+        parsePushTarget({
+          'documentId': 'doc-1',
+          'notificationAction': 'approve',
+        }).action,
+        'approve',
+      );
+      expect(
+        parsePushTarget({
+          'route': '/documents/doc-9',
+          'notificationAction': 'return',
+        }).action,
+        'return',
+      );
+      expect(
+        parsePushTarget({
+          'documentId': 'doc-1',
+          'notificationAction': 'delete_everything',
+        }).action,
+        isNull,
+      );
+      expect(parsePushTarget({'documentId': 'doc-1'}).action, isNull);
+    });
+
     test('anything untrusted falls back to the notifications list', () {
       expect(parsePushTarget(null).isNotifications, isTrue);
       expect(

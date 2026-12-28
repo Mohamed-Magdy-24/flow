@@ -1,10 +1,10 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_notification_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets_widgets/doc_card.dart';
 import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets_widgets/note_card.dart';
@@ -17,7 +17,7 @@ class ShellListLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: EdgeInsets.all(context.pagePad),
+    padding: EdgeInsets.all(FlowResponsive.of(context).pagePad),
     children: const [
       Padding(
         padding: EdgeInsets.only(bottom: Tk.s3),
@@ -42,7 +42,7 @@ class ShellListFailed extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<ShellCubit>();
     return Padding(
-      padding: EdgeInsets.all(context.pagePad),
+      padding: EdgeInsets.all(FlowResponsive.of(context).pagePad),
       child: FlowFailed(
         message: message,
         onRetry: cubit.reload,
@@ -67,7 +67,7 @@ class ShellListRow extends StatelessWidget {
 
   final Strings strings;
   final ShellView view;
-  final PayloadDto row;
+  final ShellListItemDto row;
   final void Function(String id) onOpenDoc;
   final void Function(ShellNotificationDto note) onOpenNote;
   final void Function(ShellConversationDto conversation) onOpenConversation;
@@ -98,13 +98,13 @@ class ShellConversationRow extends StatelessWidget {
     required this.onOpen,
   });
 
-  final PayloadDto row;
+  final ShellListItemDto row;
   final Strings strings;
   final void Function(ShellConversationDto conversation) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final conversation = ShellConversationDto.fromPayload(row);
+    final conversation = row.conversation;
     if (conversation == null) return const SizedBox.shrink();
     return ShellRowFrame(
       child: ConversationCard(
@@ -125,15 +125,23 @@ class ShellNotificationRow extends StatelessWidget {
     required this.onOpen,
   });
 
-  final PayloadDto row;
+  final ShellListItemDto row;
   final Strings strings;
   final void Function(ShellNotificationDto note) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final note = ShellNotificationDto.fromPayload(row, strings);
+    final note = row.notification;
+    if (note == null) return const SizedBox.shrink();
     return ShellRowFrame(
-      child: NoteCard(note: note, onTap: () => onOpen(note)),
+      child: NoteCard(
+        note: note,
+        strings: strings,
+        onTap: () => onOpen(note),
+        onAct: (action, {comment}) => context
+            .read<ShellCubit>()
+            .actOnNotification(note, action, comment: comment),
+      ),
     );
   }
 }
@@ -148,16 +156,16 @@ class ShellDocumentRow extends StatelessWidget {
     required this.onOpen,
   });
 
-  final PayloadDto row;
+  final ShellListItemDto row;
   final Strings strings;
   final void Function(String id) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final doc = ShellDocumentDto.fromPayload(row, strings);
+    final doc = row.document;
     if (doc == null) return const SizedBox.shrink();
     return ShellRowFrame(
-      child: DocCard(doc: doc, onTap: () => onOpen(doc.id)),
+      child: DocCard(doc: doc, strings: strings, onTap: () => onOpen(doc.id)),
     );
   }
 }

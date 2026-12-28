@@ -1,3 +1,4 @@
+import 'package:flow_mobile/features/settings/presentation/dtos/notification_prefs_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
@@ -27,4 +28,20 @@ class NotificationPrefsCubit extends ResourceCubit<Set<String>> {
       _notice.fail(e);
     }
   }
+
+  Future<QuietHoursDto> quietHours() => _repo.quietHours();
+
+  Future<QuietHoursDto> setQuietHours({
+    required bool enabled,
+    required int startMinute,
+    required int endMinute,
+    required String timeZone,
+  }) => _repo.setQuietHours(
+    enabled: enabled,
+    startMinute: startMinute,
+    endMinute: endMinute,
+    timeZone: timeZone,
+  );
+
+  Future<QuietHoursDto> setSnooze(DateTime? until) => _repo.setSnooze(until);
 }

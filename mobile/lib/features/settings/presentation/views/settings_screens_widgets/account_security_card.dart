@@ -4,6 +4,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/account_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_sessions.dart';
+import 'package:flow_mobile/features/productivity/biometric_lock_widgets.dart';
 
 /// Password change and the signed-in devices, with ending one or every
 /// other session.
@@ -11,27 +12,29 @@ class AccountSecurityCard extends StatelessWidget {
   const AccountSecurityCard({
     super.key,
     required this.strings,
-    required this.current,
-    required this.next,
-    required this.confirm,
     required this.draft,
     required this.changing,
     required this.sessions,
-    required this.onChanged,
+    required this.onCurrentChanged,
+    required this.onNextChanged,
+    required this.onConfirmChanged,
     required this.onChangePassword,
     required this.onEndSession,
+    this.singleSession = false,
+    this.onSingleSession,
   });
 
   final Strings strings;
-  final TextEditingController current;
-  final TextEditingController next;
-  final TextEditingController confirm;
   final PasswordDraftDto draft;
   final bool changing;
   final List<AccountSessionDto> sessions;
-  final VoidCallback onChanged;
+  final ValueChanged<String> onCurrentChanged;
+  final ValueChanged<String> onNextChanged;
+  final ValueChanged<String> onConfirmChanged;
   final VoidCallback onChangePassword;
   final ValueChanged<String?> onEndSession;
+  final bool singleSession;
+  final ValueChanged<bool>? onSingleSession;
 
   @override
   Widget build(BuildContext context) {
@@ -51,30 +54,30 @@ class AccountSecurityCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.currentPassword'),
-            controller: current,
+            initialValue: draft.current,
             obscure: true,
             showLabel: strings('showPassword'),
             hideLabel: strings('hidePassword'),
-            onChanged: (_) => onChanged(),
+            onChanged: onCurrentChanged,
           ),
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.newPassword'),
-            controller: next,
+            initialValue: draft.next,
             obscure: true,
             showLabel: strings('showPassword'),
             hideLabel: strings('hidePassword'),
             hint: strings('account.passwordHint'),
-            onChanged: (_) => onChanged(),
+            onChanged: onNextChanged,
           ),
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.confirmPassword'),
-            controller: confirm,
+            initialValue: draft.confirm,
             obscure: true,
             showLabel: strings('showPassword'),
             hideLabel: strings('hidePassword'),
-            onChanged: (_) => onChanged(),
+            onChanged: onConfirmChanged,
           ),
           if (draft.mismatch)
             Padding(
@@ -92,10 +95,13 @@ class AccountSecurityCard extends StatelessWidget {
               child: Text(strings('account.changePassword')),
             ),
           ),
+          BiometricLockTile(strings: strings),
           AccountSessions(
             strings: strings,
             sessions: sessions,
             onEndSession: onEndSession,
+            singleSession: singleSession,
+            onSingleSession: onSingleSession,
           ),
         ],
       ),

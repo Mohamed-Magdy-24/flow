@@ -1,28 +1,34 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_definition_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_field_draft.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 void main() {
   const strings = Strings('en');
 
   group('DocTypeSummaryDto', () {
-    test('parses the card and prints only the counts sent', () {
-      final type = DocTypeSummaryDto.fromPayload(
-        const PayloadDto({
-          'id': 't1',
-          'code': 'CDV',
-          'nameEn': 'Cash Voucher',
-          'nameAr': 'سند صرف',
-          'enabled': false,
-          'steps': <Map<String, Object?>>[{}, {}],
-          'formSchema': {
-            'fields': <Map<String, Object?>>[{}],
-          },
-          'inFlight': 3,
-        }),
+    test('prints only the counts the definition carries', () {
+      final type = DocTypeSummaryDto.fromDefinition(
+        DocTypeDefinitionDto.fromPayload(
+          SettingsPayload(
+            const PayloadDto({
+              'id': 't1',
+              'code': 'CDV',
+              'nameEn': 'Cash Voucher',
+              'nameAr': 'سند صرف',
+              'enabled': false,
+              'steps': <Map<String, Object?>>[{}, {}],
+              'formSchema': {
+                'fields': <Map<String, Object?>>[{}],
+              },
+              'inFlight': 3,
+            }),
+          ),
+        ),
       );
       expect(type.titleFor(false), 'CDV · Cash Voucher');
       expect(type.titleFor(true), 'CDV · سند صرف');
@@ -37,8 +43,12 @@ void main() {
     });
 
     test('absent counts and a zero in-flight print nothing', () {
-      final type = DocTypeSummaryDto.fromPayload(
-        const PayloadDto({'id': 't2', 'code': 'INV', 'inFlight': 0}),
+      final type = DocTypeSummaryDto.fromDefinition(
+        DocTypeDefinitionDto.fromPayload(
+          SettingsPayload(
+            const PayloadDto({'id': 't2', 'code': 'INV', 'inFlight': 0}),
+          ),
+        ),
       );
       expect(type.enabled, isTrue);
       expect(type.metaLabel(strings), '');
@@ -95,7 +105,9 @@ void main() {
 
     test('unknown wire values read as the plain stage', () {
       final step = DocTypeStepDraft.fromPayload(
-        const PayloadDto({'actionKind': 'mystery', 'returnTo': 'nowhere'}),
+        SettingsPayload(
+          const PayloadDto({'actionKind': 'mystery', 'returnTo': 'nowhere'}),
+        ),
       );
       expect(step.action, DocTypeStepAction.approve);
       expect(step.returnTo, DocTypeStepReturn.creator);
@@ -105,16 +117,18 @@ void main() {
   group('field and slot drafts', () {
     test('a select field needs options and keeps its label key', () {
       final field = DocTypeFieldDraft(
-        const PayloadDto({
-          'key': 'currency',
-          'labelEn': 'Currency',
-          'labelAr': 'العملة',
-          'type': 'select',
-          'required': true,
-          'labelKey': 'custom.currency',
-          'options': ['EGP', 'USD'],
-          'maxLength': 3,
-        }),
+        SettingsPayload(
+          const PayloadDto({
+            'key': 'currency',
+            'labelEn': 'Currency',
+            'labelAr': 'العملة',
+            'type': 'select',
+            'required': true,
+            'labelKey': 'custom.currency',
+            'options': ['EGP', 'USD'],
+            'maxLength': 3,
+          }),
+        ),
       );
       expect(field.isValid, isTrue);
       expect(field.toPayload()['options'], ['EGP', 'USD']);
@@ -125,7 +139,9 @@ void main() {
     });
 
     test('a new field derives its label key and defaults its labels', () {
-      final field = DocTypeFieldDraft(const PayloadDto({'key': 'note'}));
+      final field = DocTypeFieldDraft(
+        SettingsPayload(const PayloadDto({'key': 'note'})),
+      );
       expect(field.labelEn.text, 'note');
       expect(field.toPayload()['labelKey'], 'custom.note');
       expect(field.toPayload().containsKey('options'), isFalse);
@@ -135,8 +151,8 @@ void main() {
       final slot = AttachmentSlotDraft.blank(2);
       slot.key.text = '  Receipt ';
       slot.nameEn.text = 'Receipt';
-      expect(slot.toPayload().string('key'), 'receipt');
-      expect(slot.toPayload().boolean('required'), isTrue);
+      expect(slot.toPayload()['key'], 'receipt');
+      expect(slot.toPayload()['required'], isTrue);
     });
   });
 }

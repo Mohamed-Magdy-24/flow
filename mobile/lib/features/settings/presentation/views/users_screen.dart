@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/config/app_config.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/role_detail_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/users_screen_dto.dart';
@@ -16,17 +16,17 @@ class UsersScreen extends StatelessWidget {
     super.key,
     required this.roleCatalog,
     this.roleDetails = const [],
-    this.eff = const PayloadDto.empty(),
+    this.eff = const EffectiveCapabilitiesDto.empty(),
     this.myId,
   });
 
-  final PayloadDto eff;
+  final EffectiveCapabilitiesDto eff;
   final String? myId;
   final List<String> roleCatalog;
 
   /// The catalogue rows behind [roleCatalog] (code + flags) from /me; empty in tests
   /// and offline, where the seeded fallback flags answer instead.
-  final List<PayloadDto> roleDetails;
+  final List<RoleDetailDto> roleDetails;
 
   @override
   Widget build(BuildContext context) {

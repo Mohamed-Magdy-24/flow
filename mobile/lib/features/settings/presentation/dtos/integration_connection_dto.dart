@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 
@@ -15,7 +15,7 @@ class IntegrationConnectionDto {
     required this.endpointUrls,
   });
 
-  factory IntegrationConnectionDto.fromPayload(PayloadDto connection) =>
+  factory IntegrationConnectionDto.fromPayload(SettingsPayload connection) =>
       IntegrationConnectionDto(
         code: connection.value('code'),
         nameAr: connection.value('nameAr'),
@@ -31,13 +31,6 @@ class IntegrationConnectionDto {
               ]
             : const [],
       );
-
-  static List<IntegrationConnectionDto> listFromPayloads(
-    List<PayloadDto> connections,
-  ) => [
-    for (final connection in connections)
-      IntegrationConnectionDto.fromPayload(connection),
-  ];
 
   final Object? code;
   final Object? nameAr;
@@ -60,4 +53,3 @@ class IntegrationConnectionDto {
 
   Tone get enabledTone => enabled ? Tone.success : Tone.neutral;
 }
-

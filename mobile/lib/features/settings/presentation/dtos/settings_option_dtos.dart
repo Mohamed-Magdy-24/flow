@@ -1,4 +1,5 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 
 /// A factory a person can be assigned to, as the pickers print it.
 class SettingsSiteDto {
@@ -9,15 +10,15 @@ class SettingsSiteDto {
     required this.nameEn,
   });
 
-  factory SettingsSiteDto.fromPayload(PayloadDto site) => SettingsSiteDto(
-    id: site.string('id') ?? '',
-    code: site.string('code') ?? '',
-    nameAr: site.string('nameAr'),
-    nameEn: site.string('nameEn'),
+  factory SettingsSiteDto.fromSite(SiteDto site) => SettingsSiteDto(
+    id: site.id,
+    code: site.code ?? '',
+    nameAr: site.nameAr,
+    nameEn: site.nameEn,
   );
 
-  static List<SettingsSiteDto> listFromPayloads(List<PayloadDto> sites) => [
-    for (final site in sites) SettingsSiteDto.fromPayload(site),
+  static List<SettingsSiteDto> listFromSites(List<SiteDto> sites) => [
+    for (final site in sites) SettingsSiteDto.fromSite(site),
   ];
 
   final String id;
@@ -38,19 +39,12 @@ class SettingsDepartmentDto {
     required this.nameEn,
   });
 
-  factory SettingsDepartmentDto.fromPayload(PayloadDto department) =>
+  factory SettingsDepartmentDto.fromPayload(SettingsPayload department) =>
       SettingsDepartmentDto(
         id: department.string('id') ?? '',
         nameAr: department.string('nameAr'),
         nameEn: department.string('nameEn'),
       );
-
-  static List<SettingsDepartmentDto> listFromPayloads(
-    List<PayloadDto> departments,
-  ) => [
-    for (final department in departments)
-      SettingsDepartmentDto.fromPayload(department),
-  ];
 
   final String id;
   final String? nameAr;
@@ -67,15 +61,12 @@ class SettingsTypeOptionDto {
     required this.nameEn,
   });
 
-  factory SettingsTypeOptionDto.fromPayload(PayloadDto type) =>
+  factory SettingsTypeOptionDto.fromPayload(SettingsPayload type) =>
       SettingsTypeOptionDto(
         code: type.string('code') ?? '',
         nameAr: type.string('nameAr'),
         nameEn: type.string('nameEn'),
       );
-
-  static List<SettingsTypeOptionDto> listFromPayloads(List<PayloadDto> types) =>
-      [for (final type in types) SettingsTypeOptionDto.fromPayload(type)];
 
   final String code;
   final String? nameAr;

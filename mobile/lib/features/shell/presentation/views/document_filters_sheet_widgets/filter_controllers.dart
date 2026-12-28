@@ -1,4 +1,5 @@
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_state.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The filter sheet's text controllers, named instead of keyed.
@@ -26,11 +27,11 @@ class ShellFilterControllers {
 
   /// The typed values, trimmed; the currency upper-cased as the API
   /// names it.
-  Map<String, String> values({
+  DocumentFilterParams values({
     required String creatorId,
     required String handlerId,
     required String siteId,
-  }) => {
+  }) => DocumentFilterParams({
     'createdFrom': createdFrom.text.trim(),
     'createdTo': createdTo.text.trim(),
     'amountMin': amountMin.text.trim(),
@@ -39,7 +40,7 @@ class ShellFilterControllers {
     'creatorId': creatorId,
     'handlerId': handlerId,
     'siteId': siteId,
-  };
+  });
 
   void dispose() {
     createdFrom.dispose();

@@ -1,12 +1,24 @@
+import 'package:flow_mobile/core/domain/capability.dart';
+
 /// One Guide topic. [capabilities] is any-of: the topic shows when the
-/// account holds one of them; empty means everyone. [target] names the
-/// configure screen its Open button pushes (null: explanation only, the
-/// thing itself lives on the desk, not in Settings).
+/// account holds one of them; empty means everyone. [target] names
+/// what its Open button opens: a configure screen, a desk list by its
+/// addressable route (`deskMine` and friends), or the new-paper form,
+/// matching the exact route the web Guide entry links to.
 class GuideEntry {
-  const GuideEntry(this.id, {this.capabilities = const [], this.target});
+  const GuideEntry(
+    this.id, {
+    this.capabilities = const [],
+    this.target,
+    this.orUsableIntegration = false,
+  });
   final String id;
-  final List<String> capabilities;
+  final List<Capability> capabilities;
   final String? target;
+
+  /// Also visible when the person has a usable integration connection,
+  /// matching the web catalogue's `orUsableIntegration`.
+  final bool orUsableIntegration;
 
   String get titleKey => 'guide.entry.$id.title';
   String get bodyKey => 'guide.entry.$id.body';

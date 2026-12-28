@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/integration_dto.dart';
 
@@ -18,8 +17,8 @@ class IntegrationsState {
   });
 
   /// Null until the first read lands; the screen shows its loading card.
-  final List<PayloadDto>? items;
-  final List<PayloadDto>? calls;
+  final List<IntegrationConnectionDto>? items;
+  final List<IntegrationCallDto>? calls;
   final IntegrationDirectionFilter direction;
   final IntegrationStateFilter stateFilter;
 
@@ -28,8 +27,8 @@ class IntegrationsState {
   final Object? error;
 
   IntegrationsState copyWith({
-    List<PayloadDto>? items,
-    List<PayloadDto>? calls,
+    List<IntegrationConnectionDto>? items,
+    List<IntegrationCallDto>? calls,
     IntegrationDirectionFilter? direction,
     IntegrationStateFilter? stateFilter,
     Object? error,

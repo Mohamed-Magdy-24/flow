@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
 import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
@@ -17,7 +17,7 @@ class GuideState {
     this.pendingRoles = const [],
     this.failure,
   });
-  final PayloadDto? me;
+  final MeAccount? me;
   final GuideProgress progress;
 
   /// What is new for this account: server-pending role guides
@@ -64,7 +64,7 @@ class GuideCubit extends Cubit<GuideState> {
       var pending = const <String>[];
       try {
         final guides = await _profile.guideState();
-        pending = guides.strings('pendingGuideRoles');
+        pending = guides.pending;
       } catch (e, st) {
         // An older server has no guide state; the local diff still names
         // new grants, so this read must not block the Guide.
@@ -73,9 +73,11 @@ class GuideCubit extends Cubit<GuideState> {
       var progress = await _store.read();
       final fresh = <String>{
         for (final role in pending) 'role:$role',
-        ...newGrantsOf(me, progress).where((grant) => grant.startsWith('cap:')),
+        ...me
+            .newGrants(progress.seenGrants)
+            .where((grant) => grant.startsWith('cap:')),
       };
-      progress = progress.copyWith(seenGrants: grantsOf(me));
+      progress = progress.copyWith(seenGrants: me.grants);
       await _store.write(progress);
       if (!isClosed) {
         emit(

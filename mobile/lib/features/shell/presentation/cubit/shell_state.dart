@@ -1,8 +1,9 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_dto.dart';
 
 /// The shell at one moment: who is signed in, the counters, and the list
@@ -10,7 +11,8 @@ import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_
 class ShellState {
   const ShellState({
     this.view = ShellView.home,
-    this.me,
+    this.account = const ShellAccountDto.empty(),
+    this.hasAccount = false,
     this.types = const [],
     this.counts = const ShellCounts(),
     this.items = const ResourceLoading(),
@@ -18,16 +20,21 @@ class ShellState {
     this.status = '',
     this.type = '',
     this.sort = '',
-    this.filters = const {},
+    this.filters = const DocumentFilterParams.empty(),
     this.savedFilters = const [],
     this.directory = const [],
   });
 
   final ShellView view;
-  final PayloadDto? me;
+
+  /// The signed-in account, parsed once; empty until it is read.
+  final ShellAccountDto account;
+
+  /// Whether the account has been read at all.
+  final bool hasAccount;
   final List<ShellDocumentTypeDto> types;
   final ShellCounts counts;
-  final ResourceState<List<PayloadDto>> items;
+  final ResourceState<List<ShellListItemDto>> items;
   final String query;
 
   /// The filters the web's list offers beside the search: a status, a
@@ -38,15 +45,12 @@ class ShellState {
 
   /// The rest of the filter vocabulary, from the filter sheet or an
   /// applied saved filter.
-  final Map<String, String> filters;
+  final DocumentFilterParams filters;
   final List<ShellSavedFilterDto> savedFilters;
   final List<ShellPersonDto> directory;
 
-  /// The signed-in account, parsed for the drawer and the gates.
-  ShellAccountDto get account => ShellAccountDto.fromPayload(me);
-  PayloadDto get effective => account.effective;
   bool get approver => account.approver;
-  List<PayloadDto> get sites => me?.list('sites') ?? const [];
+  List<ShellSiteDto> get sites => account.sites;
   List<String> get roles => account.catalogRoles;
 
   bool get filtered =>
@@ -54,46 +58,43 @@ class ShellState {
       status.isNotEmpty ||
       type.isNotEmpty ||
       sort.isNotEmpty ||
-      filters.values.any((value) => value.isNotEmpty);
+      filters.hasSetValues;
 
-  String filterValue(String key) => filters[key] ?? '';
+  String filterValue(String key) => filters.valueOf(key);
 
-  bool get hasExtraFilters => filters.values.any((value) => value.isNotEmpty);
+  bool get hasExtraFilters => filters.hasSetValues;
 
   /// The whole current filter set, in the shape a saved filter stores.
-  Map<String, String> get currentParams => {
+  DocumentFilterParams get currentParams => DocumentFilterParams({
     if (query.isNotEmpty) 'q': query,
     if (status.isNotEmpty) 'status': status,
     if (type.isNotEmpty) 'type': type,
     if (sort.isNotEmpty) 'sort': sort,
-    for (final entry in filters.entries)
-      if (entry.value.isNotEmpty) entry.key: entry.value,
-  };
+  }).mergedWith(filters);
 
   /// Only the known extra keys, only when set: the set the list request
   /// and a saved filter both carry.
-  static Map<String, String> extraFilters(Map<String, String> filters) => {
-    for (final entry in filters.entries)
-      if (shellExtraFilterKeys.contains(entry.key) && entry.value.isNotEmpty)
-        entry.key: entry.value,
-  };
+  static DocumentFilterParams extraFilters(DocumentFilterParams filters) =>
+      filters.onlyKnown(shellExtraFilterKeys);
 
   ShellState copy({
     ShellView? view,
-    PayloadDto? me,
+    ShellAccountDto? account,
+    bool? hasAccount,
     List<ShellDocumentTypeDto>? types,
     ShellCounts? counts,
-    ResourceState<List<PayloadDto>>? items,
+    ResourceState<List<ShellListItemDto>>? items,
     String? query,
     String? status,
     String? type,
     String? sort,
-    Map<String, String>? filters,
+    DocumentFilterParams? filters,
     List<ShellSavedFilterDto>? savedFilters,
     List<ShellPersonDto>? directory,
   }) => ShellState(
     view: view ?? this.view,
-    me: me ?? this.me,
+    account: account ?? this.account,
+    hasAccount: hasAccount ?? this.hasAccount,
     types: types ?? this.types,
     counts: counts ?? this.counts,
     items: items ?? this.items,

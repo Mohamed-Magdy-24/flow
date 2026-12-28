@@ -1,27 +1,35 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/di/service_locator.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/cycle_board_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/cycle_board_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_autobuild_threshold_row.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_template_gallery.dart';
 
-/// Copy cycle (#7) and autobuild (#2) from the phone. Copy duplicates the
-/// cycle server-side. Autobuild regenerates the board from the approver
-/// roles picked here (the current stages seed the list) plus an optional
-/// over-threshold extra approver, then saves it through the same cycle
-/// endpoint the web board uses — after a confirmation, because it replaces
-/// the drawn board. Undo/redo (#5) belongs to the web canvas editor; this
-/// board is read-and-act, not dragged.
+/// Templates (#1), autobuild (#2) and copy cycle (#7) from the phone.
+/// A template or autobuild lands its generated board unsaved for
+/// review, as on the web — Save writes it, undo brings the old board
+/// back. Copy duplicates the cycle server-side.
 class CycleBoardActions extends StatefulWidget {
   const CycleBoardActions({
     super.key,
     required this.strings,
     required this.board,
+    required this.dirty,
+    required this.catalogueRoles,
+    required this.onReload,
   });
 
   final Strings strings;
   final CycleBoardDto board;
+
+  /// Unsaved edits are waiting: generating would replace the board
+  /// under them, so it waits until they are saved or discarded.
+  final bool dirty;
+  final List<String> catalogueRoles;
+  final Future<void> Function() onReload;
 
   @override
   State<CycleBoardActions> createState() => _CycleBoardActionsState();
@@ -44,26 +52,14 @@ class _CycleBoardActionsState extends State<CycleBoardActions> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action, String doneKey) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await action();
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(t(doneKey))));
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(t('extrasFailed'))));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
+  void _snack(String key) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t(key))));
     }
   }
 
-  Future<void> _autobuild() async {
+  Future<bool> _confirm() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -81,32 +77,56 @@ class _CycleBoardActionsState extends State<CycleBoardActions> {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await _run(() async {
-      final api = getIt<ApiClient>();
-      final canvas = await api.postDto('/admin/cycles/autobuild', {
-        'roles': _roles,
-        'threshold': _threshold.text.trim().isEmpty
-            ? null
-            : num.tryParse(_threshold.text.trim()),
-        'thresholdRole': _thresholdRole,
-      });
-      await api.put('/admin/cycles/${widget.board.id}', {
-        'nodes': canvas.list('nodes').map((n) => n.toJson()).toList(),
-        'edges': canvas.list('edges').map((e) => e.toJson()).toList(),
-      });
-    }, 'canvasAutobuildDone');
+    return confirmed == true;
+  }
+
+  Future<void> _generate({
+    required List<String> roles,
+    num? threshold,
+    String? thresholdRole,
+  }) async {
+    if (_busy) return;
+    final cubit = context.read<CycleBoardCubit>();
+    if (!await _confirm()) return;
+    setState(() => _busy = true);
+    final done = await cubit.applyAutobuild(
+      roles: roles,
+      threshold: threshold,
+      thresholdRole: thresholdRole,
+    );
+    if (mounted) setState(() => _busy = false);
+    if (done) _snack('canvasAutobuildDone');
+  }
+
+  Future<void> _copy() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final done = await context.read<CycleBoardCubit>().copyCycle();
+    if (done) await widget.onReload();
+    if (mounted) setState(() => _busy = false);
+    if (done) _snack('canvasCopyDone');
   }
 
   @override
   Widget build(BuildContext context) {
     if (widget.board.id.isEmpty) return const SizedBox.shrink();
+    final canGenerate = !_busy && !widget.dirty;
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s4),
       child: FlowCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            CycleTemplateGallery(
+              strings: t,
+              catalogueRoles: widget.catalogueRoles,
+              enabled: canGenerate,
+              onPick: (template) => _generate(
+                roles: template.roles,
+                threshold: template.threshold,
+                thresholdRole: template.thresholdRole,
+              ),
+            ),
             Text(
               t('canvasAutobuild'),
               style: flowText(Tk.tMd, w: FontWeight.w600),
@@ -117,56 +137,30 @@ class _CycleBoardActionsState extends State<CycleBoardActions> {
               style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
             ),
             const SizedBox(height: Tk.s3),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _threshold,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: t('canvasAutobuildThreshold'),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Tk.s3),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _thresholdRole,
-                    decoration: InputDecoration(
-                      labelText: t('canvasAutobuildThresholdRole'),
-                    ),
-                    items: [
-                      for (final role in _roles.toSet())
-                        DropdownMenuItem(
-                          value: role,
-                          child: Text(t('roles.$role')),
-                        ),
-                    ],
-                    onChanged: (value) =>
-                        setState(() => _thresholdRole = value),
-                  ),
-                ),
-              ],
+            CycleAutobuildThresholdRow(
+              strings: t,
+              thresholdController: _threshold,
+              roles: _roles,
+              thresholdRole: _thresholdRole,
+              onRole: (value) => setState(() => _thresholdRole = value),
             ),
             const SizedBox(height: Tk.s3),
             Wrap(
               spacing: Tk.s3,
               children: [
                 FilledButton.icon(
-                  onPressed: _busy || _roles.isEmpty ? null : _autobuild,
+                  onPressed: canGenerate && _roles.isNotEmpty
+                      ? () => _generate(
+                          roles: _roles,
+                          threshold: num.tryParse(_threshold.text.trim()),
+                          thresholdRole: _thresholdRole,
+                        )
+                      : null,
                   icon: const Icon(Icons.auto_fix_high, size: 16),
                   label: Text(t('canvasAutobuildBuild')),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _run(
-                          () => getIt<ApiClient>().post(
-                            '/admin/cycles/${widget.board.id}/copy',
-                            const {},
-                          ),
-                          'canvasCopyDone',
-                        ),
+                  onPressed: _busy ? null : _copy,
                   icon: const Icon(Icons.copy, size: 16),
                   label: Text(t('canvasCopyCycle')),
                 ),

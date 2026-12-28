@@ -1,3 +1,4 @@
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/guide_roles.dart';
 
 PayloadDto me({
   String? onboardingCompletedAt,
@@ -35,23 +37,23 @@ class _Profile implements ProfileRepository {
   Object? meError;
 
   @override
-  Future<PayloadDto> me() async {
+  Future<MeAccount> me() async {
     if (meError != null) throw meError!;
-    return account;
+    return MeAccount.fromPayload(account);
   }
 
   @override
   Future<void> completeOnboarding() async {
     if (completeError != null) throw completeError!;
     completions++;
-    account = PayloadDto({...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
+    account = PayloadDto({...account.toJson(), 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
   }
 
   @override
-  Future<PayloadDto> guideState() async => PayloadDto({
+  Future<GuideRoles> guideState() async => GuideRoles.fromPayload(PayloadDto({
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
-  });
+  }));
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);
@@ -100,19 +102,17 @@ Future<void> _pumpTour(WidgetTester tester) async {
 
 void main() {
   test('new grants diff against the baseline, never on first sight', () {
-    expect(newGrantsOf(me(), const GuideProgress()), isEmpty);
+    expect(MeAccount.fromPayload(me()).newGrants(null), isEmpty);
     const seen = GuideProgress(seenGrants: {'role:standard_user'});
-    final fresh = newGrantsOf(
+    final fresh = MeAccount.fromPayload(
       me(roles: ['standard_user', 'cfo'], effective: PayloadDto({'budgets': true})),
-      seen,
-    );
+    ).newGrants(seen.seenGrants);
     expect(fresh, {'role:cfo', 'cap:budgets'});
   });
 
   test('administrator tutorial includes administrator-only topics', () {
     const t = Strings('en');
-    final paths = tutorialFor(
-      me(
+    final paths = tutorialFor(MeAccount.fromPayload(me(
         roles: ['administrator'],
         effective: PayloadDto({
           'manageSites': true,
@@ -122,7 +122,7 @@ void main() {
           'admin.integrations': true,
           'viewAudit': true,
         }),
-      ),
+      )),
       t,
     );
     final ids = paths['administrator']!.map((s) => s.entry.id).toList();

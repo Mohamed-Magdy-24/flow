@@ -5,37 +5,40 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/cubit/text_entry_cubit.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
 import 'package:flow_mobile/features/portal/presentation/dtos/portal_view_dto.dart';
 
 /// The reason a reject or cancel records on the portal.
-class PortalReasonDialog extends StatefulWidget {
+class PortalReasonDialog extends StatelessWidget {
   const PortalReasonDialog({super.key, required this.action});
 
   final PortalAction action;
 
   @override
-  State<PortalReasonDialog> createState() => _PortalReasonDialogState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TextEntryCubit(),
+    child: PortalReasonDialogBody(action: action),
+  );
 }
 
-class _PortalReasonDialogState extends State<PortalReasonDialog> {
-  final _controller = TextEditingController();
+/// The reason prompt; the reason lives in [TextEntryCubit].
+class PortalReasonDialogBody extends StatelessWidget {
+  const PortalReasonDialogBody({super.key, required this.action});
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final PortalAction action;
 
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
     return AlertDialog(
-      title: Text(t(widget.action.labelKey)),
+      title: Text(t(action.labelKey)),
       content: FlowField(
         label: t('portal.reason'),
-        controller: _controller,
+        initialValue: '',
+        onChanged: context.read<TextEntryCubit>().changed,
         hint: t('portal.reasonHint'),
         rtlAware: true,
       ),
@@ -45,8 +48,9 @@ class _PortalReasonDialogState extends State<PortalReasonDialog> {
           child: Text(t('cancel')),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(t(widget.action.labelKey)),
+          onPressed: () =>
+              Navigator.of(context).pop(context.read<TextEntryCubit>().trimmed),
+          child: Text(t(action.labelKey)),
         ),
       ],
     );
@@ -65,6 +69,7 @@ class PortalPaperActions {
   Future<void> openPdf(BuildContext context, PortalPaperDto paper) async {
     final id = connectionId();
     if (id == null) return;
+    final notice = context.read<NoticeCubit>();
     final bytes = await context.read<PortalCubit>().paperPdf(id, paper.uuid);
     if (bytes == null) return;
     try {
@@ -73,7 +78,9 @@ class PortalPaperActions {
         bytes: Uint8List.fromList(bytes),
       );
     } catch (_) {
-      // No save dialog on this platform; the bytes were still fetched.
+      // No save dialog on this platform: say so, never let the person
+      // believe the file landed on the device.
+      notice.show('extrasFailed');
     }
   }
 

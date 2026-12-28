@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/di/service_locator.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/bulk_approve_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 
 /// Bulk approve (#56) on the phone: the papers ticked in the approvals
 /// list, approved in one call once the person confirms. The state
@@ -21,14 +21,15 @@ class BulkApproveBar extends StatelessWidget {
   });
 
   final Strings strings;
-  final List<PayloadDto> selected;
+  final List<BulkApproveSelectionDto> selected;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     if (selected.isEmpty) return const SizedBox.shrink();
     return BlocProvider(
-      create: (_) => BulkApproveCubit(getIt<ApiClient>(), getIt<NoticeCubit>()),
+      create: (_) =>
+          BulkApproveCubit(getIt<ShellRepository>(), getIt<NoticeCubit>()),
       child: BulkApproveCard(
         strings: strings,
         selected: selected,
@@ -49,7 +50,7 @@ class BulkApproveCard extends StatelessWidget {
   });
 
   final Strings strings;
-  final List<PayloadDto> selected;
+  final List<BulkApproveSelectionDto> selected;
   final VoidCallback onDone;
 
   Future<void> _confirm(BuildContext context) async {

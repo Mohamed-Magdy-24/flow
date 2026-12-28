@@ -1,61 +1,67 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/settings/presentation/cubit/signature_cubit.dart';
 
-/// One signature on the account as its row prints it: the picture, the
-/// name it was kept under, and whether approvals carry it.
+/// One signature on the account: the name it was kept under, whether
+/// approvals carry it, and its picture once loaded. Parsed once in the
+/// cubit; the printed label falls back in the reader's language.
 class SignatureItemDto {
   const SignatureItemDto({
-    required this.payload,
     required this.id,
     required this.hasId,
-    required this.label,
-    required this.renameText,
+    required this.labelText,
     required this.active,
-    required this.image,
+    this.image,
   });
 
-  factory SignatureItemDto.fromPayload(
-    PayloadDto item, {
-    required Strings strings,
-    required Map<String, List<int>> images,
-  }) => SignatureItemDto(
-    payload: item,
-    id: item.value('id')?.toString(),
-    hasId: item.hasValue('id'),
-    label: '${item.value('label') ?? strings('account.signatureTitle')}',
-    renameText: '${item.value('label') ?? ''}',
-    active: SignatureCubit.isActive(item),
-    image: images[SignatureCubit.keyOf(item)],
-  );
+  /// The one signature of a single-signature server: active by
+  /// definition, and no id to name it by.
+  const SignatureItemDto.single()
+    : id = null,
+      hasId = false,
+      labelText = null,
+      active = true,
+      image = null;
 
-  static List<SignatureItemDto> listFromState(
-    SignatureState state, {
-    required Strings strings,
-  }) => [
-    for (final item in state.items)
-      SignatureItemDto.fromPayload(
-        item,
-        strings: strings,
-        images: state.images,
-      ),
-  ];
+  factory SignatureItemDto.fromPayload(SettingsPayload item) =>
+      SignatureItemDto(
+        id: item.string('id'),
+        hasId: item.hasValue('id'),
+        labelText: item.value('label')?.toString(),
+        active: item.boolean('active') || item.boolean('isActive'),
+      );
 
-  /// The server row itself, for the cubit's activate/rename/remove.
-  final PayloadDto payload;
   final String? id;
   final bool hasId;
-  final String label;
-  final String renameText;
+
+  /// The name as kept; null when the server sent none.
+  final String? labelText;
   final bool active;
   final List<int>? image;
+
+  /// How the row is named in the state's pictures. The single signature
+  /// of a single-signature server has no id; it is the active one by
+  /// definition.
+  String get key => id ?? 'active';
+
+  String labelFor(Strings strings) =>
+      labelText ?? strings('account.signatureTitle');
+
+  String get renameText => labelText ?? '';
+
+  SignatureItemDto withImage(List<int>? bytes) => SignatureItemDto(
+    id: id,
+    hasId: hasId,
+    labelText: labelText,
+    active: active,
+    image: bytes,
+  );
 
   String statusLabel(Strings strings) => active
       ? strings('account.signatureOnFile')
       : strings('account.signatureNotActive');
 
   /// The replace heading names the signature being replaced.
-  String replaceTitle(Strings strings) => strings(
-    'account.signatureReplaceTitle',
-  ).replaceAll('{label}', '${payload.value('label') ?? ''}');
+  String replaceTitle(Strings strings) =>
+      strings('account.signatureReplaceTitle')
+          .replaceAll('{label}', renameText);
 }

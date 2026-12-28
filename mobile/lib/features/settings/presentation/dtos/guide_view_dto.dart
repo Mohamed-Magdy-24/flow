@@ -1,6 +1,5 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
-import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
 
 /// One Guide topic as printed: its finished title and body, and the
@@ -110,14 +109,13 @@ class GuideViewDto {
       }
     }
     return GuideViewDto(
-      roleLabels: [for (final role in rolesOf(me)) strings('roles.$role')],
+      roleLabels: [for (final role in me.roles) strings('roles.$role')],
       newGrantLabels: [
         for (final grant in state.newGrants)
           grant.startsWith('role:')
-              ? strings('guide.newRole').replaceAll(
-                  '{name}',
-                  strings('roles.${grant.substring(5)}'),
-                )
+              ? strings(
+                  'guide.newRole',
+                ).replaceAll('{name}', strings('roles.${grant.substring(5)}'))
               : strings('guide.newCapability'),
       ],
       tutorial: _tutorial(state, strings),
@@ -148,9 +146,8 @@ class GuideViewDto {
         for (final path in tutorial.entries)
           GuideRolePathDto(
             role: path.key,
-            heading: strings(
-              'guide.tutorial.forRole',
-            ).replaceAll('{name}', strings('roles.${path.key}')),
+            heading: strings('guide.tutorial.forRole')
+                .replaceAll('{name}', strings('roles.${path.key}')),
             steps: [
               for (var i = 0; i < path.value.length; i++)
                 GuideStepDto(

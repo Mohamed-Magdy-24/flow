@@ -73,7 +73,7 @@ class CapabilitiesViewDto {
             CapabilityRowDto(
               capability: capability,
               current: CapabilityValue.fromWire(
-                state.values[state.scope]?[capability.key] ??
+                state.values.effectAt(state.scope, capability.key) ??
                     CapabilityValue.byDefault.wire,
               ),
               defaultLabel: strings(CapabilityValue.byDefault.labelKey)
@@ -124,7 +124,7 @@ class CapabilitiesViewDto {
     required String globalScope,
   }) {
     if (state.scope == globalScope) return capability.heldByRole(roleCodes);
-    final global = state.values[globalScope]?[capability.key];
+    final global = state.values.effectAt(globalScope, capability.key);
     if (global == CapabilityValue.allow.wire) return true;
     if (global == CapabilityValue.deny.wire) return false;
     return capability.heldByRole(roleCodes);

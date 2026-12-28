@@ -3,26 +3,32 @@ import 'dart:async';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/access_requests/data/dtos/access_request_dto.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request_grant.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/access_requests_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/ask_access_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/request_access_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
-PayloadDto _request() => PayloadDto({
-  'id': 'r1',
-  'roleCodes': ['dept_manager'],
-  'typeCodes': ['PCV'],
-  'siteIds': ['s2'],
-  'capabilityKeys': ['archive.upload'],
-  'requester': {
-    'roleCodes': ['standard_user'],
-    'typeCodes': ['CDV'],
-    'siteIds': ['s1'],
-  },
-});
+AccessRequest _request() => accessRequestFromPayload(
+  PayloadDto({
+    'id': 'r1',
+    'roleCodes': ['dept_manager'],
+    'typeCodes': ['PCV'],
+    'siteIds': ['s2'],
+    'capabilityKeys': ['archive.upload'],
+    'requester': {
+      'roleCodes': ['standard_user'],
+      'typeCodes': ['CDV'],
+      'siteIds': ['s1'],
+    },
+  }),
+);
 
 class _FakeRepo implements AccessRequestRepository {
   int submits = 0, decides = 0, cancels = 0;
@@ -38,9 +44,9 @@ class _FakeRepo implements AccessRequestRepository {
   Future<AccessOptions> options() async =>
       const AccessOptions(roles: [], types: [], sites: [], capabilities: []);
   @override
-  Future<List<PayloadDto>> mine() async => [];
+  Future<List<AccessRequest>> mine() async => [];
   @override
-  Future<List<PayloadDto>> forApproval() async => [_request()];
+  Future<List<AccessRequest>> forApproval() async => [_request()];
   @override
   Future<void> submit({
     required String reason,
@@ -60,7 +66,7 @@ class _FakeRepo implements AccessRequestRepository {
   }
 
   @override
-  Future<void> decide(String id, String action, PayloadDto body) async {
+  Future<void> decide(String id, String action, AccessDecision body) async {
     decides++;
     await _run();
   }
@@ -71,11 +77,11 @@ class _FakeProfile implements ProfileRepository {
   final Object? failure;
 
   @override
-  Future<PayloadDto> me() async {
+  Future<MeAccount> me() async {
     if (failure != null) throw failure!;
-    return PayloadDto({
+    return MeAccount.fromPayload(PayloadDto({
       'effective': {'manageUserRoles': true},
-    });
+    }));
   }
 
   @override
@@ -131,13 +137,13 @@ void main() {
     final first = cubit.decide(
       'r1',
       'approve',
-      const PayloadDto.empty(),
+      const AccessDecision(),
       'settings.saved',
     );
     final second = await cubit.decide(
       'r1',
       'reject',
-      const PayloadDto.empty(),
+      const AccessDecision(),
       'settings.saved',
     );
     expect(second, isFalse);

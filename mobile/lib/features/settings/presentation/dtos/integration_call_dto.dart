@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/format.dart';
@@ -91,7 +91,7 @@ class IntegrationCallDto {
     required this.requestJson,
   });
 
-  factory IntegrationCallDto.fromPayload(PayloadDto call) =>
+  factory IntegrationCallDto.fromPayload(SettingsPayload call) =>
       IntegrationCallDto(
         id: call.value('id'),
         direction: IntegrationDirection.fromWire(call.value('direction')),
@@ -107,10 +107,6 @@ class IntegrationCallDto {
         error: call.hasValue('error') ? '${call.value('error')}' : null,
         requestJson: _prettyJson(call.value('request')),
       );
-
-  static List<IntegrationCallDto> listFromPayloads(List<PayloadDto> calls) => [
-    for (final call in calls) IntegrationCallDto.fromPayload(call),
-  ];
 
   final Object? id;
   final IntegrationDirection direction;

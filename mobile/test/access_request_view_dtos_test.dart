@@ -1,8 +1,12 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/access_requests/data/dtos/access_request_dto.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/access_requests_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/request_access_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/dtos/access_inbox_view_dto.dart';
@@ -15,40 +19,48 @@ const _t = Strings('en');
 AccessOptions _options() => AccessOptions(
   roles: const ['dept_manager'],
   types: [
-    PayloadDto({'code': 'PCV', 'nameEn': 'Payment', 'nameAr': 'دفع'}),
+    AccessTypeOption.fromPayload(
+      const PayloadDto({'code': 'PCV', 'nameEn': 'Payment', 'nameAr': 'دفع'}),
+    ),
   ],
   sites: [
-    PayloadDto({'id': 's1', 'code': 'BNF', 'nameEn': 'Beni Suef'}),
+    SiteDto.fromJson(
+      const PayloadDto({'id': 's1', 'code': 'BNF', 'nameEn': 'Beni Suef'}),
+    ),
   ],
   capabilities: [
-    PayloadDto({'key': 'archive.upload'}),
+    AccessCapabilityOption.fromPayload(
+      const PayloadDto({'key': 'archive.upload'}),
+    ),
   ],
 );
 
-PayloadDto _request(String status) => PayloadDto({
-  'id': 'r1',
-  'status': status,
-  'reason': 'need it',
-  'roleCodes': ['dept_manager'],
-  'typeCodes': ['PCV'],
-  'siteIds': ['s1'],
-  'capabilityKeys': ['archive.upload'],
-  'requester': {
-    'fullName': 'Mona',
-    'publicId': 'U-1',
-    'jobTitle': 'Accountant',
-    'email': 'mona@example.com',
-    'roleCodes': ['standard_user'],
-    'typeCodes': ['CDV'],
-    'siteCodes': ['BNF'],
-  },
-});
+AccessRequest _request(String status) => accessRequestFromPayload(
+  PayloadDto({
+    'id': 'r1',
+    'status': status,
+    'reason': 'need it',
+    'roleCodes': ['dept_manager'],
+    'typeCodes': ['PCV'],
+    'siteIds': ['s1'],
+    'capabilityKeys': ['archive.upload'],
+    'requester': {
+      'fullName': 'Mona',
+      'publicId': 'U-1',
+      'jobTitle': 'Accountant',
+      'email': 'mona@example.com',
+      'roleCodes': ['standard_user'],
+      'typeCodes': ['CDV'],
+      'siteCodes': ['BNF'],
+    },
+  }),
+);
 
 void main() {
   group('access request DTOs', () {
     test('row labels, needsTop and unknown status', () {
       final labels = AccessOptionsViewDto(options: _options(), strings: _t);
-      final row = AccessRequestRowDto.fromPayload(
+      final row = AccessRequestRowDto.fromRequest(
         _request('pending'),
         labels: labels,
         canGrantRoles: false,
@@ -85,13 +97,15 @@ void main() {
     });
 
     test('ask form hides what is already held; edit caps are real keys', () {
-      final me = PayloadDto({
-        'roles': ['dept_manager'],
-        'typeCodes': ['PCV'],
-        'sites': [
-          {'id': 's1'},
-        ],
-      });
+      final me = MeAccount.fromPayload(
+        const PayloadDto({
+          'roles': ['dept_manager'],
+          'typeCodes': ['PCV'],
+          'sites': [
+            {'id': 's1'},
+          ],
+        }),
+      );
       final ask = AskFormViewDto.fromOptions(_options(), me: me, strings: _t);
       expect(ask.roleItems, isEmpty);
       expect(ask.typeItems, isEmpty);

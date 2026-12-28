@@ -1,4 +1,7 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/effective_capabilities_dto.dart';
+import 'package:flow_mobile/core/domain/role_detail_dto.dart';
+
+export 'package:flow_mobile/core/domain/effective_capabilities_dto.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,15 +21,15 @@ class UsersScreenDto {
   });
 
   factory UsersScreenDto.fromAccess({
-    required PayloadDto effective,
+    required EffectiveCapabilitiesDto effective,
     required List<String> roleCatalog,
-    required List<PayloadDto> roleDetails,
-    required List<PayloadDto> fallbackRoleDetails,
+    required List<RoleDetailDto> roleDetails,
+    required List<RoleDetailDto> fallbackRoleDetails,
   }) {
     final details = roleDetails.isNotEmpty ? roleDetails : fallbackRoleDetails;
     final grantOnly = {
       for (final role in details)
-        if (role.boolean('adminGrantOnly')) role.string('code') ?? '',
+        if (role.adminGrantOnly) role.code,
     };
     final canDelete = effective.boolean('users.delete');
     return UsersScreenDto(
@@ -96,12 +99,12 @@ class NewUserDraft {
       password.length >= 8 &&
       roleCodes.isNotEmpty;
 
-  PayloadDto toPayload() => PayloadDto({
+  Map<String, Object?> toPayload() => {
     'email': email.trim(),
     'fullName': name.trim(),
     'password': password,
     'roleCodes': roleCodes.toList(),
     if (departmentId != null) 'departmentId': departmentId,
     if (siteIds.isNotEmpty) 'siteIds': siteIds.toList(),
-  });
+  };
 }

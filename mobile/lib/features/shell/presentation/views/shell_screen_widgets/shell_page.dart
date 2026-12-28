@@ -1,8 +1,9 @@
 import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/router/flow_routes.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_notify_intent.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
 import 'package:flow_mobile/features/push/push_service.dart';
@@ -13,7 +14,9 @@ import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_notification_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_body.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer.dart';
+import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_guide_badge.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_top_bar.dart';
+import 'package:flow_mobile/features/shell/presentation/views/global_search_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,10 +39,7 @@ class _ShellPageState extends State<ShellPage> {
   final _scaffold = GlobalKey<ScaffoldState>();
   final _search = TextEditingController();
 
-  /// Pending role guides, badged on the drawer's Guide row. Read once
-  /// per account signature.
-  int _guideBadge = 0;
-  String? _guideCheckedFor;
+  final _guideBadge = ShellGuideBadge();
 
   PushService? _push;
 
@@ -73,9 +73,9 @@ class _ShellPageState extends State<ShellPage> {
       key: _scaffold,
       drawer: ShellDrawer(
         strings: strings,
-        guideBadge: _guideBadge,
+        guideBadge: _guideBadge.count,
         onOpenView: _open,
-        onGuideReturned: () => _guideCheckedFor = null,
+        onGuideReturned: _guideBadge.invalidate,
         onLogout: _logout,
       ),
       appBar: ShellTopBar(
@@ -83,6 +83,7 @@ class _ShellPageState extends State<ShellPage> {
         onMenu: () => _scaffold.currentState?.openDrawer(),
         onNewDocument: _newDocument,
         onNotifications: () => _open(ShellView.notifications),
+        onSearch: _openSearch,
       ),
       body: FlowContent(
         child: ShellBody(
@@ -104,22 +105,16 @@ class _ShellPageState extends State<ShellPage> {
     _cubit.open(view);
   }
 
-  void _openDoc(String id) =>
+  void _pushReload(Widget screen) =>
       Navigator.of(context)
-          .push(flowRoute<Object?>((_) => DocumentScreen(id: id)))
+          .push(flowRoute<Object?>((_) => screen))
           .then((_) => _cubit.reload());
-
-  void _openConversation(ShellConversationDto conversation) =>
-      Navigator.of(context)
-          .push(
-            flowRoute<Object?>(
-              (_) => ThreadScreen(
-                id: conversation.id,
-                peer: conversation.peerName,
-              ),
-            ),
-          )
-          .then((_) => _cubit.reload());
+  void _openDoc(String id, {DocumentNotifyIntent? notifyIntent}) =>
+      _pushReload(DocumentScreen(id: id, notifyIntent: notifyIntent));
+  void _openSearch() => _pushReload(const GlobalSearchScreen());
+  void _openConversation(ShellConversationDto conversation) => _pushReload(
+    ThreadScreen(id: conversation.id, peer: conversation.peerName),
+  );
 
   Future<void> _openNote(ShellNotificationDto note) async {
     await _cubit.openNotification(note);
@@ -128,7 +123,7 @@ class _ShellPageState extends State<ShellPage> {
     // new grant is explained step by step.
     if (note.opensGuide) {
       await context.pushNamed(FlowRoute.guide.name);
-      _guideCheckedFor = null;
+      _guideBadge.invalidate();
       _cubit.reload();
       return;
     }
@@ -146,7 +141,13 @@ class _ShellPageState extends State<ShellPage> {
     _push!.pendingTarget.value = null;
     final documentId = target.documentId;
     if (documentId != null) {
-      _openDoc(documentId);
+      // The Approve/Return button's intent rides into the paper and
+      // is consumed there (#36); without a trusted paper it is spent
+      // on the notifications list, whose rows decide in place.
+      _openDoc(
+        documentId,
+        notifyIntent: DocumentNotifyIntent.parse(target.action),
+      );
     } else {
       _open(ShellView.notifications);
     }
@@ -157,8 +158,19 @@ class _ShellPageState extends State<ShellPage> {
     final id = await context.pushNamed<String>(
       FlowRoute.newDocument.name,
       extra: NewDocumentArgs(
-        types: [for (final type in state.types) type.toPayload()],
-        sites: [for (final site in state.sites) SiteDto.fromJson(site)],
+        types: [
+          for (final type in state.types)
+            DocumentTypeDto.fromCatalog(
+              code: type.code,
+              nameAr: type.nameAr,
+              nameEn: type.nameEn,
+              minAttachments: type.minAttachments,
+              formSchema: type.formSchema,
+            ),
+        ],
+        sites: [
+          for (final site in state.sites) DocumentSiteDto.fromSite(site.site),
+        ],
         canOnBehalf: state.account.capabilities.createOnBehalf,
         ownerId: state.account.id,
       ),
@@ -176,25 +188,11 @@ class _ShellPageState extends State<ShellPage> {
     auth.signedOutExternally();
   }
 
-  void _checkGuideBadge() {
-    final account = _cubit.state.account;
-    if (_cubit.state.me == null) return;
-    final signature = account.guideSignature;
-    if (_guideCheckedFor == signature) return;
-    _guideCheckedFor = signature;
-    context
-        .read<ProfileRepository>()
-        .guideState()
-        .then((guides) {
-          if (!mounted) return;
-          final pending = guides.rawList('pendingGuideRoles').length;
-          if (pending != _guideBadge) {
-            setState(() => _guideBadge = pending);
-          }
-        })
-        .catchError((Object _) {
-          // No guide state on this server: no badge, the Guide still
-          // works.
-        });
-  }
+  void _checkGuideBadge() => _guideBadge.check(
+    hasAccount: _cubit.state.hasAccount,
+    signature: _cubit.state.account.guideSignature,
+    profile: context.read<ProfileRepository>(),
+    isMounted: () => mounted,
+    onChanged: () => setState(() {}),
+  );
 }

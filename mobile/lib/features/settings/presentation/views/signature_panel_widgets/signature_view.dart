@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
-import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/widgets/signature_pad.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/signature_cubit.dart';
@@ -14,31 +13,13 @@ import 'package:flow_mobile/features/settings/presentation/views/signature_panel
 
 /// The signatures card: the kept signatures, the pad (or a photo) for a
 /// new one, and the save that names and optionally activates it — or
-/// replaces the chosen signature's picture in place.
-class SignatureView extends StatefulWidget {
+/// replaces the chosen signature's picture in place. The pad epoch, the
+/// activate choice, the replace target and the name controller live in
+/// [SignatureCubit]; only the platform photo picker stays here.
+class SignatureView extends StatelessWidget {
   const SignatureView({super.key});
 
-  @override
-  State<SignatureView> createState() => _SignatureViewState();
-}
-
-class _SignatureViewState extends State<SignatureView> {
-  /// Bumped when a photo draft replaces the pad, so the pad starts empty
-  /// instead of showing strokes that are no longer the draft.
-  int _padEpoch = 0;
-  final _label = TextEditingController();
-  bool _activateOnAdd = true;
-  SignatureItemDto? _replacing;
-
-  Strings get _strings => context.read<LocaleCubit>().state;
-
-  @override
-  void dispose() {
-    _label.dispose();
-    super.dispose();
-  }
-
-  Future<void> _uploadPhoto() async {
+  Future<void> _uploadPhoto(BuildContext context) async {
     final cubit = context.read<SignatureCubit>();
     final notice = context.read<NoticeCubit>();
     fp.PlatformFile? file;
@@ -57,22 +38,12 @@ class _SignatureViewState extends State<SignatureView> {
       notice.show('actionsSignatureTooLarge');
       return;
     }
-    if (await cubit.draftFromPhoto(bytes) && mounted) {
-      setState(() => _padEpoch++);
-    }
-  }
-
-  void _startReplacing(SignatureItemDto item) {
-    context.read<SignatureCubit>().clearDraft();
-    setState(() {
-      _replacing = item;
-      _padEpoch++;
-    });
+    await cubit.draftFromPhoto(bytes);
   }
 
   @override
   Widget build(BuildContext context) {
-    final strings = _strings;
+    final strings = context.watch<LocaleCubit>().state;
     final cubit = context.read<SignatureCubit>();
     return FlowCard(
       child: Column(
@@ -87,26 +58,35 @@ class _SignatureViewState extends State<SignatureView> {
             strings('account.signatureBody'),
             style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
           ),
-          SignatureList(strings: strings, onReplace: _startReplacing),
+          SignatureList(strings: strings, onReplace: cubit.startReplacing),
           const SizedBox(height: Tk.s4),
-          SignaturePad(
-            key: ValueKey(_padEpoch),
-            t: strings,
-            onChanged: cubit.draftDrawn,
+          BlocSelector<SignatureCubit, SignatureState, int>(
+            selector: (state) => state.padEpoch,
+            builder: (context, padEpoch) => SignaturePad(
+              key: ValueKey(padEpoch),
+              t: strings,
+              onChanged: cubit.draftDrawn,
+            ),
           ),
-          SignatureDraftActions(
-            strings: strings,
-            label: _label,
-            activateOnAdd: _activateOnAdd,
-            replacing: _replacing,
-            onUploadPhoto: _uploadPhoto,
-            onActivateChanged: (value) =>
-                setState(() => _activateOnAdd = value),
-            onSaved: () => setState(() {
-              _replacing = null;
-              _label.clear();
-            }),
-            onCancelReplace: () => setState(() => _replacing = null),
+          BlocSelector<
+            SignatureCubit,
+            SignatureState,
+            ({bool activateOnAdd, SignatureItemDto? replacing})
+          >(
+            selector: (state) => (
+              activateOnAdd: state.activateOnAdd,
+              replacing: state.replacing,
+            ),
+            builder: (context, draft) => SignatureDraftActions(
+              strings: strings,
+              label: cubit.label,
+              activateOnAdd: draft.activateOnAdd,
+              replacing: draft.replacing,
+              onUploadPhoto: () => _uploadPhoto(context),
+              onActivateChanged: cubit.setActivateOnAdd,
+              onSaved: cubit.draftSaveFinished,
+              onCancelReplace: cubit.cancelReplace,
+            ),
           ),
         ],
       ),

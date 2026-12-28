@@ -1,5 +1,3 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
-
 import 'dart:async';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
@@ -8,6 +6,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
+import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
 import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +32,7 @@ Widget _app(_HomeRepository repository) =>
           theme: flowTheme(),
           home: Scaffold(
             body: HomeView(
-              me: PayloadDto({'fullName': 'Sara'}),
+              me: const HomeAccountDto(fullName: 'Sara', dashboards: false),
               approver: true,
               onOpenDoc: (_) {},
               onGo: (_) {},

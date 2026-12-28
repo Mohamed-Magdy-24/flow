@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/tracking/domain/entities/tracking_rows.dart';
 import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repository.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
@@ -14,8 +14,8 @@ class TrackingState {
   });
   final int hours;
   final String? siteId;
-  final ResourceState<List<PayloadDto>> stuck;
-  final ResourceState<List<PayloadDto>> workload;
+  final ResourceState<List<StuckPaperRow>> stuck;
+  final ResourceState<List<HolderWorkloadRow>> workload;
 }
 
 /// The two tracking lists and the filters (waiting time, factory) that drive them.
@@ -32,7 +32,7 @@ class TrackingCubit extends Cubit<TrackingState> {
 
   void _refresh(int hours, String? siteId) {
     emit(TrackingState(hours: hours, siteId: siteId));
-    _fetch<List<PayloadDto>>(
+    _fetch<List<StuckPaperRow>>(
       _repo.stuck(hours: hours, siteId: siteId),
       hours,
       siteId,
@@ -43,7 +43,7 @@ class TrackingCubit extends Cubit<TrackingState> {
         workload: s.workload,
       ),
     );
-    _fetch<List<PayloadDto>>(
+    _fetch<List<HolderWorkloadRow>>(
       _repo.workload(siteId: siteId),
       hours,
       siteId,

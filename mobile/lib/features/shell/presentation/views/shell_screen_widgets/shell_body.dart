@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
@@ -74,17 +74,25 @@ class ShellHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocSelector<ShellCubit, ShellState, PayloadDto?>(
-        selector: (state) => state.me,
-        builder: (context, me) {
+      BlocSelector<
+        ShellCubit,
+        ShellState,
+        ({ShellAccountDto account, bool hasAccount})
+      >(
+        selector: (state) =>
+            (account: state.account, hasAccount: state.hasAccount),
+        builder: (context, slice) {
           final cubit = context.read<ShellCubit>();
-          final account = ShellAccountDto.fromPayload(me);
+          final account = slice.account;
           return HomeView(
-            key: ValueKey('${me != null}-${cubit.activeSite}'),
+            key: ValueKey('${slice.hasAccount}-${cubit.activeSite}'),
             now: now,
-            me: me,
+            me: HomeAccountDto(
+              fullName: account.greetingName,
+              dashboards: account.capabilities.dashboards,
+            ),
             approver: account.approver,
-            sites: me?.list('sites') ?? const [],
+            sites: [for (final site in account.sites) site.site],
             onSite: onSiteChanged,
             onOpenDoc: onOpenDoc,
             onGo: (target) => onOpenView(

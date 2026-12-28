@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/widgets/failure_text.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/factories_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/location_dto.dart';
@@ -34,13 +34,13 @@ class FactoriesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<
       FactoriesCubit,
-      ResourceState<List<PayloadDto>>,
-      ResourceState<List<PayloadDto>>
+      ResourceState<List<SiteDto>>,
+      ResourceState<List<SiteDto>>
     >(
       selector: (state) => state,
       builder: (context, state) {
-        final locations = state is ResourceLoaded<List<PayloadDto>>
-            ? LocationDto.listFromPayloads(state.data)
+        final locations = state is ResourceLoaded<List<SiteDto>>
+            ? LocationDto.listFromSites(state.data)
             : const <LocationDto>[];
         return ListView(
           padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
@@ -59,9 +59,9 @@ class FactoriesBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceLoading<List<PayloadDto>>)
+            if (state is ResourceLoading<List<SiteDto>>)
               FlowLoadingView(size: 64, inCard: true)
-            else if (state is ResourceFailed<List<PayloadDto>>)
+            else if (state is ResourceFailed<List<SiteDto>>)
               FlowFailed(
                 message: failureText(strings, state.failure),
                 onRetry: () => context.read<FactoriesCubit>().reload(),

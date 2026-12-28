@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_definition_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_field_draft.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_save_dto.dart';
 
 /// The paper fields an approver always sees, unless the definition
 /// names its own set.
@@ -37,8 +38,8 @@ class DocTypeEditorDraft {
   bool requiresSignature = false;
   bool allowSelfPayment = false;
   List<String> approvalFields = ApprovalField.defaults;
-  List<PayloadDto> statuses = const [];
-  List<PayloadDto> signaturePlacements = const [];
+  List<DocTypeStatusDto> statuses = const [];
+  List<SignaturePlacementDto> signaturePlacements = const [];
   List<AttachmentSlotDraft> slots = [];
   int minAttachments = 0;
   final minAttachmentsText = TextEditingController();
@@ -53,40 +54,30 @@ class DocTypeEditorDraft {
     people = data.people;
     final definition = data.definition;
     if (definition == null) return;
-    code.text = definition.stringOr('code');
-    nameEn.text = definition.stringOr('nameEn');
-    nameAr.text = definition.stringOr('nameAr');
-    enabled = definition.value('enabled') != false;
-    amountRequired =
-        definition.dto('formSchema').value('amountRequired') == true;
-    minAttachments = definition.integer('minAttachments') ?? 0;
+    code.text = definition.code;
+    nameEn.text = definition.nameEn;
+    nameAr.text = definition.nameAr;
+    enabled = definition.enabled;
+    amountRequired = definition.amountRequired;
+    minAttachments = definition.minAttachments;
     minAttachmentsText.text = '$minAttachments';
-    terminal = DocTypeTerminalState.fromWire(
-      definition.string('terminalState'),
-    );
+    terminal = DocTypeTerminalState.fromWire(definition.terminalState);
     creatorRoles
       ..clear()
-      ..addAll(definition.strings('creatorRoles'));
-    requiresSignature = definition.boolean('requiresSignature');
-    allowSelfPayment = definition.boolean('allowSelfPayment');
-    approvalFields = definition.hasValue('approvalFields')
-        ? definition.strings('approvalFields')
-        : ApprovalField.defaults;
-    statuses = definition.list('statuses');
-    signaturePlacements = definition.list('signaturePlacements');
+      ..addAll(definition.creatorRoles);
+    requiresSignature = definition.requiresSignature;
+    allowSelfPayment = definition.allowSelfPayment;
+    approvalFields = definition.approvalFields ?? ApprovalField.defaults;
+    statuses = definition.statuses;
+    signaturePlacements = definition.signaturePlacements;
     slots = [
-      for (final slot in definition.list('attachmentSlots'))
-        AttachmentSlotDraft(slot),
+      for (final slot in definition.slots) AttachmentSlotDraft.fromSlot(slot),
     ];
-    steps = [
-      for (final step in definition.list('steps'))
-        DocTypeStepDraft.fromPayload(step),
-    ];
+    steps = definition.steps;
     fields = [
-      for (final field in definition.dto('formSchema').list('fields'))
-        DocTypeFieldDraft(field),
+      for (final field in definition.fields) DocTypeFieldDraft.fromField(field),
     ];
-    inFlight = definition.integer('inFlight') ?? 0;
+    inFlight = definition.inFlight;
   }
 
   /// The heading over the form: the new-type label while creating, then the
@@ -117,30 +108,44 @@ class DocTypeEditorDraft {
   /// The whole definition as the server takes it. Saving an existing type
   /// sends all of it; the server keeps the running cycle for documents
   /// already in review (workflow versioning).
-  PayloadDto saveBody() => PayloadDto.fromDynamic({
-    'nameEn': nameEn.text.trim(),
-    'nameAr': nameAr.text.trim(),
-    'creatorRoles': creatorRoles.toList(),
-    'amountRequired': amountRequired,
-    'minAttachments': minAttachments,
-    'enabled': enabled,
-    'terminalState': terminal.wire,
-    'requiresSignature': requiresSignature,
-    'allowSelfPayment': allowSelfPayment,
-    'approvalFields': approvalFields,
-    'attachmentSlots': [for (final slot in slots) slot.toPayload()],
-    'signaturePlacements': signaturePlacements,
-    'statuses': [
-      for (final status in statuses)
-        {
-          'code': status.value('code'),
-          'nameEn': status.value('nameEn'),
-          'nameAr': status.value('nameAr'),
-        },
-    ],
-    'fields': [for (final field in fields) field.toPayload()],
-    'steps': [for (final step in steps) step.toPayload()],
-  });
+  DocTypeSaveDto saveBody() => DocTypeSaveDto(
+    nameEn: nameEn.text.trim(),
+    nameAr: nameAr.text.trim(),
+    creatorRoles: creatorRoles.toList(),
+    amountRequired: amountRequired,
+    minAttachments: minAttachments,
+    enabled: enabled,
+    terminalState: terminal.wire,
+    requiresSignature: requiresSignature,
+    allowSelfPayment: allowSelfPayment,
+    approvalFields: approvalFields,
+    attachmentSlots: slots,
+    signaturePlacements: signaturePlacements,
+    statuses: statuses,
+    fields: fields,
+    steps: steps,
+  );
+
+  /// Releases every text controller the draft and its field/slot
+  /// drafts own. The editor cubit calls this on close; the form used
+  /// to leak them on every visit.
+  void dispose() {
+    code.dispose();
+    nameEn.dispose();
+    nameAr.dispose();
+    minAttachmentsText.dispose();
+    for (final field in fields) {
+      field.key.dispose();
+      field.labelEn.dispose();
+      field.labelAr.dispose();
+      field.options.dispose();
+    }
+    for (final slot in slots) {
+      slot.key.dispose();
+      slot.nameEn.dispose();
+      slot.nameAr.dispose();
+    }
+  }
 
   void moveStep(int index, int delta) => steps = moved(steps, index, delta);
 

@@ -17,12 +17,14 @@ class ShellTopBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onMenu,
     required this.onNewDocument,
     required this.onNotifications,
+    required this.onSearch,
   });
 
   final Strings strings;
   final VoidCallback onMenu;
   final VoidCallback onNewDocument;
   final VoidCallback onNotifications;
+  final VoidCallback onSearch;
 
   @override
   // Matches FlowTopBar's own height; no token names it yet.
@@ -45,6 +47,11 @@ class ShellTopBar extends StatelessWidget implements PreferredSizeWidget {
             onPressed: onMenu,
           ),
           actions: [
+            RoundIconButton(
+              icon: LucideIcons.search,
+              tooltip: strings('globalSearchTitle'),
+              onPressed: onSearch,
+            ),
             if (slice.canCreate)
               NewButton(tooltip: strings('newBtn'), onPressed: onNewDocument),
             ShellBell(

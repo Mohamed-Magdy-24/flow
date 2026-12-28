@@ -48,16 +48,13 @@ class _FactorySheetState extends State<FactorySheet> {
     setState(() => _busy = true);
     try {
       if (widget.site == null) {
-        await widget.cubit.createSite(_draft.createPayload);
+        await widget.cubit.createSite(_draft);
       } else {
-        await widget.cubit.updateSite(
-          '${widget.site!.id}',
-          _draft.updatePayload,
-        );
+        await widget.cubit.updateSite('${widget.site!.id}', _draft);
       }
       if (!mounted) return;
       gToast(context, strings('settings.saved'));
-      context.safePop<Object?>(true);
+      FlowPop.safePop<Object?>(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -128,7 +125,7 @@ class _FactorySheetState extends State<FactorySheet> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => context.safePop<Object?>(false),
+                  onPressed: () => FlowPop.safePop<Object?>(context, false),
                   child: Text(strings('cancel')),
                 ),
                 FilledButton(

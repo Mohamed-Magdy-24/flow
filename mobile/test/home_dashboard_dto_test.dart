@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
@@ -8,8 +9,8 @@ const _strings = Strings('en');
 
 HomeViewDto _dto({
   HomeSummary? summary,
-  PayloadDto? me,
-  List<PayloadDto> sites = const [],
+  HomeAccountDto? me,
+  List<SiteDto> sites = const [],
   String? activeSiteId,
   bool approver = true,
   bool loading = false,
@@ -29,8 +30,8 @@ HomeSummary _summary({
   int? awaiting = 2,
   int? review = 3,
   int? returned = 1,
-  PayloadDto? dashboard,
-  List<PayloadDto> recent = const [],
+  HomeDashboardData? dashboard,
+  List<RecentDocumentRow> recent = const [],
 }) => HomeSummary(
   awaiting: awaiting,
   review: review,
@@ -41,17 +42,19 @@ HomeSummary _summary({
 
 void main() {
   group('dashboard', () {
-    final dashboard = PayloadDto({
-      'byMonth': [
-        {'submitted': 10, 'approved': 8},
-        {'submitted': 15, 'approved': 12},
-      ],
-      'pendingByStage': [
-        {'stepNo': 1, 'roleCode': 'ZZZ', 'count': 3},
-        {'stepNo': 2, 'roleCode': 'ZZZ', 'count': 1},
-      ],
-      'returnedRate': {'submitted': 20, 'returned': 5},
-    });
+    final dashboard = HomeDashboardData.fromPayload(
+      const PayloadDto({
+        'byMonth': [
+          {'submitted': 10, 'approved': 8},
+          {'submitted': 15, 'approved': 12},
+        ],
+        'pendingByStage': [
+          {'stepNo': 1, 'roleCode': 'ZZZ', 'count': 3},
+          {'stepNo': 2, 'roleCode': 'ZZZ', 'count': 1},
+        ],
+        'returnedRate': {'submitted': 20, 'returned': 5},
+      }),
+    );
 
     test('parses hero, stage mix and chart numbers', () {
       final dto = _dto(summary: _summary(dashboard: dashboard)).dashboard!;
@@ -74,19 +77,21 @@ void main() {
     test('missing pieces hide instead of crashing or inventing values', () {
       final dto = _dto(
         summary: _summary(
-          dashboard: PayloadDto({
-            'byMonth': [
-              {'approved': 3},
-              {'submitted': 'many', 'approved': 1},
-            ],
-            'pendingByStage': [
-              {'stepNo': 1, 'roleCode': 'ZZZ'},
-              {'roleCode': 'ZZZ', 'count': 2},
-              {'stepNo': 3, 'count': 2},
-              'junk',
-            ],
-            'returnedRate': {'submitted': 0},
-          }),
+          dashboard: HomeDashboardData.fromPayload(
+            const PayloadDto({
+              'byMonth': [
+                {'approved': 3},
+                {'submitted': 'many', 'approved': 1},
+              ],
+              'pendingByStage': [
+                {'stepNo': 1, 'roleCode': 'ZZZ'},
+                {'roleCode': 'ZZZ', 'count': 2},
+                {'stepNo': 3, 'count': 2},
+                'junk',
+              ],
+              'returnedRate': {'submitted': 0},
+            }),
+          ),
         ),
       ).dashboard!;
       expect(dto.thisMonthSubmittedLabel, isNull);
@@ -100,8 +105,11 @@ void main() {
     });
 
     test('an empty dashboard payload is an empty state, not a crash', () {
-      final dto = _dto(summary: _summary(dashboard: const PayloadDto.empty()))
-          .dashboard!;
+      final dto = _dto(
+        summary: _summary(
+          dashboard: HomeDashboardData.fromPayload(const PayloadDto.empty()),
+        ),
+      ).dashboard!;
       expect(dto.thisMonthSubmittedLabel, isNull);
       expect(dto.stages, isEmpty);
       expect(dto.showChart, isFalse);
@@ -111,12 +119,14 @@ void main() {
     test('one active month draws no line', () {
       final dto = _dto(
         summary: _summary(
-          dashboard: PayloadDto({
-            'byMonth': [
-              {'submitted': 0, 'approved': 0},
-              {'submitted': 5, 'approved': 4},
-            ],
-          }),
+          dashboard: HomeDashboardData.fromPayload(
+            const PayloadDto({
+              'byMonth': [
+                {'submitted': 0, 'approved': 0},
+                {'submitted': 5, 'approved': 4},
+              ],
+            }),
+          ),
         ),
       ).dashboard!;
       expect(dto.showChart, isFalse);

@@ -42,7 +42,7 @@ class _UserSitesSheetState extends State<UserSitesSheet> {
       await widget.cubit.setUserSites(widget.user.id, _selected.toList());
       if (!mounted) return;
       gToast(context, _t('settings.saved'));
-      context.safePop<Object?>(true);
+      FlowPop.safePop<Object?>(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -67,7 +67,7 @@ class _UserSitesSheetState extends State<UserSitesSheet> {
       AdminSheetActions(
         cancelLabel: _t('cancel'),
         saveLabel: _t('save'),
-        onCancel: () => context.safePop<Object?>(false),
+        onCancel: () => FlowPop.safePop<Object?>(context, false),
         onSave: _busy ? null : _save,
       ),
     ],

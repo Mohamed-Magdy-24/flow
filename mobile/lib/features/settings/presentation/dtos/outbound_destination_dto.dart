@@ -1,5 +1,5 @@
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 /// The registry's word on one address Flow may call. Pending and revoked
 /// mean Flow makes no call to it; only approved may be dialled.
@@ -79,7 +79,7 @@ class OutboundDestinationDto {
   final DestinationStatus status;
 
   /// Null when the payload is not a row this screen can judge.
-  static OutboundDestinationDto? fromPayload(PayloadDto payload) {
+  static OutboundDestinationDto? fromPayload(SettingsPayload payload) {
     final status = DestinationStatus.fromWire(payload.value('status'));
     final id = payload.string('id');
     final label = payload.string('label');

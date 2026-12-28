@@ -1,4 +1,8 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/global_search_hit_dto.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_dto.dart';
 
 /// The lists the shell can show; each carries its title's translation key.
 enum ShellView {
@@ -41,7 +45,7 @@ class ShellCounts {
 }
 
 abstract interface class ShellRepository {
-  Future<List<PayloadDto>> documentTypes();
+  Future<List<ShellDocumentTypeDto>> documentTypes();
 
   /// Each count is optional: a failure counts as zero so the shell stays usable.
   Future<ShellCounts> counts({
@@ -53,27 +57,34 @@ abstract interface class ShellRepository {
   /// Items of one list. [query] filters the document lists only. [filters] carries the
   /// rest of the document-filter vocabulary (dates, amounts, creator, handler, factory),
   /// keyed exactly as the API names them.
-  Future<List<PayloadDto>> list(
+  Future<List<ShellListItemDto>> list(
     ShellView view, {
     String query = '',
     String status = '',
     String type = '',
     String sort = '',
-    Map<String, String> filters = const {},
+    DocumentFilterParams filters = const DocumentFilterParams.empty(),
+  });
+
+  /// Global instant search hits, typed at the boundary; the type name
+  /// is read in the reader's language.
+  Future<List<GlobalSearchHitDto>> globalSearch(
+    String query, {
+    required bool ar,
   });
 
   /// Colleagues the creator and handler pickers offer.
-  Future<List<PayloadDto>> directory();
+  Future<List<ShellPersonDto>> directory();
 
   /// Saved filters: the reader's own, and the ones shared with them (read-only).
-  Future<List<PayloadDto>> savedFilters();
-  Future<void> createSavedFilter(String name, Map<String, String> params);
+  Future<List<ShellSavedFilterDto>> savedFilters();
+  Future<void> createSavedFilter(String name, DocumentFilterParams params);
   Future<void> updateSavedFilter(
     String id, {
     String? name,
-    Map<String, String>? params,
+    DocumentFilterParams? params,
   });
-  Future<void> shareSavedFilter(String id, Map<String, String> body);
+  Future<void> shareSavedFilter(String id, ShellFilterShareRequestDto share);
   Future<void> unshareSavedFilter(String id, String shareId);
   Future<void> deleteSavedFilter(String id);
 
@@ -81,6 +92,22 @@ abstract interface class ShellRepository {
   Stream<void> realtimePings();
   Future<void> markNotificationRead(String id);
   Future<void> markAllNotificationsRead();
+
+  /// Approve/return from the notification itself (#36); the server
+  /// re-checks stage authority, version and signature as on the paper.
+  Future<void> actOnNotification(
+    String id, {
+    required String action,
+    required int version,
+    String? comment,
+  });
+
+  /// Bulk approve (#56): the ticked papers in one call to the endpoint
+  /// the web uses; the answer is parsed here, once.
+  Future<BulkApproveResultDto> bulkApprove(
+    List<BulkApproveSelectionDto> selected,
+  );
+
   Future<void> logout();
 
   String? get activeSite;

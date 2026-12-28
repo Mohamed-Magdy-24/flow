@@ -1,24 +1,29 @@
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/global_search_hit_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
 class _Shell implements ShellRepository {
-  Map<String, String> lastFilters = const {};
+  DocumentFilterParams lastFilters = const DocumentFilterParams.empty();
   String lastStatus = '';
-  List<PayloadDto> saved = const [];
-  Map<String, String>? createdParams;
-  Map<String, String>? sharedBody;
+  List<ShellSavedFilterDto> saved = const [];
+  DocumentFilterParams? createdParams;
+  ShellFilterShareRequestDto? sharedBody;
 
   @override
   String? activeSite;
   @override
   Stream<void> realtimePings() => const Stream.empty();
   @override
-  Future<List<PayloadDto>> documentTypes() async => const [];
+  Future<List<ShellDocumentTypeDto>> documentTypes() async => const [];
   @override
   Future<ShellCounts> counts({
     required bool approver,
@@ -26,13 +31,13 @@ class _Shell implements ShellRepository {
     bool checkPendingChanges = false,
   }) async => const ShellCounts();
   @override
-  Future<List<PayloadDto>> list(
+  Future<List<ShellListItemDto>> list(
     ShellView view, {
     String query = '',
     String status = '',
     String type = '',
     String sort = '',
-    Map<String, String> filters = const {},
+    DocumentFilterParams filters = const DocumentFilterParams.empty(),
   }) async {
     lastFilters = filters;
     lastStatus = status;
@@ -40,25 +45,32 @@ class _Shell implements ShellRepository {
   }
 
   @override
-  Future<List<PayloadDto>> directory() async => const [
-    PayloadDto({'id': 'u2', 'fullName': 'Omar Employee'}),
+  Future<List<GlobalSearchHitDto>> globalSearch(
+    String query, {
+    required bool ar,
+  }) async => const [];
+  @override
+  Future<List<ShellPersonDto>> directory() async => const [
+    ShellPersonDto(id: 'u2', fullName: 'Omar Employee'),
   ];
   @override
-  Future<List<PayloadDto>> savedFilters() async => saved;
+  Future<List<ShellSavedFilterDto>> savedFilters() async => saved;
   @override
   Future<void> createSavedFilter(
     String name,
-    Map<String, String> params,
+    DocumentFilterParams params,
   ) async => createdParams = params;
   @override
   Future<void> updateSavedFilter(
     String id, {
     String? name,
-    Map<String, String>? params,
+    DocumentFilterParams? params,
   }) async {}
   @override
-  Future<void> shareSavedFilter(String id, Map<String, String> body) async =>
-      sharedBody = body;
+  Future<void> shareSavedFilter(
+    String id,
+    ShellFilterShareRequestDto share,
+  ) async => sharedBody = share;
   @override
   Future<void> unshareSavedFilter(String id, String shareId) async {}
   @override
@@ -68,16 +80,29 @@ class _Shell implements ShellRepository {
   @override
   Future<void> markAllNotificationsRead() async {}
   @override
+  Future<void> actOnNotification(
+    String id, {
+    required String action,
+    required int version,
+    String? comment,
+  }) async {}
+  @override
+  Future<BulkApproveResultDto> bulkApprove(
+    List<BulkApproveSelectionDto> selected,
+  ) async => BulkApproveResultDto(approved: selected.length);
+  @override
   Future<void> logout() async {}
 }
 
 class _Profile implements ProfileRepository {
   @override
-  Future<PayloadDto> me() async => PayloadDto({
-    'fullName': 'Sara',
-    'roles': ['standard_user'],
-    'sites': <Object?>[],
-  });
+  Future<MeAccount> me() async => MeAccount.fromPayload(
+    PayloadDto({
+      'fullName': 'Sara',
+      'roles': ['standard_user'],
+      'sites': <Object?>[],
+    }),
+  );
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -87,14 +112,22 @@ void main() {
     final shell = _Shell();
     final cubit = ShellCubit(shell, _Profile());
     await cubit.open(ShellView.mine);
-    await cubit.applyFilters({
-      'amountMin': '1000',
-      'handlerId': 'u2',
-      'payee': 'Delta',
-      'currency': '',
-    });
-    expect(shell.lastFilters, {'amountMin': '1000', 'handlerId': 'u2'});
-    expect(cubit.state.currentParams, {'amountMin': '1000', 'handlerId': 'u2'});
+    await cubit.applyFilters(
+      const DocumentFilterParams({
+        'amountMin': '1000',
+        'handlerId': 'u2',
+        'payee': 'Delta',
+        'currency': '',
+      }),
+    );
+    expect(
+      shell.lastFilters,
+      const DocumentFilterParams({'amountMin': '1000', 'handlerId': 'u2'}),
+    );
+    expect(
+      cubit.state.currentParams,
+      const DocumentFilterParams({'amountMin': '1000', 'handlerId': 'u2'}),
+    );
     await cubit.close();
   });
 
@@ -117,10 +150,13 @@ void main() {
       ),
     );
     expect(shell.lastStatus, 'IN_REVIEW');
-    expect(shell.lastFilters, {
-      'createdFrom': '2026-12-01',
-      'amountMin': '5000',
-    });
+    expect(
+      shell.lastFilters,
+      const DocumentFilterParams({
+        'createdFrom': '2026-12-01',
+        'amountMin': '5000',
+      }),
+    );
     await cubit.close();
   });
 
@@ -128,11 +164,24 @@ void main() {
     final shell = _Shell();
     final cubit = ShellCubit(shell, _Profile());
     await cubit.open(ShellView.mine);
-    await cubit.applyFilters({'siteId': 's1'});
+    await cubit.applyFilters(const DocumentFilterParams({'siteId': 's1'}));
     await cubit.saveCurrentFilter('  One factory  ');
-    expect(shell.createdParams, {'siteId': 's1'});
-    await cubit.shareSavedFilter('f1', {'subjectKind': 'role', 'role': 'cfo'});
-    expect(shell.sharedBody, {'subjectKind': 'role', 'role': 'cfo'});
+    expect(shell.createdParams, const DocumentFilterParams({'siteId': 's1'}));
+    await cubit.shareSavedFilter(
+      'f1',
+      const ShellFilterShareRequestDto(
+        kind: ShellShareSubjectKind.role,
+        target: 'cfo',
+      ),
+    );
+    expect(
+      shell.sharedBody,
+      const ShellFilterShareRequestDto(
+        kind: ShellShareSubjectKind.role,
+        target: 'cfo',
+      ),
+    );
+    expect(shell.sharedBody!.toJson(), {'subjectKind': 'role', 'role': 'cfo'});
     await cubit.close();
   });
 }

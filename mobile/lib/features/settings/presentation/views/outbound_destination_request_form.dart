@@ -46,7 +46,10 @@ class DestinationRequestForm extends StatelessWidget {
             value: approved.any((d) => d.label == url.text.trim())
                 ? url.text.trim()
                 : null,
-            options: () => {for (final d in approved) d.label: d.label},
+            options: () => [
+              for (final d in approved)
+                FlowPickerOptionDto(value: d.label, label: d.label),
+            ],
             onChanged: onPick,
           ),
           const SizedBox(height: Tk.s3),
@@ -62,10 +65,13 @@ class DestinationRequestForm extends StatelessWidget {
           label: t('destinations.purpose'),
           placeholder: t(purpose.labelKey),
           value: purpose.wire,
-          options: () => {
+          options: () => [
             for (final option in DestinationPurpose.values)
-              option.wire: t(option.labelKey),
-          },
+              FlowPickerOptionDto(
+                value: option.wire,
+                label: t(option.labelKey),
+              ),
+          ],
           onChanged: (wire) => onPurpose(DestinationPurpose.fromWire(wire)),
         ),
         const SizedBox(height: Tk.s3),

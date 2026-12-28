@@ -9,7 +9,6 @@ import 'package:flow_mobile/features/archive/presentation/views/archive_screens.
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 ApiClient? _api;
 Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
@@ -35,7 +34,17 @@ void main() {
       );
       await tester.tap(find.text(s('trackingPaperEdit')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'Warehouse keeper');
+      // The document screen has its own text field behind the dialog, so
+      // scope to the custody dialog: its first field is the holder.
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'Warehouse keeper',
+      );
       await tester.tap(find.text(s('save')));
       await tester.pumpAndSettle();
       expect(calls, contains('PUT /api/v1/tracking/documents/d1/paper'));
@@ -61,9 +70,7 @@ void main() {
           ArchiveScreen(
             crossSearch: false,
             onOpenDoc: (_) {},
-            sites: const [
-              ArchiveSiteDto(id: 's1', label: 'F1'),
-            ],
+            sites: const [ArchiveSiteDto(id: 's1', label: 'F1')],
             canUpload: true,
             canManage: true,
           ),

@@ -2,43 +2,41 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/portal/domain/entities/portal_rows.dart';
 
 class _FakePortalRepository implements PortalRepository {
   String? lastAction;
   String? lastReason;
 
   @override
-  Future<PayloadDto> connections() async =>
-      PayloadDto({'items': <PayloadDto>[]});
+  Future<List<PortalConnectionRow>> connections() async => const [];
 
   @override
-  Future<PayloadDto> connect({
+  Future<void> connect({
     required String username,
     required String password,
     required String environment,
-  }) async => PayloadDto({});
+  }) async {}
 
   @override
   Future<void> disconnect(String id) async {}
 
   @override
-  Future<PayloadDto> papers(
+  Future<List<PortalPaperRow>> papers(
     String id, {
     String? query,
     String? type,
     String? from,
     String? to,
-  }) async => PayloadDto({'items': <PayloadDto>[]});
+  }) async => const [];
 
   @override
   Future<List<int>> paperPdf(String id, String uuid) async => const [];
 
   @override
-  Future<PayloadDto> act(
+  Future<void> act(
     String id,
     String uuid, {
     required String action,
@@ -46,7 +44,6 @@ class _FakePortalRepository implements PortalRepository {
   }) async {
     lastAction = action;
     lastReason = reason;
-    return PayloadDto({'uuid': uuid, 'status': 'rejected', 'action': action});
   }
 }
 

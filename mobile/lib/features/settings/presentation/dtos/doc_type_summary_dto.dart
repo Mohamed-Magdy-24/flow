@@ -1,5 +1,6 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_definition_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 
 /// One document type on the list: its code and name, whether it is enabled,
 /// and the counts the card prints under the title. A count the server did
@@ -16,24 +17,17 @@ class DocTypeSummaryDto {
     required this.inFlight,
   });
 
-  factory DocTypeSummaryDto.fromPayload(PayloadDto payload) {
-    final steps = payload.value('steps');
-    final fields = payload.dto('formSchema').value('fields');
-    final inFlight = payload.value('inFlight');
-    return DocTypeSummaryDto(
-      id: payload.stringOr('id'),
-      code: payload.stringOr('code'),
-      nameEn: payload.stringOr('nameEn'),
-      nameAr: payload.stringOr('nameAr'),
-      enabled: payload.value('enabled') != false,
-      stepsCount: steps is List ? steps.length : null,
-      fieldsCount: fields is List ? fields.length : null,
-      inFlight: inFlight is num && inFlight > 0 ? inFlight : null,
-    );
-  }
-
-  static List<DocTypeSummaryDto> listFromPayloads(List<PayloadDto> payloads) =>
-      [for (final payload in payloads) DocTypeSummaryDto.fromPayload(payload)];
+  factory DocTypeSummaryDto.fromDefinition(DocTypeDefinitionDto type) =>
+      DocTypeSummaryDto(
+        id: type.id,
+        code: type.code,
+        nameEn: type.nameEn,
+        nameAr: type.nameAr,
+        enabled: type.enabled,
+        stepsCount: type.stepsCount,
+        fieldsCount: type.fieldsCount,
+        inFlight: type.inFlightCount,
+      );
 
   final String id;
   final String code;
@@ -61,14 +55,8 @@ class DocTypeSummaryDto {
 class DocTypePersonDto {
   const DocTypePersonDto({required this.id, required this.fullName});
 
-  factory DocTypePersonDto.fromPayload(PayloadDto payload) => DocTypePersonDto(
-    id: payload.stringOr('id'),
-    fullName: payload.stringOr('fullName'),
-  );
-
-  static List<DocTypePersonDto> listFromPayloads(List<PayloadDto> payloads) => [
-    for (final payload in payloads) DocTypePersonDto.fromPayload(payload),
-  ];
+  factory DocTypePersonDto.fromUser(SettingsUserDto user) =>
+      DocTypePersonDto(id: user.id, fullName: user.fullName);
 
   final String id;
   final String fullName;

@@ -23,10 +23,13 @@ class ShareKindPicker extends StatelessWidget {
     label: strings('documents.shareFilter'),
     placeholder: strings('documents.shareWithPerson'),
     value: kind.name,
-    options: () => {
+    options: () => [
       for (final option in ShellShareSubjectKind.values)
-        option.name: strings(option.labelKey),
-    },
+        FlowPickerOptionDto(
+          value: option.name,
+          label: strings(option.labelKey),
+        ),
+    ],
     onChanged: (value) => onChanged(
       ShellShareSubjectKind.values.firstWhere((option) => option.name == value),
     ),
@@ -62,16 +65,23 @@ class ShareTargetPicker extends StatelessWidget {
       placeholder: t('common.choose'),
       value: target.isEmpty ? null : target,
       options: () => switch (kind) {
-        ShellShareSubjectKind.user => {
-          for (final person in people) person.id: person.fullName,
-        },
-        ShellShareSubjectKind.role => {
+        ShellShareSubjectKind.user => [
+          for (final person in people)
+            FlowPickerOptionDto(value: person.id, label: person.fullName),
+        ],
+        ShellShareSubjectKind.role => [
           for (final role in roles)
-            role: t('roles.$role') == 'roles.$role' ? role : t('roles.$role'),
-        },
-        ShellShareSubjectKind.site => {
-          for (final site in sites) site.id: site.label(t),
-        },
+            FlowPickerOptionDto(
+              value: role,
+              label: t('roles.$role') == 'roles.$role'
+                  ? role
+                  : t('roles.$role'),
+            ),
+        ],
+        ShellShareSubjectKind.site => [
+          for (final site in sites)
+            FlowPickerOptionDto(value: site.id, label: site.label(t)),
+        ],
       },
       onChanged: onChanged,
     );

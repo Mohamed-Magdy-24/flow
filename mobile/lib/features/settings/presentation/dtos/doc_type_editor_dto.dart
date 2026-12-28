@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary_dto.dart';
 
 /// The kind of one editable form field. [wire] is what the server stores;
@@ -98,14 +98,15 @@ class DocTypeStepDraft {
     this.requiresSignature = false,
   });
 
-  factory DocTypeStepDraft.fromPayload(PayloadDto payload) => DocTypeStepDraft(
-    roleCode: payload.string('roleCode'),
-    assigneeUserId: payload.string('assigneeUserId'),
-    assigneeName: payload.string('assigneeName'),
-    action: DocTypeStepAction.fromWire(payload.string('actionKind')),
-    returnTo: DocTypeStepReturn.fromWire(payload.string('returnTo')),
-    requiresSignature: payload.boolean('requiresSignature'),
-  );
+  factory DocTypeStepDraft.fromPayload(SettingsPayload payload) =>
+      DocTypeStepDraft(
+        roleCode: payload.string('roleCode'),
+        assigneeUserId: payload.string('assigneeUserId'),
+        assigneeName: payload.string('assigneeName'),
+        action: DocTypeStepAction.fromWire(payload.string('actionKind')),
+        returnTo: DocTypeStepReturn.fromWire(payload.string('returnTo')),
+        requiresSignature: payload.boolean('requiresSignature'),
+      );
 
   String? roleCode;
   String? assigneeUserId;

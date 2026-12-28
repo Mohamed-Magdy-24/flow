@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 
 /// A location (site) as the Locations screen prints and edits it.
 class LocationDto {
@@ -11,17 +11,17 @@ class LocationDto {
     required this.active,
   });
 
-  factory LocationDto.fromPayload(PayloadDto site) => LocationDto(
-    id: site.string('id'),
-    code: site.value('code'),
-    nameAr: site.value('nameAr'),
-    nameEn: site.value('nameEn'),
-    address: site.value('address'),
-    active: site.value('active') != false,
+  factory LocationDto.fromSite(SiteDto site) => LocationDto(
+    id: site.id,
+    code: site.code,
+    nameAr: site.nameAr,
+    nameEn: site.nameEn,
+    address: site.address,
+    active: site.active,
   );
 
-  static List<LocationDto> listFromPayloads(List<PayloadDto> sites) => [
-    for (final site in sites) LocationDto.fromPayload(site),
+  static List<LocationDto> listFromSites(List<SiteDto> sites) => [
+    for (final site in sites) LocationDto.fromSite(site),
   ];
 
   final String? id;
@@ -67,17 +67,17 @@ class LocationDraftDto {
       nameEn.trim().isNotEmpty &&
       nameAr.trim().isNotEmpty;
 
-  PayloadDto get createPayload => PayloadDto({
+  Map<String, Object?> get createPayload => {
     'code': code.trim(),
     'nameEn': nameEn.trim(),
     'nameAr': nameAr.trim(),
     if (address.trim().isNotEmpty) 'address': address.trim(),
-  });
+  };
 
-  PayloadDto get updatePayload => PayloadDto({
+  Map<String, Object?> get updatePayload => {
     'nameEn': nameEn.trim(),
     'nameAr': nameAr.trim(),
     'address': address.trim(),
     'active': active,
-  });
+  };
 }

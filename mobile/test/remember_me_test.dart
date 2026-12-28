@@ -32,7 +32,9 @@ void main() {
     final mock = MockClient((req) async {
       if (req.url.path.endsWith('/auth/login')) {
         final body = PayloadDto.fromDynamic(jsonDecode(req.body));
-        return _session(body['rememberMe'] == false ? 2 : 1);
+        return _session(
+          body.hasValue('rememberMe') && !body.boolean('rememberMe') ? 2 : 1,
+        );
       }
       if (req.url.path.endsWith('/auth/refresh')) {
         refreshCookieSent = req.headers['cookie'];

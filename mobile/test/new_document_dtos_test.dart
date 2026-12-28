@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_payload_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_validation_dto.dart';
+import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
 
 void main() {
   const t = Strings('en');
@@ -37,7 +38,13 @@ void main() {
     });
 
     test('type DTO parses its form schema', () {
-      final type = DocumentTypeDto.fromPayload(typePayload);
+      final type = DocumentTypeDto.fromCatalog(
+        code: 'PR',
+        nameAr: 'طلب شراء',
+        nameEn: 'Purchase request',
+        minAttachments: 2,
+        formSchema: typePayload.value('formSchema'),
+      );
       expect(type.code, 'PR');
       expect(type.name(t), 'Purchase request');
       expect(type.minAttachments, 2);
@@ -54,7 +61,6 @@ void main() {
         type: NewDocumentFieldType.text,
         required: false,
         options: [],
-        payload: PayloadDto.empty(),
         labelKey: 'forms.nope',
       );
       var reported = false;
@@ -63,13 +69,19 @@ void main() {
     });
 
     test('validation refuses under each field, Arabic digits read', () {
-      final type = DocumentTypeDto.fromPayload(typePayload);
+      final type = DocumentTypeDto.fromCatalog(
+        code: 'PR',
+        nameAr: 'طلب شراء',
+        nameEn: 'Purchase request',
+        minAttachments: 2,
+        formSchema: typePayload.value('formSchema'),
+      );
       final invalid = NewDocumentValidationDto.check(
         type: type,
         summary: 'ab',
         amountText: '',
         currencyText: 'EGP',
-        values: const {'qty': 'many'},
+        values: const FieldValues({'qty': 'many'}),
       );
       expect(invalid.isValid, isFalse);
       expect(invalid.errors['summary'], 'errors.field.invalid');
@@ -83,7 +95,7 @@ void main() {
         summary: 'Spare parts',
         amountText: '١٢٣.٤٥',
         currencyText: 'egp',
-        values: const {'reason': 'Line stopped', 'qty': '٤'},
+        values: const FieldValues({'reason': 'Line stopped', 'qty': '٤'}),
       );
       expect(valid.isValid, isTrue);
     });
@@ -92,8 +104,8 @@ void main() {
       expect(
         newDocumentErrorLabel(
           'summary',
-          localErrors: const {'summary': 'errors.field.required'},
-          serverFieldErrors: const {'summary': 'invalid'},
+          localErrors: const FieldErrors({'summary': 'errors.field.required'}),
+          serverFieldErrors: const FieldErrors({'summary': 'invalid'}),
           t: t,
         ),
         t('errors.field.required'),
@@ -101,8 +113,8 @@ void main() {
       expect(
         newDocumentErrorLabel(
           'summary',
-          localErrors: const {},
-          serverFieldErrors: const {'summary': 'unknown_reason'},
+          localErrors: const FieldErrors.empty(),
+          serverFieldErrors: const FieldErrors({'summary': 'unknown_reason'}),
           t: t,
         ),
         t('errors.field.invalid'),
@@ -110,8 +122,8 @@ void main() {
       expect(
         newDocumentErrorLabel(
           'summary',
-          localErrors: const {},
-          serverFieldErrors: const {},
+          localErrors: const FieldErrors.empty(),
+          serverFieldErrors: const FieldErrors.empty(),
           t: t,
         ),
         isNull,
@@ -119,44 +131,35 @@ void main() {
     });
 
     test('field payload trims, drops blanks, numbers stay numbers', () {
-      final type = DocumentTypeDto.fromPayload(typePayload);
+      final type = DocumentTypeDto.fromCatalog(
+        code: 'PR',
+        nameAr: 'طلب شراء',
+        nameEn: 'Purchase request',
+        minAttachments: 2,
+        formSchema: typePayload.value('formSchema'),
+      );
       const values = {'reason': '  Line stopped ', 'kind': '', 'qty': '٤'};
       final payload = newDocumentFieldPayload(
         fields: type.fields,
         valueOf: (key) => values[key],
       );
-      expect(payload.string('reason'), 'Line stopped');
+      expect(payload.stringOf('reason'), 'Line stopped');
       expect(payload.hasValue('kind'), isFalse);
-      expect(payload.number('qty'), 4);
+      expect(payload.numberOf('qty'), 4);
 
       final unparsed = newDocumentFieldPayload(
         fields: type.fields,
         valueOf: (key) => key == 'qty' ? 'many' : null,
       );
-      expect(unparsed.string('qty'), 'many');
+      expect(unparsed.stringOf('qty'), 'many');
     });
 
-    test('payload rows skip what is not an object row', () {
-      expect(payloadRows(null), isEmpty);
-      expect(payloadRows('nope'), isEmpty);
-      final rows = payloadRows([
-        {'id': 'a'},
-        'junk',
-        7,
-        {'id': 'b'},
-      ]);
-      expect(rows.map((row) => row.string('id')), ['a', 'b']);
-    });
-
-    test('site DTO reads the default location', () {
-      const site = PayloadDto({
-        'id': 's1',
-        'nameEn': 'Factory',
-        'isDefault': true,
-      });
-      final dto = DocumentSiteDto.fromPayload(site);
+    test('site DTO reads the shell location row', () {
+      const site = SiteDto(id: 's1', name: 'Factory', nameEn: 'Factory');
+      final dto = DocumentSiteDto.fromSite(site);
       expect(dto.id, 's1');
-      expect(dto.isDefault, isTrue);
+      // The shell row carries no default flag; none is invented.
+      expect(dto.isDefault, isFalse);
       expect(dto.name(t), 'Factory');
     });
   });

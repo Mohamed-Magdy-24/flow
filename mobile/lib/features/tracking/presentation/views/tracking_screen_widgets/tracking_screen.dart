@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repository.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen_widgets/tracking_view.dart';
@@ -15,7 +15,7 @@ class TrackingScreen extends StatelessWidget {
   });
 
   final void Function(String id) onOpenDoc;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
 
   @override
   Widget build(BuildContext context) => BlocProvider(

@@ -95,11 +95,11 @@ void main() {
           child: Builder(
             builder: (context) {
               seen = (
-                compact: context.isCompact,
-                medium: context.isMedium,
-                expanded: context.isExpanded,
-                pad: context.pagePad,
-                drawer: context.drawerWidth,
+                compact: FlowResponsive.of(context).isCompact,
+                medium: FlowResponsive.of(context).isMedium,
+                expanded: FlowResponsive.of(context).isExpanded,
+                pad: FlowResponsive.of(context).pagePad,
+                drawer: FlowResponsive.of(context).drawerWidth,
               );
               return const SizedBox.shrink();
             },

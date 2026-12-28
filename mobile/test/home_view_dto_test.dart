@@ -1,16 +1,20 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/home/data/dtos/home_summary_dto.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _strings = Strings('en');
-
+HomeAccountDto _account(Map<String, Object?> me) =>
+    HomeAccountDto(fullName: me['fullName']?.toString(), dashboards: false);
+SiteDto _site(Map<String, Object?> site) => SiteDto.fromJson(PayloadDto(site));
+RecentDocumentRow _recent(Map<String, Object?> row) =>
+    RecentDocumentRow.fromPayload(PayloadDto(row));
 HomeViewDto _dto({
   HomeSummary? summary,
-  PayloadDto? me,
-  List<PayloadDto> sites = const [],
+  HomeAccountDto? me,
+  List<SiteDto> sites = const [],
   String? activeSiteId,
   bool approver = true,
   bool loading = false,
@@ -30,8 +34,8 @@ HomeSummary _summary({
   int? awaiting = 2,
   int? review = 3,
   int? returned = 1,
-  PayloadDto? dashboard,
-  List<PayloadDto> recent = const [],
+  HomeDashboardData? dashboard,
+  List<RecentDocumentRow> recent = const [],
 }) => HomeSummary(
   awaiting: awaiting,
   review: review,
@@ -43,7 +47,7 @@ HomeSummary _summary({
 void main() {
   group('greeting', () {
     test('follows the injected clock at the boundaries', () {
-      final me = PayloadDto({'fullName': 'Sara Ahmed'});
+      final me = _account({'fullName': 'Sara Ahmed'});
       expect(
         _dto(me: me, now: DateTime(2026, 12, 14, 11, 59)).greetingLine,
         contains(_strings('home.morning')),
@@ -68,11 +72,11 @@ void main() {
       () {
         expect(_dto().greetingLine, _strings('home.morning'));
         expect(
-          _dto(me: PayloadDto({'fullName': '  '})).greetingLine,
+          _dto(me: _account({'fullName': '  '})).greetingLine,
           _strings('home.morning'),
         );
         expect(
-          _dto(me: PayloadDto({'fullName': 42})).greetingLine,
+          _dto(me: _account({'fullName': 42})).greetingLine,
           contains(Strings.iso('42')),
         );
       },
@@ -101,11 +105,11 @@ void main() {
       expect(_dto(summary: _summary(), approver: false).queueCount, isNull);
     });
 
-    test('summary DTO keeps missing counts null', () {
-      final dto = HomeSummaryDto.fromJson(const PayloadDto.empty());
-      expect(dto.awaiting, isNull);
-      expect(dto.review, isNull);
-      expect(dto.returned, isNull);
+    test('summary keeps missing counts null', () {
+      final summary = _summary(awaiting: null, review: null, returned: null);
+      expect(summary.awaiting, isNull);
+      expect(summary.review, isNull);
+      expect(summary.returned, isNull);
     });
   });
 
@@ -113,11 +117,11 @@ void main() {
     test('entries without id or label are left out of the picker', () {
       final dto = _dto(
         sites: [
-          PayloadDto({'id': 'a', 'code': 'BNF'}),
-          PayloadDto({'id': 'b', 'nameEn': 'Second'}),
-          PayloadDto({'code': 'NOID'}),
-          PayloadDto({'id': 'c'}),
-          PayloadDto({'id': '', 'code': 'BLANK'}),
+          _site({'id': 'a', 'code': 'BNF'}),
+          _site({'id': 'b', 'nameEn': 'Second'}),
+          _site({'code': 'NOID'}),
+          _site({'id': 'c'}),
+          _site({'id': '', 'code': 'BLANK'}),
         ],
         activeSiteId: 'b',
       );
@@ -130,8 +134,8 @@ void main() {
     test('an active site outside the list reads as all locations', () {
       final dto = _dto(
         sites: [
-          PayloadDto({'id': 'a', 'code': 'BNF'}),
-          PayloadDto({'id': 'b', 'code': 'RNF'}),
+          _site({'id': 'a', 'code': 'BNF'}),
+          _site({'id': 'b', 'code': 'RNF'}),
         ],
         activeSiteId: 'gone',
       );
@@ -144,15 +148,15 @@ void main() {
       final dto = _dto(
         summary: _summary(
           recent: [
-            PayloadDto({'summary': 'No id', 'status': 'DRAFT'}),
-            PayloadDto({'id': 'empty'}),
-            PayloadDto({
+            _recent({'summary': 'No id', 'status': 'DRAFT'}),
+            _recent({'id': 'empty'}),
+            _recent({
               'id': 'doc-1',
               'summary': 'Invoice',
               'number': 'INV-1',
               'status': 'IN_REVIEW',
             }),
-            PayloadDto({'id': 7, 'status': 'DRAFT'}),
+            _recent({'id': 7, 'status': 'DRAFT'}),
           ],
         ),
       );
@@ -172,25 +176,17 @@ void main() {
   });
 
   group('dashboards permission', () {
-    test('only an explicit true enables the dashboard', () {
+    // The strict explicit-true reading lives in ShellCapabilitiesDto,
+    // tested with the shell DTOs; home only carries the typed flag.
+    test('the typed flag is carried as sent', () {
       expect(
-        HomeViewDto.dashboardsEnabled(
-          PayloadDto({
-            'effective': {'dashboards': true},
-          }),
-        ),
+        const HomeAccountDto(fullName: null, dashboards: true).dashboards,
         isTrue,
       );
       expect(
-        HomeViewDto.dashboardsEnabled(
-          PayloadDto({
-            'effective': {'dashboards': 'true'},
-          }),
-        ),
+        const HomeAccountDto(fullName: null, dashboards: false).dashboards,
         isFalse,
       );
-      expect(HomeViewDto.dashboardsEnabled(const PayloadDto.empty()), isFalse);
-      expect(HomeViewDto.dashboardsEnabled(null), isFalse);
     });
   });
 }

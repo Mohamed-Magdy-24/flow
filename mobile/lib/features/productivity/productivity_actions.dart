@@ -1,6 +1,9 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 /// Approve-from-notification, WhatsApp link, setup and report helpers for
 /// mobile. Payloads from the server are untrusted: only Flow's own ids and
 /// the two known actions are honoured.
+
 enum NotificationDecision { approve, returnPaper }
 
 class NotificationActionRequest {
@@ -31,18 +34,16 @@ final _idShape = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$');
 /// Actions a push/inbox notification may offer, from its server payload.
 List<NotificationDecision> notificationDecisions(Object? payload) {
   if (payload is! Map) return const [];
-  final category = payload['category'];
-  final documentId = payload['documentId'];
-  if (category != 'paper_approval' ||
+  final dto = PayloadDto.fromDynamic(payload);
+  final documentId = dto.value('documentId');
+  if (dto.value('category') != 'paper_approval' ||
       documentId is! String ||
       !_idShape.hasMatch(documentId)) {
     return const [];
   }
-  final raw = payload['actions'];
-  if (raw is! List) return const [];
   final decisions = <NotificationDecision>[];
-  for (final entry in raw) {
-    final id = entry is Map ? entry['id'] : entry;
+  for (final entry in dto.rawList('actions')) {
+    final id = entry is Map ? PayloadDto.fromDynamic(entry).value('id') : entry;
     if (id == 'approve') decisions.add(NotificationDecision.approve);
     if (id == 'return') decisions.add(NotificationDecision.returnPaper);
   }
@@ -65,6 +66,8 @@ class SetupStepView {
     required this.titleAr,
     required this.done,
     required this.required,
+    this.path = '',
+    this.count = 0,
   });
 
   final String key;
@@ -73,15 +76,50 @@ class SetupStepView {
   final bool done;
   final bool required;
 
-  static SetupStepView? fromJson(Object? raw) {
-    if (raw is! Map || raw['key'] is! String) return null;
+  /// Where the web finishes this step; kept for parity checks. The
+  /// phone opens [target] instead, the exact screen for the step.
+  final String path;
+  final int count;
+
+  /// The Guide-target screen that finishes this step on the phone, or
+  /// null when no screen can be built without the desk's own arguments
+  /// (the first paper needs the shell-loaded types and locations).
+  String? get target => switch (key) {
+    'site' || 'department' => 'locations',
+    'users' => 'users',
+    'paper_type' => 'types',
+    'workflow' => 'cycles',
+    'integration' => 'integrations',
+    _ => null,
+  };
+
+  factory SetupStepView.fromJson(Object? raw) {
+    final dto = PayloadDto.fromDynamic(raw);
+    final key = dto.value('key');
+    if (raw is! Map || key is! String) {
+      throw const FormatException('setup step without a key');
+    }
     return SetupStepView(
-      key: raw['key'] as String,
-      titleEn: raw['titleEn'] is String ? raw['titleEn'] as String : '',
-      titleAr: raw['titleAr'] is String ? raw['titleAr'] as String : '',
-      done: raw['done'] == true,
-      required: raw['required'] == true,
+      key: key,
+      titleEn: dto.value('titleEn') is String
+          ? dto.value('titleEn') as String
+          : '',
+      titleAr: dto.value('titleAr') is String
+          ? dto.value('titleAr') as String
+          : '',
+      done: dto.value('done') == true,
+      required: dto.value('required') == true,
+      path: dto.value('path') is String ? dto.value('path') as String : '',
+      count: dto.integer('count') ?? 0,
     );
+  }
+
+  static SetupStepView? tryFromJson(Object? raw) {
+    try {
+      return SetupStepView.fromJson(raw);
+    } on FormatException {
+      return null;
+    }
   }
 }
 

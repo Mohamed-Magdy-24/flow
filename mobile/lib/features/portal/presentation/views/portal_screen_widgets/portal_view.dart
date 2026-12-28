@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/portal/domain/entities/portal_rows.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
@@ -122,10 +122,10 @@ class _PortalViewState extends State<PortalView> {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop<Object?>(),
+          onPressed: () => FlowPop.safePop<Object?>(context),
         ),
       ),
-      body: BlocListener<PortalCubit, ResourceState<PayloadDto>>(
+      body: BlocListener<PortalCubit, ResourceState<List<PortalConnectionRow>>>(
         listener: (context, state) {
           final dto = PortalViewDto.fromState(
             state,
@@ -139,7 +139,11 @@ class _PortalViewState extends State<PortalView> {
           }
         },
         child:
-            BlocSelector<PortalCubit, ResourceState<PayloadDto>, PortalViewDto>(
+            BlocSelector<
+              PortalCubit,
+              ResourceState<List<PortalConnectionRow>>,
+              PortalViewDto
+            >(
               selector: (state) => PortalViewDto.fromState(
                 state,
                 strings: t,

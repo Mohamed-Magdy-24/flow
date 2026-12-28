@@ -14,23 +14,23 @@ enum UserAccountStatus {
 
   bool get isDisabled => this == UserAccountStatus.disabled;
 
-  /// Null when the payload carries no status at all: no badge is shown then,
+  /// Null when the server sent no status at all: no badge is shown then,
   /// exactly as before. Any present value other than `disabled` read as
-  /// active before, and still does.
-  static UserAccountStatus? fromPayload(PayloadDto user) {
-    if (!user.hasValue('status')) return null;
-    return user.string('status') == 'disabled'
-        ? UserAccountStatus.disabled
-        : UserAccountStatus.active;
-  }
+  /// active before, and still does. The user DTO reads the wire value
+  /// once and hands it here typed.
+  static UserAccountStatus? fromWire(String? status) => switch (status) {
+    null => null,
+    'disabled' => UserAccountStatus.disabled,
+    _ => UserAccountStatus.active,
+  };
 }
 
 /// One person as the users, access and capabilities screens print them.
 ///
 /// Parsed once from the server payload; widgets read typed fields only.
 /// Missing text stays empty rather than printing `null`, and missing lists
-/// stay empty — nothing is invented. [payload] is kept solely as the
-/// navigation extra the capabilities route already expects.
+/// stay empty — nothing is invented. The capabilities route carries this
+/// DTO itself as its extra.
 class SettingsUserDto {
   const SettingsUserDto({
     required this.id,
@@ -41,24 +41,29 @@ class SettingsUserDto {
     required this.siteIds,
     required this.typeCodes,
     required this.departmentId,
-    required this.payload,
   });
+
+  /// No person carried by the route: empty, nothing invented.
+  const SettingsUserDto.empty()
+    : id = '',
+      fullName = '',
+      email = '',
+      status = null,
+      roleCodes = const [],
+      siteIds = const [],
+      typeCodes = const [],
+      departmentId = null;
 
   factory SettingsUserDto.fromPayload(PayloadDto user) => SettingsUserDto(
     id: user.string('id') ?? '',
     fullName: user.string('fullName') ?? '',
     email: user.string('email') ?? '',
-    status: UserAccountStatus.fromPayload(user),
+    status: UserAccountStatus.fromWire(user.string('status')),
     roleCodes: user.strings('roleCodes'),
     siteIds: user.strings('siteIds'),
     typeCodes: user.strings('typeCodes'),
     departmentId: user.string('departmentId'),
-    payload: user,
   );
-
-  static List<SettingsUserDto> listFromPayloads(List<PayloadDto> users) => [
-    for (final user in users) SettingsUserDto.fromPayload(user),
-  ];
 
   final String id;
   final String fullName;
@@ -68,7 +73,6 @@ class SettingsUserDto {
   final List<String> siteIds;
   final List<String> typeCodes;
   final String? departmentId;
-  final PayloadDto payload;
 
   /// The access list badges a person with no document types as pending.
   bool get hasTypes => typeCodes.isNotEmpty;

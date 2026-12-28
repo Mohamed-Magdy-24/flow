@@ -1,3 +1,4 @@
+import 'package:flow_mobile/core/domain/effective_capabilities_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 
 import '../support/fake_server.dart';
@@ -56,7 +57,7 @@ void main() {
           key: UniqueKey(),
           child: _app(
             UsersScreen(
-              eff: const PayloadDto({'manageUserRoles': true}),
+              eff: const EffectiveCapabilitiesDto({'manageUserRoles': true}),
               roleCatalog: const ['standard_user', 'dept_manager'],
             ),
             s,

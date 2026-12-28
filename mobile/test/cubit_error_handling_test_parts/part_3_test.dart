@@ -11,11 +11,13 @@ import 'package:flow_mobile/features/insight/presentation/cubit/insight_cubits.d
 import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
 import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
 import 'package:flow_mobile/features/messages/presentation/cubit/contacts_cubit.dart';
+import 'package:flow_mobile/features/settings/domain/entities/delegation.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/notification_prefs_cubit.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/insight/domain/entities/insight_rows.dart';
 
 late List<String> lines;
 
@@ -61,7 +63,7 @@ void main() {
         final notice = NoticeCubit();
         final cubit = DelegationsCubit(repo, notice, canManage: false);
         await pumpEventQueue();
-        expect((cubit.state as ResourceLoaded<List<PayloadDto>>).data, isEmpty);
+        expect((cubit.state as ResourceLoaded<List<Delegation>>).data, isEmpty);
         expect(repo.listCalls, 0);
         await cubit.delete('g1');
         expect(notice.state!.failure, isA<ServerFailure>());
@@ -88,12 +90,14 @@ void main() {
 }
 
 class _Insight implements InsightRepository {
+  @override
+  Future<void> authorizeDashboardDownload() async {}
   final years = <int>[];
   @override
-  Future<List<PayloadDto>> budgets(int year) async {
+  Future<List<BudgetLineRow>> budgets(int year) async {
     years.add(year);
     return [
-      PayloadDto({'year': year}),
+      BudgetLineRow.fromPayload(PayloadDto({'allocated': year})),
     ];
   }
 
@@ -116,7 +120,7 @@ class _Messaging implements MessagingRepository {
 class _Collaboration implements CollaborationRepository {
   var listCalls = 0;
   @override
-  Future<List<PayloadDto>> delegations() async {
+  Future<List<Delegation>> delegations() async {
     listCalls++;
     return [];
   }

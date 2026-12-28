@@ -1,11 +1,13 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_definition_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_draft.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_field_draft.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 void main() {
   const strings = Strings('en');
@@ -14,44 +16,48 @@ void main() {
     DocTypeEditorDraft loadedDraft() {
       final draft = DocTypeEditorDraft();
       draft.applyData(
-        const DocTypeEditorData(
-          ['standard_user', 'dept_manager'],
-          PayloadDto({
-            'code': 'CDV',
-            'nameEn': 'Cash Voucher',
-            'nameAr': 'سند صرف',
-            'enabled': true,
-            'terminalState': 'AT_PURCHASING',
-            'creatorRoles': ['standard_user'],
-            'minAttachments': 1,
-            'inFlight': 2,
-            'formSchema': {
-              'amountRequired': true,
-              'fields': [
-                {
-                  'key': 'amount',
-                  'labelEn': 'Amount',
-                  'labelAr': 'المبلغ',
-                  'type': 'number',
+        DocTypeEditorData(
+          const ['standard_user', 'dept_manager'],
+          DocTypeDefinitionDto.fromPayload(
+            SettingsPayload(
+              const PayloadDto({
+                'code': 'CDV',
+                'nameEn': 'Cash Voucher',
+                'nameAr': 'سند صرف',
+                'enabled': true,
+                'terminalState': 'AT_PURCHASING',
+                'creatorRoles': ['standard_user'],
+                'minAttachments': 1,
+                'inFlight': 2,
+                'formSchema': {
+                  'amountRequired': true,
+                  'fields': [
+                    {
+                      'key': 'amount',
+                      'labelEn': 'Amount',
+                      'labelAr': 'المبلغ',
+                      'type': 'number',
+                    },
+                  ],
                 },
-              ],
-            },
-            'steps': [
-              {
-                'roleCode': 'dept_manager',
-                'actionKind': 'approve',
-                'returnTo': 'creator',
-                'requiresSignature': true,
-              },
-            ],
-            'attachmentSlots': [
-              {'key': 'receipt', 'nameEn': 'Receipt', 'required': true},
-            ],
-            'statuses': [
-              {'code': 'DRAFT', 'nameEn': 'Draft', 'nameAr': 'مسودة'},
-            ],
-          }),
-          [DocTypePersonDto(id: 'u1', fullName: 'Nadia')],
+                'steps': [
+                  {
+                    'roleCode': 'dept_manager',
+                    'actionKind': 'approve',
+                    'returnTo': 'creator',
+                    'requiresSignature': true,
+                  },
+                ],
+                'attachmentSlots': [
+                  {'key': 'receipt', 'nameEn': 'Receipt', 'required': true},
+                ],
+                'statuses': [
+                  {'code': 'DRAFT', 'nameEn': 'Draft', 'nameAr': 'مسودة'},
+                ],
+              }),
+            ),
+          ),
+          const [DocTypePersonDto(id: 'u1', fullName: 'Nadia')],
         ),
       );
       return draft;
@@ -67,14 +73,13 @@ void main() {
       expect(draft.titleFor(strings, creating: false), 'CDV · Cash Voucher');
 
       final body = draft.saveBody();
-      expect(body.string('terminalState'), 'AT_PURCHASING');
-      expect(body.integer('minAttachments'), 1);
-      final steps = body.list('steps');
-      expect(steps.single.string('resolver'), 'creator_department_manager');
-      expect(steps.single.boolean('requiresSignature'), isTrue);
-      expect(body.list('fields').single.string('key'), 'amount');
-      expect(body.list('attachmentSlots').single.string('key'), 'receipt');
-      expect(body.list('statuses').single.string('code'), 'DRAFT');
+      expect(body.terminalState, 'AT_PURCHASING');
+      expect(body.minAttachments, 1);
+      expect(body.steps.single.resolver, 'creator_department_manager');
+      expect(body.steps.single.requiresSignature, isTrue);
+      expect(body.fields.single.key.text, 'amount');
+      expect(body.attachmentSlots.single.key.text, 'receipt');
+      expect(body.statuses.single.code, 'DRAFT');
     });
 
     test('creating needs a code, both names, creators and unique fields', () {
@@ -86,10 +91,14 @@ void main() {
       expect(draft.isValid(creating: true), isTrue);
       draft.fields = [
         DocTypeFieldDraft(
-          const PayloadDto({'key': 'note', 'labelEn': 'N', 'labelAr': 'ن'}),
+          SettingsPayload(
+            const PayloadDto({'key': 'note', 'labelEn': 'N', 'labelAr': 'ن'}),
+          ),
         ),
         DocTypeFieldDraft(
-          const PayloadDto({'key': 'note', 'labelEn': 'N', 'labelAr': 'ن'}),
+          SettingsPayload(
+            const PayloadDto({'key': 'note', 'labelEn': 'N', 'labelAr': 'ن'}),
+          ),
         ),
       ];
       expect(draft.fieldsValid, isFalse);

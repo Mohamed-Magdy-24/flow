@@ -6,22 +6,29 @@
 /// unknown screen) falls back to the notifications list instead of being
 /// followed.
 class PushTarget {
-  const PushTarget({this.documentId});
+  const PushTarget({this.documentId, this.action});
 
   /// The document to open, or null for the notifications list.
   final String? documentId;
+
+  /// Approve/return chosen on the notification button (#36), when present.
+  /// The paper opens and the decision is confirmed there; this only names
+  /// what the person tapped, it never decides by itself.
+  final String? action;
 
   bool get isNotifications => documentId == null;
 
   @override
   bool operator ==(Object other) =>
-      other is PushTarget && other.documentId == documentId;
+      other is PushTarget &&
+      other.documentId == documentId &&
+      other.action == action;
 
   @override
-  int get hashCode => documentId.hashCode;
+  int get hashCode => Object.hash(documentId, action);
 
   @override
-  String toString() => 'PushTarget(documentId: $documentId)';
+  String toString() => 'PushTarget(documentId: $documentId, action: $action)';
 }
 
 final _documentId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$');
@@ -39,18 +46,52 @@ PushTarget parsePushTarget(Object? payload) {
   final map = _asMap(payload);
   if (map == null) return const PushTarget();
 
-  for (final key in const ['documentId', 'document_id', 'docId']) {
-    final id = _cleanId(map[key]);
-    if (id != null) return PushTarget(documentId: id);
+  final rawAction = map[_NotificationActionKey.notificationAction.wire];
+  final action = rawAction == 'approve' || rawAction == 'return'
+      ? rawAction as String
+      : null;
+  for (final key in _DocumentIdKey.values) {
+    final id = _cleanId(map[key.wire]);
+    if (id != null) return PushTarget(documentId: id, action: action);
   }
-  for (final key in const ['route', 'url', 'path']) {
-    final target = _fromRoute(map[key]);
+  for (final key in _RouteKey.values) {
+    final target = _fromRoute(map[key.wire], action: action);
     if (target != null) return target;
   }
-  final nested = _asMap(map['data']);
+  final nested = _asMap(map[_dataKey]);
   if (nested != null && !identical(nested, map)) return parsePushTarget(nested);
   return const PushTarget();
 }
+
+/// The payload key that may carry the tapped notification action.
+enum _NotificationActionKey {
+  notificationAction('notificationAction');
+
+  const _NotificationActionKey(this.wire);
+  final String wire;
+}
+
+/// The payload keys that may carry the document id, in priority order.
+enum _DocumentIdKey {
+  documentId('documentId'),
+  documentIdSnake('document_id'),
+  docId('docId');
+
+  const _DocumentIdKey(this.wire);
+  final String wire;
+}
+
+/// The payload keys that may carry a route, in priority order.
+enum _RouteKey {
+  route('route'),
+  url('url'),
+  path('path');
+
+  const _RouteKey(this.wire);
+  final String wire;
+}
+
+const _dataKey = 'data';
 
 Map<Object?, Object?>? _asMap(Object? value) =>
     value is Map ? value.cast<Object?, Object?>() : null;
@@ -61,7 +102,7 @@ String? _cleanId(Object? value) {
   return _documentId.hasMatch(id) ? id : null;
 }
 
-PushTarget? _fromRoute(Object? value) {
+PushTarget? _fromRoute(Object? value, {String? action}) {
   if (value is! String) return null;
   var route = value.trim();
   if (route.isEmpty) return null;
@@ -89,7 +130,7 @@ PushTarget? _fromRoute(Object? value) {
       return const PushTarget();
     }
     final id = _cleanId(decoded);
-    if (id != null) return PushTarget(documentId: id);
+    if (id != null) return PushTarget(documentId: id, action: action);
   }
   return const PushTarget();
 }

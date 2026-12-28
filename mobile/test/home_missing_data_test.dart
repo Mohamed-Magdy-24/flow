@@ -4,6 +4,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
+import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
 import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,22 +29,26 @@ void main() {
     tester,
   ) async {
     final repository = _StubHomeRepository(
-      const HomeSummary(
+      HomeSummary(
         awaiting: null,
         review: 3,
         returned: 1,
-        dashboard: PayloadDto({
-          'byMonth': [
-            {'approved': 3},
-          ],
-          'pendingByStage': [
-            {'stepNo': 1, 'roleCode': 'ZZZ'},
-          ],
-          'returnedRate': {'submitted': 0},
-        }),
+        dashboard: HomeDashboardData.fromPayload(
+          const PayloadDto({
+            'byMonth': [
+              {'approved': 3},
+            ],
+            'pendingByStage': [
+              {'stepNo': 1, 'roleCode': 'ZZZ'},
+            ],
+            'returnedRate': {'submitted': 0},
+          }),
+        ),
         recent: [
-          PayloadDto({'summary': 'No id'}),
-          PayloadDto({'id': 'doc-1', 'summary': 'Invoice'}),
+          RecentDocumentRow.fromPayload(const PayloadDto({'summary': 'No id'})),
+          RecentDocumentRow.fromPayload(
+            const PayloadDto({'id': 'doc-1', 'summary': 'Invoice'}),
+          ),
         ],
       ),
     );
@@ -56,7 +61,7 @@ void main() {
             theme: flowTheme(),
             home: Scaffold(
               body: HomeView(
-                me: const PayloadDto.empty(),
+                me: const HomeAccountDto(fullName: null, dashboards: false),
                 approver: true,
                 onOpenDoc: (_) {},
                 onGo: (_) {},

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
@@ -84,19 +85,23 @@ void main() {
   group('OutboundDestinationDto', () {
     test('reads a registry row and refuses an unknown status', () {
       final row = OutboundDestinationDto.fromPayload(
-        PayloadDto({
-          'id': 'd1',
-          'label': 'https://example.com/api',
-          'allowPrivate': false,
-          'purpose': 'integration_endpoint',
-          'status': 'approved',
-        }),
+        const SettingsPayload(
+          PayloadDto({
+            'id': 'd1',
+            'label': 'https://example.com/api',
+            'allowPrivate': false,
+            'purpose': 'integration_endpoint',
+            'status': 'approved',
+          }),
+        ),
       );
       expect(row?.status, DestinationStatus.approved);
       expect(row?.status.canCall, isTrue);
       expect(
         OutboundDestinationDto.fromPayload(
-          PayloadDto({'id': 'd1', 'label': 'x', 'status': 'maybe'}),
+          const SettingsPayload(
+            PayloadDto({'id': 'd1', 'label': 'x', 'status': 'maybe'}),
+          ),
         ),
         isNull,
       );

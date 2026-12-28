@@ -6,6 +6,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
 import 'package:flow_mobile/features/tracking/presentation/dtos/tracking_view_dto.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen_widgets/tracking_cards.dart';
+import 'package:flow_mobile/features/tracking/domain/entities/tracking_rows.dart';
 
 /// The location picker, shown only when there is a choice to make.
 class TrackingSitePicker extends StatelessWidget {
@@ -63,7 +64,7 @@ class TrackingStuckList extends StatelessWidget {
     required this.onOpenDoc,
   });
 
-  final TrackingListDto<TrackingStuckDto> list;
+  final TrackingListDto<TrackingStuckDto, StuckPaperRow> list;
   final void Function(String id) onOpenDoc;
 
   @override
@@ -104,7 +105,7 @@ class TrackingWorkloadList extends StatelessWidget {
     required this.onOpenDoc,
   });
 
-  final TrackingListDto<TrackingHolderDto> list;
+  final TrackingListDto<TrackingHolderDto, HolderWorkloadRow> list;
   final void Function(String id) onOpenDoc;
 
   @override

@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/delegation.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/format.dart';
@@ -15,40 +15,37 @@ class DelegationDto {
     required this.endsLabel,
   });
 
-  factory DelegationDto.fromPayload(
-    PayloadDto delegation, {
+  factory DelegationDto.fromDelegation(
+    Delegation delegation, {
     required DateTime now,
     required Strings strings,
   }) {
-    final starts = DateTime.tryParse('${delegation.value('startsAt')}');
-    final ends = DateTime.tryParse('${delegation.value('endsAt')}');
+    final starts = DateTime.tryParse('${delegation.startsAt}');
+    final ends = DateTime.tryParse('${delegation.endsAt}');
     return DelegationDto(
-      id: '${delegation.value('id')}',
-      delegatorName: '${delegation.value('delegatorName')}',
-      delegateName: '${delegation.value('delegateName')}',
+      id: delegation.id,
+      delegatorName: delegation.delegatorName,
+      delegateName: delegation.delegateName,
       active:
           starts != null &&
           ends != null &&
           !starts.isAfter(now) &&
           now.isBefore(ends),
       startsLabel: formatTimestamp(
-        '${delegation.value('startsAt')}',
+        '${delegation.startsAt}',
         isAr: strings.isAr,
       ),
-      endsLabel: formatTimestamp(
-        '${delegation.value('endsAt')}',
-        isAr: strings.isAr,
-      ),
+      endsLabel: formatTimestamp('${delegation.endsAt}', isAr: strings.isAr),
     );
   }
 
-  static List<DelegationDto> listFromPayloads(
-    List<PayloadDto> delegations, {
+  static List<DelegationDto> listFromDelegations(
+    List<Delegation> delegations, {
     required DateTime now,
     required Strings strings,
   }) => [
     for (final delegation in delegations)
-      DelegationDto.fromPayload(delegation, now: now, strings: strings),
+      DelegationDto.fromDelegation(delegation, now: now, strings: strings),
   ];
 
   final String id;
@@ -73,16 +70,8 @@ class DelegationDto {
 class DelegationPersonDto {
   const DelegationPersonDto({required this.id, required this.name});
 
-  factory DelegationPersonDto.fromContact(PayloadDto contact) =>
-      DelegationPersonDto(
-        id: '${contact.value('id')}',
-        name: '${contact.value('full_name')}',
-      );
-
-  factory DelegationPersonDto.fromUser(PayloadDto user) => DelegationPersonDto(
-    id: '${user.value('id')}',
-    name: '${user.value('fullName')}',
-  );
+  factory DelegationPersonDto.fromPerson(DelegationPerson person) =>
+      DelegationPersonDto(id: person.id, name: person.name);
 
   final String id;
   final String name;
@@ -124,19 +113,18 @@ class DelegationPeopleDto {
   const DelegationPeopleDto({required this.people, required this.delegators});
 
   factory DelegationPeopleDto.fromLists({
-    required List<PayloadDto> contacts,
-    required List<PayloadDto> users,
+    required List<DelegationPersonDto> contacts,
+    required List<DelegationPersonDto> users,
     required String? myId,
     required String? delegatorId,
   }) => DelegationPeopleDto(
     people: [
       for (final contact in contacts)
-        if (contact.value('id') != (delegatorId ?? myId))
-          DelegationPersonDto.fromContact(contact),
+        if (contact.id != (delegatorId ?? myId)) contact,
     ],
     delegators: [
       for (final user in users)
-        if (user.value('id') != myId) DelegationPersonDto.fromUser(user),
+        if (user.id != myId) user,
     ],
   );
 

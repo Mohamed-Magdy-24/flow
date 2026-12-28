@@ -1,6 +1,8 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/cycle_branch_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/cycle_node_dto.dart';
+
+export 'package:flow_mobile/features/settings/presentation/dtos/cycle_node_dto.dart';
 
 /// The stage kinds the board prints; other nodes are wiring, not stages.
 enum CycleStageKind {
@@ -23,10 +25,12 @@ enum CycleStageKind {
 /// a signature, where a return goes, and each branch with its condition.
 class CycleStageDto {
   const CycleStageDto({
+    required this.nodeId,
     required this.stepNo,
     required this.kind,
     required this.ownerName,
     required this.ownerRole,
+    this.ownerUserId,
     required this.subflowTypeCode,
     required this.requiresSignature,
     required this.approvalQuorum,
@@ -35,67 +39,63 @@ class CycleStageDto {
     required this.condition,
     required this.branches,
     this.comments = const [],
+    this.viewRoleCodes = const [],
+    this.editRoleCodes = const [],
+    this.viewPeopleCount = 0,
+    this.editPeopleCount = 0,
   });
 
   factory CycleStageDto.fromNode(
-    PayloadDto node, {
-    required List<PayloadDto> edges,
-    required Map<String, PayloadDto> byId,
-  }) {
-    final id = node.stringOr('id');
-    final config = node.dto('config');
-    final condition = node.value('condition');
-    return CycleStageDto(
-      stepNo: node.integer('stepNo'),
-      kind: CycleStageKind.fromWire(node.string('kind'))!,
-      ownerName: node.stringOr('ownerName'),
-      ownerRole: node.stringOr('ownerRole'),
-      subflowTypeCode: config.stringOr('subflowTypeCode'),
-      requiresSignature: config.value('requiresSignature') == true,
-      approvalQuorum: config.integer('approvalQuorum') ?? 1,
-      actionKind: config.stringOr('actionKind'),
-      returnTo: config.stringOr('returnTo'),
-      condition: condition is Map && condition.isNotEmpty
-          ? CycleConditionDto.fromPayload(node.dto('condition'))
-          : null,
-      branches: [
-        for (final side in CycleBranchSide.values)
-          _branch(side, id: id, edges: edges, byId: byId),
-      ],
-      // Node comments (#8) ride in the node config through every save.
-      comments: [
-        for (final comment in config.list('comments'))
-          if (comment.stringOr('body').isNotEmpty)
-            '${comment.stringOr('authorName')}: ${comment.stringOr('body')}',
-      ],
-    );
-  }
+    CycleNodeDto node, {
+    required List<CycleEdgeDto> edges,
+    required CycleNodeIndex byId,
+  }) => CycleStageDto(
+    nodeId: node.id,
+    stepNo: node.stepNo,
+    kind: CycleStageKind.fromWire(node.kind)!,
+    ownerName: node.ownerName,
+    ownerRole: node.ownerRole,
+    ownerUserId: node.ownerUserId,
+    subflowTypeCode: node.subflowTypeCode,
+    requiresSignature: node.requiresSignature,
+    approvalQuorum: node.approvalQuorum,
+    actionKind: node.actionKind,
+    returnTo: node.returnTo,
+    condition: node.condition,
+    branches: [
+      for (final side in CycleBranchSide.values)
+        _branch(side, id: node.id, edges: edges, byId: byId),
+    ],
+    comments: node.comments,
+    viewRoleCodes: node.viewRoleCodes,
+    editRoleCodes: node.editRoleCodes,
+    viewPeopleCount: node.viewPeopleCount,
+    editPeopleCount: node.editPeopleCount,
+  );
 
   static CycleBranchDto _branch(
     CycleBranchSide side, {
     required String id,
-    required List<PayloadDto> edges,
-    required Map<String, PayloadDto> byId,
+    required List<CycleEdgeDto> edges,
+    required CycleNodeIndex byId,
   }) {
     final edge = edges
-        .where(
-          (edge) =>
-              edge.stringOr('from') == id &&
-              edge.stringOr('branch') == side.wire,
-        )
+        .where((edge) => edge.from == id && edge.branch == side.wire)
         .firstOrNull;
-    final target = edge == null ? null : byId[edge.stringOr('to')];
+    final target = edge == null ? null : byId[edge.to];
     return CycleBranchDto(
       side: side,
-      targetStepNo: target?.integer('stepNo'),
-      targetLabelKey: target?.stringOr('label') ?? '',
+      targetStepNo: target?.stepNo,
+      targetLabelKey: target?.label ?? '',
     );
   }
 
+  final String nodeId;
   final int? stepNo;
   final CycleStageKind kind;
   final String ownerName;
   final String ownerRole;
+  final String? ownerUserId;
   final String subflowTypeCode;
   final bool requiresSignature;
   final int approvalQuorum;
@@ -104,8 +104,50 @@ class CycleStageDto {
   final CycleConditionDto? condition;
   final List<CycleBranchDto> branches;
   final List<String> comments;
+  final List<String> viewRoleCodes;
+  final List<String> editRoleCodes;
+  final int viewPeopleCount;
+  final int editPeopleCount;
+
+  bool get hasStagePermissions =>
+      viewRoleCodes.isNotEmpty ||
+      editRoleCodes.isNotEmpty ||
+      viewPeopleCount > 0 ||
+      editPeopleCount > 0;
+
+  /// Matrix lines for the stage card (#41), in the reader's language.
+  List<String> stagePermissionLines(Strings strings) => [
+    if (viewRoleCodes.isNotEmpty)
+      strings('stageViewRoles').replaceAll(
+        '{roles}',
+        viewRoleCodes.map((role) => strings('roles.$role')).join(', '),
+      ),
+    if (editRoleCodes.isNotEmpty)
+      strings('stageEditRoles').replaceAll(
+        '{roles}',
+        editRoleCodes.map((role) => strings('roles.$role')).join(', '),
+      ),
+    if (viewPeopleCount > 0)
+      strings('stageViewPeople')
+          .replaceAll('{count}', Strings.ltr('$viewPeopleCount')),
+    if (editPeopleCount > 0)
+      strings('stageEditPeople')
+          .replaceAll('{count}', Strings.ltr('$editPeopleCount')),
+  ];
 
   bool get isSubflow => kind == CycleStageKind.subflow;
+
+  /// The owner's initials for the avatar disc, as the web node draws
+  /// them; a role-held stage initials its role code.
+  String get ownerInitials {
+    final source = ownerName.isNotEmpty ? ownerName : ownerRole;
+    final parts = source
+        .split(RegExp(r'[\s_]+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((part) => part[0].toUpperCase()).join();
+  }
 
   /// The branch box shows for a condition or a subflow, not for a plain
   /// approval stage.

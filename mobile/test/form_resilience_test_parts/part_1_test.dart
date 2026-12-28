@@ -4,12 +4,15 @@ import 'dart:convert';
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_draft_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
@@ -34,21 +37,25 @@ class _DraftStore implements DraftAutosaveStore {
 
 class _FakeProfile implements ProfileRepository {
   @override
-  Future<PayloadDto> me() async => PayloadDto({'effective': <String, dynamic>{}});
+  Future<MeAccount> me() async =>
+      MeAccount.fromPayload(PayloadDto({'effective': <String, dynamic>{}}));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeDocs implements DocumentRepository {
-  PayloadDto? createdBody;
+  DocumentDraft? createdBody;
   String? submitKey;
   var creates = 0;
 
   @override
-  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
+  Future<CreatedDocumentDto> create(
+    DocumentDraft draft, {
+    String? idempotencyKey,
+  }) async {
     creates++;
     createdBody = draft;
-    return PayloadDto({'id': 'doc-1', 'version': 1});
+    return const CreatedDocumentDto(id: 'doc-1', version: 1);
   }
 
   @override
@@ -63,7 +70,8 @@ class _FakeDocs implements DocumentRepository {
   final approveKeys = <String?>[];
 
   @override
-  Future<PayloadDto> get(String id) async => PayloadDto({'status': 'APPROVED'});
+  Future<DocumentRecordDto> get(String id) async =>
+      DocumentRecordDto.fromPayload(PayloadDto({'status': 'APPROVED'}));
 
   @override
   Future<void> approve(
@@ -102,7 +110,7 @@ void main() {
           }
           return http.Response(jsonEncode({'ok': true}), 200);
         });
-        expect(await client(mock, sleeps).getDto('/documents'), {'ok': true});
+        expect(await client(mock, sleeps).getDto('/documents'), PayloadDto({'ok': true}));
         expect(attempts, 3);
         expect(sleeps, [
           const Duration(milliseconds: 300),

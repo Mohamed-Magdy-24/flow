@@ -1,6 +1,9 @@
+import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/guide_view_dto.dart';
@@ -8,20 +11,23 @@ import 'package:flow_mobile/features/settings/presentation/dtos/integration_dto.
 import 'package:flow_mobile/features/settings/presentation/dtos/audit_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/location_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 const _en = Strings('en');
 
 void main() {
   group('LocationDto', () {
     test('prints code and name in the reader language, active by default', () {
-      final location = LocationDto.fromPayload(
-        const PayloadDto({
-          'id': 's1',
-          'code': 'BNF',
-          'nameEn': 'North',
-          'nameAr': 'الشمال',
-          'address': 'Road 1',
-        }),
+      final location = LocationDto.fromSite(
+        SiteDto.fromJson(
+          const PayloadDto({
+            'id': 's1',
+            'code': 'BNF',
+            'nameEn': 'North',
+            'nameAr': 'الشمال',
+            'address': 'Road 1',
+          }),
+        ),
       );
       expect(location.titleFor(false), 'BNF · North');
       expect(location.titleFor(true), 'BNF · الشمال');
@@ -31,7 +37,9 @@ void main() {
 
     test('only an explicit false is inactive; draft validity and payloads', () {
       expect(
-        LocationDto.fromPayload(const PayloadDto({'active': false})).active,
+        LocationDto.fromSite(
+          SiteDto.fromJson(const PayloadDto({'active': false})),
+        ).active,
         isFalse,
       );
       const draft = LocationDraftDto(
@@ -52,18 +60,20 @@ void main() {
         isNew: true,
       );
       expect(good.valid, isTrue);
-      expect(good.createPayload.value('code'), 'BNF');
-      expect(good.createPayload.hasValue('address'), isFalse);
-      expect(good.updatePayload.value('active'), isFalse);
+      expect(good.createPayload['code'], 'BNF');
+      expect(good.createPayload.containsKey('address'), isFalse);
+      expect(good.updatePayload['active'], isFalse);
     });
   });
 
   group('GuideViewDto', () {
     test('groups topics A-Z, names new grants, counts the tutorial', () {
-      final me = PayloadDto({
-        'roles': ['standard_user'],
-        'effective': <String, dynamic>{},
-      });
+      final me = MeAccount.fromPayload(
+        const PayloadDto({
+          'roles': ['standard_user'],
+          'effective': <String, dynamic>{},
+        }),
+      );
       final view = GuideViewDto.fromState(
         GuideState(
           me: me,
@@ -93,16 +103,18 @@ void main() {
   group('integration DTOs', () {
     test('connection title, factory line and endpoints', () {
       final connection = IntegrationConnectionDto.fromPayload(
-        const PayloadDto({
-          'code': 'NAV',
-          'nameEn': 'Navision',
-          'enabled': true,
-          'siteId': 's1',
-          'siteNameEn': 'North',
-          'endpoints': [
-            {'url': 'https://example.invalid/hook'},
-          ],
-        }),
+        SettingsPayload(
+          const PayloadDto({
+            'code': 'NAV',
+            'nameEn': 'Navision',
+            'enabled': true,
+            'siteId': 's1',
+            'siteNameEn': 'North',
+            'endpoints': [
+              {'url': 'https://example.invalid/hook'},
+            ],
+          }),
+        ),
       );
       expect(connection.titleFor(false), 'NAV · Navision');
       expect(connection.titleFor(true), 'NAV · Navision');
@@ -113,18 +125,20 @@ void main() {
 
     test('call state enum, unknown code kept, replay only mine+failed', () {
       final call = IntegrationCallDto.fromPayload(
-        const PayloadDto({
-          'id': 'c1',
-          'direction': 'outbound',
-          'event': 'document_created',
-          'endpointUrl': 'https://example.invalid',
-          'createdAt': '2026-12-27T10:00:00',
-          'responseStatus': 500,
-          'latencyMs': 42,
-          'state': 'dead',
-          'mine': true,
-          'request': {'a': 1},
-        }),
+        SettingsPayload(
+          const PayloadDto({
+            'id': 'c1',
+            'direction': 'outbound',
+            'event': 'document_created',
+            'endpointUrl': 'https://example.invalid',
+            'createdAt': '2026-12-27T10:00:00',
+            'responseStatus': 500,
+            'latencyMs': 42,
+            'state': 'dead',
+            'mine': true,
+            'request': {'a': 1},
+          }),
+        ),
       );
       expect(call.state, IntegrationCallState.dead);
       expect(call.state.tone, Tone.danger);
@@ -133,7 +147,9 @@ void main() {
       expect(call.requestJson, contains('"a": 1'));
 
       final unknown = IntegrationCallDto.fromPayload(
-        const PayloadDto({'state': 'mystery', 'direction': 'inbound'}),
+        SettingsPayload(
+          const PayloadDto({'state': 'mystery', 'direction': 'inbound'}),
+        ),
       );
       expect(unknown.state, IntegrationCallState.unknown);
       expect(unknown.stateLabel(_en), 'mystery');
@@ -144,19 +160,22 @@ void main() {
 
   group('AuditRowDto', () {
     test('localized title, system actor, unknown code kept', () {
-      final row = AuditRowDto.fromPayload(
-        const PayloadDto({
-          'action': 'mystery',
-          'entity': 'document',
-          'documentNumber': 'CDV-1',
-          'at': '2026-12-27T09:00:05',
-        }),
-        strings: _en,
+      final row = AuditRowDto.fromEntry(
+        AuditEntry.fromPayload(
+          SettingsPayload(
+            const PayloadDto({
+              'action': 'mystery',
+              'entity': 'document',
+              'documentNumber': 'CDV-1',
+              'at': '2026-12-27T09:00:05',
+            }),
+          ),
+        ),
       );
-      expect(row.title, startsWith('mystery · '));
-      expect(row.actorLabel, _en('audit.system'));
+      expect(row.titleFor(_en), startsWith('mystery · '));
+      expect(row.actorLabelFor(_en), _en('audit.system'));
       expect(row.documentNumber, 'CDV-1');
-      expect(row.whenLabel, contains(':05'));
+      expect(row.whenLabelFor(_en), contains(':05'));
     });
   });
 }

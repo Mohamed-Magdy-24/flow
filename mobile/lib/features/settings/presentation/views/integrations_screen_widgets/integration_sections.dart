@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/integrations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/integration_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/integrations_screen_widgets/integration_call_detail_sheet.dart';
@@ -21,13 +20,11 @@ class IntegrationConnections extends StatelessWidget {
     return BlocSelector<
       IntegrationsCubit,
       IntegrationsState,
-      List<PayloadDto>?
+      List<IntegrationConnectionDto>?
     >(
       selector: (state) => state.items,
       builder: (context, items) {
-        final connections = IntegrationConnectionDto.listFromPayloads(
-          items ?? const [],
-        );
+        final connections = items ?? const <IntegrationConnectionDto>[];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -62,11 +59,11 @@ class IntegrationCalls extends StatelessWidget {
     return BlocSelector<
       IntegrationsCubit,
       IntegrationsState,
-      List<PayloadDto>?
+      List<IntegrationCallDto>?
     >(
       selector: (state) => state.calls,
-      builder: (context, payloads) {
-        final calls = IntegrationCallDto.listFromPayloads(payloads ?? const []);
+      builder: (context, loaded) {
+        final calls = loaded ?? const <IntegrationCallDto>[];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

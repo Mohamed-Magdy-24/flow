@@ -1,3 +1,4 @@
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets_widgets/stage_strip.dart';
@@ -6,9 +7,15 @@ import 'package:material_ui/material_ui.dart';
 /// One document in a shell list: its number and status, its summary,
 /// where it sits on its cycle, and its amount.
 class DocCard extends StatelessWidget {
-  const DocCard({super.key, required this.doc, required this.onTap});
+  const DocCard({
+    super.key,
+    required this.doc,
+    required this.strings,
+    required this.onTap,
+  });
 
   final ShellDocumentDto doc;
+  final Strings strings;
   final VoidCallback onTap;
 
   @override
@@ -18,7 +25,7 @@ class DocCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DocCardHeader(doc: doc),
+        DocCardHeader(doc: doc, strings: strings),
         const SizedBox(height: Tk.s1),
         Text(
           doc.summary,
@@ -49,9 +56,10 @@ class DocCard extends StatelessWidget {
 
 /// The document number beside its status badge.
 class DocCardHeader extends StatelessWidget {
-  const DocCardHeader({super.key, required this.doc});
+  const DocCardHeader({super.key, required this.doc, required this.strings});
 
   final ShellDocumentDto doc;
+  final Strings strings;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -76,7 +84,7 @@ class DocCardHeader extends StatelessWidget {
           ],
         ),
       ),
-      FlowBadge(doc.statusLabel, tone: statusTone(doc.status)),
+      FlowBadge(doc.statusLabel(strings), tone: statusTone(doc.status)),
     ],
   );
 }

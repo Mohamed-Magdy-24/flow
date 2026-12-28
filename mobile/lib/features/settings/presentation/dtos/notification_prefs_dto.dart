@@ -1,3 +1,4 @@
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/push/push_service.dart';
 
@@ -13,6 +14,7 @@ enum NotificationEvent {
   purchased('purchased'),
   cancelled('cancelled'),
   chatMessage('chat_message'),
+  chatMention('chat_mention'),
   dmMessage('dm_message'),
   delegationStarted('delegation_started'),
   accessGranted('access_granted'),
@@ -36,7 +38,12 @@ enum NotificationEvent {
   automationNotify('automation_notify'),
   automationRunFailed('automation_run_failed'),
   followedPaperUpdate('followed_paper_update'),
-  recurringPaperCreated('recurring_paper_created');
+  recurringPaperCreated('recurring_paper_created'),
+  privilegeChangeSubmitted('privilege_change_submitted'),
+  privilegeChangeApproved('privilege_change_approved'),
+  privilegeChangeRejected('privilege_change_rejected'),
+  privilegeChangeCancelled('privilege_change_cancelled'),
+  privilegeChangeConflict('privilege_change_conflict');
 
   const NotificationEvent(this.wire);
 
@@ -110,4 +117,37 @@ class PushCardDto {
   final String statusLabel;
   final bool showTest;
   final bool busy;
+}
+
+/// Quiet hours and snooze as stored. Minutes the server did not send
+/// stay null; the card's own defaults decide what it prints and saves,
+/// exactly as it did reading the payload.
+class QuietHoursDto {
+  const QuietHoursDto({
+    required this.enabled,
+    required this.startMinute,
+    required this.endMinute,
+    required this.snoozedUntil,
+  });
+
+  factory QuietHoursDto.fromPayload(SettingsPayload payload) => QuietHoursDto(
+    enabled: payload.boolean('enabled'),
+    startMinute: payload.integer('startMinute'),
+    endMinute: payload.integer('endMinute'),
+    snoozedUntil: payload.string('snoozedUntil'),
+  );
+
+  final bool enabled;
+  final int? startMinute;
+  final int? endMinute;
+  final String? snoozedUntil;
+
+  bool snoozedAt(DateTime now) {
+    final until = snoozedUntil;
+    return until != null && (DateTime.tryParse(until)?.isAfter(now) ?? false);
+  }
+
+  String timeLabel(int minute) =>
+      '${(minute ~/ 60).toString().padLeft(2, '0')}:'
+      '${(minute % 60).toString().padLeft(2, '0')}';
 }

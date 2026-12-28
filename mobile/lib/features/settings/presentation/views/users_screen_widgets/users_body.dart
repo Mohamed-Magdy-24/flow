@@ -101,7 +101,7 @@ class UsersBody extends StatelessWidget {
                   myId: myId,
                   onCapabilities: () => context.pushNamed(
                     FlowRoute.capabilities.name,
-                    extra: user.payload,
+                    extra: user,
                   ),
                   onEditRoles: () => openUserSheet(
                     context,
