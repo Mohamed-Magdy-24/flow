@@ -5,9 +5,8 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { approvalOrder } from '../../domain/canvas-routing.js';
 import { parseQuorum } from '../../domain/quorum.js';
 import { EMPTY_STAGE_PERMISSIONS, parseStagePermissions, type StagePermissions } from '../../domain/stage-permissions.js';
-import { subflowTypeCode } from '../../domain/subflow.js';
-import { checkSubflowTargets } from '../subflow-canvas-validation.js';
 import { CanvasService } from './canvas-service.js';
+import { checkCycleReferences, checkCycleShape } from './cycle-validation.js';
 import { CYCLE_KINDS } from './canvas-inputs-and-kinds.js';
 import type { CanvasInput } from './canvas-inputs-and-kinds.js';
 
@@ -105,57 +104,11 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
 export const __CanvasService_saveCycle: CanvasService['saveCycle'] = async function(this: CanvasService, p: Principal, workflowId: string, input: CanvasInput) {
     this.requireManager(p);
     this.checkKinds(input, CYCLE_KINDS, 'cycle');
-    // A cycle with no stage at all would leave every paper of its type unable to move, so it is
-    // refused here rather than discovered at submit. A subflow is a stage: the paper waits there
-    // on the linked paper, so a cycle that only invokes another cycle is a route.
-    if (input.nodes.filter((n) => n.kind === 'approval' || n.kind === 'subflow').length === 0) {
-      throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
-    }
-    // A subflow names the paper type it invokes and nobody holds it: a holder on the node would
-    // promise a person a stage the engine never gives them.
-    for (const node of input.nodes) {
-      if (node.kind !== 'subflow') continue;
-      if (!subflowTypeCode(node.config)) {
-        throw invalid('A subflow stage needs the paper type it invokes', { subflow: 'no_type' });
-      }
-      if (node.ownerUserId || node.ownerRole) {
-        throw invalid('A subflow stage is held by nobody; the linked paper decides it', { subflow: 'has_holder' });
-      }
-    }
-    // Every approval node names its holder: a role, or one employee. A node with
-    // neither would derive no stage and the paper would silently skip it.
-    for (const node of input.nodes) {
-      if (node.kind === 'approval' || node.kind === 'subflow') parseStagePermissions(node.config.stagePermissions);
-      if (node.kind !== 'approval') continue;
-      const role = node.ownerRole ?? (node.config.roleCode as string | undefined);
-      if (!role && !node.ownerUserId) throw invalid('An approval node needs a role or a named person', { nodes: 'no_holder' });
-      // A quorum the engine cannot read must not silently become 1 on save.
-      if (node.config.approvalQuorum !== undefined && parseQuorum(node.config.approvalQuorum) === null) {
-        throw invalid('A stage quorum must be a whole number of approvers', { nodes: 'quorum' });
-      }
-      if (node.ownerUserId && parseQuorum(node.config.approvalQuorum) !== null && parseQuorum(node.config.approvalQuorum)! > 1) {
-        throw invalid('A stage given to one named person cannot need a quorum', { nodes: 'quorum' });
-      }
-    }
+    checkCycleShape(input);
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id, code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
-      // A matrix naming a role or person that does not exist would promise
-      // access nobody can use; refuse it at save, like a holderless stage.
-      for (const node of input.nodes) {
-        const matrix = parseStagePermissions(node.config.stagePermissions);
-        const roleCodes = [...new Set([...matrix.viewRoleCodes, ...matrix.editRoleCodes])];
-        if (roleCodes.length > 0) {
-          const found = await tx.query('SELECT code FROM roles WHERE code = ANY($1::text[]) AND active', [roleCodes]);
-          if (found.rowCount !== roleCodes.length) throw invalid('Stage permissions name a role that does not exist', { stagePermissions: 'role' });
-        }
-        const userIds = [...new Set([...matrix.viewUserIds, ...matrix.editUserIds])];
-        if (userIds.length > 0) {
-          const found = await tx.query("SELECT id FROM users WHERE id = ANY($1::uuid[]) AND status = 'active'", [userIds]);
-          if (found.rowCount !== userIds.length) throw invalid('Stage permissions name a person who does not exist', { stagePermissions: 'person' });
-        }
-      }
-      await checkSubflowTargets(tx, workflowId, input.nodes.filter((n) => n.kind === 'subflow').map((n) => subflowTypeCode(n.config)!));
+      await checkCycleReferences(tx, workflowId, input);
       const used = await tx.query('SELECT count(*)::int AS n FROM documents WHERE workflow_id = $1', [workflowId]);
       // With no paper on this route the board can be rewritten in place: there is nobody to disturb.
       if (used.rows[0].n === 0) {

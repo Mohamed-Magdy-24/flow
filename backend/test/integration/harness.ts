@@ -107,6 +107,20 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     // an automation is exercising the approved state, so pending destinations
     // are approved through the real route right after creation. Suites that
     // prove pending-means-zero-outbound pass keepDestinationsPending.
+    // Saving a cycle board stores a draft and publishing is the step that applies it, so a
+    // suite that saves a board and then asserts on the live cycle publishes right after the
+    // save, the same way the destination hook below approves what a suite has just created.
+    // A suite that proves the draft behaviour uses /admin/cycles/:id/draft or the versions list.
+    const cycleSave = method === 'PUT' ? /^\/admin\/cycles\/([^/]+)$/.exec(url2) : null;
+    if (cycleSave && opts.token && res.statusCode < 300) {
+      const published = await app.inject({
+        method: 'POST',
+        url: `/api/v1/admin/cycles/${cycleSave[1]}/publish`,
+        headers: { authorization: `Bearer ${opts.token}` },
+        payload: {},
+      });
+      if (published.statusCode >= 300) console.log('CYCLE PUBLISH FAILED', published.statusCode, published.body);
+    }
     if (
       !opts.keepDestinationsPending && opts.token && res.statusCode < 300 &&
       ((method === 'POST' && /^\/integrations\/[^/]+\/(sources|endpoints)$/.test(url2)) ||
@@ -120,26 +134,44 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     }
     return { status: res.statusCode, body: res.body ? safeJson(res.body) : null, headers: res.headers };
   };
+  // Maker-checker: a destination is approved by an administrator other than the one who
+  // requested it, so the fixture approves with a second administrator (both the CFO and the GM
+  // hold admin.integrations), never with the caller's own account.
+  const otherAdminToken = async (token: string): Promise<string | null> => {
+    // Compare the accounts, not the tokens: a second login of the same account is a new
+    // token for the same person, and that person still may not approve their own request.
+    const requester = subjectOf(token);
+    for (const key of ['cfo', 'gm']) {
+      const candidate = await login(key).catch(() => null);
+      if (candidate && subjectOf(candidate) !== requester) return candidate;
+    }
+    return null;
+  };
+  const subjectOf = (jwt: string): string | null => {
+    try {
+      const payload = Buffer.from(jwt.split('.')[1] ?? '', 'base64url').toString();
+      return (JSON.parse(payload) as { sub?: string }).sub ?? null;
+    } catch {
+      return null;
+    }
+  };
   const approvePendingDestinations = async (token: string): Promise<number> => {
+    const approver = (await otherAdminToken(token)) ?? token;
     const list = await app.inject({
       method: 'GET',
       url: '/api/v1/outbound-destinations?status=pending',
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${approver}` },
     });
-    if (list.statusCode !== 200) {
-      // A personal-link owner cannot approve their own destination; the
-      // fixture's administrator does, as in production.
-      const admin = await login('cfo').catch(() => null);
-      return admin && admin !== token ? approvePendingDestinations(admin) : 0;
-    }
+    if (list.statusCode !== 200) return 0;
     const items = (JSON.parse(list.body) as { items: { id: string }[] }).items;
     for (const item of items) {
-      await app.inject({
+      const approved = await app.inject({
         method: 'POST',
         url: `/api/v1/outbound-destinations/${item.id}/approve`,
-        headers: { authorization: `Bearer ${token}` },
+        headers: { authorization: `Bearer ${approver}` },
         payload: {},
       });
+      if (approved.statusCode >= 300) console.log('APPROVE FAILED', approved.statusCode, approved.body);
     }
     return items.length;
   };

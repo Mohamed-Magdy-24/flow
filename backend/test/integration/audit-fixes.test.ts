@@ -118,6 +118,8 @@ describe('a stage that raises another paper', () => {
       })),
       edges: (cycle.edges as { from: string; to: string }[]).map((e) => ({ from: e.from, to: e.to })),
     };
+    // Saving the board stores a draft and the harness publishes it, so the column the engine
+    // reads is written by the time the save call returns.
     const saved = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
     expect(saved.status).toBe(200);
     const column = await h.pool.query('SELECT spawns FROM cycle_nodes WHERE workflow_id = $1 AND step_no = 1', [cycle.id]);

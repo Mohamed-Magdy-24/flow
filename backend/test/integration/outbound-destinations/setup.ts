@@ -29,7 +29,9 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   ctx.base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   ctx.h = await startHarness();
-  for (const key of ['cfo', 'employee']) tokens[key] = await ctx.h.login(key);
+  // The GM as well as the CFO: a destination is approved by an administrator other than the
+  // one who requested it, so the fixture needs a second administrator to approve with.
+  for (const key of ['cfo', 'gm', 'employee']) tokens[key] = await ctx.h.login(key);
   const integration = await ctx.h.call('POST', '/integrations', {
     token: tokens.cfo!,
     body: { code: 'DEST1', nameEn: 'Destination registry', nameAr: 'وجهات', enabled: true },

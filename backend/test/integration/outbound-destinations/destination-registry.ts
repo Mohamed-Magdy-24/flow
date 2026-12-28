@@ -45,8 +45,10 @@ describe('the outbound destination registry', () => {
   });
 
   it('approval lets the source call; revocation stops it again', async () => {
+    // The CFO requested this destination, so the GM approves it: maker-checker forbids the
+    // requester from clearing their own address.
     const approved = await ctx.h.call('POST', `/outbound-destinations/${ctx.destinationId}/approve`, {
-      token: tokens.cfo!, body: {},
+      token: tokens.gm!, body: {},
     });
     expect(approved.status).toBe(200);
     expect(approved.body.status).toBe('approved');

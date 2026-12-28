@@ -49,7 +49,10 @@ describe('the cycle canvas', () => {
       },
     });
     expect(save.status).toBe(200);
-    const saved = save.body as Cycle;
+    // The save stores a draft and the harness publishes it, so the derived steps are read back
+    // from the live cycle rather than from the save response.
+    const live = (await h.call('GET', '/admin/cycles', { token: tokens.cfo! })).body as { items: Cycle[] };
+    const saved = live.items.find((c) => c.id === full.id)!;
     expect(saved.nodes).toHaveLength(4);
     expect(saved.edges).toHaveLength(3);
     const approvals = saved.nodes.filter((n) => n.kind === 'approval').sort((a, b) => (a.stepNo ?? 0) - (b.stepNo ?? 0));

@@ -95,9 +95,17 @@ it('a person node on the cycle canvas derives a stage held by that employee', as
       },
     });
     expect(save.status).toBe(200);
-    const node = (save.body.nodes as { kind: string; ownerName: string | null; stepNo: number | null }[]).find((n) => n.kind === 'approval')!;
-    expect(node.ownerName).toBe('Fadi Factory Manager');
-    expect(node.stepNo).toBe(1);
+    // The save stores a draft and the harness publishes it, so the derived stage and its holder
+    // are read back from the live cycle.
+    // The save stores a draft and the harness publishes it, so the node and the stage it derives
+    // are read back from the rows the engine itself reads.
+    const live = await h.value.pool.query<{ owner_user_id: string | null; step_no: number | null }>(
+      "SELECT owner_user_id, step_no FROM cycle_nodes WHERE workflow_id = $1 AND kind = 'approval'",
+      [acc.id],
+    );
+    const node = live.rows[0]!;
+    expect(node.owner_user_id).toBe(h.value.ids.factorymanager);
+    expect(node.step_no).toBe(1);
 
     const draft = await h.value.call('POST', '/documents', {
       token: tokens.employee!,

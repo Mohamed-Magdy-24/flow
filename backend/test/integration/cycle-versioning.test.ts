@@ -87,7 +87,10 @@ describe('editing a cycle that has papers on it', () => {
       },
     });
     expect(saved.status).toBe(200);
-    const newWorkflowId = (saved.body as { id: string }).id;
+    // The save stores a draft and the harness publishes it; publishing is the step that versions
+    // the route and moves the type onto the new workflow.
+    const moved = await h.pool.query('SELECT workflow_id FROM document_types WHERE id = $1', [typeId]);
+    const newWorkflowId = moved.rows[0].workflow_id as string;
     expect(newWorkflowId).not.toBe(workflowId);
 
     const after = await h.pool.query('SELECT workflow_id FROM documents WHERE id = $1', [paperId]);

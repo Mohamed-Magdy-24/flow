@@ -12,6 +12,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { stageGrant } from '../stage-holders.js';
 import type { Canvas } from './type-canvas-sync.js';
 import { TYPE_KINDS } from './canvas-inputs-and-kinds.js';
+import { checkCycleReferences, checkCycleShape } from './cycle-validation.js';
 import type { CanvasInput } from './canvas-inputs-and-kinds.js';
 
 export class CanvasService {
@@ -37,9 +38,9 @@ constructor(
     // the old workflow id sitting in the canvas, so the next save of the paper's canvas pointed
     // the type back at the previous cycle without saying so.
     await tx.query(
-      `UPDATE type_nodes SET config = jsonb_set(config, '{workflowId}', to_jsonb($2::text)), updated_at = now()
-        WHERE kind = 'cycle_link' AND doc_type_id IN (SELECT id FROM document_types WHERE workflow_id = $2)`,
-      [workflowId, newId],
+      `UPDATE type_nodes SET config = jsonb_set(config, '{workflowId}', to_jsonb($1::text)), updated_at = now()
+        WHERE kind = 'cycle_link' AND doc_type_id IN (SELECT id FROM document_types WHERE workflow_id = $1)`,
+      [newId],
     );
     // A version nobody can see in the log is the sort of change that gets argued about later.
     await this.audit.append(tx, { actorId, entity: 'workflow', entityId: newId, action: 'version', before: { workflowId }, after: { workflowId: newId } });
@@ -127,12 +128,16 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
   // its queries run in a transaction so the tenant GUCs are pinned, never as bare pool queries.
   async saveCycleDraft(p: Principal, workflowId: string, input: CanvasInput) {
     this.requireManager(p); this.checkKinds(input, ["trigger", "approval", "action", "subflow"], "cycle");
+    // A draft is validated exactly like a publish: a board that could never be published must not
+    // sit in the history looking like a route.
+    checkCycleShape(input);
     const ids = new Set(input.nodes.map((n) => n.id));
     if (input.nodes.length === 0 || ids.size !== input.nodes.length) throw invalid("Draft needs unique nodes", { nodes: "invalid" });
     for (const e of input.edges) if (!ids.has(e.from) || !ids.has(e.to)) throw invalid("Draft edge endpoint missing", { edges: "invalid" });
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
+      await checkCycleReferences(tx, workflowId, input);
       // A save is a version, not an overwrite: the open draft is replaced by the next number so
       // the history shows what was saved when. Nothing reaches a live paper until it is published.
       await tx.query("DELETE FROM cycle_versions WHERE workflow_id = $1 AND state = 'draft'", [workflowId]);
