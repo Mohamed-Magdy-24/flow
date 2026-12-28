@@ -99,9 +99,12 @@ it('a person node on the cycle canvas derives a stage held by that employee', as
     // are read back from the live cycle.
     // The save stores a draft and the harness publishes it, so the node and the stage it derives
     // are read back from the rows the engine itself reads.
+    // A route change on a cycle with papers versions it, so the rows to read are the ones on the
+    // workflow the ACC type points at now, which is the route its new papers follow.
+    const current = await h.value.pool.query<{ workflow_id: string }>("SELECT workflow_id FROM document_types WHERE code = 'ACC'");
     const live = await h.value.pool.query<{ owner_user_id: string | null; step_no: number | null }>(
       "SELECT owner_user_id, step_no FROM cycle_nodes WHERE workflow_id = $1 AND kind = 'approval'",
-      [acc.id],
+      [current.rows[0]!.workflow_id],
     );
     const node = live.rows[0]!;
     expect(node.owner_user_id).toBe(h.value.ids.factorymanager);

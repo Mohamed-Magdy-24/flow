@@ -85,7 +85,11 @@ export async function saveCycle(
     body: { nodes, edges: edges.map((e) => ({ from: e.from, to: e.to, branch: e.branch ?? null })) },
   });
   expect(r.status, JSON.stringify(r.body)).toBe(200);
-  return r.body as { nodes: { label: string; stepNo: number | null }[] };
+  // A save stores a draft and the harness publishes it; the derived step numbers live on the
+  // cycle, so they are read back from the live board rather than from the save response.
+  const live = await h.value.call('GET', '/admin/cycles', { token: tokens.cfo! });
+  const cycle = (live.body as { items: { id: string; nodes: { label: string; stepNo: number | null }[] }[] }).items.find((c) => c.id === workflowId);
+  return cycle as { nodes: { label: string; stepNo: number | null }[] };
 }
 
 export async function attach(id: string, token: string) {
