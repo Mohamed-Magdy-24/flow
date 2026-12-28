@@ -8,6 +8,7 @@ import type { DocumentRepository } from '../infrastructure/repositories/document
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { EtaRepository } from '../infrastructure/repositories/eta-repository.js';
 import { SigningBridgeError, type SigningBridgePort } from './eta-ports.js';
+import { EtaDocumentStatus } from '../domain/eta/invoice/invoice-types.js';
 
 /**
  * The signing boundary.
@@ -68,7 +69,7 @@ export class EtaSigningService {
     }
     const document = await this.eta.document(this.pool, documentId);
     if (!document) throw conflict('There is no invoice document to sign yet: generate it first');
-    if (document.status !== 'generated') throw conflict('This invoice document has already been signed');
+    if (document.status !== EtaDocumentStatus.Generated) throw conflict('This invoice document has already been signed');
     if (!document.canonicalHash) throw conflict('The stored document has no hash to sign');
 
     let result;
@@ -100,10 +101,10 @@ export class EtaSigningService {
         action: 'sign',
         before: { status: document.status },
         // The signature itself is not written to the audit trail: only that it happened and which certificate.
-        after: { status: 'signed', certificateThumbprint: result.certificateThumbprint ?? null },
+        after: { status: EtaDocumentStatus.Signed, certificateThumbprint: result.certificateThumbprint ?? null },
       });
     });
 
-    return { status: 'signed' as const, certificateThumbprint: result.certificateThumbprint ?? null, signedAt: signature.signedAt };
+    return { status: EtaDocumentStatus.Signed, certificateThumbprint: result.certificateThumbprint ?? null, signedAt: signature.signedAt };
   }
 }

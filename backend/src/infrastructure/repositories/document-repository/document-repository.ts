@@ -116,6 +116,7 @@ async markReceived(db: Db, documentId: string, stepNo: number, revision: number,
       payload: {[key: string]: unknown};
       /** Set when an automation raises the paper; the unique column makes one paper per step. */
       automationStepId?: string | undefined;
+      isDemo?: boolean | undefined;
     }): Promise<DocumentRow> { return __delegate_DocumentRepository_insertDraft.call(this, db, p); }
   visibility(p: Principal, params: unknown[], holderIds?: readonly string[]): string { return __delegate_DocumentRepository_visibility.call(this, p, params, holderIds); }
   loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> { return __delegate_DocumentRepository_loadWorkflow.call(this, db, workflowId); }

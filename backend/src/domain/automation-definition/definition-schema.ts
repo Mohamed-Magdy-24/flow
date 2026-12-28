@@ -174,6 +174,8 @@ export const webhookConfig = z
     url: z.string().url().max(2000),
     method: z.enum(['POST', 'PUT', 'PATCH']).default('POST'),
     headers: z.record(z.string().max(80), z.string().max(1000)).default({}),
+    /** Sealed header map (migration 124): stored definitions carry masked names in `headers` plus this cipher; editors never send or receive it. */
+    headersCipher: z.string().max(65_536).nullable().optional(),
     /** Written once, sealed with the installation key, never returned. */
     secret: z.string().max(4000).nullable().optional(),
     timeoutMs: z.number().int().min(AUTOMATION_LIMITS.minTimeoutMs).max(AUTOMATION_LIMITS.maxTimeoutMs).optional(),

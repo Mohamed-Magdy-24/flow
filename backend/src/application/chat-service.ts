@@ -9,6 +9,7 @@ import type { AttachmentRepository } from '../infrastructure/repositories/attach
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import { canOpenDocument } from './document-visibility.js';
 
 
@@ -20,6 +21,7 @@ export class ChatService {
     private readonly attachments: AttachmentRepository,
     private readonly audit: AuditRepository,
     private readonly notifications: NotificationRepository,
+    private readonly users: UserRepository,
     private readonly editWindowMinutes: number,
   ) {}
 
@@ -37,7 +39,7 @@ export class ChatService {
     return this.chat.listByDocument(this.pool, documentId, can(p, 'communication.moderate'));
   }
 
-  async post(p: Principal, documentId: string, body: string, attachmentId: string | undefined): Promise<ChatMessageRow> {
+  async post(p: Principal, documentId: string, body: string, attachmentId: string | undefined, mentionUserIds: string[] = []): Promise<ChatMessageRow> {
     const text = body.trim();
     if (!text && !attachmentId) throw invalid('Message needs text or an attachment');
     if (text.length > 4000) throw invalid('Message is too long');
@@ -47,16 +49,29 @@ export class ChatService {
       const att = await this.attachments.find(this.pool, attachmentId);
       if (!att || att.documentId !== documentId) throw invalid('Attachment does not belong to this document');
     }
+    // A mention (#38) names a person on this paper and tells them so. It
+    // must never become a way to leak a paper: someone who may not open it
+    // cannot be mentioned on it, and the refusal says no more than that.
+    const mentions = [...new Set(mentionUserIds)].filter((id) => id !== p.id);
+    if (mentions.length > 10) throw invalid('Too many mentions in one message');
+    for (const userId of mentions) {
+      const principal = await this.users.loadPrincipal(this.pool, userId);
+      if (!principal || !(await canOpenDocument(this.pool, this.docs, principal, doc))) {
+        throw invalid('A mentioned person cannot open this paper', { mentions: 'cannot_open' });
+      }
+    }
     return withTransaction(this.pool, async (tx) => {
-      const row = await this.chat.insert(tx, { documentId, authorId: p.id, body: text, attachmentId: attachmentId ?? null });
+      const inserted = await this.chat.insert(tx, { documentId, authorId: p.id, body: text, attachmentId: attachmentId ?? null });
+      await this.chat.addMentions(tx, inserted.id, mentions);
       const prior = await this.docs.priorApproverIds(tx, documentId, doc.revision);
-      const recipients = [...new Set([doc.creatorId, ...prior])].filter((id) => id !== p.id);
-      await this.notifications.insertMany(
-        tx,
-        recipients.map((userId) => ({ userId, documentId, event: 'chat_message', payload: { author: p.id } })),
-      );
-      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: row.id, action: 'post', before: null, after: { documentId } });
-      return row;
+      const mentioned = new Set(mentions);
+      const recipients = [...new Set([doc.creatorId, ...prior])].filter((id) => id !== p.id && !mentioned.has(id));
+      await this.notifications.insertMany(tx, [
+        ...recipients.map((userId) => ({ userId, documentId, event: 'chat_message', payload: { author: p.id } })),
+        ...mentions.map((userId) => ({ userId, documentId, event: 'chat_mention', payload: { author: p.id, messageId: inserted.id } })),
+      ]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: inserted.id, action: 'post', before: null, after: { documentId, mentions } });
+      return (await this.chat.find(tx, inserted.id)) ?? inserted;
     });
   }
 

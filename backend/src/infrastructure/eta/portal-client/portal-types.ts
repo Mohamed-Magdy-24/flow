@@ -38,7 +38,7 @@ export class PortalRefused extends Error {
 
 export interface PortalClientOptions {
   /** Overrides the published hosts, for a mock server in tests. */
-  readonly endpoints?: Readonly<Record<PortalEnvironment, string>>;
+  readonly endpoints?: { readonly [K in PortalEnvironment]: string };
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
   /** Seam for tests: how a hostname is resolved (once per hop), so no test resolves a real ETA host. */

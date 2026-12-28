@@ -7,6 +7,8 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { CALL_STOPPED_BY_REVOKED_SHARE, REVOKE_REASONS, revokeConnectionInTx, type RevokeReason } from '../integration-core.js';
 import { DestinationNotApprovedError } from '../outbound-destination-service.js';
 import { IntegrationConnectionService } from './integration-connection-service.js';
+import { resolveSealedHeaders } from '../sealed-headers-store.js';
+import { HeadersUnsealableError, type SealedHeadersRow } from '../../domain/sealed-headers.js';
 
 export const __IntegrationConnectionService_test: IntegrationConnectionService['test'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string) {
     const row = await this.loadConnection(integrationId);
@@ -17,12 +19,21 @@ export const __IntegrationConnectionService_test: IntegrationConnectionService['
     }
     if (row.site_id) this.requireOwnAccountRight(p, row.site_id);
     const endpoint = await this.pool.query(
-      `SELECT id, url, method, headers, timeout_ms, secret_cipher FROM integration_endpoints
+      `SELECT id, url, method, flow_endpoint_headers_sealed(id) AS headers_sealed, timeout_ms, flow_endpoint_secret_cipher(id) AS secret_cipher FROM integration_endpoints
        WHERE integration_id = $1 AND direction = 'outbound' AND url IS NOT NULL ORDER BY created_at LIMIT 1`,
       [integrationId],
     );
     const ep = endpoint.rows[0];
     if (!ep) throw invalid('This connection has no outbound address to test', { endpoint: 'missing' });
+    // Fail-closed: unopenable stored headers stop the test instead of
+    // sending it without the credentials the endpoint was configured with.
+    let epHeaders: {[key: string]: string};
+    try {
+      epHeaders = await resolveSealedHeaders(this.pool, this.secrets, 'integration_endpoints', ep.id as string, ep.headers_sealed as SealedHeadersRow | null);
+    } catch (err) {
+      if (err instanceof HeadersUnsealableError) throw invalid(err.message, { headers: 'unsealable' });
+      throw err;
+    }
     const body = { event: 'connection.test', connection: row.code, at: new Date().toISOString() };
     // Pending/revoked destination: zero outbound, reported as the test result.
     let destination;
@@ -38,7 +49,7 @@ export const __IntegrationConnectionService_test: IntegrationConnectionService['
       url: ep.url as string,
       destination,
       method: (ep.method as string) ?? 'POST',
-      headers: (ep.headers as {[key: string]: string}) ?? {},
+      headers: epHeaders,
       timeoutMs: (ep.timeout_ms as number) ?? 10_000,
       secretCipher: (ep.secret_cipher as string | null) ?? null,
       body,

@@ -65,7 +65,9 @@ async disconnect(p: Principal, id: string): Promise<void> {
  async tokenFor(row: ConnectionRow): Promise<string> {
     const cached = this.tokens.get(row.id);
     if (cached && cached.expiresAtMs - 60_000 > Date.now()) return cached.token;
-    const password = this.secrets.open(row.secret_cipher);
+    const cipher = await this.pool.query<{ cipher: string | null }>(
+      'SELECT flow_portal_secret_cipher($1) AS cipher', [row.id]);
+    const password = this.secrets.open(cipher.rows[0]?.cipher ?? null);
     if (!password) throw conflict('The stored portal password could not be opened; sign in again');
     try {
       const session = await this.client.login(row.environment, row.username, password);
@@ -139,7 +141,7 @@ export const __PortalService_connect: PortalService['connect'] = async function(
          ON CONFLICT (owner_user_id, environment, COALESCE(tax_registration_no, ''), lower(username))
          DO UPDATE SET secret_cipher = EXCLUDED.secret_cipher, site_id = EXCLUDED.site_id,
                        company_name = EXCLUDED.company_name, last_checked_at = now(), last_error = NULL, updated_at = now()
-         RETURNING id, owner_user_id, site_id, environment, username, secret_cipher, company_name, tax_registration_no, last_checked_at, last_error, created_at`,
+         RETURNING id, owner_user_id, site_id, environment, username, company_name, tax_registration_no, last_checked_at, last_error, created_at`,
         [
           p.id,
           input.siteId ?? null,

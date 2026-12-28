@@ -5,6 +5,7 @@ import { isPersonalLink, mappingMatchesConnection } from '../../domain/factory-b
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { type MappingInput } from '../integration-core.js';
 import { IntegrationConnectionService } from './integration-connection-service.js';
+import { maskedHeadersForDto, type SealedHeadersRow } from '../../domain/sealed-headers.js';
 
 export const __IntegrationConnectionService_addMapping: IntegrationConnectionService['addMapping'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: MappingInput) {
     const row = await this.loadConnection(integrationId);
@@ -109,7 +110,7 @@ export const __IntegrationConnectionService_detail: IntegrationConnectionService
       };
     }
     const endpoints = await this.pool.query(
-      `SELECT id, direction, url, method, headers, body_template, timeout_ms, (secret_cipher IS NOT NULL) AS has_secret, cycle_node_id
+      `SELECT id, direction, url, method, flow_endpoint_headers_sealed(id) AS headers_sealed, body_template, timeout_ms, flow_endpoint_has_secret(id) AS has_secret, cycle_node_id
        FROM integration_endpoints WHERE integration_id = $1 ORDER BY direction, created_at`,
       [id],
     );
@@ -129,7 +130,8 @@ export const __IntegrationConnectionService_detail: IntegrationConnectionService
         direction: e.direction as 'inbound' | 'outbound',
         url: (e.url as string | null) ?? null,
         method: e.method as string,
-        headers: e.headers as {[key: string]: string},
+        // Names only, every value masked: headers are write-only (122).
+        headers: maskedHeadersForDto(e.headers_sealed as SealedHeadersRow | null),
         bodyTemplate: (e.body_template as string | null) ?? null,
         timeoutMs: e.timeout_ms as number,
         hasSecret: e.has_secret as boolean,

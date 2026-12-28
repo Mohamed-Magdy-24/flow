@@ -4,22 +4,32 @@ import type { Principal } from '../../../domain/authorization.js';
 import { isLive } from '../../../domain/rules/rule.js';
 import { RULES } from './user-profile-reads.js';
 import type { AuthRecord, UserProfile } from './user-profile-reads.js';
+import { AccountStatus } from '../../../domain/account-status.js';
 
 export class UserRepository {
 async policyContext(db: Db, userId: string): Promise<{ email: string; fullName: string } | null> {
     const r = await db.query<{ email: string; full_name: string }>('SELECT email, full_name FROM users WHERE id = $1', [userId]);
     return r.rows[0] ? { email: r.rows[0].email, fullName: r.rows[0].full_name } : null;
   }
+async singleSessionEnabled(db: Db, userId: string): Promise<boolean> {
+    const r = await db.query<{ single_session: boolean }>('SELECT single_session FROM users WHERE id = $1', [userId]);
+    return r.rows[0]?.single_session ?? false;
+  }
+async setSingleSession(db: Db, userId: string, enabled: boolean): Promise<void> {
+    await db.query('UPDATE users SET single_session = $2 WHERE id = $1', [userId, enabled]);
+  }
 async passwordHashFor(db: Db, userId: string): Promise<string | null> {
-    const r = await db.query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [userId]);
-    return r.rows[0]?.password_hash ?? null;
+    // Secret column (migration 119): flow_app cannot SELECT password_hash;
+    // the definer accessor returns it only for the account itself or system.
+    const r = await db.query<{ hash: string | null }>('SELECT flow_password_hash_for($1) AS hash', [userId]);
+    return r.rows[0]?.hash ?? null;
   }
 async setPasswordHash(db: Db, userId: string, hash: string, mustChange: boolean): Promise<void> {
     await db.query('UPDATE users SET password_hash = $2, must_change_password = $3, updated_at = now() WHERE id = $1', [userId, hash, mustChange]);
   }
 async findAuthByEmail(db: Db, email: string): Promise<AuthRecord | null> {
     const r = await db.query(
-      'SELECT id, password_hash, status, failed_logins, locked_until FROM users WHERE lower(email) = lower($1)',
+      'SELECT id, password_hash, status, failed_logins, locked_until FROM flow_auth_by_email($1)',
       [email],
     );
     const row = r.rows[0];
@@ -128,7 +138,7 @@ export const __UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow
     const row = r.rows[0];
     if (!row) return { principal: null, tokenRevoked: false };
     if (row.token_revoked === true) return { principal: null, tokenRevoked: true };
-    if (row.status !== 'active') return { principal: null, tokenRevoked: false };
+    if (row.status !== AccountStatus.Active) return { principal: null, tokenRevoked: false };
     // Every rule that is about this account, in one read. The rules are the only input to a
     // permission decision; a rule that has expired is left out here and never decides anything.
     const rules = await RULES.loadFor(db, { id: row.id, roles: row.roles, siteIds: row.site_ids, departmentId: row.department_id });

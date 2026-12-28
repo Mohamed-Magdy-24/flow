@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentTenant, runWithTenant, tenantSiteGuc } from '../../src/infrastructure/db/tenant-context.js';
+import { currentTenant, runWithTenant, tenantSiteGuc } from '../../src/shared/tenant-context.js';
 
 describe('tenant context', () => {
   it('is empty outside a request', () => {

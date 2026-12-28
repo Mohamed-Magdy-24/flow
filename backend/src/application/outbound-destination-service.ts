@@ -7,7 +7,7 @@ import {
   type ApprovedDestination,
   type DestinationPurpose,
   type DestinationDecisionStatus,
-  type DestinationStatus,
+  DestinationStatus,
 } from '../domain/approved-destination.js';
 import { judgeOutboundUrl } from '../domain/outbound-url.js';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
@@ -134,7 +134,7 @@ export class OutboundDestinationService implements DestinationGate {
         actorId: p.id,
         entity: 'outbound_destination',
         entityId: id,
-        action: status === 'approved' ? 'approve_destination' : 'revoke_destination',
+        action: status === DestinationStatus.Approved ? 'approve_destination' : 'revoke_destination',
         before: { status: before.status, allowPrivate: before.allowPrivate, label: destinationLabel(before) },
         after: {
           status: after.status,

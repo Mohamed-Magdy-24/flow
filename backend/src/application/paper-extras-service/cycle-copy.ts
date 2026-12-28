@@ -24,9 +24,11 @@ import type { PaperExtrasService } from './paper-extras-service.js';
       const newId = made.rows[0].id as string;
       await tx.query(
         `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind,
-                                     return_to, requires_signature, sla_hours, approval_quorum)
+                                     return_to, requires_signature, sla_hours, approval_quorum,
+                                     view_role_codes, edit_role_codes, view_user_ids, edit_user_ids)
          SELECT $2, step_no, role_code, assignee_user_id, resolver, action_kind,
-                return_to, requires_signature, sla_hours, approval_quorum
+                return_to, requires_signature, sla_hours, approval_quorum,
+                view_role_codes, edit_role_codes, view_user_ids, edit_user_ids
            FROM workflow_steps WHERE workflow_id = $1`,
         [workflowId, newId],
       );

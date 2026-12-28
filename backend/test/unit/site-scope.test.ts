@@ -5,7 +5,7 @@ import {
 } from '../../src/domain/authorization.js';
 import type { RoleCode } from '../../src/domain/roles.js';
 import type { Rule } from '../../src/domain/rules/rule.js';
-import { tenantSiteGuc } from '../../src/infrastructure/db/tenant-context.js';
+import { tenantSiteGuc } from '../../src/shared/tenant-context.js';
 import { personRule, rulesForRoles } from './support/rules.js';
 
 const SITE_WIDE = new Set(['factory_manager', 'cfo', 'gm', 'administrator']);

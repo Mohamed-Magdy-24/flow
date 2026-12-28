@@ -6,6 +6,7 @@ import { can } from '../../domain/capabilities.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { ODataSourceService } from './odata-source-service.js';
 import type { SourceTestResult } from './auth-and-source-inputs.js';
+import { maskedHeadersForDto, type SealedHeadersRow } from '../../domain/sealed-headers.js';
 
 export const __ODataSourceService_test: ODataSourceService['test'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string) {
     await this.integrations.assertOwnerOf(p, integrationId);
@@ -117,7 +118,7 @@ export const __ODataSourceService_list: ODataSourceService['list'] = async funct
     await this.integrations.assertUsable(p, integrationId);
     await this.integrations.assertOwnerOf(p, integrationId);
     const r = await this.pool.query(
-      `SELECT id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field, (secret_cipher IS NOT NULL) AS has_secret
+      `SELECT id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, flow_source_headers_sealed(id) AS headers_sealed, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field, flow_source_has_secret(id) AS has_secret
        FROM integration_sources WHERE integration_id = $1 ORDER BY created_at`,
       [integrationId],
     );
@@ -132,7 +133,8 @@ export const __ODataSourceService_list: ODataSourceService['list'] = async funct
       orderBy: (x.order_by as string | null) ?? null,
       top: x.top_limit as number,
       keyField: x.key_field as string,
-      headers: (x.headers as {[key: string]: string}) ?? {},
+      // Names only, every value masked: headers are write-only (122).
+      headers: maskedHeadersForDto(x.headers_sealed as SealedHeadersRow | null),
       authMode: (x.auth_mode as string) ?? 'bearer',
       authUsername: (x.auth_username as string | null) ?? null,
       authDomain: (x.auth_domain as string | null) ?? null,

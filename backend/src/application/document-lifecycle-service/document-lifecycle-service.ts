@@ -97,7 +97,7 @@ async withdraw(p: Principal, id: string, version: number, idem?: IdempotentReque
 async deleteDraft(p: Principal, id: string, version: number): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
-      if (doc.creatorId !== p.id || doc.status !== 'DRAFT') throw forbidden('Only your own draft can be deleted');
+      if (doc.creatorId !== p.id || doc.status !== state.DocumentStatus.Draft) throw forbidden('Only your own draft can be deleted');
       if (!can(p, 'documents.deleteDraft', doc.siteId)) throw forbidden('Deleting drafts is not allowed for your account');
       // A paper raised by another paper already carries its own number; deleting it would leave a gap
       // in the series, so it is withdrawn instead.

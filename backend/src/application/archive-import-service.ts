@@ -9,6 +9,7 @@ import { extensionOf, uploadRefused } from '../domain/upload-policy.js';
 import { peekHead } from '../shared/peek-stream.js';
 import {
   ArchiveCore,
+  ArchiveImportRowStatus,
   ARCHIVE_FILE_NAME_MAX,
   ARCHIVE_NOTES_MAX,
   ARCHIVE_REFERENCE_MAX,
@@ -101,7 +102,7 @@ export class ArchiveImportService extends ArchiveCore {
         staged = await this.store.stage(peeked.stream, this.maxBytes);
         if (await this.repo.findBySha(this.pool, staged.sha256)) {
           result.duplicates += 1;
-          result.rows.push({ file: e.name, status: 'duplicate' });
+          result.rows.push({ file: e.name, status: ArchiveImportRowStatus.Duplicate });
           continue;
         }
         const date = meta.date || input.docDate;
@@ -119,12 +120,12 @@ export class ArchiveImportService extends ArchiveCore {
         await this.storeStaged(p, item.id, { fileName: name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: mime }, staged);
         createdItemId = null;
         result.created += 1;
-        result.rows.push({ file: e.name, status: 'created', itemId: item.id });
+        result.rows.push({ file: e.name, status: ArchiveImportRowStatus.Created, itemId: item.id });
       } catch (err) {
         // A record left without its file would be an empty entry in the archive, so remove it.
         if (createdItemId) await this.repo.softDelete(this.pool, createdItemId, p.id).catch(() => undefined);
         result.failed += 1;
-        result.rows.push({ file: e.name, status: 'failed', error: importFailureMessage(err) });
+        result.rows.push({ file: e.name, status: ArchiveImportRowStatus.Failed, error: importFailureMessage(err) });
       } finally {
         if (staged) await this.store.discard(staged);
         source?.destroy();

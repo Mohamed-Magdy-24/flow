@@ -2,7 +2,7 @@ import { __AutomationWorkflowRepository_deliveriesOfWorkflow as __delegate_Autom
 import type { Db } from '../../db/pool.js';
 import type { AutomationDefinition } from '../../../domain/automation-definition.js';
 import type { AutomationReason } from '../../../domain/automation-policy.js';
-import { mapVersion, mapWorkflow, versionColumns, workflowColumns, type VersionRow, type WorkflowRow, type WorkflowStatus } from '../automation-rows.js';
+import { mapVersion, mapWorkflow, versionColumns, workflowColumns, type VersionRow, type WorkflowRow, WorkflowStatus } from '../automation-rows.js';
 
 export class AutomationWorkflowRepository {
   // ---------------------------------------------------------------- workflows and versions
@@ -91,14 +91,12 @@ async insertToken(db: Db, p: { workflowId: string; label: string; tokenHash: str
   }
 async tokenWorkflow(db: Db, tokenHash: string): Promise<{ workflowId: string; tokenId: string; enabled: boolean } | null> {
     const r = await db.query(
-      `SELECT t.id AS token_id, t.workflow_id, w.status, w.archived_at
-         FROM automation_webhook_tokens t JOIN automation_workflows w ON w.id = t.workflow_id
-        WHERE t.token_hash = $1 AND t.revoked_at IS NULL`,
+      'SELECT token_id, workflow_id, status, archived_at FROM flow_webhook_token_workflow($1)',
       [tokenHash],
     );
     const row = r.rows[0];
     if (!row) return null;
-    return { workflowId: row.workflow_id as string, tokenId: row.token_id as string, enabled: row.status === 'live' && row.archived_at === null };
+    return { workflowId: row.workflow_id as string, tokenId: row.token_id as string, enabled: row.status === WorkflowStatus.Live && row.archived_at === null };
   }
 async touchToken(db: Db, tokenId: string): Promise<void> {
     await db.query('UPDATE automation_webhook_tokens SET last_used_at = now() WHERE id = $1', [tokenId]);

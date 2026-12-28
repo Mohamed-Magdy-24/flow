@@ -51,7 +51,7 @@ function validatorFor(field: FormField): z.ZodTypeAny {
 
 /** Builds a strict payload validator from a stored form schema (the form engine, spec 13.1). */
 export function buildPayloadValidator(schema: FormSchema): z.ZodTypeAny {
-  const shape: Record<string, z.ZodTypeAny> = {};
+  const shape: { [field: string]: z.ZodTypeAny } = {};
   for (const field of schema.fields) {
     // A reference field is written by an external system, not by the person: it is never part of the payload.
     if (field.reference === true) continue;
@@ -67,7 +67,7 @@ export function buildPayloadValidator(schema: FormSchema): z.ZodTypeAny {
  * live here, in the domain that owns the values, so the sheet and the voucher read one list; the web
  * dictionary repeats them for the screen and a test holds the two together.
  */
-export const OPTION_NAMES: Readonly<Record<string, { en: string; ar: string }>> = {
+export const OPTION_NAMES: { readonly [code: string]: { en: string; ar: string } } = {
   cash: { en: 'Cash', ar: 'نقدًا' },
   cheque: { en: 'Cheque', ar: 'شيك' },
   transfer: { en: 'Bank transfer', ar: 'تحويل بنكي' },

@@ -1,7 +1,7 @@
 import { __AutomationRunRepository_attemptsOfStep as __delegate_AutomationRunRepository_attemptsOfStep, __AutomationRunRepository_readySteps as __delegate_AutomationRunRepository_readySteps, __AutomationRunRepository_runs as __delegate_AutomationRunRepository_runs, __AutomationRunRepository_insertEvent as __delegate_AutomationRunRepository_insertEvent, __AutomationRunRepository_insertRun as __delegate_AutomationRunRepository_insertRun, __AutomationRunRepository_insertStep as __delegate_AutomationRunRepository_insertStep, __AutomationRunRepository_claimStep as __delegate_AutomationRunRepository_claimStep, __AutomationRunRepository_failStep as __delegate_AutomationRunRepository_failStep, __AutomationRunRepository_succeedStep as __delegate_AutomationRunRepository_succeedStep, __AutomationRunRepository_reclaimStaleSteps as __delegate_AutomationRunRepository_reclaimStaleSteps, __AutomationRunRepository_claimDueWaits as __delegate_AutomationRunRepository_claimDueWaits } from './run-step-persistence.js';
 import type { Db } from '../../db/pool.js';
 import type { AutomationReason } from '../../../domain/automation-policy.js';
-import { eventColumns, mapEvent, mapRun, mapStep, runColumns, runFrom, stepColumns, type AttemptRow, type EventRow, type RunCursor, type RunRow, type RunStatus, type StepRow } from '../automation-rows.js';
+import { eventColumns, mapEvent, mapRun, mapStep, runColumns, runFrom, stepColumns, type AttemptRow, type EventRow, type RunCursor, type RunRow, type RunStatus, type StepFailureStatus, type StepRow } from '../automation-rows.js';
 
 export class AutomationRunRepository {
   // ---------------------------------------------------------------- events
@@ -121,7 +121,7 @@ async cancelOpenSteps(db: Db, runId: string): Promise<number> {
   insertRun(db: Db, p: { workflowId: string; versionId: string; eventId: string; documentId: string | null; depth: number; parentRunId: string | null }): Promise<string | null> { return __delegate_AutomationRunRepository_insertRun.call(this, db, p); }
   insertStep(db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: {[key: string]: unknown} }): Promise<StepRow> { return __delegate_AutomationRunRepository_insertStep.call(this, db, p); }
   claimStep(db: Db, id: string, leaseSeconds: number): Promise<StepRow | null> { return __delegate_AutomationRunRepository_claimStep.call(this, db, id, leaseSeconds); }
-  failStep(db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_failStep.call(this, db, p); }
+  failStep(db: Db, p: { id: string; status: StepFailureStatus; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_failStep.call(this, db, p); }
   succeedStep(db: Db, p: { id: string; output: {[key: string]: unknown} | null; durationMs: number }): Promise<void> { return __delegate_AutomationRunRepository_succeedStep.call(this, db, p); }
   reclaimStaleSteps(db: Db): Promise<string[]> { return __delegate_AutomationRunRepository_reclaimStaleSteps.call(this, db); }
   claimDueWaits(db: Db, leaseSeconds: number): Promise<{ id: string; runId: string }[]> { return __delegate_AutomationRunRepository_claimDueWaits.call(this, db, leaseSeconds); }

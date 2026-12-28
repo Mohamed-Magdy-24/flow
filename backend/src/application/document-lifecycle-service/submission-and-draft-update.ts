@@ -7,10 +7,15 @@ import { assertFieldsEditable } from '../../domain/rules/fields.js';
 import { missingRequiredSlots } from '../../domain/paper-form.js';
 import { toState, type DraftInput, type IdempotentRequest } from '../document-core.js';
 import { DocumentLifecycleService } from './document-lifecycle-service.js';
+import { EMPTY_STAGE_PERMISSIONS } from '../../domain/stage-permissions.js';
+import { stageEditAllowed } from '../document-visibility.js';
 
 export const __DocumentLifecycleService_submit: DocumentLifecycleService['submit'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, idem?: IdempotentRequest | null) {
     return this.runIdempotentAction(p, id, idem, { version }, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
+      // Demo papers (#51) are exploration drafts: submitting one would put
+      // invented data into a real approval route, numbering and reports.
+      if (doc.isDemo) throw invalid('Demo papers cannot be submitted; remove them from Reports and tools', { document: 'demo_paper' });
       const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
       const type = await this.typeById(tx, doc.docTypeId);
       this.validatePayload(type, doc.payload);
@@ -53,7 +58,7 @@ export const __DocumentLifecycleService_submit: DocumentLifecycleService['submit
       await this.docs.applyTransition(tx, id, t, { submittedAt: true });
       await this.docs.openStepInstance(tx, id, t.currentStep!, t.revision);
       // Sending a returned paper back ends the clock that return started; the new cycle opens its own.
-      if (doc.status === 'RETURNED') await this.deadlines.closeReturn(tx, { documentId: id, revision: doc.revision, outcome: 'met' });
+      if (doc.status === state.DocumentStatus.Returned) await this.deadlines.closeReturn(tx, { documentId: id, revision: doc.revision, outcome: 'met' });
       const stepDueAt = await this.openStepDeadline(tx, { documentId: id, revision: t.revision, workflowId: doc.workflowId }, t.currentStep!);
       await this.docs.logHandover(tx, { documentId: id, stepNo: t.currentStep, kind: 'submit', actorId: p.id });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'submit', before: { status: doc.status }, after: { status: t.status, step: t.currentStep, dueAt: stepDueAt?.toISOString() ?? null } });
@@ -86,8 +91,18 @@ export const __DocumentLifecycleService_submit: DocumentLifecycleService['submit
 export const __DocumentLifecycleService_updateDraft: DocumentLifecycleService['updateDraft'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, input: Pick<DraftInput, 'summary' | 'amount' | 'currency' | 'payload'>) {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
-      const afterSubmit = doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId);
-      if (!state.canEdit(toState(doc), p.id) && !afterSubmit) throw forbidden('Document is not editable');
+      const afterSubmit = doc.status === state.DocumentStatus.InReview && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId);
+      // Stage matrix (#41): a named editor at the current stage may edit the
+      // content while the paper stands there; field rules below still apply,
+      // and editing never decides the stage.
+      let stageEditor = false;
+      if (!state.canEdit(toState(doc), p.id) && !afterSubmit && doc.status === state.DocumentStatus.InReview && doc.currentStep !== null) {
+        const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
+        const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
+        stageEditor = step !== undefined
+          && (await stageEditAllowed(tx, this.docs, p, doc, step.stagePermissions ?? EMPTY_STAGE_PERMISSIONS));
+      }
+      if (!state.canEdit(toState(doc), p.id) && !afterSubmit && !stageEditor) throw forbidden('Document is not editable');
       const type = await this.typeById(tx, doc.docTypeId);
       const payload = this.validatePayload(type, input.payload);
       // Only what this edit changes is asked about: a rule that forbids a field stops the write that
@@ -98,7 +113,7 @@ export const __DocumentLifecycleService_updateDraft: DocumentLifecycleService['u
       assertFieldsEditable(p, this.fieldScope(doc), changed);
       // An edit can change the side of a branch the paper takes, so the route it is on is checked
       // again against the values it now carries.
-      if (doc.status === 'IN_REVIEW' && doc.currentStep !== null) {
+      if (doc.status === state.DocumentStatus.InReview && doc.currentStep !== null) {
         const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
         await this.assertRouteCanBeHeld(tx, { ...doc, amount: input.amount ?? null, payload }, wf, doc.currentStep);
       }
@@ -111,7 +126,7 @@ export const __DocumentLifecycleService_updateDraft: DocumentLifecycleService['u
       // Dependent papers follow their parent live: drafts still carrying the old summary take the
       // new one in this same transaction, so parent and child never disagree on screen.
       await this.links.syncDependentDrafts(tx, id, doc.summary, input.summary);
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: afterSubmit ? 'edit_after_submit' : 'update_content', before: { version: doc.version }, after: { version: doc.version + 1 } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: afterSubmit ? 'edit_after_submit' : 'update_content', before: { version: doc.version }, after: { version: doc.version + 1, ...(stageEditor ? { stageEdit: true, step: doc.currentStep } : {}) } });
       // A field that changed is an event of its own, one per key, so a workflow can listen for exactly
       // the field it cares about instead of for "the paper was edited".
       for (const [key, value] of Object.entries(payload)) {

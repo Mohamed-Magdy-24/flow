@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { pushConfigIssues, type PushConfig } from '../push-config.js';
+import { imapConfigIssues, type ImapConfig } from '../imap-config.js';
+import { oidcConfigIssues, type OidcConfig } from '../oidc-config.js';
 import { parseCorsOrigins, isWeakSecret, ARGON2_DEFAULTS } from './env-defaults.js';
 import { baseSchema } from './base-schema.js';
 
@@ -43,6 +45,12 @@ export const schema = baseSchema.superRefine((env, ctx) => {
   }
   for (const field of pushConfigIssues(env)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: 'push channel is half-configured or malformed (see docs/PUSH_NOTIFICATIONS.md)' });
+  }
+  for (const field of imapConfigIssues(env)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: 'email mailbox poller is half-configured or malformed (see docs/productivity.md)' });
+  }
+  for (const field of oidcConfigIssues(env)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: 'single sign-on is enabled but half-configured or malformed (see docs/SSO_OIDC.md)' });
   }
   if (env.REALTIME_LISTENER_RETRY_MAX_MS < env.REALTIME_LISTENER_RETRY_MIN_MS) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['REALTIME_LISTENER_RETRY_MAX_MS'], message: 'must be at least REALTIME_LISTENER_RETRY_MIN_MS' });
@@ -135,5 +143,7 @@ export type AppConfig = Readonly<{
   };
   uploads: { blockedMimeTypes: string[]; blockedExtensions: string[] };
   push: PushConfig;
+  imap: ImapConfig;
+  oidc: OidcConfig;
   eta: { signingBridgeUrl: string | null; signingBridgeToken: string | null; requestTimeoutMs: number; identityBaseUrl: string | null; apiBaseUrl: string | null; portalBaseUrl: string | null };
 }>;

@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../domain/document-state.js';
 import { __EtaInvoiceService_generate as __delegate_EtaInvoiceService_generate } from './generation.js';
 import { __EtaInvoiceService_saveData as __delegate_EtaInvoiceService_saveData } from './invoice-data-inputs.js';
 import type pg from 'pg';
@@ -32,7 +33,7 @@ constructor(
     return toPaper(row);
   }
  assertEditable(p: Principal, paper: EtaPaper): void {
-    if (paper.status !== 'DRAFT' && paper.status !== 'RETURNED') {
+    if (paper.status !== DocumentStatus.Draft && paper.status !== DocumentStatus.Returned) {
       throw conflict('The invoice data can only change while the paper is a draft or has been returned');
     }
     if (paper.creatorId !== p.id && !can(p, 'documents.etaSubmit')) {

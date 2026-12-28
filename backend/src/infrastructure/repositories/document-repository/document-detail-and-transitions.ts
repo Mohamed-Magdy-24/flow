@@ -71,13 +71,13 @@ export const __DocumentRepository_insertDraft: DocumentRepository['insertDraft']
       summary: string;
       payload: {[key: string]: unknown};
       /** Set when an automation raises the paper; the unique column makes one paper per step. */
-      automationStepId?: string | undefined;
+      automationStepId?: string | undefined; isDemo?: boolean | undefined;
     }) {
     const r = await db.query(
-      `INSERT INTO documents (doc_type_id, workflow_id, site_id, department_id, creator_id, status, amount, currency, summary, payload, automation_step_id)
-       VALUES ($1, $2, $3, $4, $5, 'DRAFT', $6, $7, $8, $9, $10)
+      `INSERT INTO documents (doc_type_id, workflow_id, site_id, department_id, creator_id, status, amount, currency, summary, payload, automation_step_id, is_demo)
+       VALUES ($1, $2, $3, $4, $5, 'DRAFT', $6, $7, $8, $9, $10, $11)
        RETURNING ${DOC_COLUMNS.replaceAll('d.', '')}`,
-      [p.type.id, p.type.workflowId, p.siteId, p.departmentId, p.creatorId, p.amount, p.currency, p.summary, JSON.stringify(p.payload), p.automationStepId ?? null],
+      [p.type.id, p.type.workflowId, p.siteId, p.departmentId, p.creatorId, p.amount, p.currency, p.summary, JSON.stringify(p.payload), p.automationStepId ?? null, p.isDemo ?? false],
     );
     return mapDoc(r.rows[0]);
   };
@@ -105,6 +105,19 @@ export const __DocumentRepository_visibility: DocumentRepository['visibility'] =
       params.push(holderIds);
       parts.push(`d.id = ANY($${params.length}::uuid[])`);
     }
+    // Stage permission matrix (#41): while a paper stands at a stage, the
+    // roles/people that stage names for view (edit implies view) may list and
+    // open it. The denied-factory guard below still closes it.
+    params.push(p.id);
+    const matrixUser = params.length;
+    params.push([...p.roles]);
+    const matrixRoles = params.length;
+    parts.push(
+      `(d.status = 'IN_REVIEW' AND EXISTS (SELECT 1 FROM workflow_steps mws
+         WHERE mws.workflow_id = d.workflow_id AND mws.step_no = d.current_step
+           AND ($${matrixUser} = ANY(mws.view_user_ids) OR $${matrixUser} = ANY(mws.edit_user_ids)
+             OR mws.view_role_codes && $${matrixRoles}::text[] OR mws.edit_role_codes && $${matrixRoles}::text[])))`,
+    );
     params.push(p.id);
     const me = params.length;
     // A factory a deny decides against the account stays closed even through a
@@ -121,7 +134,7 @@ export const __DocumentRepository_visibility: DocumentRepository['visibility'] =
 export const __DocumentRepository_loadWorkflow: DocumentRepository['loadWorkflow'] = async function(this: DocumentRepository, db: Db, workflowId: string) {
     const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
     const steps = await db.query(
-      'SELECT id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum, view_role_codes, edit_role_codes, view_user_ids, edit_user_ids FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
     return {
@@ -138,6 +151,12 @@ export const __DocumentRepository_loadWorkflow: DocumentRepository['loadWorkflow
         returnTo: s.return_to,
         requiresSignature: s.requires_signature,
         approvalQuorum: s.approval_quorum ?? 1,
+        stagePermissions: {
+          viewRoleCodes: (s.view_role_codes as string[] | null) ?? [],
+          editRoleCodes: (s.edit_role_codes as string[] | null) ?? [],
+          viewUserIds: (s.view_user_ids as string[] | null) ?? [],
+          editUserIds: (s.edit_user_ids as string[] | null) ?? [],
+        },
       })),
     };
   };

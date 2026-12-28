@@ -7,6 +7,8 @@ import { parseDefinition, triggerOf, type AutomationDefinition, type DefinitionI
 import type { VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import { AutomationService } from './automation-service.js';
 import { shape, triggerSummary } from './creation-and-inputs.js';
+import { VersionStatus } from '../../domain/automation-status.js';
+import { redactDefinitionSecrets, sealWebhookSecrets } from './webhook-secrets.js';
 
 export const __AutomationService_saveDefinition: AutomationService['saveDefinition'] = async function(this: AutomationService, p: Principal, id: string, raw: unknown) {
     this.require(p);
@@ -28,22 +30,26 @@ export const __AutomationService_saveDefinition: AutomationService['saveDefiniti
     }
     const issues = [...parsed.issues];
     const latest = await this.repo.latestVersion(this.pool, id);
+    // The webhook secret inside the definition jsonb is write-only: sealed
+    // before it is stored, never returned by detail, and carried over when
+    // a re-save sends it back empty (the editor never saw the value).
+    const definition = sealWebhookSecrets(this, parsed.definition as AutomationDefinition, latest?.definition ?? null);
     let versionId: string;
     let versionNo: number;
-    if (latest && latest.status === 'draft') {
+    if (latest && latest.status === VersionStatus.Draft) {
       versionId = latest.id;
       versionNo = latest.versionNo;
-      await this.repo.updateDraftVersion(this.pool, latest.id, (parsed.definition ?? latest.definition) as AutomationDefinition);
+      await this.repo.updateDraftVersion(this.pool, latest.id, definition);
     } else {
       const created = await this.repo.insertVersion(this.pool, {
         workflowId: id,
-        definition: (parsed.definition ?? { version: 1, nodes: [], edges: [] }) as AutomationDefinition,
+        definition,
         createdBy: p.id,
       });
       versionId = created.id;
       versionNo = created.versionNo;
     }
-    await registerWebhookDestinations(this, p, parsed.definition as AutomationDefinition);
+    await registerWebhookDestinations(this, p, definition);
     await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'save_definition', before: null, after: { versionNo, issues: issues.length } });
     return { versionId, versionNo, issues };
   };
@@ -55,7 +61,7 @@ export const __AutomationService_publish: AutomationService['publish'] = async f
     if (workflow.archivedAt) throw conflict('This workflow is archived');
     const version = versionId ? await this.repo.version(this.pool, versionId) : await this.repo.latestVersion(this.pool, id);
     if (!version || version.workflowId !== id) throw notFound('Version not found');
-    if (version.status === 'published') return { versionId: version.id, versionNo: version.versionNo };
+    if (version.status === VersionStatus.Published) return { versionId: version.id, versionNo: version.versionNo };
     // The canvas refuses a board that is not runnable yet and names each refusal on a card. Publish
     // asks the same question of the stored definition and refuses with the same names: a save that
     // reported refusals must not be publishable, or the toast says "published" over a workflow that
@@ -133,14 +139,14 @@ export const __AutomationService_detail: AutomationService['detail'] = async fun
     if (!workflow) throw notFound('Workflow not found');
     const versions = await this.repo.versions(this.pool, id);
     const current = workflow.currentVersionId ? versions.find((v) => v.id === workflow.currentVersionId) ?? null : null;
-    const draft = versions.find((v) => v.status === 'draft') ?? null;
+    const draft = versions.find((v) => v.status === VersionStatus.Draft) ?? null;
     const tokens = await this.repo.tokens(this.pool, id);
     const stats = await this.repo.workflowStats(this.pool, [id]);
     return {
       ...shape(workflow),
       versions: versions.map((v) => ({ id: v.id, versionNo: v.versionNo, status: v.status, createdAt: v.createdAt, publishedAt: v.publishedAt, publishedBy: v.publishedBy })),
-      current: current ? { id: current.id, versionNo: current.versionNo, definition: current.definition } : null,
-      draft: draft ? { id: draft.id, versionNo: draft.versionNo, definition: draft.definition } : null,
+      current: current ? { id: current.id, versionNo: current.versionNo, definition: redactDefinitionSecrets(current.definition) } : null,
+      draft: draft ? { id: draft.id, versionNo: draft.versionNo, definition: redactDefinitionSecrets(draft.definition) } : null,
       tokens: tokens.map((t) => ({ id: t.id, label: t.label, createdAt: t.createdAt, lastUsedAt: t.lastUsedAt, revokedAt: t.revokedAt })),
       health: await this.health(workflow, current),
       stats: stats.get(id) ?? { runs24h: 0, failed24h: 0, deadSteps: 0, lastRunAt: null, lastRunStatus: null },

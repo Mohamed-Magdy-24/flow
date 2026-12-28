@@ -38,7 +38,9 @@ async list(p: Principal): Promise<AdminType[]> {
               (SELECT count(*)::int FROM documents d WHERE d.doc_type_id = t.id AND d.status IN ('IN_REVIEW','RETURNED','RETURNED_TO_ADMIN','AT_PURCHASING')) AS in_flight,
               COALESCE((SELECT json_agg(json_build_object('stepNo', ws.step_no, 'roleCode', ws.role_code, 'assigneeUserId', ws.assignee_user_id,
                                                           'assigneeName', au.full_name, 'resolver', ws.resolver, 'actionKind', ws.action_kind,
-                                                          'returnTo', ws.return_to, 'requiresSignature', ws.requires_signature, 'approvalQuorum', ws.approval_quorum) ORDER BY ws.step_no)
+                                                          'returnTo', ws.return_to, 'requiresSignature', ws.requires_signature, 'approvalQuorum', ws.approval_quorum,
+                                                          'stagePermissions', json_build_object('viewRoleCodes', ws.view_role_codes, 'editRoleCodes', ws.edit_role_codes,
+                                                                                               'viewUserIds', ws.view_user_ids, 'editUserIds', ws.edit_user_ids)) ORDER BY ws.step_no)
                         FROM workflow_steps ws LEFT JOIN users au ON au.id = ws.assignee_user_id
                         WHERE ws.workflow_id = t.workflow_id), '[]'::json) AS steps
        FROM document_types t JOIN workflows w ON w.id = t.workflow_id
@@ -71,10 +73,12 @@ async list(p: Principal): Promise<AdminType[]> {
   }
  async checkRoles(input: TypeInput): Promise<void> {
     const codes = [...new Set([...input.creatorRoles, ...input.steps.map((s) => s.roleCode).filter((c): c is string => c !== null),
+      ...input.steps.flatMap((s) => [...s.stagePermissions.viewRoleCodes, ...s.stagePermissions.editRoleCodes]),
       ...input.signaturePlacements.map((pl) => pl.roleCode).filter((c): c is string => c !== null)])];
     const catalogue = await new RoleRepository().mapByCodes(this.pool, codes);
     if (!codes.every((c) => catalogue.get(c)?.active)) throw invalid('Unknown role code', { steps: 'unknown_role' });
-    const people = [...new Set([...input.steps.map((s) => s.assigneeUserId), ...input.signaturePlacements.map((pl) => pl.userId)]
+    const people = [...new Set([...input.steps.map((s) => s.assigneeUserId), ...input.signaturePlacements.map((pl) => pl.userId),
+      ...input.steps.flatMap((s) => [...s.stagePermissions.viewUserIds, ...s.stagePermissions.editUserIds])]
       .filter((id): id is string => id !== null))];
     if (people.length > 0) {
       const found = await this.pool.query("SELECT count(*)::int AS n FROM users WHERE id = ANY($1::uuid[]) AND status = 'active'", [people]);
@@ -138,8 +142,12 @@ async create(p: Principal, input: z.infer<typeof createTypeInput>): Promise<{ id
     const wfId = w.rows[0].id as string;
     for (const [i, s] of input.steps.entries()) {
       await tx.query(
-        'INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-        [wfId, i + 1, s.assigneeUserId ? null : s.roleCode, s.assigneeUserId, s.resolver, s.actionKind, s.returnTo, s.requiresSignature, s.approvalQuorum],
+        `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum,
+                                     view_role_codes, edit_role_codes, view_user_ids, edit_user_ids)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        [wfId, i + 1, s.assigneeUserId ? null : s.roleCode, s.assigneeUserId, s.resolver, s.actionKind, s.returnTo, s.requiresSignature, s.approvalQuorum,
+         [...s.stagePermissions.viewRoleCodes], [...s.stagePermissions.editRoleCodes],
+         [...s.stagePermissions.viewUserIds], [...s.stagePermissions.editUserIds]],
       );
     }
     return wfId;

@@ -1,3 +1,4 @@
+import { PrivilegeOutcomeStatus } from '../../../application/privilege-outcome.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
@@ -53,7 +54,7 @@ export function accessRequestRoutes(app: FastifyInstance, s: Services): void {
   app.post('/access-requests/:id/approve', guard, async (req, reply) => {
     // Granting beyond the ask waits for a second checker (202); as asked applies (204).
     const outcome = await s.accessRequests.approve(requirePrincipal(req), parse(idParam, req.params).id, parse(approveBody, req.body));
-    return outcome.status === 'pending' ? reply.status(202).send(outcome) : reply.status(204).send();
+    return outcome.status === PrivilegeOutcomeStatus.Pending ? reply.status(202).send(outcome) : reply.status(204).send();
   });
 
   app.post('/access-requests/:id/reject', guard, async (req, reply) => {

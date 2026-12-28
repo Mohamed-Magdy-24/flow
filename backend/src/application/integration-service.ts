@@ -7,6 +7,7 @@ import type { RoleRepository } from '../infrastructure/repositories/role-reposit
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
 import type { Principal } from '../domain/authorization.js';
+import type { WebhookReceiptStatus } from '../domain/webhook-receipt.js';
 import type {
   CallRecord,
   ConnectionSummary,
@@ -144,7 +145,7 @@ export class IntegrationService {
     return this.connections.revoke(p, integrationId, reason);
   }
 
-  async receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> {
+  async receiveWebhook(token: string, payload: unknown, headers: {[key: string]: string}): Promise<{ status: WebhookReceiptStatus; callId: string }> {
     return this.dispatch.receiveWebhook(token, payload, headers);
   }
 

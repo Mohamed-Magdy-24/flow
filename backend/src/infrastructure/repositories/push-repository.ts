@@ -55,7 +55,7 @@ export class PushRepository {
       `INSERT INTO push_subscriptions (user_id, channel, fingerprint, sealed, platform)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (fingerprint) DO UPDATE
-         SET user_id = EXCLUDED.user_id, channel = EXCLUDED.channel, sealed = EXCLUDED.sealed,
+         SET user_id = EXCLUDED.user_id, channel = EXCLUDED.channel, sealed = $4,
              platform = EXCLUDED.platform, updated_at = now(), last_seen_at = now()
        RETURNING id`,
       [input.userId, input.channel, input.fingerprint, input.sealed, input.platform],
@@ -115,32 +115,10 @@ export class PushRepository {
     leaseSeconds: number,
   ): Promise<ClaimedDelivery[]> {
     if (channels.length === 0) return [];
+    // Secret columns (119): claiming reads sealed + lease_token, so the whole
+    // claim runs in the system-only definer accessor; shape is unchanged.
     const r = await db.query(
-      `WITH due AS (
-         SELECT id FROM push_deliveries
-          WHERE channel = ANY($1::text[])
-            AND next_attempt_at <= now() AND expires_at > now()
-            AND (status = 'pending' OR (status = 'sending' AND (lease_until IS NULL OR lease_until <= now())))
-          ORDER BY next_attempt_at, created_at
-          LIMIT $2
-          FOR UPDATE SKIP LOCKED
-       ),
-       claimed AS (
-         UPDATE push_deliveries d
-            SET status = 'sending', attempts = d.attempts + 1,
-                lease_token = gen_random_uuid(),
-                lease_until = now() + ($3::int * interval '1 second'),
-                updated_at = now()
-           FROM due WHERE d.id = due.id
-         RETURNING d.id, d.lease_token, d.channel, d.subscription_id, d.notification_id, d.attempts
-       )
-       SELECT c.id AS delivery_id, c.lease_token, c.channel, c.subscription_id, c.attempts,
-              s.sealed, n.id AS notification_id, n.document_id, n.event, u.locale
-         FROM claimed c
-         JOIN push_subscriptions s ON s.id = c.subscription_id
-         JOIN notifications n ON n.id = c.notification_id
-         JOIN users u ON u.id = n.user_id
-        ORDER BY c.id`,
+      'SELECT delivery_id, lease_token, channel, subscription_id, attempts, sealed, notification_id, document_id, event, locale FROM flow_push_claim($1, $2, $3)',
       [channels, batch, leaseSeconds],
     );
     return r.rows.map((x) => ({
@@ -158,13 +136,7 @@ export class PushRepository {
   }
 
   async markSent(db: Db, deliveryId: string, leaseToken: string): Promise<void> {
-    await db.query(
-      `UPDATE push_deliveries
-          SET status = 'sent', sent_at = now(), last_error = NULL,
-              lease_until = NULL, lease_token = NULL, updated_at = now()
-        WHERE id = $1 AND lease_token = $2`,
-      [deliveryId, leaseToken],
-    );
+    await db.query('SELECT flow_push_mark_sent($1, $2)', [deliveryId, leaseToken]);
   }
 
   /** Schedules the next attempt, or dead-letters when `nextAttemptAt` is null. */
@@ -175,13 +147,6 @@ export class PushRepository {
     code: string,
     nextAttemptAt: Date | null,
   ): Promise<void> {
-    await db.query(
-      `UPDATE push_deliveries
-          SET status = CASE WHEN $4::timestamptz IS NULL THEN 'dead' ELSE 'pending' END,
-              next_attempt_at = COALESCE($4::timestamptz, next_attempt_at),
-              last_error = $3, lease_until = NULL, lease_token = NULL, updated_at = now()
-        WHERE id = $1 AND lease_token = $2`,
-      [deliveryId, leaseToken, code.slice(0, 200), nextAttemptAt],
-    );
+    await db.query('SELECT flow_push_mark_failed($1, $2, $3, $4)', [deliveryId, leaseToken, code.slice(0, 200), nextAttemptAt]);
   }
 }

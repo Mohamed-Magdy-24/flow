@@ -7,6 +7,7 @@ import { assertFieldsEditable } from '../../domain/rules/fields.js';
 import { type DraftInput } from '../document-core.js';
 import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../../domain/idempotency.js';
 import { DocumentLifecycleService } from './document-lifecycle-service.js';
+import { DocumentStatus } from '../../domain/document-state.js';
 import type { IdempotentCreate } from './return-and-spawn.js';
 
 export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleService['createDraftOnce'] = async function(this: DocumentLifecycleService, p: Principal, input: DraftInput, idem: IdempotentCreate | null) {
@@ -57,7 +58,7 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
           siteId: input.siteId,
           departmentId: owner.departmentId,
           documentTypeId: type.id,
-          status: 'DRAFT',
+          status: DocumentStatus.Draft,
           creatorId: owner.id,
           amount: input.amount === undefined || input.amount === null ? null : Number(input.amount),
           stepNo: null,
@@ -83,10 +84,13 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
           summary: input.summary,
           payload,
           automationStepId: input.automationStepId,
+          isDemo: input.isDemo,
         });
         await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code, ...(owner.id !== p.id ? { onBehalfOf: owner.id } : {}) } });
         if (owner.id !== p.id) await this.notifications.insertMany(tx, [{ userId: owner.id, documentId: doc.id, event: 'draft_created_for_you', payload: { typeCode: type.code } }]);
-        await this.emitAutomation(tx, {
+        // A demo paper (#51) never fires automations: exploring must not
+        // send webhooks or raise real work.
+        if (!input.isDemo) await this.emitAutomation(tx, {
           type: 'paper_created',
           documentId: doc.id,
           siteId: doc.siteId,

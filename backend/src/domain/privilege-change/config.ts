@@ -1,12 +1,17 @@
 import { capabilityMap } from '../capabilities.js';
 import { DiffBuilder, expiryDirection, sameJson } from './shared.js';
 import type { Classification, ConfigSnapshot, MakerContext } from './types.js';
+import { addRoleDiff } from './role-capability.js';
+import { PAPER_PERMISSION_KINDS } from '../paper-permissions.js';
+import { accessRulesReadable, addAccessRuleDiff, addDelegationDiff, addDepartmentManagerDiff, delegationsReadable, departmentsReadable } from './config-grants.js';
 
 /**
  * Configuration import, classified on its privilege projection: accounts and their
- * grants, who may create each paper type, self-payment, who holds each approval
- * stage, and which factories are live. Anything the projection cannot read is
- * unclassifiable and waits; a new factory, department or budget alone is neutral.
+ * grants, role definitions and their bundles (#59), who may create each paper
+ * type, self-payment, who holds each approval stage, the paper rights each
+ * person holds, and which factories are live. Anything the projection cannot read is
+ * unclassifiable and waits; a new factory, department or budget alone is neutral,
+ * but naming a department's manager confers its stages and reach, so it is read.
  */
 
 const isRecord = (v: unknown): v is {[key: string]: unknown} => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -15,7 +20,7 @@ const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x)
 /** Reads the projection, or returns null when the shape cannot be trusted. */
 export function configSnapshotOf(value: unknown): ConfigSnapshot | null {
   if (!isRecord(value)) return null;
-  const { accounts, documentTypes, cycles, factories } = value;
+  const { accounts, documentTypes, cycles, factories, departments, roles, paperPermissions, delegations, accessRules } = value;
   if (!Array.isArray(accounts) || !Array.isArray(documentTypes) || !Array.isArray(cycles) || !Array.isArray(factories)) return null;
   for (const a of accounts) {
     if (!isRecord(a) || typeof a.email !== 'string' || !isStrings(a.roleCodes) || !isStrings(a.siteCodes) || !isStrings(a.typeCodes)) return null;
@@ -41,6 +46,24 @@ export function configSnapshotOf(value: unknown): ConfigSnapshot | null {
   for (const f of factories) {
     if (!isRecord(f) || typeof f.code !== 'string' || typeof f.active !== 'boolean') return null;
   }
+  if (roles !== undefined) {
+    if (!Array.isArray(roles)) return null;
+    for (const r of roles) {
+      if (!isRecord(r) || typeof r.code !== 'string' || !isStrings(r.capabilities)) return null;
+      for (const flag of ['active', 'allSites', 'siteWideView', 'topApprover', 'adminGrantOnly', 'signupOffered', 'isDefault']) {
+        if (typeof r[flag] !== 'boolean') return null;
+      }
+      if (!['none', 'global', 'factory', 'department'].includes(r.claimScope as string)) return null;
+    }
+  }
+  if (paperPermissions !== undefined) {
+    if (!Array.isArray(paperPermissions)) return null;
+    for (const g of paperPermissions) {
+      if (!isRecord(g) || typeof g.email !== 'string' || typeof g.permission !== 'string') return null;
+      if (typeof g.siteCode !== 'string' || !(g.counterpartSiteCode === null || typeof g.counterpartSiteCode === 'string')) return null;
+    }
+  }
+  if (!delegationsReadable(delegations) || !accessRulesReadable(accessRules) || !departmentsReadable(departments)) return null;
   return value as unknown as ConfigSnapshot;
 }
 
@@ -120,6 +143,48 @@ export function classifyConfigImport(maker: MakerContext, beforeRaw: unknown, af
       d.add(`cycle:${c.code}.steps`, holders(old), holders(c), 'unknown', 'config-import:stage-holders-changed');
     }
   }
+
+  // Role definitions the file carries (#59), classified by the role screen's
+  // own rules. Roles absent from the file are left alone, not removed.
+  if (after.roles) {
+    const beforeRoles = new Map((before.roles ?? []).map((r) => [r.code, r]));
+    for (const role of after.roles) {
+      const old = beforeRoles.get(role.code) ?? null;
+      addRoleDiff(d, maker, old, role, `role:${role.code}`, 'config-import:role');
+      // The default role is what every new account starts with; moving it is
+      // neither provably wider nor narrower, so it waits for a checker.
+      if ((old?.isDefault ?? false) !== role.isDefault) {
+        d.add(`role:${role.code}.isDefault`, old?.isDefault ?? false, role.isDefault, 'unknown', 'config-import:role-default-moved');
+        if (role.isDefault && (maker.makerRoles ?? []).includes(role.code)) d.selfBenefit = true;
+      }
+    }
+  }
+
+  // Paper rights the file carries (#59). The import only adds rights, so a
+  // right already held is neutral and a right the file does not mention is
+  // left standing, never a removal; a new right widens its holder and waits.
+  if (after.paperPermissions) {
+    const keyOf = (g: NonNullable<ConfigSnapshot['paperPermissions']>[number]): string =>
+      `${g.email.toLowerCase()}|${g.permission}|${g.siteCode}|${g.counterpartSiteCode ?? ''}`;
+    const held = new Set((before.paperPermissions ?? []).map(keyOf));
+    const known = new Set(PAPER_PERMISSION_KINDS.map((k) => k.code));
+    for (const grant of after.paperPermissions) {
+      if (held.has(keyOf(grant))) continue;
+      const at = `account:${grant.email.toLowerCase()}.paperPermissions`;
+      if (!known.has(grant.permission)) {
+        d.add(at, null, grant, 'unknown', `config-import:unknown-paper-permission:${grant.permission}`);
+      } else {
+        d.add(at, null, grant, 'expansion', `config-import:paper-permission-added:${grant.permission}`);
+      }
+      if (maker.makerEmail && grant.email.toLowerCase() === maker.makerEmail.toLowerCase()) d.selfBenefit = true;
+    }
+  }
+
+  // Delegations and manual access rules the file carries (#59), read by
+  // the same rules as the screens that write them. Recurring papers and
+  // saved filters grant nobody anything, so they are not read here.
+  addDepartmentManagerDiff(d, maker, before.departments, after.departments); addDelegationDiff(d, maker, before.delegations, after.delegations);
+  addAccessRuleDiff(d, maker, before.accounts, before.accessRules, after.accessRules);
 
   const beforeFactories = new Map(before.factories.map((f) => [f.code, f]));
   for (const f of after.factories) {

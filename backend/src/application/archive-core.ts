@@ -25,11 +25,12 @@ export async function streamToBuffer(stream: Readable): Promise<Buffer> {
   for await (const c of stream) chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
   return Buffer.concat(chunks);
 }
+/** What one file in an archive import became. */
+export const ArchiveImportRowStatus = { Created: 'created', Duplicate: 'duplicate', Failed: 'failed' } as const;
+export type ArchiveImportRowStatus = (typeof ArchiveImportRowStatus)[keyof typeof ArchiveImportRowStatus];
 export interface ImportResult {
-  created: number;
-  duplicates: number;
-  failed: number;
-  rows: { file: string; status: 'created' | 'duplicate' | 'failed'; itemId?: string; error?: string }[];
+  created: number; duplicates: number; failed: number;
+  rows: { file: string; status: ArchiveImportRowStatus; itemId?: string; error?: string }[];
 }
 export const MIME_BY_EXT: {[key: string]: string} = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', tif: 'image/tiff', tiff: 'image/tiff',

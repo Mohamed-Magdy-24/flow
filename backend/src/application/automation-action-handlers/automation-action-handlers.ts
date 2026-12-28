@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../domain/document-state.js';
 import { __AutomationActionHandlers_setField as __delegate_AutomationActionHandlers_setField, __AutomationActionHandlers_createPaper as __delegate_AutomationActionHandlers_createPaper } from './field-and-paper-actions.js';
 import { __AutomationActionHandlers_callWebhook as __delegate_AutomationActionHandlers_callWebhook } from './webhook-action.js';
 import type { Principal } from '../../domain/authorization.js';
@@ -43,7 +44,7 @@ async performAction(args: {
     config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'assign_stage' }>,
   ): Promise<NodeResult> {
     const doc = await this.paperFor(config.target, args);
-    if (doc.status !== 'IN_REVIEW') throw new StepFailure('step_not_open', false, `the paper is ${doc.status}, so no stage is open`);
+    if (doc.status !== DocumentStatus.InReview) throw new StepFailure('step_not_open', false, `the paper is ${doc.status}, so no stage is open`);
     const toUserId = config.toUserId ?? (config.toRole ? await this.repo.firstAccountWithRole(this.pool, config.toRole, doc.siteId) : null);
     if (!toUserId) throw new StepFailure('account_unknown', false, 'no active account holds that role in this factory');
     try {
@@ -58,7 +59,7 @@ async performAction(args: {
     config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'decide' }>,
   ): Promise<NodeResult> {
     const doc = await this.paperFor(config.target, args);
-    if (doc.status !== 'IN_REVIEW' || doc.currentStep === null) {
+    if (doc.status !== DocumentStatus.InReview || doc.currentStep === null) {
       throw new StepFailure('paper_not_decidable', false, `the paper is ${doc.status}, so there is no stage to decide`);
     }
     const via: AutomationVia = { workflowId: args.run.workflowId, runId: args.run.id, stepId: args.step.id };

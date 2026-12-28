@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, unauthorized } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
+import { runAsSystem } from '../../shared/tenant-context.js';
 import type { Principal } from '../../domain/authorization.js';
 import { randomUUID } from 'node:crypto';
 import { can } from '../../domain/capabilities.js';
@@ -10,6 +11,7 @@ import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from '..
 import type { TotpRecord } from '../../infrastructure/repositories/totp-repository.js';
 import { base32Decode, isRecoveryCodeShape, newTotpSecret, normalizeRecoveryCode, otpauthUri, qrModules, verifyTotp } from '../../domain/totp.js';
 import { AuthService } from './auth-service.js';
+import { AccountStatus } from '../../domain/account-status.js';
 import type { TokenPair } from './password-and-recovery.js';
 
 export const __AuthService_login: AuthService['login'] = async function(this: AuthService, email: string, password: string, clientAddress: string) {
@@ -19,7 +21,7 @@ export const __AuthService_login: AuthService['login'] = async function(this: Au
     const record = await this.users.findAuthByEmail(this.pool, normalized);
     const matches = await this.hasher.verify(record?.passwordHash ?? (await this.dummyHash()), password);
     const anyLocked = scopes.some((s) => locked.has(s.key));
-    if (!record || record.status !== 'active' || !matches || anyLocked) {
+    if (!record || record.status !== AccountStatus.Active || !matches || anyLocked) {
       // A counter that is already locked is not counted again, so its lock is not extended by the attempts made during it.
       for (const s of scopes) {
         if (!locked.has(s.key)) await this.users.registerFailure(this.pool, s.key, s.max, this.config.loginLockMinutes);
@@ -135,9 +137,12 @@ export const __AuthService_adminResetTwoFactor: AuthService['adminResetTwoFactor
     await assertUserInScope(this.pool, p, userId);
     const top = await this.pool.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
     if (top.rows.length) throw forbidden('Top approver two-factor authentication cannot be reset here');
+    // The record accessor answers only for the account itself or system
+    // (119); the fences above are who may reset, so read wasEnabled as
+    // system before the transaction clears it.
+    const second = await runAsSystem(() => this.totp.find(this.pool, userId));
+    const wasEnabled = Boolean(second?.enabledAt);
     return withTransaction(this.pool, async (tx) => {
-      const second = await this.totp.find(tx, userId);
-      const wasEnabled = Boolean(second?.enabledAt);
       await this.totp.clear(tx, userId);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, {
@@ -151,6 +156,11 @@ export const __AuthService_adminResetTwoFactor: AuthService['adminResetTwoFactor
 export const __AuthService_issue: AuthService['issue'] = async function(this: AuthService, userId: string, familyId: string, db: pg.Pool | pg.PoolClient = this.pool) {
     const refreshToken = this.refreshCodec.generate();
     const access = await this.tokens.signAccess(userId);
+    // Single-session (#45): an account that turned it on keeps only this
+    // sign-in. Every issue path funnels here — password login, the TOTP
+    // code step, password change and refresh — so a new sign-in ends the
+    // previous one (access tokens included) and a refresh re-asserts it.
+    if (await this.users.singleSessionEnabled(db, userId)) await this.refreshTokens.revokeAllForUser(db, userId, familyId);
     // The row keeps the access token's id and expiry, so ending the family also cuts this access token.
     await this.refreshTokens.insert(db, {
       userId,

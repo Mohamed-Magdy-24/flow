@@ -5,12 +5,14 @@ import { namedStatus, statusCodeOf } from '../../domain/document-statuses.js';
 import { can } from '../../domain/capabilities.js';
 import { fieldsLeftOut, maySeeAmount, visibleFieldKeys } from '../../domain/rules/fields.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../../domain/paper-permissions.js';
+import { EMPTY_STAGE_PERMISSIONS, stageMayView, stagePermissionsDto } from '../../domain/stage-permissions.js';
+import { stageEditAllowed } from '../document-visibility.js';
 import { paperProgress } from '../../domain/paper-progress.js';
 import { quorumState } from '../quorum-state.js';
 import { toState } from '../document-core.js';
 import { DocumentReadService } from './document-read-service.js';
 import { paperFactsOf } from './cycle-graph-and-voucher.js';
-import { detailDeadlineOf, detailFieldsOf, detailPushOf, detailReferencesOf, maskedHolders } from './document-detail-sections.js';
+import { detailDeadlineOf, detailFieldsOf, detailPushOf, detailReferencesOf, detailWaitingAndForecast, maskedHolders } from './document-detail-sections.js';
 
 export const __DocumentReadService_detail: DocumentReadService['detail'] = async function(this: DocumentReadService, p: Principal, id: string, bypassView = false) {
     const doc = await this.docs.detail(this.pool, id);
@@ -20,7 +22,7 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
     let actionable = false;
     let couldHoldStep = false;
     let onBehalfOfName: string | null = null;
-    if (step && doc.status === 'IN_REVIEW') {
+    if (step && doc.status === state.DocumentStatus.InReview) {
       const ctx = await this.stepContext(this.pool, doc);
       actionable = canActOnStep(p, step, ctx);
       couldHoldStep = actionable || canActOnStep(p, step, { ...ctx, assigneeId: null });
@@ -41,9 +43,14 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
     const { quorum, alreadyVoted } = await quorumState(this.pool, { documentId: id, revision: doc.revision, status: doc.status, step, userId: p.id });
     const facts = paperFactsOf(doc);
     const mayAct = actionable && !alreadyVoted && can(p, 'documents.approve', doc.siteId, facts);
-    const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
+    const relayable = doc.status === state.DocumentStatus.ReturnedToAdmin && canRelay(p, doc.siteId);
     const shared = !bypassView && !canView(p, doc) && !actionable && !relayable && !deniedSiteIds(p).includes(doc.siteId) ? (await this.pool.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, p.id])).rows.length > 0 : false;
-    if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared) throw notFound('Document not found');
+    // Stage matrix (#41): named viewer/editor at the current stage.
+    const stageMatrix = step?.stagePermissions ?? EMPTY_STAGE_PERMISSIONS;
+    const stageViewer = step !== null && doc.status === state.DocumentStatus.InReview
+      && stageMayView(p, stageMatrix) && hasSiteAccess(p, doc.siteId) && !deniedSiteIds(p).includes(doc.siteId);
+    if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared && !stageViewer) throw notFound('Document not found');
+    const stageEditor = step !== null && (await stageEditAllowed(this.pool, this.docs, p, doc, stageMatrix));
     const timeline = await this.docs.timeline(this.pool, id);
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
@@ -58,7 +65,7 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
     const references = detailReferencesOf(docType.formSchema, written, push);
     const systemEvents = this.referenceValues ? await this.referenceValues.events(id) : [];
     const statuses = (await this.statuses.forType(this.pool, doc.docTypeId)).map((entry) => namedStatus(entry, entry.code));
-    const pending = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : { holders: [], openToOthers: false };
+    const pending = step && doc.status === state.DocumentStatus.InReview ? await this.pendingHolderNames(doc, step) : { holders: [], openToOthers: false };
     const pendingHolders = pending.holders;
     const deadlineRow = await this.deadlines.current(this.pool, id);
     const now = new Date();
@@ -68,7 +75,7 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
     // about the paper, so it is computed for every reader; `where` stays tracking-gated.
     let stageSince: string | null = null;
     let waitingHours: number | null = null;
-    if (step && doc.status === 'IN_REVIEW') {
+    if (step && doc.status === state.DocumentStatus.InReview) {
       const cur = timeline.steps.find((x) => x.step_no === step.stepNo && x.revision === doc.revision && x.decided_at === null) as { assigned_at?: Date } | undefined;
       const since = cur?.assigned_at ?? doc.createdAt;
       if (since) {
@@ -91,6 +98,13 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
     const amountVisible = maySeeAmount(p, scope);
     const leftOut = fieldsLeftOut(p, scope, allKeys);
     const cycleGraph = await this.cycleGraph(doc, wf.steps, timeline.steps, names);
+    // Waiting reason (#22) and forecast (#21) while the paper stands at a stage.
+    const { waitingReason, forecast } = step && doc.status === state.DocumentStatus.InReview
+      ? await detailWaitingAndForecast(this.pool, {
+          documentId: id, revision: doc.revision, stepNo: step.stepNo, workflowId: doc.workflowId,
+          totalSteps: wf.steps.length, waitingHours, now, names,
+        })
+      : { waitingReason: null, forecast: null };
     return {
       ...visibleDoc,
       ...(amountVisible ? { amount: paperAmount } : {}),
@@ -105,7 +119,7 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
       // left, and the named, photographed holder(s) it waits on. Name/photo obey
       // the same viewHandlers masking as pendingHolders above.
       progress: paperProgress({ status: doc.status, currentStep: doc.currentStep, totalSteps: wf.steps.length, deadlineDueAt: deadlineRow?.dueAt ?? null, now }),
-      blocker: step && doc.status === 'IN_REVIEW'
+      blocker: step && doc.status === state.DocumentStatus.InReview
         ? {
             stage: step.stepNo,
             roleCode: step.roleCode,
@@ -115,6 +129,13 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
           }
         : null,
       quorum,
+      // The current stage's matrix and what it gives this account (#41), so
+      // web and mobile show the same grant the server enforces.
+      currentStagePermissions: step && doc.status === state.DocumentStatus.InReview ? stagePermissionsDto(stageMatrix) : null,
+      myStageAccess: step && doc.status === state.DocumentStatus.InReview
+        ? { view: stageViewer, edit: stageEditor } : null,
+      waitingReason,
+      forecast,
       where: where ? { ...where, holders: maskedHolders(where.holders, names) } : where,
       payment,
       deadline,
@@ -137,19 +158,20 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
         receive: mayAct && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
         return: mayAct,
         relay: relayable,
-        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId, facts)),
-        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId, facts),
-        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId, facts),
+        edit: state.canEdit(toState(doc), p.id) || (doc.status === state.DocumentStatus.InReview && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId, facts)) || stageEditor,
+        delete: doc.status === state.DocumentStatus.Draft && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId, facts),
+        forward: doc.status !== state.DocumentStatus.Draft && can(p, 'documents.forward', doc.siteId, facts),
         reassign: (couldHoldStep || can(p, 'approvals.reassign', doc.siteId, facts)) && canView(p, doc),
-        submit: state.canEdit(toState(doc), p.id),
+        submit: !doc.isDemo && state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
-        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel', doc.siteId, facts) && hasSiteAccess(p, doc.siteId),
-        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase', doc.siteId, facts) && hasSiteAccess(p, doc.siteId),
+        cancel: doc.status === state.DocumentStatus.InReview && can(p, 'documents.cancel', doc.siteId, facts) && hasSiteAccess(p, doc.siteId),
+        purchase: doc.status === state.DocumentStatus.AtPurchasing && can(p, 'documents.purchase', doc.siteId, facts) && hasSiteAccess(p, doc.siteId),
         exportPdf: can(p, 'documents.exportPdf', doc.siteId, facts),
         print: holdsPaperRight(p, PAPER_PERMISSION.print, doc.siteId),
         chat: can(p, 'communication.chat', doc.siteId, facts),
+        waitingReason: mayAct,
         pay:
-          doc.status === 'APPROVED' &&
+          doc.status === state.DocumentStatus.Approved &&
           ['CDV', 'PCV'].includes(docType.code) &&
           !payment &&
           (docType.allowSelfPayment || !(await this.docs.priorApproverIds(this.pool, id, doc.revision)).includes(p.id)) &&
@@ -168,6 +190,6 @@ export const __DocumentReadService_detail: DocumentReadService['detail'] = async
       currentStatus: statuses.find((x) => x.code === statusCodeOf(doc)) ?? null,
       signatureRequired: step ? this.signatureRequired(docType, step) : false,
       /** True when the account has its own signature on file, which an approval applies automatically. */
-      signatureOnFile: step && doc.status === 'IN_REVIEW' ? await this.userSignatures.has(this.pool, p.id) : false,
+      signatureOnFile: step && doc.status === state.DocumentStatus.InReview ? await this.userSignatures.has(this.pool, p.id) : false,
     };
   };

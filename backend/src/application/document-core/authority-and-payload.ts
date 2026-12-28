@@ -50,7 +50,7 @@ export const __DocumentCore_emptyStageMessage: DocumentCore['emptyStageMessage']
 
 export const __DocumentCore_currentStepHolderIds: DocumentCore['currentStepHolderIds'] = async function(this: DocumentCore, db: pg.Pool | Tx, documentId: string, options: { ignoreAssignee?: boolean } = {}) {
     const doc = await this.docs.detail(db, documentId);
-    if (!doc || doc.status !== 'IN_REVIEW' || doc.currentStep === null) return null;
+    if (!doc || doc.status !== state.DocumentStatus.InReview || doc.currentStep === null) return null;
     const wf = await this.docs.loadWorkflow(db, doc.workflowId);
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
     if (!step) return null;
@@ -59,7 +59,7 @@ export const __DocumentCore_currentStepHolderIds: DocumentCore['currentStepHolde
   };
 
 export const __DocumentCore_stepHolderIds: DocumentCore['stepHolderIds'] = async function(this: DocumentCore, db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep, ignoreAssignee = false) {
-    const ctx = await this.stepContext(db, { ...doc, status: 'IN_REVIEW', currentStep: step.stepNo });
+    const ctx = await this.stepContext(db, { ...doc, status: state.DocumentStatus.InReview, currentStep: step.stepNo });
     // The same resolution the decision itself applies: role holders, the resolved department manager,
     // the people a rule granted the stage by name, and their active delegates - minus the creator and
     // anyone who already decided this revision. The route check and the act cannot disagree, because
@@ -77,7 +77,7 @@ export const __DocumentCore_inheritReferenceValues: DocumentCore['inheritReferen
 
 export const __DocumentCore_lockInReview: DocumentCore['lockInReview'] = async function(this: DocumentCore, tx: Tx, id: string, version: number) {
     const doc = await this.lockOwned(tx, id, version);
-    if (doc.status !== 'IN_REVIEW') throw conflict('Document is not in review');
+    if (doc.status !== state.DocumentStatus.InReview) throw conflict('Document is not in review');
     const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
     const step = state.stepFor(wf, doc.currentStep);
     return { doc, wf, step };
@@ -106,6 +106,8 @@ export interface DraftInput {
   onBehalfOfId?: string | undefined;
   /** Set when an automation raises the paper: one paper per step, whatever happens to the process. */
   automationStepId?: string | undefined;
+  /** Set only by the demo-data action (#51); the HTTP create body is strict and cannot carry it. */
+  isDemo?: boolean | undefined;
 }
 
 export interface IdempotentRequest {

@@ -115,7 +115,7 @@ describe('fcm client', () => {
     });
     const body = fcmMessageBody('device-token', message, 3600, 1_700_000_000_000);
     expect(body.message.token).toBe('device-token');
-    expect(body.message.data).toEqual({ event: 'awaiting_action', notificationId: 'n1', documentId: 'd1', tag: 'n1', url: '/documents/d1', route: '/documents/d1' });
+    expect(body.message.data).toEqual({ event: 'awaiting_action', locale: 'ar', notificationId: 'n1', documentId: 'd1', tag: 'n1', url: '/documents/d1', route: '/documents/d1', category: 'paper_approval', actions: 'approve,return' });
     expect(body.message.android.ttl).toBe('3600s');
   });
 

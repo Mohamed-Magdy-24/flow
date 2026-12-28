@@ -5,6 +5,7 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
+import { PrivilegeOutcomeStatus } from '../../../application/privilege-outcome.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const userParam = z.object({ userId: z.string().uuid() });
@@ -64,17 +65,17 @@ export function rulesRoutes(app: FastifyInstance, s: Services): void {
   // a restrictive change applies at once (201/204 as before).
   app.post('/rules', guardWrite, async (req, reply) => {
     const outcome = await s.rules.create(requirePrincipal(req), parse(ruleBody, req.body));
-    return reply.status(outcome.status === 'pending' ? 202 : 201).send(outcome);
+    return reply.status(outcome.status === PrivilegeOutcomeStatus.Pending ? 202 : 201).send(outcome);
   });
 
   app.patch('/rules/:id', guardWrite, async (req, reply) => {
     const outcome = await s.rules.update(requirePrincipal(req), parse(idParam, req.params).id, parse(ruleBody, req.body));
-    return outcome.status === 'pending' ? reply.status(202).send(outcome) : reply.status(204).send();
+    return outcome.status === PrivilegeOutcomeStatus.Pending ? reply.status(202).send(outcome) : reply.status(204).send();
   });
 
   app.delete('/rules/:id', guardWrite, async (req, reply) => {
     const outcome = await s.rules.remove(requirePrincipal(req), parse(idParam, req.params).id);
-    return outcome.status === 'pending' ? reply.status(202).send(outcome) : reply.status(204).send();
+    return outcome.status === PrivilegeOutcomeStatus.Pending ? reply.status(202).send(outcome) : reply.status(204).send();
   });
 
   app.get('/rules/stages', guardRead, async (req) => ({ items: await s.rules.stages(requirePrincipal(req)) }));

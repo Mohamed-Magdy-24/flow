@@ -39,8 +39,14 @@ describe('push message labels', () => {
       const ar = pushMessageFor(event, 'ar', { notificationId: 'n1', documentId: null });
       expect(en.body).toContain(PUSH_LABELS[event].en);
       expect(ar.body).toContain(PUSH_LABELS[event].ar);
-      expect(en.data).toEqual({ event, notificationId: 'n1', documentId: 'd1', tag: 'n1', url: '/documents/d1', route: '/documents/d1' });
-      expect(ar.data).toEqual({ event, notificationId: 'n1', tag: 'n1', url: '/notifications', route: '/notifications' });
+      // Actionable events carry the native Approve/Return category (#36);
+      // every other event is a plain update. No paper content rides along.
+      const actionable = ['awaiting_action', 'step_reminder', 'step_escalated', 'document_forwarded', 'document_reassigned'].includes(event);
+      expect(en.data).toEqual({
+        event, locale: 'en', notificationId: 'n1', documentId: 'd1', tag: 'n1', url: '/documents/d1', route: '/documents/d1',
+        ...(actionable ? { category: 'paper_approval', actions: 'approve,return' } : { category: 'paper_update' }),
+      });
+      expect(ar.data).toEqual({ event, locale: 'ar', notificationId: 'n1', tag: 'n1', url: '/notifications', route: '/notifications', category: 'paper_update' });
     }
     // The events that used to bypass the preference list are covered too.
     expect(NOTIFICATION_EVENTS).toContain('paper_spawned');

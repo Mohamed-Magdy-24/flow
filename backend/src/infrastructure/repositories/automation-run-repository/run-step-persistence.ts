@@ -1,6 +1,6 @@
 import type { Db } from '../../db/pool.js';
 import type { AutomationReason } from '../../../domain/automation-policy.js';
-import { mapRun, mapStep, runColumns, runFrom, stepColumns, type AttemptRow } from '../automation-rows.js';
+import { mapRun, mapStep, runColumns, runFrom, stepColumns, type AttemptRow, type StepFailureStatus } from '../automation-rows.js';
 import { AutomationRunRepository } from './automation-run-repository.js';
 
 export const __AutomationRunRepository_attemptsOfStep: AutomationRunRepository['attemptsOfStep'] = async function(this: AutomationRunRepository, db: Db, stepId: string) {
@@ -99,7 +99,7 @@ export const __AutomationRunRepository_claimStep: AutomationRunRepository['claim
     return r.rows[0] ? mapStep(r.rows[0]) : null;
   };
 
-export const __AutomationRunRepository_failStep: AutomationRunRepository['failStep'] = async function(this: AutomationRunRepository, db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }) {
+export const __AutomationRunRepository_failStep: AutomationRunRepository['failStep'] = async function(this: AutomationRunRepository, db: Db, p: { id: string; status: StepFailureStatus; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }) {
     await db.query(
       `UPDATE automation_steps SET status = $2, error = $3, reason_code = $4, next_attempt_at = $5,
          locked_until = NULL, duration_ms = $6, finished_at = CASE WHEN $2 = 'dead' THEN now() ELSE NULL END

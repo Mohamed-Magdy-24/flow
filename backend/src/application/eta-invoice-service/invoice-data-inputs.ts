@@ -6,6 +6,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { DocumentRow } from '../../infrastructure/repositories/document-repository.js';
 import type { EtaLineRow, EtaPartyRow } from '../../infrastructure/repositories/eta-repository.js';
 import { EtaInvoiceService } from './eta-invoice-service.js';
+import { EtaDocumentStatus } from '../../domain/eta/invoice/invoice-types.js';
 
 export const __EtaInvoiceService_saveData: EtaInvoiceService['saveData'] = async function(this: EtaInvoiceService, p: Principal, documentId: string, input: InvoiceDataInput) {
     const paper = await this.load(p, documentId);
@@ -63,7 +64,7 @@ export const __EtaInvoiceService_saveData: EtaInvoiceService['saveData'] = async
 
     await withTransaction(this.pool, async (tx) => {
       const existing = await this.eta.document(tx, documentId);
-      if (existing && existing.status !== 'generated') {
+      if (existing && existing.status !== EtaDocumentStatus.Generated) {
         throw conflict('This paper already has a signed invoice document: change the paper, not the invoice');
       }
       await this.eta.saveParty(tx, documentId, party, p.id);

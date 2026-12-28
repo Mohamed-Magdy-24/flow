@@ -24,6 +24,7 @@ function build(record: Record, locked: string[] = []) {
       cleared.push(key);
     },
     loadPrincipal: async () => null,
+    singleSessionEnabled: async () => false,
   };
   // The digest is readable so the tests can name each counter.
   const codec = { generate: () => 'x', digest: (v: string) => v };

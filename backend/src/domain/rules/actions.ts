@@ -47,7 +47,7 @@ export interface ActionDefinition {
 }
 
 /** The verb of every capability. One line per capability, so a missing verb is a compile error. */
-const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
+const CAPABILITY_VERB: { readonly [capability: string]: ActionVerb } = {
   'documents.create': 'create',
   'documents.approve': 'approve',
   'documents.pay': 'pay',
@@ -123,7 +123,7 @@ const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
 };
 
 /** The verbs of the paper rights the access screen grants one person at a time. */
-const PAPER_PERMISSION_VERB: Readonly<Record<string, ActionVerb>> = {
+const PAPER_PERMISSION_VERB: { readonly [capability: string]: ActionVerb } = {
   'papers.create': 'create',
   'papers.receive': 'receive',
   'papers.print': 'print',

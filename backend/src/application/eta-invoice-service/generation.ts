@@ -6,6 +6,7 @@ import { checkInvoice } from '../../domain/eta/checks.js';
 import { formatDecimal, parseDecimal } from '../../domain/eta/decimal.js';
 import { buildEtaInvoice, type InvoiceLineInput, type ReceiverInput } from '../../domain/eta/invoice.js';
 import { qrPayload } from '../../domain/eta/qr.js';
+import { EtaDocumentStatus } from '../../domain/eta/invoice/invoice-types.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { EtaInvoiceService } from './eta-invoice-service.js';
 
@@ -119,7 +120,7 @@ export const __EtaInvoiceService_generate: EtaInvoiceService['generate'] = async
 
     await withTransaction(this.pool, async (tx) => {
       const current = await this.eta.document(tx, documentId);
-      if (current && current.status !== 'generated') {
+      if (current && current.status !== EtaDocumentStatus.Generated) {
         throw conflict('This paper already has a signed invoice document: change the paper, not the invoice');
       }
       await this.eta.saveGenerated(tx, {
@@ -141,7 +142,7 @@ export const __EtaInvoiceService_generate: EtaInvoiceService['generate'] = async
 
     return {
       internalUuid,
-      status: 'generated' as const,
+      status: EtaDocumentStatus.Generated,
       environment: profile.environment,
       canonicalHash: hash,
       total: formatDecimal(built.total),

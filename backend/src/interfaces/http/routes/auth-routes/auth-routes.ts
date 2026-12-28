@@ -13,7 +13,7 @@ import { FULL_9 } from '../../../../domain/workflow.js';
 import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../../domain/capabilities.js';
 import { RATE_LIMIT_WINDOW, SECONDS_PER_DAY } from '../../../../shared/constants.js';
 import { ipRateLimitKey } from '../../rate-limit-key.js';
-import { runAsSystem } from '../../../../infrastructure/db/tenant-context.js';
+import { runAsSystem } from '../../../../shared/tenant-context.js';
 import { requireJson, loginBody, registerBody, decoyPair } from './auth-route-inputs.js';
 
 export function registerAuthRoutes(app: FastifyInstance, s: Services) {
@@ -136,6 +136,10 @@ app.post('/me/sessions/revoke-others', { preHandler: guard }, async (req, reply)
     await s.auth.endOtherSessions(requirePrincipal(req).id, readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null);
     return reply.status(204).send();
   });
+const singleSessionBody = z.object({ enabled: z.boolean() }).strict();
+app.get('/me/single-session', { preHandler: guard }, async (req) => s.auth.singleSession(requirePrincipal(req).id));
+app.put('/me/single-session', { preHandler: guard }, async (req) =>
+  s.auth.setSingleSession(requirePrincipal(req).id, parse(singleSessionBody, req.body).enabled, readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null));
 const totpPasswordBody = z.object({ password: z.string().min(1).max(256) }).strict();
 const totpCodeBody = z.object({ code: z.string().trim().min(6).max(32) }).strict();
 const totpPasswordCodeBody = z

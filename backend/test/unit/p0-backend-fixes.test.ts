@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AccountService } from '../../src/application/account-service.js';
 import { withTransaction } from '../../src/infrastructure/db/pool.js';
-import { currentTenant, runAsSystem, runWithTenant } from '../../src/infrastructure/db/tenant-context.js';
+import { currentTenant, runAsSystem, runWithTenant } from '../../src/shared/tenant-context.js';
 import { assertRuntimeDbRole, runtimeRoleProblem } from '../../src/infrastructure/db/runtime-role-check.js';
 
 // P0 wave: vacant CFO/GM self-registration, owner runtime in the scale

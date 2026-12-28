@@ -7,13 +7,15 @@ import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { can } from '../../../domain/capabilities.js';
 import { siteScope } from '../../../domain/authorization.js';
-import { forbidden, invalid, notFound } from '../../../shared/errors.js';
-import { parseEmailPaper } from '../../../application/productivity/email-paper.js';
+import { forbidden, notFound } from '../../../shared/errors.js';
 import { actOnNotification, notificationActions, pushActionPayload } from '../../../application/productivity/notification-action.js';
 import { evaluateSetup } from '../../../application/productivity/setup-assistant.js';
 import { ReportsService } from '../../../application/productivity/reports-service.js';
 import { toCsv, toPdf, toXlsx, type TableData } from '../../../application/productivity/tabular-export.js';
 import { sendWhatsAppTemplate, whatsAppConfigFromEnv, whatsAppLink, whatsAppStatus } from '../../../application/productivity/whatsapp.js';
+import { DemoDataService } from '../../../application/productivity/demo-data.js';
+import { WhatsAppDeliveries } from '../../../application/productivity/whatsapp-deliveries.js';
+import { whatsAppDeliveryRoutes } from './whatsapp-delivery-routes.js';
 
 const emailBody = z.object({
   rawEmail: z.string().min(1).max(1_000_000),
@@ -30,7 +32,9 @@ const formatQuery = z.object({ format: z.enum(['csv', 'xlsx', 'pdf', 'json']).de
 const whatsAppBody = z.object({
   phone: z.string().min(8).max(24),
   message: z.string().min(1).max(1000),
-  parameters: z.array(z.string().max(500)).max(10).default([]),
+  // Raw cap only; the domain collapses whitespace and refuses an
+  // empty/over-long value as invalid_parameters (never truncates).
+  parameters: z.array(z.string().max(1000)).max(10).default([]),
 }).strict();
 
 const MIME = { csv: 'text/csv; charset=utf-8', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pdf: 'application/pdf' } as const;
@@ -53,25 +57,21 @@ export function productivityRoutes(app: FastifyInstance, s: Services): void {
   app.post('/productivity/email-paper', guard, async (req, reply) => {
     const p = requirePrincipal(req);
     const body = parse(emailBody, req.body);
-    let parsed;
-    try {
-      parsed = parseEmailPaper(body.rawEmail);
-    } catch {
-      throw invalid('That email could not be read as a paper', { rawEmail: 'unreadable' });
-    }
-    const me = await s.pool.query<{ email: string }>('SELECT email FROM users WHERE id = $1', [p.id]);
-    if (!parsed.from || parsed.from !== me.rows[0]?.email.toLowerCase()) {
-      throw forbidden('The email sender must be your own account address');
-    }
-    const typeCode = (body.typeCode ?? parsed.typeCode ?? '').toUpperCase();
-    const siteId = body.siteId ?? parsed.siteId;
-    if (!typeCode) throw invalid('Name the paper type, e.g. subject "[CDV] ..."', { typeCode: 'required' });
-    if (!siteId) throw invalid('Name the location for this paper', { siteId: 'required' });
-    const result = await s.documentLifecycle.createDraftIdempotent(p, {
-      typeCode, siteId, summary: parsed.summary, amount: parsed.amount, currency: parsed.currency, payload: parsed.payload,
-    }, { key: parsed.dedupeKey, method: 'POST', path: '/productivity/email-paper' });
+    const result = await s.emailPaper.ingestAs(p, body.rawEmail, { typeCode: body.typeCode, siteId: body.siteId });
     if (result.replayed) reply.header('idempotency-replayed', 'true');
-    return reply.status(201).send({ document: result.document, replayed: result.replayed, attachments: parsed.attachments });
+    return reply.status(201).send(result);
+  });
+
+  /**
+   * Mailbox poller health (#55): configured/enabled, last poll, last error
+   * category and counts — never the host, user or password. Operational
+   * detail, so integration administrators only; other accounts simply do
+   * not see the card (the UI hides it on refusal, like demo data).
+   */
+  app.get('/productivity/email-imap/status', guard, async (req) => {
+    const p = requirePrincipal(req);
+    if (!can(p, 'admin.integrations')) throw forbidden('Your account cannot see mailbox polling status');
+    return s.imapPoller.status();
   });
 
   /** Approve / return from the notification itself; authority checks stay in the lifecycle service. */
@@ -128,10 +128,43 @@ export function productivityRoutes(app: FastifyInstance, s: Services): void {
   app.get('/setup-assistant', guard, async () => evaluateSetup(await reports.setupCounts()));
 
   app.get('/productivity/whatsapp/status', guard, async () => whatsAppStatus(whatsAppConfigFromEnv(process.env)));
+  whatsAppDeliveryRoutes(app, s, guard);
+
+  // In-app demo data (#51): marked demo drafts + demo-location toggle, top approver only.
+  const demoData = new DemoDataService(s.pool, {
+    createDraft: (p, input) => s.documentLifecycle.createDraft(p, input),
+    deleteDraft: (p, id, version) => s.documentLifecycle.deleteDraft(p, id, version),
+    audit: s.audit,
+  });
+  app.get('/admin/demo-data', guard, async (req) => demoData.status(requirePrincipal(req)));
+  app.post('/admin/demo-data', guard, async (req) => {
+    const body = parse(z.object({ action: z.enum(['create', 'remove', 'tenant_on', 'tenant_off']) }).strict(), req.body);
+    const p = requirePrincipal(req);
+    if (body.action === 'create') return demoData.create(p);
+    if (body.action === 'remove') return demoData.remove(p);
+    return body.action === 'tenant_on' ? demoData.tenantOn(p) : demoData.tenantOff(p);
+  });
 
   app.post('/productivity/whatsapp/send', guard, async (req) => {
+    const p = requirePrincipal(req);
     const body = parse(whatsAppBody, req.body);
+    // Automatic sending speaks as the company number: announcement-gated and audited; others get the manual wa.me link.
+    if (!can(p, 'communication.announce')) {
+      return {
+        sent: false, reason: 'manual_only',
+        detail: 'Automatic sending is for announcement senders; open the link to send from your own WhatsApp.',
+        manualLink: whatsAppLink(body.phone, body.message),
+      };
+    }
     const result = await sendWhatsAppTemplate(whatsAppConfigFromEnv(process.env), body.phone, body.parameters, body.message);
-    return result.sent ? result : { ...result, manualLink: result.manualLink ?? whatsAppLink(body.phone, body.message) };
+    // The ledger row the delivery webhook later moves to delivered/read/failed.
+    if (result.sent) await new WhatsAppDeliveries(s.pool).recordSent(p.id, body.phone, result.providerMessageId);
+    await s.audit.append(s.pool, {
+      actorId: p.id, entity: 'whatsapp', entityId: null, action: 'send',
+      before: null,
+      // Count only, never the values: they can name a paper or a person.
+      after: { sent: result.sent, parameterCount: body.parameters.length, ...(result.sent ? {} : { reason: result.reason }) },
+    });
+    return result.sent ? { ...result, manualLink: null } : { ...result, manualLink: result.manualLink ?? whatsAppLink(body.phone, body.message) };
   });
 }

@@ -1,3 +1,12 @@
+/** The states an ETA invoice document moves through, as values. */
+export const EtaDocumentStatus = {
+  Generated: 'generated', Signed: 'signed', Submitted: 'submitted', Accepted: 'accepted',
+  Rejected: 'rejected', Invalid: 'invalid', Failed: 'failed',
+} as const;
+export type EtaDocumentStatus = (typeof EtaDocumentStatus)[keyof typeof EtaDocumentStatus];
+/** The states a submission answer can leave the document in. */
+export type EtaSubmittedStatus = Extract<EtaDocumentStatus, typeof EtaDocumentStatus.Submitted | typeof EtaDocumentStatus.Accepted | typeof EtaDocumentStatus.Rejected>;
+
 export const ETA_DOCUMENT_TYPE = 'I';
 
 export const ETA_DOCUMENT_VERSION = '1.0';
@@ -72,7 +81,7 @@ export interface TaxTypeRule {
   readonly addsToLineTotal: boolean;
 }
 
-export const ETA_TAX_TYPES: Readonly<Record<string, TaxTypeRule>> = {
+export const ETA_TAX_TYPES: { readonly [code: string]: TaxTypeRule } = {
   T1: { kind: 'percentage', addsToLineTotal: true },
   T2: { kind: 'percentage', addsToLineTotal: true },
   T3: { kind: 'fixed', addsToLineTotal: true },

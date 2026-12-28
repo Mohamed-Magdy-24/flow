@@ -70,7 +70,7 @@ type Label = { en: string; ar: string };
  * paper, the sender or the amounts — those stay inside the signed-in app. The event and
  * the notification/document ids ride along as data so the app can open the right place.
  */
-export const PUSH_LABELS: Record<NotificationEvent, Label> = {
+export const PUSH_LABELS: { [K in NotificationEvent]: Label } = {
   awaiting_action: { en: 'A paper is waiting for your action', ar: 'توجد ورقة بانتظار إجراء منك' },
   approved: { en: 'Your paper was approved', ar: 'تمت الموافقة على ورقتك' },
   at_purchasing: { en: 'Your paper reached purchasing', ar: 'وصلت ورقتك إلى المشتريات' },
@@ -80,6 +80,7 @@ export const PUSH_LABELS: Record<NotificationEvent, Label> = {
   purchased: { en: 'Your paper was purchased', ar: 'تم شراء ورقتك' },
   cancelled: { en: 'Your paper was cancelled', ar: 'تم إلغاء ورقتك' },
   chat_message: { en: 'New message on a paper', ar: 'رسالة جديدة على ورقة' },
+  chat_mention: { en: 'You were mentioned on a paper', ar: 'تمت الإشارة إليك في ورقة' },
   dm_message: { en: 'New direct message', ar: 'رسالة مباشرة جديدة' },
   delegation_started: { en: 'A delegation to you started', ar: 'بدأ تفويض إليك' },
   access_granted: { en: 'Your access was updated', ar: 'تم تحديث صلاحياتك' },
@@ -114,6 +115,11 @@ export const PUSH_LABELS: Record<NotificationEvent, Label> = {
 const FALLBACK: Label = { en: 'You have a new notification', ar: 'لديك إشعار جديد' };
 const OPEN_FLOW: Label = { en: 'Open Flow to view it.', ar: 'افتح Flow لعرضه.' };
 
+/** Events whose notification may carry Approve/Return buttons (#36). */
+export const ACTIONABLE_NOTIFICATION_EVENTS = new Set([
+  'awaiting_action', 'step_reminder', 'step_escalated', 'document_forwarded', 'document_reassigned',
+]);
+
 export function pushMessageFor(
   event: string,
   locale: 'en' | 'ar',
@@ -127,11 +133,20 @@ export function pushMessageFor(
     body: `${known[locale]} ${OPEN_FLOW[locale]}`,
     data: {
       event,
+      // So a client rendering Approve/Return buttons (#36) labels them in the
+      // same language as the body, without holding any account state.
+      locale,
       notificationId: ids.notificationId,
       tag: ids.notificationId,
       url: ids.documentId ? `/documents/${ids.documentId}` : '/notifications',
       route: ids.documentId ? `/documents/${ids.documentId}` : '/notifications',
       ...(ids.documentId ? { documentId: ids.documentId } : {}),
+      // Native action buttons (#36): the category tells Android/iOS to render
+      // Approve/Return; tapping one opens the paper inside the signed-in app,
+      // where authority, version and signature are checked as usual.
+      ...(ids.documentId && ACTIONABLE_NOTIFICATION_EVENTS.has(event)
+        ? { category: 'paper_approval', actions: 'approve,return' }
+        : { category: 'paper_update' }),
     },
   };
 }

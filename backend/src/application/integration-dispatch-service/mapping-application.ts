@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../domain/document-state.js';
 import { assertFieldsEditable } from '../../domain/rules/fields.js';
 import { invalid, notFound } from '../../shared/errors.js';
 import { hasSiteAccess } from '../../domain/authorization.js';
@@ -89,7 +90,7 @@ export const __IntegrationDispatchService_applyMapping: IntegrationDispatchServi
     if (!acting || !paper || !(await canOpenDocument(this.pool, this.docs, acting, paper))) throw notFound('Document not found');
     if (boundSiteId && paper.siteId !== boundSiteId) throw notFound('Document not found');
     const type = await this.docs.findTypeById(this.pool, paper.docTypeId);
-    const isDraft = paper.status === 'DRAFT';
+    const isDraft = paper.status === DocumentStatus.Draft;
     const schema = (type?.formSchema ?? {}) as { fields?: { key?: string; reference?: boolean }[] };
     const row = { payload: paper.payload };
     const referenceFields = new Set((schema.fields ?? []).filter((f) => f.reference === true && typeof f.key === 'string').map((f) => f.key as string));

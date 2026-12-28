@@ -80,8 +80,8 @@ export class SetupCodeRepository {
 
   /** Checks a candidate code; consumes it only through consume(). */
   async matches(db: Db, code: string): Promise<boolean> {
-    const r = await db.query('SELECT 1 FROM setup_code WHERE id = true AND consumed_at IS NULL AND code_hash = $1', [this.hash(code)]);
-    return r.rows.length > 0;
+    const r = await db.query<{ ok: boolean }>('SELECT flow_setup_code_matches($1) AS ok', [this.hash(code)]);
+    return r.rows[0]?.ok === true;
   }
 
   async consume(db: Db): Promise<void> {

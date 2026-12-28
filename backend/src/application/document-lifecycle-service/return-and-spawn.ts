@@ -24,7 +24,7 @@ export const __DocumentLifecycleService_returnDocument: DocumentLifecycleService
       // The paper goes back with a date on it: whoever has to fix it knows by when, and the notice says the same.
       const dueAt = await this.openReturnDeadline(tx, { documentId: id, revision: doc.revision });
       const due = { dueAt: dueAt.toISOString() };
-      if (t.status === 'RETURNED') {
+      if (t.status === state.DocumentStatus.Returned) {
         await this.notifyCreator(tx, doc, 'returned', type.code, due);
       } else {
         await this.notifyRole(tx, doc, ROLE.ACCOUNTS_ADMIN, 'return_to_relay', type.code, due);

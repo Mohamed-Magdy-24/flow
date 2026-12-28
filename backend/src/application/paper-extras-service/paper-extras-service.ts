@@ -1,7 +1,8 @@
 import { __PaperExtrasService_copyCycle as __delegate_PaperExtrasService_copyCycle } from './cycle-copy.js';
 import { __PaperExtrasService_listRecurring as __delegate_PaperExtrasService_listRecurring, __PaperExtrasService_createRecurring as __delegate_PaperExtrasService_createRecurring, __PaperExtrasService_setRecurringActive as __delegate_PaperExtrasService_setRecurringActive, __PaperExtrasService_deleteRecurring as __delegate_PaperExtrasService_deleteRecurring, __PaperExtrasService_sweepRecurring as __delegate_PaperExtrasService_sweepRecurring } from './recurring-papers.js';
 import type pg from 'pg';
-import { forbidden, invalid } from '../../shared/errors.js';
+import { conflict, forbidden, invalid } from '../../shared/errors.js';
+import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { amountInWords } from '../../domain/amount-words.js';
@@ -62,6 +63,39 @@ export class PaperExtrasService {
       'SELECT count(*)::int AS total FROM document_followers WHERE document_id = $1', [documentId],
     );
     return { following: follow, followerCount: total.rows[0]?.total ?? 0 };
+  }
+
+  /**
+   * Waiting reason (#22): the person holding the paper says why it waits
+   * ("waiting for the supplier invoice"), or clears it with null. Authority
+   * is the detail read's own approve action — the same holder/delegate/
+   * quorum rule that decides the stage — never a second rule here.
+   */
+  async setWaitingReason(p: Principal, documentId: string, reason: string | null) {
+    const detail = await this.documents.detail(p, documentId);
+    if (!detail.actions.waitingReason || detail.currentStep === null) {
+      throw forbidden('Only the person holding this paper can say why it waits');
+    }
+    const clean = reason?.trim() ? reason.trim() : null;
+    if (clean && clean.length > 500) throw invalid('The waiting reason is too long', { reason: 'too_long' });
+    return withTransaction(this.pool, async (tx) => {
+      const r = await tx.query(
+        `UPDATE step_instances
+            SET waiting_reason = $4, waiting_reason_by = $5, waiting_reason_at = CASE WHEN $4::text IS NULL THEN NULL ELSE now() END
+          WHERE id = (SELECT id FROM step_instances
+                       WHERE document_id = $1 AND revision = $2 AND step_no = $3 AND decided_at IS NULL
+                       ORDER BY assigned_at DESC LIMIT 1)
+          RETURNING waiting_reason AS reason, waiting_reason_at AS at`,
+        [documentId, detail.revision, detail.currentStep, clean, clean ? p.id : null],
+      );
+      if (!r.rows[0]) throw conflict('The paper moved; reload and retry');
+      await this.audit.append(tx, {
+        actorId: p.id, entity: 'document', entityId: documentId, action: 'waiting_reason',
+        before: { reason: detail.waitingReason?.reason ?? null }, after: { reason: clean, step: detail.currentStep },
+      });
+      const row = r.rows[0];
+      return { waitingReason: row.reason ? { reason: row.reason, byName: await this.users.fullName(tx, p.id), at: new Date(row.at).toISOString() } : null };
+    });
   }
 
   /** Autobuild (#2): a generated canvas for the board to show and edit; saving stays the board's. */

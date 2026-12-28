@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import type { ConfigSnapshot } from '../domain/privilege-change/classify.js';
+import { readManualAccessRules } from './configuration-access-rules.js';
 
 /** The privilege projection of the installation, plus department/cycle for base hashing. */
 export type ConfigProjection = ConfigSnapshot & {
@@ -61,7 +62,52 @@ export async function configProjection(tx: pg.PoolClient): Promise<ConfigProject
     stepsByCycle.set(x.cycle_code as string, list);
   }
   const factories = await tx.query('SELECT code, active FROM sites ORDER BY code');
+  const departments = await tx.query(
+    `SELECT s.code AS site_code, d.name_en, lower(m.email) AS manager_email
+       FROM departments d JOIN sites s ON s.id = d.site_id
+       LEFT JOIN users m ON m.id = d.manager_user_id AND m.status <> 'deleted'
+      WHERE NOT s.is_demo ORDER BY s.code, d.name_en`,
+  );
+  const roles = await tx.query(
+    `SELECT r.code, r.active, r.all_sites, r.site_wide_view, r.top_approver, r.admin_grant_only,
+            r.signup_offered, r.is_default, r.claim_scope,
+            COALESCE((SELECT array_agg(rc.capability ORDER BY rc.capability)
+                        FROM role_capabilities rc WHERE rc.role_code = r.code), '{}') AS capabilities
+       FROM roles r ORDER BY r.code`,
+  );
+  const paperPermissions = await tx.query(
+    `SELECT lower(u.email) AS email, p.permission, s.code AS site_code, c.code AS counterpart_site_code
+       FROM paper_permissions p
+       JOIN users u ON u.id = p.user_id AND u.status <> 'deleted'
+       JOIN sites s ON s.id = p.site_id
+       LEFT JOIN sites c ON c.id = p.counterpart_site_id
+      ORDER BY lower(u.email), p.permission, s.code, c.code`,
+  );
+  const delegations = await tx.query(
+    `SELECT lower(a.email) AS delegator_email, lower(b.email) AS delegate_email,
+            d.starts_at, d.ends_at,
+            CASE WHEN d.doc_type_ids IS NULL THEN NULL
+                 ELSE (SELECT array_agg(t.code ORDER BY t.code) FROM document_types t
+                        WHERE t.id = ANY(d.doc_type_ids)) END AS type_codes
+       FROM delegations d
+       JOIN users a ON a.id = d.delegator_id AND a.status <> 'deleted'
+       JOIN users b ON b.id = d.delegate_id AND b.status <> 'deleted'
+      WHERE d.origin = 'manual' AND d.document_id IS NULL
+        AND (d.doc_type_ids IS NULL OR (SELECT count(*) FROM document_types t
+              WHERE t.id = ANY(d.doc_type_ids)) = cardinality(d.doc_type_ids))
+      ORDER BY lower(a.email), lower(b.email), d.starts_at, d.ends_at`,
+  );
   return {
+    delegations: delegations.rows.map((x) => ({
+      delegatorEmail: x.delegator_email as string, delegateEmail: x.delegate_email as string,
+      startsAt: (x.starts_at as Date).toISOString(), endsAt: (x.ends_at as Date).toISOString(),
+      typeCodes: (x.type_codes as string[] | null) ?? null,
+    })),
+    accessRules: await readManualAccessRules(tx, false),
+    paperPermissions: paperPermissions.rows.map((x) => ({
+      email: x.email as string, permission: x.permission as string,
+      siteCode: x.site_code as string, counterpartSiteCode: (x.counterpart_site_code as string | null) ?? null,
+    })),
     accounts: accounts.rows.map((x) => ({
       email: x.email as string, roleCodes: x.role_codes as string[], siteCodes: x.site_codes as string[],
       typeCodes: x.type_codes as string[],
@@ -74,6 +120,18 @@ export async function configProjection(tx: pg.PoolClient): Promise<ConfigProject
     })),
     cycles: [...stepsByCycle.entries()].map(([code, cycleSteps]) => ({ code, steps: cycleSteps })),
     factories: factories.rows.map((x) => ({ code: x.code as string, active: x.active as boolean })),
+    departments: departments.rows.map((x) => ({
+      siteCode: x.site_code as string, nameEn: x.name_en as string,
+      managerEmail: (x.manager_email as string | null) ?? null,
+    })),
+    roles: roles.rows.map((x) => ({
+      code: x.code as string, active: x.active as boolean, allSites: x.all_sites as boolean,
+      siteWideView: x.site_wide_view as boolean, topApprover: x.top_approver as boolean,
+      adminGrantOnly: x.admin_grant_only as boolean, signupOffered: x.signup_offered as boolean,
+      isDefault: x.is_default as boolean,
+      claimScope: x.claim_scope as 'none' | 'global' | 'factory' | 'department',
+      capabilities: (x.capabilities as string[]) ?? [],
+    })),
   };
 }
 

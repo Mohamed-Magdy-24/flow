@@ -31,7 +31,7 @@ export class AccountLifecycleService extends AccountCore {
   async setStatus(p: Principal, userId: string, status: AccountSetStatus): Promise<PendingPrivilegeOutcome | null> {
     if (!can(p, 'users.suspend')) throw forbidden('Not allowed to suspend accounts');
     if (userId === p.id) throw forbidden('You cannot change your own status');
-    if (status === 'active') {
+    if (status === AccountStatus.Active) {
       return gateAccountAccessChange(requirePrivilege(this.privilege), this.pool, p, userId,
         'reactivate', { userId, reactivate: true }, (tx) => this.applySetStatus(tx, p, userId, status));
     }
@@ -50,13 +50,13 @@ export class AccountLifecycleService extends AccountCore {
       const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
       if (top.rows.length) throw forbidden('Top approver accounts cannot be suspended');
       await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
-      if (status === 'disabled') await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      if (status === AccountStatus.Disabled) await this.refreshTokens.revokeAllForUser(tx, userId, null);
       // A suspended account's own connections stop with it, with the reason on them; the papers those
       // connections produced stay exactly where they are.
-      const connections = status === 'disabled'
+      const connections = status === AccountStatus.Disabled
         ? await revokeConnectionsOwnedBy(tx, userId, 'account_suspended', p.id)
         : { connections: 0, stoppedCalls: 0 };
-      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status, ...connections } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === AccountStatus.Disabled ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status, ...connections } });
     }
   }
 
@@ -68,7 +68,7 @@ export class AccountLifecycleService extends AccountCore {
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query('SELECT status FROM users WHERE id = $1 FOR UPDATE', [userId]);
       if (!u.rows.length) throw notFound('User not found');
-      if (u.rows[0].status === 'deleted') throw conflict('The account is already deleted');
+      if (u.rows[0].status === AccountStatus.Deleted) throw conflict('The account is already deleted');
       await this.roleClaims.release(tx, userId);
       await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);

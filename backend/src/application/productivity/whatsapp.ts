@@ -14,11 +14,21 @@ export interface WhatsAppConfig {
   phoneNumberId?: string | undefined;
   templateName?: string | undefined;
   templateLanguage?: string | undefined;
+  /** Delivery-receipt webhook (#63): Meta app secret + operator-chosen verify token. */
+  appSecret?: string | undefined;
+  webhookVerifyToken?: string | undefined;
 }
 
+/** Body-variable caps the send screens mirror; Meta refuses more. */
+export const WHATSAPP_TEMPLATE_PARAMETER_MAX = 10;
+export const WHATSAPP_TEMPLATE_PARAMETER_TEXT_MAX = 500;
+
 export type WhatsAppStatus =
-  | { configured: true; templateName: string }
-  | { configured: false; missing: string[]; manualLinkAvailable: true };
+  | {
+      configured: true; templateName: string; templateLanguage: string;
+      maxParameters: number; webhookConfigured: boolean;
+    }
+  | { configured: false; missing: string[]; manualLinkAvailable: true; webhookConfigured: boolean };
 
 export function whatsAppConfigFromEnv(env: { [key: string]: string | undefined }): WhatsAppConfig {
   return {
@@ -26,6 +36,8 @@ export function whatsAppConfigFromEnv(env: { [key: string]: string | undefined }
     phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || undefined,
     templateName: env.WHATSAPP_TEMPLATE_NAME || undefined,
     templateLanguage: env.WHATSAPP_TEMPLATE_LANGUAGE || undefined,
+    appSecret: env.WHATSAPP_APP_SECRET || undefined,
+    webhookVerifyToken: env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || undefined,
   };
 }
 
@@ -34,9 +46,14 @@ export function whatsAppStatus(config: WhatsAppConfig): WhatsAppStatus {
   if (!config.accessToken) missing.push('WHATSAPP_ACCESS_TOKEN');
   if (!config.phoneNumberId) missing.push('WHATSAPP_PHONE_NUMBER_ID');
   if (!config.templateName) missing.push('WHATSAPP_TEMPLATE_NAME');
+  const webhookConfigured = Boolean(config.appSecret && config.webhookVerifyToken);
   return missing.length
-    ? { configured: false, missing, manualLinkAvailable: true }
-    : { configured: true, templateName: config.templateName! };
+    ? { configured: false, missing, manualLinkAvailable: true, webhookConfigured }
+    : {
+        configured: true, templateName: config.templateName!,
+        templateLanguage: config.templateLanguage ?? 'ar',
+        maxParameters: WHATSAPP_TEMPLATE_PARAMETER_MAX, webhookConfigured,
+      };
 }
 
 /** Digits only, international form. Returns null for anything that is not a plausible number. */
@@ -50,6 +67,24 @@ export function whatsAppLink(phone: string, message: string): string | null {
   return normalized ? `https://wa.me/${normalized}?text=${encodeURIComponent(message.slice(0, 1000))}` : null;
 }
 
+/**
+ * Template body variables as Meta accepts them: at most ten, each
+ * non-empty and short, with no newline, tab or run of spaces inside a
+ * value (Meta refuses those). Whitespace is collapsed rather than the
+ * send refused for a stray line break; an empty or over-long value is
+ * refused (null) instead of silently truncated into a wrong message.
+ */
+export function normalizeWhatsAppParameters(parameters: readonly string[]): string[] | null {
+  if (parameters.length > WHATSAPP_TEMPLATE_PARAMETER_MAX) return null;
+  const normalized: string[] = [];
+  for (const parameter of parameters) {
+    const text = parameter.replace(/\s+/g, ' ').trim();
+    if (!text || text.length > WHATSAPP_TEMPLATE_PARAMETER_TEXT_MAX) return null;
+    normalized.push(text);
+  }
+  return normalized;
+}
+
 /** Cloud API template-message body (business-initiated messages must use an approved template). */
 export function whatsAppTemplatePayload(
   config: WhatsAppConfig,
@@ -57,7 +92,8 @@ export function whatsAppTemplatePayload(
   parameters: readonly string[],
 ): { [key: string]: unknown } | null {
   const to = normalizePhone(phone);
-  if (!to || !config.templateName) return null;
+  const normalized = normalizeWhatsAppParameters(parameters);
+  if (!to || !config.templateName || !normalized) return null;
   return {
     messaging_product: 'whatsapp',
     to,
@@ -65,8 +101,8 @@ export function whatsAppTemplatePayload(
     template: {
       name: config.templateName,
       language: { code: config.templateLanguage ?? 'ar' },
-      components: parameters.length
-        ? [{ type: 'body', parameters: parameters.map((text) => ({ type: 'text', text: text.slice(0, 500) })) }]
+      components: normalized.length
+        ? [{ type: 'body', parameters: normalized.map((text) => ({ type: 'text', text })) }]
         : [],
     },
   };
@@ -74,7 +110,7 @@ export function whatsAppTemplatePayload(
 
 export type WhatsAppSendResult =
   | { sent: true; providerMessageId: string | null }
-  | { sent: false; reason: 'not_configured' | 'invalid_phone' | 'provider_error'; detail: string; manualLink: string | null };
+  | { sent: false; reason: 'not_configured' | 'invalid_phone' | 'invalid_parameters' | 'provider_error' | 'manual_only'; detail: string; manualLink: string | null };
 
 type FetchLike = (url: string, init: { method: string; headers: { [k: string]: string }; body: string }) =>
   Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
@@ -89,6 +125,13 @@ export async function sendWhatsAppTemplate(
 ): Promise<WhatsAppSendResult> {
   const manualLink = whatsAppLink(phone, manualMessage);
   if (!normalizePhone(phone)) return { sent: false, reason: 'invalid_phone', detail: 'Phone number is not usable', manualLink: null };
+  if (!normalizeWhatsAppParameters(parameters)) {
+    return {
+      sent: false, reason: 'invalid_parameters',
+      detail: `Template values: at most ${WHATSAPP_TEMPLATE_PARAMETER_MAX}, each non-empty and at most ${WHATSAPP_TEMPLATE_PARAMETER_TEXT_MAX} characters`,
+      manualLink,
+    };
+  }
   const status = whatsAppStatus(config);
   if (!status.configured) {
     return { sent: false, reason: 'not_configured', detail: `Missing ${status.missing.join(', ')}`, manualLink };

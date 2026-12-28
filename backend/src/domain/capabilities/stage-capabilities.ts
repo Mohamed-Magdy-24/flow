@@ -51,7 +51,7 @@ export function capabilityRefusal(p: Principal, key: string, message: string, si
   return forbidden(message, decision.decidedBy?.code, decision.reason);
 }
 
-export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
+export const ACTION_CAPABILITY: { readonly [action: string]: CapabilityKey } = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations', budgets: 'admin.budgets',

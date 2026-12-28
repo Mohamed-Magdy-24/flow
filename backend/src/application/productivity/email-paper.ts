@@ -16,6 +16,11 @@ export interface EmailAttachmentMeta {
   contentType: string;
 }
 
+/** One attachment with its decoded bytes, ready for the attachment store. */
+export interface EmailAttachmentFile extends EmailAttachmentMeta {
+  data: Buffer;
+}
+
 export interface ParsedEmailPaper {
   messageId: string | null;
   from: string | null;
@@ -27,11 +32,14 @@ export interface ParsedEmailPaper {
   siteId: string | null;
   payload: { [key: string]: unknown };
   attachments: EmailAttachmentMeta[];
+  /** Decoded attachment files (bounded); `attachments` stays metadata-only for the payload. */
+  attachmentFiles: EmailAttachmentFile[];
   /** Stable idempotency key: the same email never raises two papers. */
   dedupeKey: string;
 }
 
 const MAX_RAW_BYTES = 1_000_000;
+
 
 function unfoldHeaders(raw: string): { headers: Map<string, string>; body: string } {
   const splitAt = raw.search(/\r?\n\r?\n/);
@@ -69,6 +77,68 @@ function attachmentMetas(raw: string): EmailAttachmentMeta[] {
   return metas.slice(0, 20);
 }
 
+
+const MAX_ATTACHMENT_FILES = 10;
+const MAX_ATTACHMENT_BYTES = 750_000;
+
+function decodeQuotedPrintable(text: string): Buffer {
+  const bytes: number[] = [];
+  const clean = text.replace(/=\r?\n/g, '');
+  for (let i = 0; i < clean.length; i += 1) {
+    if (clean[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(clean.slice(i + 1, i + 3))) {
+      bytes.push(parseInt(clean.slice(i + 1, i + 3), 16));
+      i += 2;
+    } else bytes.push(clean.charCodeAt(i) & 0xff);
+  }
+  return Buffer.from(bytes);
+}
+
+/** RFC 2047 encoded-word filenames (=?utf-8?B?...?=), best-effort. */
+function decodeFilename(name: string): string {
+  return name.replace(/=\?[^?]+\?([bBqQ])\?([^?]*)\?=/g, (_m, enc: string, text: string) =>
+    enc.toLowerCase() === 'b'
+      ? Buffer.from(text, 'base64').toString('utf8')
+      : decodeQuotedPrintable(text.replace(/_/g, ' ')).toString('utf8'));
+}
+
+/**
+ * Decodes the attachment parts of a multipart message. Only parts that name a
+ * file (Content-Disposition: attachment, or a Content-Type name) count; the
+ * body text part never becomes a file. Bounded in count and total bytes, and
+ * the upload policy still judges every file before it is stored.
+ */
+export function emailAttachmentFiles(raw: string): EmailAttachmentFile[] {
+  const files: EmailAttachmentFile[] = [];
+  let total = 0;
+  const boundaries = [...raw.matchAll(/boundary="?([^";\r\n]+)"?/gi)].map((m) => m[1]!.trim());
+  const parts = boundaries.length
+    ? boundaries.flatMap((b) => raw.split(`--${b}`))
+    : [raw];
+  for (const part of parts) {
+    if (files.length >= MAX_ATTACHMENT_FILES) break;
+    const { headers, body } = unfoldHeaders(part.replace(/^--/, ''));
+    const disposition = headers.get('content-disposition') ?? '';
+    const contentType = headers.get('content-type') ?? '';
+    const named = /filename\*?=(?:"([^"]+)"|([^;\r\n]+))/i.exec(disposition)
+      ?? /\bname=(?:"([^"]+)"|([^;\r\n]+))/i.exec(contentType);
+    if (!named && !/^\s*attachment/i.test(disposition)) continue;
+    const filename = decodeFilename((named?.[1] ?? named?.[2] ?? 'attachment').trim()).slice(0, 200) || 'attachment';
+    const type = (/^\s*([\w.+-]+\/[\w.+-]+)/.exec(contentType)?.[1] ?? 'application/octet-stream').toLowerCase();
+    const encoding = (headers.get('content-transfer-encoding') ?? '').trim().toLowerCase();
+    const text = body.replace(/\r?\n--[^\r\n]*\s*$/, '').trim();
+    let data: Buffer;
+    if (encoding === 'base64') data = Buffer.from(text.replace(/[^A-Za-z0-9+/=]/g, ''), 'base64');
+    else if (encoding === 'quoted-printable') data = decodeQuotedPrintable(text);
+    else data = Buffer.from(text, 'utf8');
+    if (data.length === 0 || total + data.length > MAX_ATTACHMENT_BYTES) continue;
+    total += data.length;
+    if (!files.some((f) => f.filename === filename && f.data.length === data.length)) {
+      files.push({ filename, contentType: type, data });
+    }
+  }
+  return files;
+}
+
 export function parseEmailPaper(raw: string): ParsedEmailPaper {
   if (Buffer.byteLength(raw, 'utf8') > MAX_RAW_BYTES) throw new Error('Email is too large to turn into a paper');
   const { headers, body } = unfoldHeaders(raw);
@@ -79,7 +149,12 @@ export function parseEmailPaper(raw: string): ParsedEmailPaper {
   let currency: string | null = null;
   let siteId: string | null = null;
   let summary = subject.replace(typeMatch?.[0] ?? '', '').trim();
-  for (const line of body.split(/\r?\n/).slice(0, 200)) {
+  // Field lines live in the message text, never inside an attachment part.
+  const textBody = body
+    .split(/^--[^\r\n]+$/m)
+    .filter((part, index) => index === 0 || !/content-disposition:\s*attachment/i.test(part))
+    .join('\n');
+  for (const line of textBody.split(/\r?\n/).slice(0, 200)) {
     const field = /^\s*([A-Za-z][A-Za-z0-9 _-]{0,40})\s*:\s*(.+?)\s*$/.exec(line);
     if (!field) continue;
     const key = field[1]!.trim().toLowerCase().replace(/[\s-]+/g, '_');
@@ -93,7 +168,10 @@ export function parseEmailPaper(raw: string): ParsedEmailPaper {
   const messageId = headers.get('message-id')?.replace(/[<>]/g, '').trim().slice(0, 200) || null;
   const from = addressOf(headers.get('from'));
   const dedupeSeed = messageId ?? `${from ?? ''}|${subject}|${body.slice(0, 500)}`;
-  const attachments = attachmentMetas(raw);
+  const attachmentFiles = emailAttachmentFiles(raw);
+  const attachments = attachmentFiles.length
+    ? attachmentFiles.map(({ filename, contentType }) => ({ filename, contentType }))
+    : attachmentMetas(raw);
   payload.email = { messageId, from, subject, attachments };
   return {
     messageId,
@@ -106,6 +184,7 @@ export function parseEmailPaper(raw: string): ParsedEmailPaper {
     siteId,
     payload,
     attachments,
+    attachmentFiles,
     dedupeKey: `email-paper:${createHash('sha256').update(dedupeSeed).digest('hex')}`,
   };
 }

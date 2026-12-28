@@ -6,6 +6,7 @@ import { type Principal, type StepContext } from '../../domain/authorization.js'
 import { canOnDocumentType } from '../../domain/capabilities.js';
 import { resolveStageHolders } from '../stage-holders.js';
 import type { WorkflowDefinition, WorkflowStep } from '../../domain/workflow.js';
+import { DocumentStatus } from '../../domain/document-state.js';
 import { type BranchChoice } from '../cycle-branch.js';
 import type { DocumentRepository, DocumentRow, DocumentTypeRow } from '../../infrastructure/repositories/document-repository.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
@@ -110,13 +111,13 @@ constructor(deps: DocumentCoreDeps) {
 
 
 export const __DocumentCore_assertStageHasHolder: DocumentCore['assertStageHasHolder'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null) {
-    if (status !== 'IN_REVIEW' || stepNo === null) return;
+    if (status !== DocumentStatus.InReview || stepNo === null) return;
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
     // A subflow stage is held by nobody on purpose: the linked paper decides it, so asking who
     // holds it would refuse every paper that reaches one.
     if (step.actionKind === 'subflow') return;
-    const ctx = await this.stepContext(tx, { ...doc, status: 'IN_REVIEW', currentStep: stepNo });
+    const ctx = await this.stepContext(tx, { ...doc, status: DocumentStatus.InReview, currentStep: stepNo });
     const resolved = await resolveStageHolders(tx, { users: this.users, delegations: this.delegations }, doc, step, ctx);
     if (resolved.holders.length > 0) return;
     // A stage whose only holder is the person raising the paper is a dead end the product must refuse

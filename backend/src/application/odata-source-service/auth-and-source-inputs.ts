@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import { conflict, notFound } from '../../shared/errors.js';
+import { conflict, invalid, notFound } from '../../shared/errors.js';
+import { resolveSealedHeaders } from '../sealed-headers-store.js';
+import { HeadersUnsealableError, type SealedHeadersRow } from '../../domain/sealed-headers.js';
 import { judgeOutboundUrl } from '../../domain/outbound-url.js';
 import { ENTITY_SET_PATTERN } from '../../domain/approved-destination.js';
 import { ODataSourceService } from './odata-source-service.js';
@@ -32,13 +34,34 @@ export const __ODataSourceService_pullUrl: ODataSourceService['pullUrl'] = funct
   };
 
 export const __ODataSourceService_load: ODataSourceService['load'] = async function(this: ODataSourceService, integrationId: string, sourceId: string) {
+    // Explicit columns, never s.*: secret_cipher and the header columns
+    // are not readable by the runtime role (migrations 121/122). Both
+    // ciphers come through definer accessors, which answer only for
+    // system, the connection owner, or a live share on a company
+    // connection -- the same reach the callers' assertUsable/
+    // assertOwnerOf already checked. The opened header map below is
+    // internal call material only; DTOs use maskedHeadersForDto.
     const r = await this.pool.query(
-      `SELECT s.*, i.enabled FROM integration_sources s JOIN integrations i ON i.id = s.integration_id WHERE s.id = $1 AND s.integration_id = $2`,
+      `SELECT s.id, s.integration_id, s.kind, s.name, s.service_url, s.entity_set, s.filter,
+              s.select_fields, s.order_by, s.top_limit, s.key_field, flow_source_headers_sealed(s.id) AS headers_sealed,
+              flow_source_secret_cipher(s.id) AS secret_cipher,
+              s.auth_mode, s.auth_username, s.auth_domain,
+              s.archive_title_field, s.archive_date_field, s.archive_type_field,
+              s.owner_user_id, s.created_at, s.updated_at, i.enabled
+       FROM integration_sources s JOIN integrations i ON i.id = s.integration_id WHERE s.id = $1 AND s.integration_id = $2`,
       [sourceId, integrationId],
     );
     if (r.rowCount === 0) throw notFound('Source not found');
     if (!r.rows[0].enabled) throw conflict('This integration is turned off');
-    return { source: r.rows[0] as {[key: string]: unknown} };
+    const source = r.rows[0] as {[key: string]: unknown};
+    try {
+      source.headers = await resolveSealedHeaders(this.pool, this.secrets, 'integration_sources', sourceId, source.headers_sealed as SealedHeadersRow | null);
+    } catch (err) {
+      if (err instanceof HeadersUnsealableError) throw invalid(err.message, { headers: 'unsealable' });
+      throw err;
+    }
+    delete source.headers_sealed;
+    return { source };
   };
 
 export const sourceInput = z

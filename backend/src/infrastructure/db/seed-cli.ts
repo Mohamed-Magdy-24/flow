@@ -4,7 +4,7 @@ import { createPool } from './pool.js';
 import { seedReference } from './seed.js';
 import { seedDemo } from './seed-demo.js';
 import { seedDemoConfiguration } from './demo-configuration.js';
-import { runAsSystem } from './tenant-context.js';
+import { runAsSystem } from '../../shared/tenant-context.js';
 
 // The command line tools read the same .env the server does, so a documented local run works as written.
 loadDotEnv();

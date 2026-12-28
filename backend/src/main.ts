@@ -3,7 +3,7 @@ import { loadConfig } from './config/env.js';
 import { composeServices } from './composition.js';
 import { createPool } from './infrastructure/db/pool.js';
 import { assertRuntimeDbRole } from './infrastructure/db/runtime-role-check.js';
-import { runAsSystem } from './infrastructure/db/tenant-context.js';
+import { runAsSystem } from './shared/tenant-context.js';
 import { JOB_LOCK, runExclusive } from './infrastructure/db/job-lock.js';
 import { buildApp } from './interfaces/http/app.js';
 import { randomInt } from 'node:crypto';
@@ -11,6 +11,7 @@ import { ROLE } from './domain/roles.js';
 import { removeSetupCodeFile, writeSetupCodeFile } from './infrastructure/security/setup-code-file.js';
 import { MS_PER_MINUTE } from './shared/constants.js';
 import { assertCapabilityCoverage } from './domain/rules/coverage.js';
+import { scheduleImapPoller } from './application/productivity/imap-schedule.js';
 
 // The command line tools read the same .env the server does, so a documented local run works as written.
 loadDotEnv();
@@ -31,13 +32,10 @@ const services = composeServices(pool, config);
 // rule is a right nobody can hold, and a rule naming nothing can never match.
 // Bootstrap is a named system caller: no principal exists yet.
 await runAsSystem(() => assertCapabilityCoverage(pool));
-
 const app = await buildApp(services, true);
-
 if (config.nodeEnv === 'production' && !config.cookieSecure) {
   app.log.warn('=== COOKIE_SECURE is false while NODE_ENV=production: the sign-in cookie is not marked Secure. Set COOKIE_SECURE=true as soon as the site is served over HTTPS; false is for plain-HTTP local use only ===');
 }
-
 // First run: the setup code the Administrator sign-up asks for. Rotated on every boot while the role is
 // unclaimed; only its hash is stored. The code goes to the setup code file when one is configured (never to the
 // logs in production); in development it is also printed, for convenience. Once the Administrator registers,
@@ -57,7 +55,6 @@ if (!(await runAsSystem(() => services.roleClaims.isClaimed(pool, ROLE.ADMINISTR
 } else if (config.setupCodeFile) {
   await removeSetupCodeFile(config.setupCodeFile);
 }
-
 // A second signal (for example Ctrl+C during a slow shutdown) is ignored: the first one is already closing everything.
 let stopping = false;
 const shutdown = async (signal: string): Promise<void> => {
@@ -76,7 +73,6 @@ const shutdown = async (signal: string): Promise<void> => {
 };
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
-
 await app.listen({ port: config.port, host: config.host });
 
 /**
@@ -197,3 +193,7 @@ every(15 * MS_PER_MINUTE, () =>
       .catch((err: unknown) => app.log.error({ err }, 'recurring papers sweep failed')),
   ),
 );
+
+// Email-to-paper mailbox poller (#55): inert unless enabled+configured; lease/backoff in imap-schedule.ts.
+scheduleImapPoller({ config: config.imap, poller: services.imapPoller, every, runAsSystem, log: app.log,
+  withPollLease: (job) => runExclusive(directPool, JOB_LOCK.imapPoll, job) });

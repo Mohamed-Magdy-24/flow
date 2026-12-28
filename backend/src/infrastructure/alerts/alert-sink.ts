@@ -16,7 +16,7 @@ export type AlertKind = 'server_errors' | 'auth_failures';
 
 export interface AlertSinkOptions {
   webhookUrl: string | null;
-  thresholds: Record<AlertKind, number>;
+  thresholds: { [K in AlertKind]: number };
   windowMs?: number;
   cooldownMs?: number;
   timeoutMs?: number;

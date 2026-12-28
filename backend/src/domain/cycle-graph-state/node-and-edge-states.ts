@@ -11,7 +11,7 @@ export function deriveNodeAndEdgeStates(input: {
 }, __prev: Awaited<ReturnType<typeof traverseCycleGraph>>) {
 const { nodes, edges, finished, inReview, draft, returnedPaper, visited, returnedSteps, currentNode, reachableFrom, edgeStates, onPath, takenBranchByNode } = __prev;
 const aheadOfCurrent = currentNode ? reachableFrom(currentNode.id) : null;
-const nodeStates: Record<string, CycleNodeState> = {};
+const nodeStates: { [nodeId: string]: CycleNodeState } = {};
 for (const node of nodes) {
     if (node.kind === 'trigger') {
       nodeStates[node.id] = draft ? 'current' : 'completed';

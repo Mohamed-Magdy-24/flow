@@ -3,6 +3,7 @@ import { ConcurrencySlots } from '../infrastructure/jobs/concurrency-slots.js';
 import type pg from 'pg';
 import type { AppConfig } from '../config/env.js';
 import { AuthService } from '../application/auth-service.js';
+import { OidcClient } from '../application/oidc/oidc-client.js'; import { OidcService } from '../application/oidc/oidc-service.js'; import { OidcRepository } from '../infrastructure/repositories/oidc-repository.js';
 import { ArchiveService } from '../application/archive-service.js';
 import { AttachmentService } from '../application/attachment-service.js';
 import { ChatService } from '../application/chat-service.js';
@@ -12,6 +13,8 @@ import { DeadlineService } from '../application/deadline-service.js';
 import { RetentionService } from '../application/retention-service.js';
 import { TrackingService } from '../application/tracking-service.js';
 import { DashboardService } from '../application/dashboard-service.js';
+import { GlobalSearchService } from '../application/global-search-service.js';
+import { CycleHealthService } from '../application/cycle-health-service.js';
 import { DelegationService } from '../application/delegation-service.js';
 import { SavedFilterService } from '../application/saved-filter-service.js';
 import { SiteService } from '../application/site-service.js';
@@ -35,6 +38,7 @@ import { MonitoringService } from '../application/monitoring-service.js';
 import { ConfigurationExportService } from '../application/configuration-export-service.js';
 import { ConfigurationImportService } from '../application/configuration-import-service.js';
 import { ConfigurationHistoryService } from '../application/configuration-history-service.js';
+import { CsvImportService } from '../application/csv-import-service.js';
 import { RealtimeHub } from '../infrastructure/realtime/hub.js';
 import { WsTicketStore } from '../infrastructure/realtime/tickets.js';
 import { ArchiveRepository } from '../infrastructure/repositories/archive-repository.js';
@@ -53,8 +57,12 @@ import { TotpRepository } from '../infrastructure/repositories/totp-repository.j
 import { IdempotencyRepository } from '../infrastructure/repositories/idempotency-repository.js';
 import { refreshTokenCodec } from '../infrastructure/security/tokens.js';
 import { textExtractor } from '../infrastructure/storage/text-extractor.js';
+import { pdfLayoutTextExtractor } from '../infrastructure/pdf/pdf-import-text.js';
 import { zipReader } from '../infrastructure/storage/zip-reader.js';
 import { composeInfrastructureServices } from './infrastructure-services.js';
+import { EmailPaperService } from '../application/productivity/email-paper-service.js';
+import { ImapPoller } from '../application/productivity/imap-poller.js';
+import { NodeImapTransport } from '../application/productivity/imap-client.js';
 
 export function composeApplicationServices(pool: pg.Pool, config: AppConfig, _log: Logger = jsonLogger, __prev: Awaited<ReturnType<typeof composeInfrastructureServices>>) {
 const { users, roleClaims, setupCodes, audit, notifications, tokens, accessRevocations, documentsRepo, delegationRepo, attachmentRepo, archiveStore, statusRepo, signatureRepo, userSignatureRepo, deadlineRepo, documentLinks, notices, automationEvents, secrets, push, integrations, outboundDestinations, odataSources, paperPush, etaSettings, etaSigning, etaInvoices, etaSubmissions, portal, budgetSvc, documentLifecycle, documentActions, documentReads, automationEngine, rateLimitCounter, automation, passwordHasher, siteRepo, configTransfers, uploads } = __prev;
@@ -92,6 +100,13 @@ paperSvc = new PaperPermissionService(pool, audit, new PaperPermissionRepository
 configImportSvc = new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers, privilegeChanges);
 siteSvc = new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims, notifications, privilegeChanges);
 /* eslint-enable prefer-const */
+// Email-to-paper (#55): one pipeline for the paste endpoint and the mailbox
+// poller; the poller is inert until the operator enables and configures it.
+const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads);
+const emailPaper = new EmailPaperService({ pool, users, documentLifecycle, attachments });
+const imapPoller = new ImapPoller(config.imap, new NodeImapTransport(), (raw) => emailPaper.ingestFromMailbox(raw, config.imap));
+const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets);
+const oidcSvc = new OidcService({ pool, config, client: new OidcClient(config.oidc), repo: new OidcRepository(), users, totp: new TotpRepository(), audit, auth: authSvc, secrets, digest: (v) => refreshTokenCodec.digest(v), newToken: () => refreshTokenCodec.generate() });
 return {
     config,
     pool,
@@ -104,7 +119,8 @@ return {
     audit,
     hub: new RealtimeHub({ socketsPerUser: config.realtime.socketsPerUser }),
     wsTickets: new WsTicketStore(config.realtimeTicket),
-    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets),
+    auth: authSvc,
+    oidc: oidcSvc,
     documentLifecycle,
     documentActions,
     documentReads,
@@ -147,6 +163,7 @@ return {
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
     configImport: configImportSvc,
     configHistory: new ConfigurationHistoryService(pool, configTransfers),
+    csvImport: new CsvImportService(pool, audit, passwordHasher, documentLifecycle, pdfLayoutTextExtractor),
     integrations,
     outboundDestinations,
     automation,
@@ -164,11 +181,13 @@ return {
     privilegeChanges,
     sites: siteSvc,
     roles: rolesSvc,
-    attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
+    attachments, emailPaper, imapPoller,
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),
-    chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
+    chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, users, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
+    globalSearch: new GlobalSearchService(pool, documentsRepo),
+    cycleHealth: new CycleHealthService(pool),
     rateLimitCounter,
     tracking: new TrackingService(pool, documentReads, users, audit, new DocumentMovementRepository(), notifications),
     push,

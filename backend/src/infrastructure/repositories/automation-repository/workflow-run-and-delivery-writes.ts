@@ -1,7 +1,7 @@
 import type { Db } from '../../db/pool.js';
 import type { AutomationDefinition } from '../../../domain/automation-definition.js';
 import type { AutomationReason } from '../../../domain/automation-policy.js';
-import type { RunCursor, RunStatus, WorkflowStatus } from '../automation-rows.js';
+import type { RunCursor, RunStatus, StepFailureStatus, WorkflowStatus } from '../automation-rows.js';
 import { AutomationRepository } from './automation-repository.js';
 export const __AutomationRepository_recordAttempt: AutomationRepository['recordAttempt'] = async function(this: AutomationRepository, db: Db, p: {
       stepId: string;
@@ -41,7 +41,7 @@ export const __AutomationRepository_insertStep: AutomationRepository['insertStep
 export const __AutomationRepository_succeedStep: AutomationRepository['succeedStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; output: {[key: string]: unknown} | null; durationMs: number }) {
     return this.runRepo.succeedStep(db, p);
   };
-export const __AutomationRepository_failStep: AutomationRepository['failStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; status: 'failed' | 'dead'; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }) {
+export const __AutomationRepository_failStep: AutomationRepository['failStep'] = async function(this: AutomationRepository, db: Db, p: { id: string; status: StepFailureStatus; error: string; reasonCode: AutomationReason; nextAttemptAt: Date | null; durationMs: number }) {
     return this.runRepo.failStep(db, p);
   };
 export const __AutomationRepository_recordDelivery: AutomationRepository['recordDelivery'] = async function(this: AutomationRepository, db: Db, p: { eventId: string; workflowId: string; outcome: 'run' | 'filtered' | 'failed'; reasonCode: AutomationReason | null; runId: string | null }) {

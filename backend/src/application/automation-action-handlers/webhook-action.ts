@@ -5,6 +5,8 @@ import type { RunRow, StepRow } from '../../infrastructure/repositories/automati
 import { pinnedRequest } from '../../shared/pinned-outbound.js';
 import { StepFailure, messageOf } from '../automation-engine-core.js';
 import { AutomationActionHandlers } from './automation-action-handlers.js';
+import { openWebhookHeaders, openWebhookSecret } from '../automation-service/webhook-secrets.js';
+import { HeadersUnsealableError } from '../../domain/sealed-headers.js';
 
 export const __AutomationActionHandlers_callWebhook: AutomationActionHandlers['callWebhook'] = async function(this: AutomationActionHandlers, args: { run: RunRow; step: StepRow; context: AutomationContext }, config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'webhook' }>) {
     const url = renderText(config.url, args.context);
@@ -12,8 +14,21 @@ export const __AutomationActionHandlers_callWebhook: AutomationActionHandlers['c
     // What the body did not carry, by name: a hidden field makes a smaller body, and a smaller body has
     // to say what it left out or an outside system receives an order with no amount and no complaint.
     const droppedFields = droppedTemplateKeys(config.body, args.context);
-    const headers: {[key: string]: string} = { 'content-type': 'application/json', ...config.headers, 'idempotency-key': args.step.idempotencyKey };
-    const secret = this.deps.secrets.open(config.secret ?? null);
+    // Fail-closed accessors: a stored secret/header map that does not open
+    // under this installation key refuses the call instead of sending it
+    // unauthenticated or with masked values as literal credentials.
+    let configured: {[key: string]: string};
+    let secret: string | null;
+    try {
+      configured = openWebhookHeaders(this.deps.secrets, config);
+      secret = openWebhookSecret(this.deps.secrets, config.secret ?? null);
+    } catch (err) {
+      if (err instanceof HeadersUnsealableError) {
+        throw new StepFailure('definition_invalid', false, 'the stored webhook credentials cannot be opened with this installation key; re-enter them on the workflow');
+      }
+      throw err;
+    }
+    const headers: {[key: string]: string} = { 'content-type': 'application/json', ...configured, 'idempotency-key': args.step.idempotencyKey };
     if (secret) headers.authorization = `Bearer ${secret}`;
     const timeoutMs = config.timeoutMs ?? this.deps.config.httpTimeoutMs;
     const controller = new AbortController();

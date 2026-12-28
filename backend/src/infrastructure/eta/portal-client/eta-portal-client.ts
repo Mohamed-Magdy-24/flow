@@ -4,7 +4,7 @@ import { PortalRefused, asString } from './portal-types.js';
 import type { PortalClientOptions, PortalCompany, PortalAction, PortalSearch, PortalPaper } from './portal-types.js';
 
 export class EtaPortalClient {
- readonly endpoints: Readonly<Record<PortalEnvironment, string>>;
+ readonly endpoints: { readonly [K in PortalEnvironment]: string };
  readonly timeoutMs: number;
  readonly fetchImpl: typeof fetch | undefined;
  readonly resolveHost: PortalClientOptions['resolveHost'];
@@ -164,7 +164,7 @@ export const __EtaPortalClient_documents: EtaPortalClient['documents'] = async f
 
 export type PortalEnvironment = 'preproduction' | 'production';
 
-export const PORTAL_ENDPOINTS: Readonly<Record<PortalEnvironment, string>> = {
+export const PORTAL_ENDPOINTS: { readonly [K in PortalEnvironment]: string } = {
   preproduction: 'https://api.preprod.invoicing.eta.gov.eg',
   production: 'https://api.invoicing.eta.gov.eg',
 };

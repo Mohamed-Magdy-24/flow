@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../../domain/document-state.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { AppError } from '../../shared/errors.js';
 import type { Principal } from '../../domain/authorization.js';
@@ -21,7 +22,7 @@ export const __AutomationActionHandlers_setField: AutomationActionHandlers['setF
       // words that were there. Everything else an ordinary field on a paper the workflow is acting on is
       // writable, including while it is in review: that is the whole point of a workflow on
       // paper_submitted, whose paper is always in review when it runs.
-      const closed = doc.status === 'APPROVED' || doc.status === 'PAID' || doc.status === 'CANCELLED';
+      const closed = doc.status === DocumentStatus.Approved || doc.status === DocumentStatus.Paid || doc.status === DocumentStatus.Cancelled;
       const signed = await this.repo.hasSignatureOnRevision(tx, doc.id, doc.revision);
       if (closed || signed) {
         throw new StepFailure(
@@ -36,7 +37,7 @@ export const __AutomationActionHandlers_setField: AutomationActionHandlers['setF
       // change it edits the paper or returns it. An ordinary field the node names - a purpose, a note,
       // the workflow's own bookkeeping - is writable at any open state, which is what a workflow on
       // paper_submitted is for.
-      if (doc.status !== 'DRAFT' && doc.approvalFields.includes(config.field)) {
+      if (doc.status !== DocumentStatus.Draft && doc.approvalFields.includes(config.field)) {
         throw new StepFailure(
           'field_not_writable_in_state',
           false,
@@ -146,7 +147,7 @@ export const __AutomationActionHandlers_createPaper: AutomationActionHandlers['c
     await this.repo.setRunDocument(this.pool, args.run.id, documentId);
     if (config.submit) {
       const doc = await this.repo.documentById(this.pool, documentId);
-      if (doc && doc.status === 'DRAFT') {
+      if (doc && doc.status === DocumentStatus.Draft) {
         try {
           await this.deps.lifecycle.submit(args.principal, documentId, doc.version);
         } catch (err) {

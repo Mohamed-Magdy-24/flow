@@ -8,6 +8,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { PrivilegeApplier, PrivilegeChangeService } from './privilege-change-service.js';
 import type { PendingPrivilegeOutcome } from './privilege-outcome.js';
 import { gateRoleCreate, gateRoleUpdate, rolePrivilegeApplier } from './role-privilege.js';
+import { bundleWithVisibility, writeRoleBundle } from './role-bundle.js';
 
 /**
  * The role catalogue as an admin surface (migration 091). Roles are data: an administrator
@@ -74,7 +75,7 @@ export class RoleService {
       [code, input.nameEn.trim(), input.nameAr.trim(), input.allSites, input.siteWideView,
        input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope, p.id],
     );
-    await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
+    await writeRoleBundle(tx, code, bundleWithVisibility(input.allSites, capabilities));
     const role = (await this.roles.byCode(tx, code))!;
     await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: inserted.rows[0]!.id, action: 'create', before: null, after: auditView(role) });
     return role;
@@ -100,7 +101,7 @@ export class RoleService {
       [code, input.nameEn.trim(), input.nameAr.trim(), input.active, input.allSites, input.siteWideView,
        input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope],
     );
-    await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
+    await writeRoleBundle(tx, code, bundleWithVisibility(input.allSites, capabilities));
     const after = (await this.roles.byCode(tx, code))!;
     await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: before.id, action: 'update', before: auditView(before), after: auditView(after) });
     return after;
@@ -108,43 +109,6 @@ export class RoleService {
 
   privilegeApplier(): PrivilegeApplier {
     return rolePrivilegeApplier(this, this.privilege);
-  }
-
-  /**
-   * The bundle is the catalogue; the generated cap:* access_rules are its enforcement.
-   * Rewriting both in one transaction keeps the settings screen and the rules engine in step.
-   * Manual rules on the role are untouched.
-   */
-  private async writeBundle(tx: pg.PoolClient, code: string, capabilities: readonly string[]): Promise<void> {
-    await tx.query('DELETE FROM role_capabilities WHERE role_code = $1', [code]);
-    await tx.query(
-      `DELETE FROM access_rules WHERE origin = 'generated' AND subject_kind = 'role'
-         AND subject_role_code = $1 AND code LIKE 'cap:%'`,
-      [code],
-    );
-    if (capabilities.length === 0) return;
-    await tx.query(
-      'INSERT INTO role_capabilities (role_code, capability) SELECT $1, unnest($2::text[])',
-      [code, [...capabilities]],
-    );
-    await tx.query(
-      `INSERT INTO access_rules (code, subject_kind, subject_role_code, action, resource_kind, effect, origin, note)
-       SELECT 'cap:' || cap || ':role:' || $1, 'role', $1, cap, 'global', 'allow', 'generated',
-              'Held by the position role by default'
-         FROM unnest($2::text[]) AS cap`,
-      [code, [...capabilities]],
-    );
-  }
-
-  /**
-   * An all-factories role reaches both factories through the visibility
-   * capability; the flag alone granted nothing, so the bundle always carries it
-   * while the flag is on, whatever the checkboxes said.
-   */
-  private bundleFor(input: RoleInput | RoleUpdate, capabilities: readonly string[]): string[] {
-    return input.allSites && !capabilities.includes('visibility.otherFactories')
-      ? [...capabilities, 'visibility.otherFactories'].sort()
-      : [...capabilities];
   }
 
   private checkedCapabilities(keys: readonly string[]): string[] {

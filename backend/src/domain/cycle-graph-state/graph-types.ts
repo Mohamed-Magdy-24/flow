@@ -27,9 +27,9 @@ export interface CycleDecisionInput {
 
 export interface CycleGraphState {
   /** Node id -> the state the paper leaves that node in. */
-  nodeStates: Record<string, CycleNodeState>;
+  nodeStates: { [nodeId: string]: CycleNodeState };
   /** Edge states, index-aligned with the edges given. */
   edgeStates: CycleEdgeState[];
   /** Condition node id -> the side this paper actually took, once it has taken one. */
-  takenBranchByNode: Record<string, CycleBranch>;
+  takenBranchByNode: { [nodeId: string]: CycleBranch };
 }

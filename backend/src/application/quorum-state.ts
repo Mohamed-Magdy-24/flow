@@ -1,3 +1,4 @@
+import { DocumentStatus } from '../domain/document-state.js';
 import type pg from 'pg';
 import { quorumOf } from '../domain/quorum.js';
 import type { WorkflowStep } from '../domain/workflow.js';
@@ -12,7 +13,7 @@ export async function quorumState(
   input: { documentId: string; revision: number; status: string; step: WorkflowStep | null; userId: string },
 ): Promise<{ quorum: { required: number; approved: number } | null; alreadyVoted: boolean }> {
   const { step } = input;
-  if (!step || input.status !== 'IN_REVIEW') return { quorum: null, alreadyVoted: false };
+  if (!step || input.status !== DocumentStatus.InReview) return { quorum: null, alreadyVoted: false };
   const required = quorumOf(step);
   if (required <= 1) return { quorum: { required, approved: 0 }, alreadyVoted: false };
   const votes = await pool.query<{ approver_id: string; authority_id: string }>(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ctx, tokens } from './setup.js';
+import { runAsSystem } from '../../../src/shared/tenant-context.js';
 
 describe('the outbound destination registry', () => {
   it('saving a source registers a pending destination and calls nothing', async () => {
@@ -81,7 +82,7 @@ describe('the outbound destination registry', () => {
       [ctx.integrationId, endpointId, `${ctx.base}/hook`],
     );
     const before = ctx.hits;
-    const held = await ctx.h.services.integrations.dispatchDue();
+    const held = await runAsSystem(() => ctx.h.services.integrations.dispatchDue());
     expect(held.held).toBe(1);
     expect(ctx.hits).toBe(before);
     const row = await ctx.h.pool.query('SELECT state, attempt, error FROM integration_calls WHERE id = $1', [call.rows[0].id]);
@@ -90,7 +91,7 @@ describe('the outbound destination registry', () => {
 
     await ctx.h.approvePendingDestinations(tokens.cfo!);
     await ctx.h.pool.query('UPDATE integration_calls SET next_attempt_at = now() WHERE id = $1', [call.rows[0].id]);
-    const sent = await ctx.h.services.integrations.dispatchDue();
+    const sent = await runAsSystem(() => ctx.h.services.integrations.dispatchDue());
     expect(sent.sent).toBe(1);
     expect(ctx.hits).toBe(before + 1);
   });

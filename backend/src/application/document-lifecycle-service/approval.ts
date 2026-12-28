@@ -114,7 +114,7 @@ export const __DocumentLifecycleService_approve: DocumentLifecycleService['appro
         await this.notifyStepHolders(tx, doc, wf, t.currentStep, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
         await this.enterSubflow(tx, { ...doc, status: t.status, currentStep: t.currentStep }, wf, p.id);
       } else {
-        await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
+        await this.notifyCreator(tx, doc, t.status === state.DocumentStatus.Approved ? 'approved' : 'at_purchasing', type.code);
         await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
       }
       await this.audit.append(tx, {

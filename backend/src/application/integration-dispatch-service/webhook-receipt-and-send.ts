@@ -4,14 +4,18 @@ import { type Principal } from '../../domain/authorization.js';
 import { mayUseBoundConnection, paperMatchesConnection } from '../../domain/factory-binding.js';
 import { CALL_STOPPED_BY_REVOKED_CONNECTION } from '../integration-core.js';
 import { IntegrationDispatchService } from './integration-dispatch-service.js';
+import { WebhookReceiptStatus } from '../../domain/webhook-receipt.js';
 
 export const __IntegrationDispatchService_receiveWebhook: IntegrationDispatchService['receiveWebhook'] = async function(this: IntegrationDispatchService, token: string, payload: unknown, headers: {[key: string]: string}) {
     const hash = createHash('sha256').update(token).digest('hex');
+    // The token hash is matched inside the definer accessor (migration
+    // 120): token_hash is not readable by the runtime role, and the
+    // accessor answers only under the system context this public route
+    // runs in. The hash itself is never returned.
     const found = await this.pool.query(
-      `SELECT t.id AS token_id, t.integration_id, t.owner_user_id AS token_owner, t.revoked_at AS token_revoked_at,
-              i.enabled, i.revoked_at, i.revoked_reason, i.owner_user_id, i.site_id
-       FROM integration_tokens t JOIN integrations i ON i.id = t.integration_id
-       WHERE t.token_hash = $1`,
+      `SELECT token_id, integration_id, token_owner, token_revoked_at,
+              enabled, revoked_at, revoked_reason, owner_user_id, site_id
+       FROM flow_integration_token_by_hash($1)`,
       [hash],
     );
     if (found.rowCount === 0) throw notFound('Unknown webhook token');
@@ -61,7 +65,7 @@ export const __IntegrationDispatchService_receiveWebhook: IntegrationDispatchSer
       );
       if (seen.rowCount !== 0) {
         await this.pool.query('UPDATE integration_tokens SET last_used_at = now() WHERE id = $1', [connection.token_id]);
-        return { status: 'duplicate', callId: seen.rows[0].id as string };
+        return { status: WebhookReceiptStatus.Duplicate, callId: seen.rows[0].id as string };
       }
     }
     const started = Date.now();
@@ -79,7 +83,7 @@ export const __IntegrationDispatchService_receiveWebhook: IntegrationDispatchSer
       );
       await this.pool.query('UPDATE integration_tokens SET last_used_at = now() WHERE id = $1', [connection.token_id]);
       await this.recordHealth(integrationId, true, null);
-      return { status: 'accepted', callId };
+      return { status: WebhookReceiptStatus.Accepted, callId };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       await this.pool.query(

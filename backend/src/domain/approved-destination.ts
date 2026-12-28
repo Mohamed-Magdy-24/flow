@@ -190,7 +190,7 @@ export class DestinationNotApprovedError extends Error {
     let origin = 'this address';
     try { origin = new URL(url).origin; } catch { /* keep the plain words */ }
     super(
-      status === 'revoked'
+      status === DestinationStatus.Revoked
         ? `The outbound destination for ${origin} was revoked by an administrator; no call was made`
         : `The outbound destination for ${origin} is pending administrator approval; no call was made`,
     );

@@ -139,7 +139,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       const doc = await this.docs.detail(tx, id);
       if (!doc) throw notFound('Document not found');
       if (!can(p, 'documents.forward', doc.siteId)) throw forbidden('Forwarding documents is not allowed for your account');
-      if (doc.status === 'DRAFT') throw forbidden('Drafts cannot be forwarded');
+      if (doc.status === state.DocumentStatus.Draft) throw forbidden('Drafts cannot be forwarded');
       if (!(await canOpenDocument(tx, this.docs, p, doc))) throw notFound('Document not found');
       const target = await this.users.loadPrincipal(tx, toUserId);
       if (!target || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });

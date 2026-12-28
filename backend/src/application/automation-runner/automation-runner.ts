@@ -8,6 +8,7 @@ import { type AutomationReason } from '../../domain/automation-policy.js';
 import { type AutomationDefinition, type DefinitionNode } from '../../domain/automation-definition.js';
 import { type AutomationContext } from '../../domain/automation-condition.js';
 import type { EventRow, RunRow, StepRow, VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
+import { RunStatus, StepStatus } from '../../domain/automation-status.js';
 import type { AutomationActionHandlers } from '../automation-action-handlers.js';
 import { AutomationEngineCore, messageOf, type AutomationEngineDeps, type NodeResult, type TickResult } from '../automation-engine-core.js';
 
@@ -94,22 +95,22 @@ async cancel(p: Principal, runId: string): Promise<void> {
     if (!can(p, 'admin.automations')) throw forbidden('Only the CFO, GM or administrator can stop a run');
     const run = await this.repo.run(this.pool, runId);
     if (!run) throw notFound('Run not found');
-    if (run.status === 'succeeded' || run.status === 'failed' || run.status === 'cancelled') throw conflict('This run has already finished');
+    if (run.status === RunStatus.Succeeded || run.status === RunStatus.Failed || run.status === RunStatus.Cancelled) throw conflict('This run has already finished');
     await this.repo.requestCancel(this.pool, runId, p.id);
     await this.repo.cancelOpenSteps(this.pool, runId);
-    await this.repo.finishRun(this.pool, runId, 'cancelled', 'run_cancelled', null);
-    await this.deps.audit.append(this.pool, { actorId: p.id, entity: 'automation_run', entityId: runId, action: 'cancel', before: { status: run.status }, after: { status: 'cancelled' } });
+    await this.repo.finishRun(this.pool, runId, RunStatus.Cancelled, 'run_cancelled', null);
+    await this.deps.audit.append(this.pool, { actorId: p.id, entity: 'automation_run', entityId: runId, action: 'cancel', before: { status: run.status }, after: { status: RunStatus.Cancelled } });
     this.deps.log.info({ runId, by: p.id }, 'automation run cancelled');
   }
 async replay(p: Principal, stepId: string): Promise<void> {
     if (!can(p, 'admin.automations')) throw forbidden('Only the CFO, GM or administrator can replay a step');
     const step = await this.repo.step(this.pool, stepId);
     if (!step) throw notFound('Step not found');
-    if (step.status !== 'dead') throw conflict('Only a step that gave up can be replayed');
+    if (step.status !== StepStatus.Dead) throw conflict('Only a step that gave up can be replayed');
     const done = await this.repo.replayStep(this.pool, { id: stepId, by: p.id });
     if (!done) throw conflict('The step could not be replayed');
     await this.repo.reopenRun(this.pool, step.runId);
-    await this.deps.audit.append(this.pool, { actorId: p.id, entity: 'automation_step', entityId: stepId, action: 'replay', before: { status: 'dead' }, after: { status: 'pending' } });
+    await this.deps.audit.append(this.pool, { actorId: p.id, entity: 'automation_step', entityId: stepId, action: 'replay', before: { status: StepStatus.Dead }, after: { status: StepStatus.Pending } });
     this.deps.log.info({ stepId, runId: step.runId, by: p.id, reasonCode: step.reasonCode }, 'automation step replayed');
   }
 

@@ -124,7 +124,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   </div>
   ${placedAt('header') ? `<div class="sigrow">${placedAt('header')}</div>` : ''}
   <table>
-    <tr><th>${t.status}</th><td>${esc(d.statusName)}</td></tr>
+    <tr><th>${t.statusLabel}</th><td>${esc(d.statusName)}</td></tr>
     <tr><th>${t.summary}</th><td>${esc(d.summary)}</td></tr>
     ${d.amount != null ? `<tr><th>${t.amount}</th><td>${runOf(formatAmountText(d.amount, d.currency, lang))}</td></tr>` : ''}
     ${amountInWords(d.amount, d.currency) ? `<tr><th>${lang === 'ar' ? 'المبلغ بالحروف' : 'Amount in words'}</th><td>${esc(amountInWords(d.amount, d.currency)![lang])}</td></tr>` : ''}

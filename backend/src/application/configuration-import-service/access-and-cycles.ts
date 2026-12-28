@@ -91,7 +91,10 @@ export const __ConfigurationImportService_applyCycles: ConfigurationImportServic
       workflows.set(x.code as string, { id: x.id as string, name: x.name as string, terminalState: x.terminal_state as string, steps: [] });
       steps.set(x.id as string, []);
     }
-    for (const x of (await tx.query('SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature, ws.approval_quorum FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no')).rows) {
+    for (const x of (await tx.query(`SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature, ws.approval_quorum,
+        ws.view_role_codes, ws.edit_role_codes, COALESCE((SELECT array_agg(u2.email ORDER BY u2.email) FROM users u2 WHERE u2.id = ANY(ws.view_user_ids)), '{}') AS view_emails,
+        COALESCE((SELECT array_agg(u3.email ORDER BY u3.email) FROM users u3 WHERE u3.id = ANY(ws.edit_user_ids)), '{}') AS edit_emails
+        FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no`)).rows) {
       steps.get(x.workflow_id as string)?.push({
         stepNo: x.step_no as number,
         roleCode: (x.role_code as string | null) ?? null,
@@ -101,6 +104,10 @@ export const __ConfigurationImportService_applyCycles: ConfigurationImportServic
         returnTo: x.return_to as ConfigCycle['steps'][number]['returnTo'],
         requiresSignature: x.requires_signature as boolean,
         approvalQuorum: (x.approval_quorum as number | null) ?? 1,
+        stagePermissions: {
+          viewRoleCodes: (x.view_role_codes as string[] | null) ?? [], editRoleCodes: (x.edit_role_codes as string[] | null) ?? [],
+          viewEmails: (x.view_emails as string[] | null) ?? [], editEmails: (x.edit_emails as string[] | null) ?? [],
+        },
       });
     }
     for (const workflow of workflows.values()) workflow.steps = steps.get(workflow.id) ?? [];

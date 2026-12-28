@@ -90,7 +90,7 @@ export class PrivilegeChangeService {
     // Transaction pins tenant GUCs: migration 115's restrictive RLS admits no row to a bare pool query under flow_app.
     const rows = await withTransaction(this.pool, (tx) => this.repo.list(tx, { status: filter.status, kind: filter.kind, ...(filter.mine || !checker ? { makerId: p.id } : {}) }, 200));
     const visible = checker && !filter.mine ? rows.filter((r) => r.makerId === p.id || this.mayCheckRow(p, r)) : rows;
-    return { items: visible.map(toView), pending: visible.filter((r) => r.status === 'pending').length };
+    return { items: visible.map(toView), pending: visible.filter((r) => r.status === PrivilegeChangeStatuses.Pending).length };
   }
 
   async get(p: Principal, id: string): Promise<PrivilegeChangeView> {
@@ -119,7 +119,7 @@ export class PrivilegeChangeService {
   }
 
   private async settle(tx: pg.PoolClient, actorId: string, row: PrivilegeChangeRow, status: SettledPrivilegeChangeStatus, note: string | null, result?: unknown): Promise<void> {
-    await this.repo.decide(tx, row.id, { status, checkerId: status === 'cancelled' ? null : actorId, note, result });
+    await this.repo.decide(tx, row.id, { status, checkerId: status === PrivilegeChangeStatuses.Cancelled ? null : actorId, note, result });
     await this.audit.append(tx, {
       actorId, entity: 'privilege_change_request', entityId: row.id, action: status,
       before: { status: PrivilegeChangeStatuses.Pending, kind: row.kind, operation: row.operation, makerId: row.makerId },
@@ -135,7 +135,7 @@ export class PrivilegeChangeService {
     const outcome = await withTransaction(this.pool, async (tx) => {
       const row = await this.repo.byId(tx, id, true);
       if (!row) throw notFound('Privilege change not found');
-      if (row.status !== 'pending') throw conflict('This change was already decided');
+      if (row.status !== PrivilegeChangeStatuses.Pending) throw conflict('This change was already decided');
       if (row.makerId === p.id) throw forbidden('The maker cannot check their own change');
       const checker = await this.fresh(tx, p.id);
       this.assertNotBeneficiary(checker, row);
@@ -177,7 +177,7 @@ export class PrivilegeChangeService {
     return withTransaction(this.pool, async (tx) => {
       const row = await this.repo.byId(tx, id, true);
       if (!row) throw notFound('Privilege change not found');
-      if (row.status !== 'pending') throw conflict('This change was already decided');
+      if (row.status !== PrivilegeChangeStatuses.Pending) throw conflict('This change was already decided');
       if (row.makerId === p.id) throw forbidden('The maker cannot check their own change; cancel it instead');
       const checker = await this.fresh(tx, p.id);
       this.assertNotBeneficiary(checker, row);
@@ -191,7 +191,7 @@ export class PrivilegeChangeService {
     return withTransaction(this.pool, async (tx) => {
       const row = await this.repo.byId(tx, id, true);
       if (!row || row.makerId !== p.id) throw notFound('Privilege change not found');
-      if (row.status !== 'pending') throw conflict('This change was already decided');
+      if (row.status !== PrivilegeChangeStatuses.Pending) throw conflict('This change was already decided');
       await this.settle(tx, p.id, row, 'cancelled', null);
       return toView((await this.repo.byId(tx, id))!);
     });

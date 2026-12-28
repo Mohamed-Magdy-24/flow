@@ -2,6 +2,7 @@ import { type DefinitionNode } from '../../domain/automation-definition.js';
 import type { RunRow } from '../../infrastructure/repositories/automation-repository.js';
 import { StepFailure, actionNameOf, recordsOwnAttempt, triggerOfVersion } from '../automation-engine-core.js';
 import { AutomationRunner } from './automation-runner.js';
+import { RunStatus } from '../../domain/automation-status.js';
 
 export const __AutomationRunner_executeStep: AutomationRunner['executeStep'] = async function(this: AutomationRunner, stepId: string) {
     const step = await this.repo.claimStep(this.pool, stepId, this.deps.config.leaseSeconds);
@@ -19,7 +20,7 @@ export const __AutomationRunner_executeStep: AutomationRunner['executeStep'] = a
         await this.finishCancelled(run, step);
         return 'cancelled';
       }
-      if (run.status === 'succeeded' || run.status === 'failed' || run.status === 'cancelled') {
+      if (run.status === RunStatus.Succeeded || run.status === RunStatus.Failed || run.status === RunStatus.Cancelled) {
         await this.repo.cancelStep(this.pool, step.id);
         return 'skipped';
       }

@@ -152,7 +152,7 @@ describe('ending a session records its live access tokens', () => {
       pool as never,
       config as never,
       tokens as never,
-      { loadPrincipal: async (_db: unknown, id: string) => ({ id }) } as never,
+      { loadPrincipal: async (_db: unknown, id: string) => ({ id }), singleSessionEnabled: async () => false } as never,
       refreshTokens as never,
       {} as never,
       {} as never,

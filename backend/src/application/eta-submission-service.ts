@@ -9,6 +9,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { EtaRepository, EtaSubmissionRow } from '../infrastructure/repositories/eta-repository.js';
 import type { EtaApiPort } from './eta-ports.js';
 import type { EtaSettingsService } from './eta-settings-service.js';
+import { EtaDocumentStatus, type EtaSubmittedStatus } from '../domain/eta/invoice/invoice-types.js';
 /**
  * Puts the signature inside the document, exactly where ETA expects it. The signed content is the
  * document without this section (sdk.invoicing.eta.gov.eg/documents/invoice-v1-0/), so the original
@@ -63,8 +64,8 @@ export class EtaSubmissionService {
     const document = await this.eta.document(this.pool, documentId);
     if (!document) throw conflict('There is no invoice document for this paper yet');
     if (!document.signature) throw conflict('This document has not been signed: Flow does not submit an unsigned invoice');
-    if (document.status === 'accepted') throw conflict('ETA has already accepted this document');
-    if (document.status !== 'signed' && document.status !== 'submitted') {
+    if (document.status === EtaDocumentStatus.Accepted) throw conflict('ETA has already accepted this document');
+    if (document.status !== EtaDocumentStatus.Signed && document.status !== EtaDocumentStatus.Submitted) {
       throw conflict(`This document is ${document.status} and cannot be submitted`);
     }
     const credentials = await this.settings.clientCredentials(paper.siteId);
@@ -112,7 +113,7 @@ export class EtaSubmissionService {
     const accepted = result.accepted.find((d) => d.internalId === paper.number) ?? result.accepted[0];
     const rejected = result.rejected.find((d) => d.internalId === paper.number) ?? result.rejected[0];
     const outcome: 'accepted' | 'rejected' | 'failed' = accepted ? 'accepted' : rejected || result.httpStatus >= 400 ? 'rejected' : 'failed';
-    const status: 'submitted' | 'accepted' | 'rejected' = accepted ? 'accepted' : outcome === 'rejected' ? 'rejected' : 'submitted';
+    const status: EtaSubmittedStatus = accepted ? EtaDocumentStatus.Accepted : outcome === 'rejected' ? EtaDocumentStatus.Rejected : EtaDocumentStatus.Submitted;
     await this.record(documentId, {
       attempt,
       environment: credentials.environment,
