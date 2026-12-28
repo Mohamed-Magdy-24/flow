@@ -13,16 +13,16 @@ import 'package:flow_mobile/features/settings/presentation/views/outbound_destin
 /// integration administrator — decide the queue. The registry list is an
 /// administrator read, so a refused list simply means no queue here; the
 /// request form stays open to any signed-in account.
-class OutboundDestinationsSection extends StatefulWidget {
-  const OutboundDestinationsSection({super.key});
+class OutboundDestinationsPanel extends StatefulWidget {
+  const OutboundDestinationsPanel({super.key});
 
   @override
-  State<OutboundDestinationsSection> createState() =>
-      _OutboundDestinationsSectionState();
+  State<OutboundDestinationsPanel> createState() =>
+      _OutboundDestinationsPanelState();
 }
 
-class _OutboundDestinationsSectionState
-    extends State<OutboundDestinationsSection> {
+class _OutboundDestinationsPanelState
+    extends State<OutboundDestinationsPanel> {
   final _url = TextEditingController();
   final _note = TextEditingController();
   DestinationPurpose _purpose = DestinationPurpose.manual;

@@ -10,8 +10,8 @@ import 'package:flow_mobile/features/settings/presentation/views/signature_secti
 /// kept on the account, the active one marked, and a new one drawn or
 /// taken from a photo. A photo is only ever a way in — what is previewed,
 /// saved and shown afterwards is the extracted signature alone.
-class SignatureSection extends StatelessWidget {
-  const SignatureSection({super.key});
+class SignaturePanel extends StatelessWidget {
+  const SignaturePanel({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
