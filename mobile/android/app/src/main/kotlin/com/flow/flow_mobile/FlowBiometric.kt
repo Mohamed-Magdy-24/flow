@@ -80,13 +80,16 @@ object FlowBiometric {
 
                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                         answer(
+                            // The platform class names its codes BIOMETRIC_ERROR_* (androidx's
+                            // ERROR_* names do not exist here, and this file uses the platform
+                            // prompt on purpose). A cancelled negative button answers through the
+                            // listener passed to setNegativeButton above, so it needs no code here.
                             when (errorCode) {
-                                BiometricPrompt.ERROR_USER_CANCELED,
-                                BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-                                BiometricPrompt.ERROR_CANCELED -> "cancelled"
-                                BiometricPrompt.ERROR_HW_NOT_PRESENT,
-                                BiometricPrompt.ERROR_HW_UNAVAILABLE,
-                                BiometricPrompt.ERROR_NO_BIOMETRICS -> "unavailable"
+                                BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED,
+                                BiometricPrompt.BIOMETRIC_ERROR_CANCELED -> "cancelled"
+                                BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT,
+                                BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE,
+                                BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS -> "unavailable"
                                 else -> "failed"
                             },
                         )
