@@ -74,20 +74,22 @@ class ShellStatusTypePickers extends StatelessWidget {
               label: t('common.status'),
               placeholder: t('common.all'),
               value: status.isEmpty ? null : status,
-              options: () => {
-                '': t('common.all'),
-                for (final status in shellDocumentStatuses) status: t(status),
-              },
+              options: () => [
+                FlowPickerOptionDto(value: '', label: t('common.all')),
+                for (final status in shellDocumentStatuses)
+                  FlowPickerOptionDto(value: status, label: t(status)),
+              ],
               onChanged: (value) => cubit.filter(status: value),
             );
             final typePicker = FlowPicker(
               label: t('common.type'),
               placeholder: t('common.all'),
               value: type.isEmpty ? null : type,
-              options: () => {
-                '': t('common.all'),
-                for (final dto in types) dto.code: dto.label(t),
-              },
+              options: () => [
+                FlowPickerOptionDto(value: '', label: t('common.all')),
+                for (final dto in types)
+                  FlowPickerOptionDto(value: dto.code, label: dto.label(t)),
+              ],
               onChanged: (value) => cubit.filter(type: value),
             );
             if (box.maxWidth < 360) {
@@ -133,10 +135,13 @@ class ShellSortPicker extends StatelessWidget {
                 label: strings('documents.sortLabel'),
                 placeholder: strings('documents.sortUpdated'),
                 value: sort.isEmpty ? null : sort,
-                options: () => {
+                options: () => [
                   for (final option in ShellDocumentSort.values)
-                    option.name: strings(option.labelKey),
-                },
+                    FlowPickerOptionDto(
+                      value: option.name,
+                      label: strings(option.labelKey),
+                    ),
+                ],
                 onChanged: (value) => cubit.filter(sort: value),
               ),
             ),

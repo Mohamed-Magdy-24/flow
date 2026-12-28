@@ -12,11 +12,15 @@ class AccountSessions extends StatelessWidget {
     required this.strings,
     required this.sessions,
     required this.onEndSession,
+    this.singleSession = false,
+    this.onSingleSession,
   });
 
   final Strings strings;
   final List<AccountSessionDto> sessions;
   final ValueChanged<String?> onEndSession;
+  final bool singleSession;
+  final ValueChanged<bool>? onSingleSession;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,26 @@ class AccountSessions extends StatelessWidget {
           style: flowText(Tk.tXs, color: Palette.muted),
         ),
         const SizedBox(height: Tk.s2),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings('account.singleSession'),
+                    style: flowText(Tk.tSm, w: FontWeight.w500),
+                  ),
+                  Text(
+                    strings('account.singleSessionHint'),
+                    style: flowText(Tk.tXs, color: Palette.muted),
+                  ),
+                ],
+              ),
+            ),
+            Switch(value: singleSession, onChanged: onSingleSession),
+          ],
+        ),
         for (final session in sessions)
           AccountSessionRow(
             strings: strings,
@@ -83,11 +107,11 @@ class AccountSessionRow extends StatelessWidget {
                   style: flowText(Tk.tSm, w: FontWeight.w500),
                 ),
                 Text(
-                  '${strings('account.startedAt')}: ${session.startedLabel}',
+                  '${strings('account.startedAt')}: ${session.startedLabelFor(strings)}',
                   style: flowText(Tk.tXs, color: Palette.muted),
                 ),
                 Text(
-                  '${strings('account.lastActive')}: ${session.lastActiveLabel}',
+                  '${strings('account.lastActive')}: ${session.lastActiveLabelFor(strings)}',
                   style: flowText(Tk.tXs, color: Palette.muted),
                 ),
               ],

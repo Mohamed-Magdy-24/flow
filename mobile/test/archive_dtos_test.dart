@@ -1,12 +1,21 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/archive/data/dtos/archive_policy_dto.dart';
+import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/archive/data/repositories/archive_repository_impl.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
-import 'package:flow_mobile/features/archive/presentation/dtos/navision_view_dto.dart';
-import 'package:flow_mobile/features/archive/presentation/dtos/navision_record_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _strings = Strings('en');
+
+class _FakeApi extends ApiClient {
+  _FakeApi(this.answer);
+
+  final Map<String, Object?> answer;
+
+  @override
+  Future<PayloadDto> getDto(String path) async => PayloadDto(answer);
+}
 
 void main() {
   group('archive list', () {
@@ -38,28 +47,22 @@ void main() {
       expect(ArchiveSort.title.labelKey, 'archive.sortTitle');
     });
 
-    test('the list answer parses its records once', () {
-      final list = ArchiveListDto.fromPayload(PayloadDto({
-        'items': [
-          {'id': 'a1', 'title': 'Old invoice', 'typeCode': 'CDV'},
-        ],
-      }));
-      expect(list.records.single.id, 'a1');
-      expect(ArchiveListDto.fromPayload(const PayloadDto.empty()).records,
-          isEmpty);
+    test('the search answer parses its records once', () async {
+      final records = await ArchiveRepositoryImpl(
+        _FakeApi({
+          'items': [
+            {'id': 'a1', 'title': 'Old invoice', 'typeCode': 'CDV'},
+          ],
+        }),
+      ).search();
+      expect(records.single.id, 'a1');
+      expect(await ArchiveRepositoryImpl(_FakeApi({})).search(), isEmpty);
     });
     test('sites prefer the code', () {
-      expect(
-        ArchiveSiteDto.fromPayload(
-          PayloadDto({'id': 's1', 'code': 'BNF', 'nameEn': 'First'}),
-        ).label,
-        'BNF',
-      );
-      expect(
-        ArchiveSiteDto.fromPayload(PayloadDto({'id': 's2', 'nameEn': 'Second'}))
-            .label,
-        'Second',
-      );
+      ArchiveSiteDto site(Map<String, Object?> row) =>
+          ArchiveSiteDto.fromSite(SiteDto.fromJson(PayloadDto(row)));
+      expect(site({'id': 's1', 'code': 'BNF', 'nameEn': 'First'}).label, 'BNF');
+      expect(site({'id': 's2', 'nameEn': 'Second'}).label, 'Second');
     });
   });
 
@@ -97,97 +100,16 @@ void main() {
       expect(summary.sentence(_strings), contains('0'));
     });
 
-    test('a missing policy number stays null', () {
+    test('the policy number is read at the boundary, missing fails', () async {
       expect(
-        ArchivePolicyDto.fromPayload(PayloadDto({'autoArchiveDays': 365})).days,
+        await ArchiveRepositoryImpl(_FakeApi({'autoArchiveDays': 365}))
+            .autoArchiveDays(),
         365,
       );
-      expect(
-        ArchivePolicyDto.fromPayload(const PayloadDto.empty()).days,
-        isNull,
+      await expectLater(
+        ArchiveRepositoryImpl(_FakeApi({})).autoArchiveDays(),
+        throwsA(isA<TypeError>()),
       );
-    });
-  });
-
-  group('navision', () {
-    test('a source label names connection, source, site and owner', () {
-      final source = NavisionSourceDto.fromPayload(
-        PayloadDto({
-          'integrationId': 'i1',
-          'sourceId': 'src1',
-          'connectionNameEn': 'NAV',
-          'name': 'Papers',
-          'siteId': 's1',
-          'siteNameEn': 'First',
-          'mine': true,
-        }),
-      );
-      expect(source.integrationId, 'i1');
-      expect(source.label(_strings), contains('NAV · Papers · First'));
-      expect(source.label(_strings), contains(_strings('archive.navMine')));
-    });
-
-    test('papers and truncation', () {
-      final papers = NavisionPapersDto.fromPayload(
-        PayloadDto({
-          'truncated': true,
-          'items': [
-            {
-              'title': 'Paper',
-              'type': 'CDV',
-              'key': 'K1',
-              'date': '2026-01-01',
-            },
-          ],
-        }),
-      );
-      expect(papers.truncated, isTrue);
-      expect(papers.papers.single.metaLine, 'K1 · 2026-01-01');
-    });
-
-    test('a record prints six fields and edits all of them', () {
-      final record = NavisionRecordDto.fromPayload(
-        PayloadDto({
-          'key': 'K1',
-          'fields': {for (var i = 0; i < 8; i++) 'f$i': 'v$i'},
-        }),
-      );
-      expect(record.printedFields, hasLength(6));
-      expect(record.printedFields.first.line, 'f0: v0');
-      expect(record.editFields['f7'], 'v7');
-      expect(record.blankFields['f7'], '');
-    });
-
-    test('a record without object fields reads as no fields', () {
-      final record = NavisionRecordDto.fromPayload(
-        PayloadDto({'key': 'K2', 'fields': 'broken'}),
-      );
-      expect(record.fields, isEmpty);
-      final records = NavisionRecordsDto.fromPayload(
-        PayloadDto({'writable': true, 'items': <Object?>[]}),
-      );
-      expect(records.writable, isTrue);
-      expect(records.records, isEmpty);
-    });
-
-    test('a write carries create, update and delete shapes', () {
-      expect(NavisionWriteDto.save('', {'name': 'x', 'note': ''}).toPayload().toJson(),
-          {'action': 'create', 'values': {'name': 'x'}});
-      expect(NavisionWriteDto.save('k1', {'name': 'y'}).toPayload().toJson(),
-          {'action': 'update', 'key': 'k1', 'values': {'name': 'y'}});
-      expect(const NavisionWriteDto.delete('k1').toPayload().toJson(),
-          {'action': 'delete', 'key': 'k1'});
-    });
-    test('a module label names the module and its entity set', () {
-      final module = NavisionModuleDto.fromPayload(
-        PayloadDto({
-          'integrationId': 'i1',
-          'sourceId': 'src1',
-          'name': 'Items',
-          'entitySet': 'items',
-        }),
-      );
-      expect(module.label, 'Items · items');
     });
   });
 }

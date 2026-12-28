@@ -41,7 +41,7 @@ class _RolesSheetState extends State<RolesSheet> {
       await widget.cubit.setUserRoles(widget.user.id, _selected.toList());
       if (!mounted) return;
       gToast(context, _t('settings.saved'));
-      context.safePop<Object?>(true);
+      FlowPop.safePop<Object?>(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -67,7 +67,7 @@ class _RolesSheetState extends State<RolesSheet> {
       AdminSheetActions(
         cancelLabel: _t('cancel'),
         saveLabel: _t('save'),
-        onCancel: () => context.safePop<Object?>(false),
+        onCancel: () => FlowPop.safePop<Object?>(context, false),
         onSave: _selected.isEmpty || _busy ? null : _save,
       ),
     ],

@@ -1,3 +1,4 @@
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/guide_roles.dart';
 
 PayloadDto me({
   String? onboardingCompletedAt,
@@ -37,23 +39,23 @@ class _Profile implements ProfileRepository {
   Object? meError;
 
   @override
-  Future<PayloadDto> me() async {
+  Future<MeAccount> me() async {
     if (meError != null) throw meError!;
-    return account;
+    return MeAccount.fromPayload(account);
   }
 
   @override
   Future<void> completeOnboarding() async {
     if (completeError != null) throw completeError!;
     completions++;
-    account = PayloadDto({...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
+    account = PayloadDto({...account.toJson(), 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
   }
 
   @override
-  Future<PayloadDto> guideState() async => PayloadDto({
+  Future<GuideRoles> guideState() async => GuideRoles.fromPayload(PayloadDto({
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
-  });
+  }));
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);
@@ -109,7 +111,7 @@ void main() {
         .setMockMethodCallHandler(
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
           (call) async {
-            final args = (call.arguments as Map?) ?? const PayloadDto.empty();
+            final args = (call.arguments as Map?) ?? const <String, dynamic>{};
             switch (call.method) {
               case 'read':
                 return secure[args['key']];
@@ -136,8 +138,7 @@ void main() {
       final cubit = GuideCubit(profile, NoticeCubit(), store: _Store());
       await pumpEventQueue();
       expect(cubit.state.newGrants, contains('role:standard_user'));
-      for (final stepId in tutorialStepIdsFor(
-        profile.account,
+      for (final stepId in tutorialStepIdsFor(MeAccount.fromPayload(profile.account),
         'standard_user',
       )) {
         await cubit.toggleStep(stepId, true);

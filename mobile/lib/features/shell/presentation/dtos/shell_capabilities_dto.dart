@@ -1,5 +1,3 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
-
 /// What the server says this account may do. Every flag is the server's
 /// `effective` map read once, strictly: only a literal `true` grants, and
 /// the two opt-out flags (`visibility.pipeline`, `communication.dm`,
@@ -14,6 +12,7 @@ class ShellCapabilitiesDto {
     required this.archiveManage,
     required this.archiveDelete,
     required this.etaInvoice,
+    required this.etaSettings,
     required this.integrationsOwnAccount,
     required this.adminIntegrations,
     required this.viewAudit,
@@ -22,14 +21,17 @@ class ShellCapabilitiesDto {
     required this.ownAudit,
     required this.manageAccess,
     required this.manageUserRoles,
+    required this.rulesView,
     required this.rulesManage,
     required this.configTransfer,
     required this.usersSuspend,
     required this.usersResetPassword,
     required this.securitySessions,
+    this.securityResetTwoFactor = false,
     required this.manageSites,
     required this.manageDocuments,
     required this.dashboards,
+    required this.monitoring,
     required this.budgets,
     required this.automations,
     required this.directMessagesVisible,
@@ -38,9 +40,47 @@ class ShellCapabilitiesDto {
     required this.createOnBehalf,
   });
 
-  factory ShellCapabilitiesDto.fromPayload(PayloadDto effective) {
-    bool grant(String key) => effective.value(key) == true;
-    bool visible(String key) => effective.value(key) != false;
+  /// No account read yet: nothing granted, the opt-out flags on,
+  /// exactly as an account whose server sent no effective map reads.
+  const ShellCapabilitiesDto.empty()
+    : pipelineVisible = true,
+      tracking = false,
+      archive = false,
+      archiveCrossSearch = false,
+      archiveUpload = false,
+      archiveManage = false,
+      archiveDelete = false,
+      etaInvoice = false,
+      etaSettings = false,
+      integrationsOwnAccount = false,
+      adminIntegrations = false,
+      viewAudit = false,
+      manageDelegations = false,
+      delegationsSelfRequest = false,
+      ownAudit = false,
+      manageAccess = false,
+      manageUserRoles = false,
+      rulesView = false,
+      rulesManage = false,
+      configTransfer = false,
+      usersSuspend = false,
+      usersResetPassword = false,
+      securitySessions = false,
+      securityResetTwoFactor = false,
+      manageSites = false,
+      manageDocuments = false,
+      dashboards = false,
+      monitoring = false,
+      budgets = false,
+      automations = false,
+      directMessagesVisible = true,
+      announce = false,
+      documentsCreateVisible = true,
+      createOnBehalf = false;
+
+  factory ShellCapabilitiesDto.fromValues(Map<String, Object?> effective) {
+    bool grant(String key) => effective[key] == true;
+    bool visible(String key) => effective[key] != false;
     return ShellCapabilitiesDto(
       pipelineVisible: visible('visibility.pipeline'),
       tracking: grant('tracking'),
@@ -50,6 +90,7 @@ class ShellCapabilitiesDto {
       archiveManage: grant('archiveManage'),
       archiveDelete: grant('archiveDelete'),
       etaInvoice: grant('etaInvoice'),
+      etaSettings: grant('etaSettings'),
       integrationsOwnAccount: grant('integrations.ownAccount'),
       adminIntegrations: grant('admin.integrations'),
       viewAudit: grant('viewAudit'),
@@ -58,14 +99,17 @@ class ShellCapabilitiesDto {
       ownAudit: grant('security.ownAudit'),
       manageAccess: grant('manageAccess'),
       manageUserRoles: grant('manageUserRoles'),
+      rulesView: grant('rulesView'),
       rulesManage: grant('rulesManage'),
       configTransfer: grant('configTransfer'),
       usersSuspend: grant('users.suspend'),
       usersResetPassword: grant('users.resetPassword'),
       securitySessions: grant('security.sessions'),
+      securityResetTwoFactor: grant('security.resetTwoFactor'),
       manageSites: grant('manageSites'),
       manageDocuments: grant('manageDocuments'),
       dashboards: grant('dashboards'),
+      monitoring: grant('monitoring'),
       budgets: grant('budgets'),
       automations: grant('admin.automations'),
       directMessagesVisible: visible('communication.dm'),
@@ -83,6 +127,7 @@ class ShellCapabilitiesDto {
   final bool archiveManage;
   final bool archiveDelete;
   final bool etaInvoice;
+  final bool etaSettings;
   final bool integrationsOwnAccount;
   final bool adminIntegrations;
   final bool viewAudit;
@@ -91,14 +136,17 @@ class ShellCapabilitiesDto {
   final bool ownAudit;
   final bool manageAccess;
   final bool manageUserRoles;
+  final bool rulesView;
   final bool rulesManage;
   final bool configTransfer;
   final bool usersSuspend;
   final bool usersResetPassword;
   final bool securitySessions;
+  final bool securityResetTwoFactor;
   final bool manageSites;
   final bool manageDocuments;
   final bool dashboards;
+  final bool monitoring;
   final bool budgets;
   final bool automations;
   final bool directMessagesVisible;
@@ -107,13 +155,38 @@ class ShellCapabilitiesDto {
   final bool createOnBehalf;
 
   bool get canManageRequests => manageAccess || manageUserRoles;
+  bool get canOpenRules => rulesView || rulesManage;
   bool get canCheckPendingChanges =>
       rulesManage || manageUserRoles || manageAccess || configTransfer;
   bool get canOpenUsers =>
-      manageUserRoles || usersSuspend || usersResetPassword || securitySessions;
+      manageUserRoles ||
+      usersSuspend ||
+      usersResetPassword ||
+      securitySessions ||
+      securityResetTwoFactor;
+
+  /// The web sidebar's administration gate: anyone who sets some part
+  /// of the installation up gets the admin hub door.
+  bool get canOpenAdminHub =>
+      manageSites ||
+      manageUserRoles ||
+      manageDocuments ||
+      manageAccess ||
+      adminIntegrations ||
+      integrationsOwnAccount ||
+      configTransfer ||
+      viewAudit ||
+      ownAudit ||
+      manageDelegations ||
+      delegationsSelfRequest ||
+      usersSuspend ||
+      usersResetPassword ||
+      securitySessions ||
+      securityResetTwoFactor;
   bool get canOpenDelegations => manageDelegations || delegationsSelfRequest;
   bool get canOpenNavision =>
       integrationsOwnAccount || adminIntegrations || archive;
   bool get canOpenIntegrations => adminIntegrations || integrationsOwnAccount;
   bool get canOpenBudgets => budgets || dashboards;
+  bool get canCsvImport => manageUserRoles || documentsCreateVisible;
 }

@@ -4,10 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/router/flow_routes.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_types_cubit.dart';
-import 'package:flow_mobile/features/settings/presentation/views/doc_type_editor_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen_widgets/doc_types_body.dart';
 import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.dart';
 
@@ -17,8 +15,10 @@ class DocTypesScreen extends StatelessWidget {
   const DocTypesScreen({super.key});
 
   Future<void> _openEditor(BuildContext context, {String? id}) async {
-    final saved = await Navigator.of(context)
-        .push<bool>(flowRoute<bool>((_) => DocTypeEditorScreen(typeId: id)));
+    final saved = await context.pushNamed<bool>(
+      FlowRoute.docTypeEditor.name,
+      extra: DocTypeEditorArgs(typeId: id),
+    );
     if (saved == true && context.mounted) {
       context.goNamed(FlowRoute.documentTypes.name);
     }

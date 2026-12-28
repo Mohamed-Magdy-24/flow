@@ -1,4 +1,5 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,17 +46,15 @@ class CapabilityDto {
     required this.enforced,
   });
 
-  factory CapabilityDto.fromPayload(PayloadDto capability) {
-    final areaWire = capability.string('area') ?? '';
-    return CapabilityDto(
-      key: capability.string('key') ?? '',
-      area: CapabilityArea.fromWire(areaWire),
-      areaWire: areaWire,
-      everyone: capability.boolean('everyone'),
-      roles: capability.strings('roles'),
-      enforced: capability.boolean('enforced'),
-    );
-  }
+  factory CapabilityDto.fromCatalog(MeCatalogCapability capability) =>
+      CapabilityDto(
+        key: capability.key,
+        area: CapabilityArea.fromWire(capability.area),
+        areaWire: capability.area,
+        everyone: capability.everyone,
+        roles: capability.roles,
+        enforced: capability.enforced,
+      );
 
   final String key;
   final CapabilityArea area;
@@ -119,4 +118,59 @@ enum CapabilityDuration {
   final Duration? length;
 
   String get labelKey => 'g.dur.$wire';
+}
+
+/// One stored (or about to be saved) per-person override: the capability,
+/// allow or deny, the factory or department it is limited to, and when it
+/// ends. [expiresAt] is kept as the server sent it so an unchanged grant
+/// resaves its own end date byte for byte; [includeExpiry] separates
+/// "ends never, say nothing" from "the stored end, even when null".
+class CapabilityOverrideDto {
+  const CapabilityOverrideDto({
+    required this.key,
+    required this.effect,
+    this.siteId,
+    this.departmentId,
+    this.expiresAt,
+    this.includeExpiry = false,
+  });
+
+  factory CapabilityOverrideDto.fromPayload(SettingsPayload override) =>
+      CapabilityOverrideDto(
+        key: override.string('key') ?? '',
+        effect: override.string('effect') ?? '',
+        siteId: override.string('siteId'),
+        departmentId: override.string('departmentId'),
+        expiresAt: override.value('expiresAt'),
+        includeExpiry: true,
+      );
+
+  final String key;
+  final String effect;
+  final String? siteId;
+  final String? departmentId;
+  final Object? expiresAt;
+  final bool includeExpiry;
+
+  /// Identity in the stored-overrides map: key|site|department.
+  String get mapKey => '$key|${siteId ?? ''}|${departmentId ?? ''}';
+
+  CapabilityOverrideDto withExpiry(Object? value, {required bool include}) =>
+      CapabilityOverrideDto(
+        key: key,
+        effect: effect,
+        siteId: siteId,
+        departmentId: departmentId,
+        expiresAt: value,
+        includeExpiry: include,
+      );
+
+  Map<String, Object?> toPayload() => {
+    'key': key,
+    'effect': effect,
+    if (siteId != null && siteId!.isNotEmpty) 'siteId': siteId,
+    if (departmentId != null && departmentId!.isNotEmpty)
+      'departmentId': departmentId,
+    if (includeExpiry) 'expiresAt': expiresAt,
+  };
 }

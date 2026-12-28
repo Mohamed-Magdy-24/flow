@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 /// Offline approve/return queue: a decision made with no connection is kept
 /// on the device (secure storage) and sent, oldest first, when the network
 /// returns. Each entry carries its own idempotency key and the paper version
@@ -48,26 +50,40 @@ class QueuedDecision {
     'attempts': attempts,
   };
 
-  static QueuedDecision? fromJson(Object? raw) {
-    if (raw is! Map) return null;
-    final key = raw['idempotencyKey'];
-    final documentId = raw['documentId'];
-    final version = raw['version'];
-    final queuedAt = DateTime.tryParse('${raw['queuedAt']}');
-    if (key is! String || documentId is! String || version is! int || queuedAt == null) {
-      return null;
+  factory QueuedDecision.fromJson(Object? raw) {
+    final dto = PayloadDto.fromDynamic(raw);
+    final key = dto.value('idempotencyKey');
+    final documentId = dto.value('documentId');
+    final version = dto.value('version');
+    final queuedAt = DateTime.tryParse('${dto.value('queuedAt')}');
+    if (raw is! Map ||
+        key is! String ||
+        documentId is! String ||
+        version is! int ||
+        queuedAt == null) {
+      throw const FormatException('queued decision is incomplete');
     }
     return QueuedDecision(
       idempotencyKey: key,
       documentId: documentId,
-      action: raw['action'] == 'returnPaper'
+      action: dto.value('action') == 'returnPaper'
           ? QueuedAction.returnPaper
           : QueuedAction.approve,
       version: version,
-      comment: raw['comment'] is String ? raw['comment'] as String : null,
+      comment: dto.value('comment') is String
+          ? dto.value('comment') as String
+          : null,
       queuedAt: queuedAt,
-      attempts: raw['attempts'] is int ? raw['attempts'] as int : 0,
+      attempts: dto.value('attempts') is int ? dto.value('attempts') as int : 0,
     );
+  }
+
+  static QueuedDecision? tryFromJson(Object? raw) {
+    try {
+      return QueuedDecision.fromJson(raw);
+    } on FormatException {
+      return null;
+    }
   }
 }
 
@@ -90,7 +106,7 @@ class SecureQueueStore implements QueueStore {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const [];
       return decoded
-          .map(QueuedDecision.fromJson)
+          .map(QueuedDecision.tryFromJson)
           .whereType<QueuedDecision>()
           .toList();
     } on FormatException {
@@ -133,7 +149,9 @@ class OfflineApproveQueue {
   /// Adds a decision; deciding the same paper again replaces the older entry.
   Future<bool> enqueue(QueuedDecision entry) async {
     final entries = await _store.read();
-    final kept = entries.where((e) => e.documentId != entry.documentId).toList();
+    final kept = entries
+        .where((e) => e.documentId != entry.documentId)
+        .toList();
     if (kept.length >= maxEntries) return false;
     kept.add(entry);
     await _store.write(kept);

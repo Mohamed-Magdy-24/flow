@@ -1,10 +1,12 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/format.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
 /// The signed-in account as the account page prints it.
 class AccountProfileDto {
   const AccountProfileDto({
+    required this.id,
     required this.fullName,
     required this.jobTitle,
     required this.phone,
@@ -16,21 +18,20 @@ class AccountProfileDto {
     required this.siteCodes,
   });
 
-  factory AccountProfileDto.fromPayload(PayloadDto me) => AccountProfileDto(
-    fullName: '${me.value('fullName') ?? ''}',
-    jobTitle: '${me.value('jobTitle') ?? ''}',
-    phone: '${me.value('phone') ?? ''}',
-    publicId: '${me.value('publicId') ?? ''}',
-    email: '${me.value('email') ?? ''}',
-    hasAvatar: me.boolean('hasAvatar'),
-    roleCodes: me.strings('roles'),
-    typeCodes: me.strings('typeCodes'),
-    siteCodes: [
-      for (final site in me.rawList('sites'))
-        '${PayloadDto.fromDynamic(site).value('code') ?? PayloadDto.fromDynamic(site).value('nameEn')}',
-    ],
+  factory AccountProfileDto.fromMe(MeAccount me) => AccountProfileDto(
+    id: me.id,
+    fullName: me.fullName,
+    jobTitle: me.jobTitle,
+    phone: me.phone,
+    publicId: me.publicId,
+    email: me.email,
+    hasAvatar: me.hasAvatar,
+    roleCodes: me.roles,
+    typeCodes: me.typeCodes,
+    siteCodes: [for (final site in me.sites) '${site.code ?? site.nameEn}'],
   );
 
+  final String? id;
   final String fullName;
   final String jobTitle;
   final String phone;
@@ -91,34 +92,25 @@ class PasswordDraftDto {
   bool get mismatch => confirm.isNotEmpty && confirm != next;
 }
 
-/// One signed-in device as the sessions list prints it.
+/// One signed-in device as the sessions list prints it. Parsed once in
+/// the cubit; the printed stamps follow the reader's language.
 class AccountSessionDto {
   const AccountSessionDto({
     required this.id,
     required this.current,
     required this.titleCurrent,
-    required this.startedLabel,
-    required this.lastActiveLabel,
+    required this.startedAt,
+    required this.lastActiveAt,
   });
 
-  factory AccountSessionDto.fromPayload(
-    PayloadDto session, {
-    required Strings strings,
-  }) => AccountSessionDto(
-    id: '${session.value('id')}',
-    current: session.value('current') == true,
-    titleCurrent: session.boolean('current'),
-    startedLabel: _when(session.string('startedAt'), strings),
-    lastActiveLabel: _when(session.string('lastActiveAt'), strings),
-  );
-
-  static List<AccountSessionDto> listFromPayloads(
-    List<PayloadDto> sessions, {
-    required Strings strings,
-  }) => [
-    for (final session in sessions)
-      AccountSessionDto.fromPayload(session, strings: strings),
-  ];
+  factory AccountSessionDto.fromPayload(SettingsPayload session) =>
+      AccountSessionDto(
+        id: '${session.value('id')}',
+        current: session.value('current') == true,
+        titleCurrent: session.boolean('current'),
+        startedAt: session.string('startedAt'),
+        lastActiveAt: session.string('lastActiveAt'),
+      );
 
   final String id;
   final bool current;
@@ -126,12 +118,16 @@ class AccountSessionDto {
   /// The title follows the typed boolean, the end button the raw flag;
   /// both readings are kept exactly as the page always made them.
   final bool titleCurrent;
-  final String startedLabel;
-  final String lastActiveLabel;
+  final String? startedAt;
+  final String? lastActiveAt;
 
   String titleLabel(Strings strings) => titleCurrent
       ? strings('account.thisDevice')
       : strings('account.sessions');
+
+  String startedLabelFor(Strings strings) => _when(startedAt, strings);
+
+  String lastActiveLabelFor(Strings strings) => _when(lastActiveAt, strings);
 
   static String _when(String? iso, Strings strings) =>
       formatTimestamp(iso, fallback: '-', isAr: strings.isAr);

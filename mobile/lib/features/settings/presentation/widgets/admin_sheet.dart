@@ -26,13 +26,18 @@ class AdminSheetLayout extends StatelessWidget {
       MediaQuery.of(context).viewInsets.bottom + Tk.s4,
     ),
     child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)),
-          ...children,
-        ],
+      // Transparent Material so tick rows inside the sheet paint
+      // their ink on it instead of under the sheet's own colour.
+      child: Material(
+        color: Tk.transparent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)),
+            ...children,
+          ],
+        ),
       ),
     ),
   );

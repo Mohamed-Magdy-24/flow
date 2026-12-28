@@ -3,111 +3,96 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/account_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/account_draft_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/account_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_page.dart';
 import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.dart';
 
 /// The account page: profile, signatures, what you can do, asking for
 /// more, and security — each card rebuilding on its own slice of state.
-class AccountView extends StatefulWidget {
+/// The editable drafts live in [AccountDraftCubit].
+class AccountView extends StatelessWidget {
   const AccountView({super.key});
 
   @override
-  State<AccountView> createState() => _AccountViewState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => AccountDraftCubit(),
+    child: const AccountViewBody(),
+  );
 }
 
-class _AccountViewState extends State<AccountView> {
-  final _name = TextEditingController();
-  final _job = TextEditingController();
-  final _phone = TextEditingController();
-  final _current = TextEditingController();
-  final _next = TextEditingController();
-  final _confirm = TextEditingController();
+/// The page body; seeds the profile draft whenever a fresh profile
+/// loads, so the fields show what the server kept.
+class AccountViewBody extends StatelessWidget {
+  const AccountViewBody({super.key});
 
-  Strings get _strings => context.read<LocaleCubit>().state;
-
-  ProfileDraftDto get _profileDraft =>
-      ProfileDraftDto(name: _name.text, job: _job.text, phone: _phone.text);
-
-  PasswordDraftDto get _passwordDraft => PasswordDraftDto(
-    current: _current.text,
-    next: _next.text,
-    confirm: _confirm.text,
-  );
-
-  Future<void> _uploadPhoto() async {
+  Future<void> _uploadPhoto(BuildContext context) async {
     final cubit = context.read<AccountCubit>();
+    final notice = context.read<NoticeCubit>();
     fp.PlatformFile? file;
     try {
       file = await fp.FilePicker.pickFile(type: fp.FileType.image);
     } catch (_) {
-      return; // No picker on this platform.
+      notice.show('attachments.pickerUnavailable');
+      return;
     }
     if (file == null) return;
     await cubit.uploadPhoto(file.name, await file.readAsBytes());
   }
 
-  Future<void> _changePassword() async {
+  Future<void> _changePassword(BuildContext context) async {
+    final drafts = context.read<AccountDraftCubit>();
+    final draft = drafts.state.password;
     final ok = await context.read<AccountCubit>().changePassword(
-      _current.text,
-      _next.text,
+      draft.current,
+      draft.next,
     );
-    if (ok) {
-      _current.clear();
-      _next.clear();
-      _confirm.clear();
-    }
+    if (ok) drafts.clearPassword();
   }
 
   @override
   Widget build(BuildContext context) {
-    final strings = _strings;
+    final strings = context.read<LocaleCubit>().state;
     return BlocListener<AccountCubit, AccountState>(
-      listenWhen: (a, b) => !identical(a.me, b.me) && b.me != null,
-      listener: (context, state) {
-        final profile = AccountProfileDto.fromPayload(state.me!);
-        _name.text = profile.fullName;
-        _job.text = profile.jobTitle;
-        _phone.text = profile.phone;
-      },
+      listenWhen: (a, b) =>
+          !identical(a.profile, b.profile) && b.profile != null,
+      listener: (context, state) =>
+          context.read<AccountDraftCubit>().seedProfile(state.profile!),
       child: Scaffold(
         appBar: adminBar(strings, context),
-        body: BlocSelector<AccountCubit, AccountState, (PayloadDto?, Failure?)>(
-          selector: (state) => (state.me, state.failure),
-          builder: (context, gate) {
-            final (me, failure) = gate;
-            if (me == null) {
-              return Center(
-                child: failure == null
-                    ? const FlowLoading(size: 64)
-                    : Text(
-                        strings(failure.messageKey),
-                        style: flowText(Tk.tSm, color: Palette.muted),
-                      ),
-              );
-            }
-            return AccountPage(
-              strings: strings,
-              me: me,
-              name: _name,
-              job: _job,
-              phone: _phone,
-              current: _current,
-              next: _next,
-              confirm: _confirm,
-              profileDraft: _profileDraft,
-              passwordDraft: _passwordDraft,
-              onChanged: () => setState(() {}),
-              onUploadPhoto: _uploadPhoto,
-              onChangePassword: _changePassword,
-            );
-          },
-        ),
+        body:
+            BlocSelector<
+              AccountCubit,
+              AccountState,
+              (MeAccount?, AccountProfileDto?, Failure?)
+            >(
+              selector: (state) => (state.me, state.profile, state.failure),
+              builder: (context, gate) {
+                final (me, profile, failure) = gate;
+                if (me == null) {
+                  return Center(
+                    child: failure == null
+                        ? const FlowLoading(size: 64)
+                        : Text(
+                            strings(failure.messageKey),
+                            style: flowText(Tk.tSm, color: Palette.muted),
+                          ),
+                  );
+                }
+                return AccountPage(
+                  strings: strings,
+                  me: me,
+                  profile: profile!,
+                  onUploadPhoto: () => _uploadPhoto(context),
+                  onChangePassword: () => _changePassword(context),
+                );
+              },
+            ),
       ),
     );
   }

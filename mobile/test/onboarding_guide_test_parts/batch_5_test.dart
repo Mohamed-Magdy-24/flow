@@ -1,3 +1,4 @@
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import 'package:flow_mobile/features/settings/presentation/views/factories_scree
 import 'package:flow_mobile/features/settings/presentation/views/guide_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/guide_targets.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/guide_roles.dart';
 
 PayloadDto me({
   String? onboardingCompletedAt,
@@ -36,23 +38,23 @@ class _Profile implements ProfileRepository {
   Object? meError;
 
   @override
-  Future<PayloadDto> me() async {
+  Future<MeAccount> me() async {
     if (meError != null) throw meError!;
-    return account;
+    return MeAccount.fromPayload(account);
   }
 
   @override
   Future<void> completeOnboarding() async {
     if (completeError != null) throw completeError!;
     completions++;
-    account = PayloadDto({...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
+    account = PayloadDto({...account.toJson(), 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
   }
 
   @override
-  Future<PayloadDto> guideState() async => PayloadDto({
+  Future<GuideRoles> guideState() async => GuideRoles.fromPayload(PayloadDto({
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
-  });
+  }));
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);
@@ -101,9 +103,9 @@ Future<void> _pumpTour(WidgetTester tester) async {
 
 void main() {
   test('guide targets resolve to configure screens', () {
-    expect(guideTargetScreen('locations', me()), isA<LocationsScreen>());
-    expect(guideTargetScreen('guide', me()), isA<GuideScreen>());
-    expect(guideTargetScreen(null, me()), isNull);
-    expect(guideTargetScreen('approvals', me()), isNull);
+    expect(guideTargetScreen('locations', MeAccount.fromPayload(me())), isA<LocationsScreen>());
+    expect(guideTargetScreen('guide', MeAccount.fromPayload(me())), isA<GuideScreen>());
+    expect(guideTargetScreen(null, MeAccount.fromPayload(me())), isNull);
+    expect(guideTargetScreen('approvals', MeAccount.fromPayload(me())), isNull);
   });
 }

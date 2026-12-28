@@ -7,6 +7,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/notification_prefs_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/notification_prefs_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/push_card.dart';
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/quiet_hours_card.dart';
 import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.dart';
 
 /// Which events land in the notifications list: the push opt-in for
@@ -65,6 +66,8 @@ class NotificationPrefsView extends StatelessWidget {
                   ),
                   const SizedBox(height: Tk.s4),
                   const PushCard(),
+                  const SizedBox(height: Tk.s3),
+                  const QuietHoursCard(),
                   const SizedBox(height: Tk.s3),
                   FlowCard(
                     padding: const EdgeInsets.symmetric(

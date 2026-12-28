@@ -7,6 +7,9 @@ import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/access_view_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/cubit/archive_list_cubit.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
@@ -17,6 +20,7 @@ import 'package:flow_mobile/features/settings/domain/repositories/admin_reposito
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 
 late List<String> lines;
 
@@ -59,7 +63,10 @@ void main() {
   test('UsersCubit side lists fall back to empty and are logged', () async {
     final cubit = UsersCubit(_Admin(), includeDisabled: false);
     await pumpEventQueue();
-    expect((cubit.state as ResourceLoaded<List<SettingsUserDto>>).data.length, 1);
+    expect(
+      (cubit.state as ResourceLoaded<List<SettingsUserDto>>).data.length,
+      1,
+    );
     expect(await cubit.sites, isEmpty);
     expect(await cubit.depts, isEmpty);
     expect(
@@ -91,7 +98,7 @@ void main() {
 class _Archive implements ArchiveRepository {
   final queries = <(String?, String?)>[];
   @override
-  Future<PayloadDto> search({
+  Future<List<ArchiveRecordDto>> search({
     String? query,
     String? siteId,
     String? type,
@@ -102,7 +109,7 @@ class _Archive implements ArchiveRepository {
     String? sort,
   }) async {
     queries.add((query, siteId));
-    return PayloadDto({'items': []});
+    return const [];
   }
 
   @override
@@ -121,13 +128,13 @@ class _Home implements HomeRepository {
 
 class _Admin implements AdminRepository {
   @override
-  Future<List<PayloadDto>> users({bool includeDisabled = false}) async => [
-    PayloadDto({'id': 'u1'}),
+  Future<List<SettingsUserDto>> users({bool includeDisabled = false}) async => [
+    SettingsUserDto.fromPayload(const PayloadDto({'id': 'u1'})),
   ];
   @override
-  Future<List<PayloadDto>> sites() async => throw ApiException(500);
+  Future<List<SiteDto>> sites() async => throw ApiException(500);
   @override
-  Future<PayloadDto> accessOptions() async => throw ApiException(500);
+  Future<AccessOptionsData> accessOptions() async => throw ApiException(500);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

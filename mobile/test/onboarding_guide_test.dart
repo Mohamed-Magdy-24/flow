@@ -10,6 +10,8 @@ import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
+import 'package:flow_mobile/features/settings/domain/entities/guide_roles.dart';
 
 PayloadDto me({
   String? onboardingCompletedAt,
@@ -33,9 +35,9 @@ class _Profile implements ProfileRepository {
   Object? meError;
 
   @override
-  Future<PayloadDto> me() async {
+  Future<MeAccount> me() async {
     if (meError != null) throw meError!;
-    return account;
+    return MeAccount.fromPayload(account);
   }
 
   @override
@@ -43,14 +45,18 @@ class _Profile implements ProfileRepository {
     if (completeError != null) throw completeError!;
     completions++;
     account = PayloadDto({
-      ...account,
+      ...account.toJson(),
       'onboardingCompletedAt': '2026-12-23T00:00:00Z',
     });
   }
 
   @override
-  Future<PayloadDto> guideState() async =>
-      PayloadDto({'pendingGuideRoles': pending, 'guideSeenRoles': const <String>[]});
+  Future<GuideRoles> guideState() async => GuideRoles.fromPayload(
+    PayloadDto({
+      'pendingGuideRoles': pending,
+      'guideSeenRoles': const <String>[],
+    }),
+  );
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);

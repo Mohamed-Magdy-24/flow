@@ -64,10 +64,10 @@ class _UserCreateSheetState extends State<UserCreateSheet> {
   Future<void> _create() async {
     setState(() => _busy = true);
     try {
-      await widget.cubit.createUser(_draft.toPayload());
+      await widget.cubit.createUser(_draft);
       if (!mounted) return;
       gToast(context, _t('settings.saved'));
-      context.safePop<Object?>(true);
+      FlowPop.safePop<Object?>(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -107,7 +107,7 @@ class _UserCreateSheetState extends State<UserCreateSheet> {
       AdminSheetActions(
         cancelLabel: _t('cancel'),
         saveLabel: _t('settings.createUser'),
-        onCancel: () => context.safePop<Object?>(false),
+        onCancel: () => FlowPop.safePop<Object?>(context, false),
         onSave: !_draft.isValid || _busy ? null : _create,
       ),
     ],

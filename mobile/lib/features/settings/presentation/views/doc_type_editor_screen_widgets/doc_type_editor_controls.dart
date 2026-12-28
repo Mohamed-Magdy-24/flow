@@ -33,7 +33,12 @@ class EditorDropdown extends StatelessWidget {
           for (final option in options)
             DropdownMenuItem(
               value: option.value,
-              child: Text(option.label, style: flowText(Tk.tSm)),
+              child: Text(
+                option.label,
+                style: flowText(Tk.tSm),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
         ],
         onChanged: (picked) => onPick(picked!),

@@ -1,7 +1,5 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_routes.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_item.dart';
@@ -54,6 +52,30 @@ class ShellDrawerSupportItems extends StatelessWidget {
           active: current == ShellView.notifications,
           onTap: () => onOpenView(ShellView.notifications),
         ),
+        ShellDrawerItem(
+          icon: LucideIcons.chartColumn,
+          label: t('productivity.title'),
+          active: false,
+          onTap: () => context.pushNamed(FlowRoute.reports.name),
+        ),
+        ShellDrawerItem(
+          icon: LucideIcons.messageCircle,
+          label: t('whatsappTitle'),
+          active: false,
+          onTap: () => context.pushNamed(FlowRoute.whatsapp.name),
+        ),
+        ShellDrawerItem(
+          icon: LucideIcons.fileUp,
+          label: t('emailPaperTitle'),
+          active: false,
+          onTap: () => context.pushNamed(FlowRoute.emailPaper.name),
+        ),
+        ShellDrawerItem(
+          icon: LucideIcons.sparkles,
+          label: t('demoDataTitle'),
+          active: false,
+          onTap: () => context.pushNamed(FlowRoute.demoData.name),
+        ),
         ShellDrawerGroupLabel(label: t('navSettings')),
         ShellDrawerItem(
           icon: LucideIcons.bookOpen,
@@ -74,8 +96,7 @@ class ShellDrawerSupportItems extends StatelessWidget {
           icon: LucideIcons.bellRing,
           label: t('navNotifPrefs'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute<Object?>((_) => const NotificationPrefsScreen())),
+          onTap: () => context.pushNamed(FlowRoute.notificationPrefs.name),
         ),
       ],
     );

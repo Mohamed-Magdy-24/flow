@@ -34,7 +34,7 @@ Widget flowTestApp(
       supportedLocales: delegates == null
           ? const <Locale>[Locale('en')]
           : const <Locale>[Locale('ar'), Locale('en')],
-      routerConfig: buildFlowRouter(home: (_) => home, guardAuth: false),
+      routerConfig: buildFlowRouter(home: (_, _) => home, guardAuth: false),
     ),
   ),
 );

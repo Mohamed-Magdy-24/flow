@@ -1,7 +1,21 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/access_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_option_dtos.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
+
+/// The access options as the repository parsed them, before the
+/// reader's language labels them.
+class AccessOptionsData {
+  const AccessOptionsData({
+    required this.types,
+    required this.sites,
+    required this.departments,
+  });
+
+  final List<SettingsTypeOptionDto> types;
+  final List<SiteDto> sites;
+  final List<SettingsDepartmentDto> departments;
+}
 
 /// One tickable row in an access sheet: the value it grants and its label.
 class AccessCheckOptionDto {
@@ -20,25 +34,19 @@ class AccessOptionsDto {
     required this.departments,
   });
 
-  factory AccessOptionsDto.fromPayload(
-    PayloadDto options, {
+  factory AccessOptionsDto.fromData(
+    AccessOptionsData options, {
     required bool isAr,
   }) => AccessOptionsDto(
     types: [
-      for (final type in SettingsTypeOptionDto.listFromPayloads(
-        options.list('types'),
-      ))
+      for (final type in options.types)
         AccessCheckOptionDto(id: type.code, label: type.labelFor(isAr)),
     ],
     sites: [
-      for (final site in SettingsSiteDto.listFromPayloads(
-        options.list('sites'),
-      ))
+      for (final site in SettingsSiteDto.listFromSites(options.sites))
         AccessCheckOptionDto(id: site.id, label: site.labelFor(isAr)),
     ],
-    departments: SettingsDepartmentDto.listFromPayloads(
-      options.list('departments'),
-    ),
+    departments: options.departments,
   );
 
   final List<AccessCheckOptionDto> types;
@@ -52,8 +60,8 @@ class AccessViewDto {
 
   factory AccessViewDto.fromData(AccessData data, {required bool isAr}) =>
       AccessViewDto(
-        users: SettingsUserDto.listFromPayloads(data.users.list('items')),
-        options: AccessOptionsDto.fromPayload(data.options, isAr: isAr),
+        users: data.users,
+        options: AccessOptionsDto.fromData(data.options, isAr: isAr),
       );
 
   final List<SettingsUserDto> users;
@@ -74,9 +82,9 @@ class AccessGrantDraft {
   final Set<String> siteIds;
   final String? departmentId;
 
-  PayloadDto toPayload() => PayloadDto({
+  Map<String, Object?> toPayload() => {
     'typeCodes': typeCodes.toList(),
     'siteIds': siteIds.toList(),
     'departmentId': departmentId,
-  });
+  };
 }

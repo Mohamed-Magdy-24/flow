@@ -1,5 +1,3 @@
-import 'package:flow_mobile/core/utils/json.dart';
-
 /// What this device has already seen of the account's grants, and which
 /// tutorial steps are done. Kept on the device (see GuideProgressStore):
 /// the server remains the source of truth for roles and capabilities, this
@@ -22,32 +20,3 @@ class GuideProgress {
         doneSteps: doneSteps ?? this.doneSteps,
       );
 }
-
-/// Every grant [me] currently holds, as `role:<code>` / `cap:<key>`.
-Set<String> grantsOf(PayloadDto me) {
-  final grants = <String>{
-    for (final role in (me['roles'] as List<dynamic>? ?? const []))
-      'role:$role',
-  };
-  final effective = me['effective'];
-  if (effective is Map) {
-    for (final entry in effective.entries) {
-      if (entry.value == true) grants.add('cap:${entry.key}');
-    }
-  }
-  return grants;
-}
-
-/// Grants the account holds now that this device has not shown before.
-/// Empty until a baseline exists, so an existing account opening the app
-/// after an update is not told everything it has is new.
-Set<String> newGrantsOf(PayloadDto me, GuideProgress progress) {
-  final seen = progress.seenGrants;
-  if (seen == null) return const {};
-  return grantsOf(me).difference(seen);
-}
-
-/// Roles of [me], in the order the server sent them.
-List<String> rolesOf(PayloadDto me) => [
-  for (final role in (me['roles'] as List<dynamic>? ?? const [])) '$role',
-];

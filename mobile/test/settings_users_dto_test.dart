@@ -1,12 +1,15 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/role_detail_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_option_dtos.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/users_screen_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 void main() {
   group('SettingsUserDto', () {
-    test('parses a full person and keeps the navigation payload', () {
+    test('parses a full person for the capabilities route', () {
       const payload = PayloadDto({
         'id': 'u5',
         'fullName': 'New Nadia',
@@ -23,7 +26,9 @@ void main() {
       expect(user.status!.labelKey, 'g.suspended');
       expect(user.hasTypes, isTrue);
       expect(user.typeCodesLabel, 'CDV · INV');
-      expect(user.payload, payload);
+      expect(user.email, 'nadia@example.com');
+      expect(user.roleCodes, ['standard_user']);
+      expect(user.siteIds, ['s1']);
       expect(user.showAccountActions('u5'), isFalse);
       expect(user.showAccountActions('u9'), isTrue);
       expect(user.showAccountActions(null), isTrue);
@@ -49,22 +54,26 @@ void main() {
 
   group('option DTOs', () {
     test('site and type labels follow the language, code alone if unnamed', () {
-      final site = SettingsSiteDto.fromPayload(
-        const PayloadDto({
-          'id': 's1',
-          'code': 'F1',
-          'nameEn': 'Factory 1',
-          'nameAr': 'مصنع ١',
-        }),
+      final site = SettingsSiteDto.fromSite(
+        SiteDto.fromJson(
+          const PayloadDto({
+            'id': 's1',
+            'code': 'F1',
+            'nameEn': 'Factory 1',
+            'nameAr': 'مصنع ١',
+          }),
+        ),
       );
       expect(site.labelFor(false), 'F1 · Factory 1');
       expect(site.labelFor(true), 'F1 · مصنع ١');
-      final unnamed = SettingsSiteDto.fromPayload(
-        const PayloadDto({'id': 's2', 'code': 'F2'}),
+      final unnamed = SettingsSiteDto.fromSite(
+        SiteDto.fromJson(const PayloadDto({'id': 's2', 'code': 'F2'})),
       );
       expect(unnamed.labelFor(false), 'F2');
       final type = SettingsTypeOptionDto.fromPayload(
-        const PayloadDto({'code': 'CDV', 'nameEn': 'Cash Voucher'}),
+        SettingsPayload(
+          const PayloadDto({'code': 'CDV', 'nameEn': 'Cash Voucher'}),
+        ),
       );
       expect(type.labelFor(false), 'CDV · Cash Voucher');
       expect(type.labelFor(true), 'CDV');
@@ -74,13 +83,13 @@ void main() {
   group('UsersScreenDto', () {
     const catalog = ['standard_user', 'cfo'];
     const details = [
-      PayloadDto({'code': 'standard_user', 'adminGrantOnly': false}),
-      PayloadDto({'code': 'cfo', 'adminGrantOnly': true}),
+      RoleDetailDto(code: 'standard_user'),
+      RoleDetailDto(code: 'cfo', adminGrantOnly: true, topApprover: true),
     ];
 
     test('grant-only roles hide without users.delete, show with it', () {
       final without = UsersScreenDto.fromAccess(
-        effective: const PayloadDto({'manageUserRoles': true}),
+        effective: const EffectiveCapabilitiesDto({'manageUserRoles': true}),
         roleCatalog: catalog,
         roleDetails: details,
         fallbackRoleDetails: const [],
@@ -89,7 +98,7 @@ void main() {
       expect(without.canManageRoles, isTrue);
       expect(without.includeDisabled, isFalse);
       final withDelete = UsersScreenDto.fromAccess(
-        effective: const PayloadDto({
+        effective: const EffectiveCapabilitiesDto({
           'users.delete': true,
           'users.suspend': true,
           'users.resetPassword': true,
@@ -108,7 +117,7 @@ void main() {
 
     test('empty catalogue details fall back to the seeded flags', () {
       final dto = UsersScreenDto.fromAccess(
-        effective: const PayloadDto.empty(),
+        effective: const EffectiveCapabilitiesDto.empty(),
         roleCatalog: catalog,
         roleDetails: const [],
         fallbackRoleDetails: details,
@@ -147,13 +156,13 @@ void main() {
         name: '  Khaled Keeper ',
         email: ' k@x.com ',
       ).toPayload();
-      expect(body.string('fullName'), 'Khaled Keeper');
-      expect(body.string('email'), 'k@x.com');
-      expect(body.hasValue('departmentId'), isFalse);
-      expect(body.hasValue('siteIds'), isFalse);
+      expect(body['fullName'], 'Khaled Keeper');
+      expect(body['email'], 'k@x.com');
+      expect(body.containsKey('departmentId'), isFalse);
+      expect(body.containsKey('siteIds'), isFalse);
       final full = draft(sites: {'s1'}, departmentId: 'd1').toPayload();
-      expect(full.strings('siteIds'), ['s1']);
-      expect(full.string('departmentId'), 'd1');
+      expect(full['siteIds'], ['s1']);
+      expect(full['departmentId'], 'd1');
     });
   });
 }

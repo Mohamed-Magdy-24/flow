@@ -1,9 +1,6 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_routes.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/features/archive/presentation/views/navision_modules_screen.dart';
-import 'package:flow_mobile/features/portal/presentation/views/portal_screen.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_item.dart';
@@ -28,7 +25,7 @@ class ShellDrawerDeskItems extends StatelessWidget {
   final ShellAccountDto account;
   final ShellCounts counts;
   final ShellView current;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
   final void Function(ShellView view) onOpenView;
 
   @override
@@ -86,7 +83,7 @@ class ShellDrawerMirrorItems extends StatelessWidget {
 
   final Strings strings;
   final ShellAccountDto account;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
 
   @override
   Widget build(BuildContext context) {
@@ -127,17 +124,14 @@ class ShellDrawerMirrorItems extends StatelessWidget {
             icon: LucideIcons.landmark,
             label: t('nav.portal'),
             active: false,
-            onTap: () =>
-                Navigator.of(context)
-                    .push(flowRoute<Object?>((_) => const PortalScreen())),
+            onTap: () => context.pushNamed(FlowRoute.portal.name),
           ),
         if (can.canOpenNavision)
           ShellDrawerItem(
             icon: LucideIcons.plug,
             label: t('archive.tabNavision'),
             active: false,
-            onTap: () => Navigator.of(context)
-                .push(flowRoute<Object?>((_) => const NavisionModulesScreen())),
+            onTap: () => context.pushNamed(FlowRoute.navisionModules.name),
           ),
         if (can.viewAudit)
           ShellDrawerItem(

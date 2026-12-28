@@ -36,6 +36,31 @@ def parse_api():
     return api
 
 
+def arb_key(key):
+    """Mirror of Strings._arbKey in lib/core/l10n/strings.dart.
+
+    Callers pass original keys (`imapError_sender_unknown`); the facade
+    camelCases them (`imapErrorSenderUnknown`) before the lookup. An ARB
+    key that is not already that camelCase form can therefore never be
+    reached: the lookup would hold `imapError_auth` while every caller
+    asks for `imapErrorAuth`, and the screen draws the raw key. That is
+    exactly how the mailbox problem line shipped, so generation refuses
+    such keys instead of emitting an unreachable lookup entry.
+    """
+    if re.fullmatch(r"[A-Z][A-Z0-9_]*", key):
+        return "status" + "".join(
+            s[:1].upper() + s[1:].lower() for s in key.split("_")
+        )
+    out = ""
+    for i, part in enumerate(re.split(r"[._]", key)):
+        if part and part == part.upper() and part != part.lower():
+            part = part.lower()
+        if not part:
+            continue
+        out += (part[0].lower() + part[1:]) if i == 0 else (part[0].upper() + part[1:])
+    return out
+
+
 def dart_str(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
 
@@ -62,6 +87,10 @@ def main():
         sys.exit(f"ARB keys missing from generated API: {missing}")
     if set(en_keys) != set(ar_keys):
         sys.exit("EN/AR ARB key sets differ")
+    unreachable = [k for k in en_keys if arb_key(k) != k]
+    if unreachable:
+        renamed = ", ".join(f"{k} -> {arb_key(k)}" for k in unreachable)
+        sys.exit(f"ARB keys Strings.call can never reach, rename to camelCase: {renamed}")
 
     lines = [
         "// GENERATED CODE - DO NOT EDIT BY HAND.",

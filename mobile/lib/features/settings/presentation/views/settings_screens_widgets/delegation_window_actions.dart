@@ -49,7 +49,7 @@ class DelegationWindowActions extends StatelessWidget {
           runSpacing: Tk.s2,
           children: [
             TextButton(
-              onPressed: () => context.safePop<Object?>(false),
+              onPressed: () => FlowPop.safePop<Object?>(context, false),
               child: Text(strings('cancel')),
             ),
             FilledButton(

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 
 /// Which side of a branch a wire leaves from.
@@ -56,7 +56,7 @@ class CycleConditionDto {
     required this.value,
   });
 
-  factory CycleConditionDto.fromPayload(PayloadDto payload) =>
+  factory CycleConditionDto.fromPayload(SettingsPayload payload) =>
       CycleConditionDto(
         field: payload.stringOr('field'),
         op: payload.stringOr('op'),
@@ -66,6 +66,39 @@ class CycleConditionDto {
   final String field;
   final String op;
   final String value;
+
+  /// The operators the editor offers, as the server stores them.
+  static const ops = {'gt', 'gte', 'lt', 'lte', 'eq', 'neq', 'contains'};
+
+  static const _legacyOps = {
+    '>': 'gt',
+    '>=': 'gte',
+    '<': 'lt',
+    '<=': 'lte',
+    '=': 'eq',
+    '!=': 'neq',
+  };
+
+  /// The same condition with a legacy operator spelling (`>`) written
+  /// the way the save endpoint accepts it (`gt`).
+  CycleConditionDto get normalized =>
+      CycleConditionDto(field: field, op: _legacyOps[op] ?? op, value: value);
+
+  CycleConditionDto edited({String? field, String? op, String? value}) =>
+      CycleConditionDto(
+        field: field ?? this.field,
+        op: op ?? this.op,
+        value: value ?? this.value,
+      );
+
+  /// What the server accepts: a field key, a known operator, a value.
+  bool get isValid =>
+      RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,63}$').hasMatch(field.trim()) &&
+      ops.contains(op) &&
+      value.trim().isNotEmpty &&
+      value.trim().length <= 200;
+
+  Object toJson() => {'field': field.trim(), 'op': op, 'value': value.trim()};
 
   /// The field and the operator are keys, not words: `amount` and `gt`,
   /// and the demo data still carries the older `>` spelling. Both go

@@ -35,13 +35,18 @@ class ShellBell extends StatelessWidget {
         PositionedDirectional(
           top: 6,
           end: 6,
-          child: Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: Palette.accent,
-              shape: BoxShape.circle,
-              border: Border.all(color: Palette.bg, width: 1.5),
+          // A new arrival pops the dot once and it rests; the count
+          // itself is in the semantics label above.
+          child: BadgePop(
+            count: count,
+            child: Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: Palette.accent,
+                shape: BoxShape.circle,
+                border: Border.all(color: Palette.bg, width: 1.5),
+              ),
             ),
           ),
         ),

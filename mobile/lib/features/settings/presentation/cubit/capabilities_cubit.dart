@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/capabilities_state.dart';
@@ -34,42 +33,37 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     try {
       final me = await _profile.me();
       final caps = [
-        for (final capability in me.dto('catalog').list('capabilities'))
-          CapabilityDto.fromPayload(capability),
+        for (final capability in me.catalogCapabilities)
+          CapabilityDto.fromCatalog(capability),
       ].where((capability) => capability.enforced).toList();
       List<SettingsSiteDto> sites = const [];
       List<SettingsDepartmentDto> deptList = const [];
       try {
-        sites = SettingsSiteDto.listFromPayloads(await _admin.sites());
+        sites = SettingsSiteDto.listFromSites(await _admin.sites());
       } catch (e, st) {
         FlowErrorLog.swallowed('capabilities', e, st);
       }
       try {
-        deptList = SettingsDepartmentDto.listFromPayloads(
-          (await _admin.accessOptions()).list('departments'),
-        );
+        deptList = (await _admin.accessOptions()).departments;
       } catch (e, st) {
         FlowErrorLog.swallowed('capabilities', e, st);
       }
       final cur = await _admin.capabilities(userId);
       final depts = <String>{};
-      final values = <String, Map<String, String>>{};
-      final orig = <String, PayloadDto>{};
-      for (final override in cur.list('overrides')) {
-        final dept = override.string('departmentId') ?? '';
-        final scope = override.string('siteId') ?? '';
-        final key = override.string('key') ?? '';
-        final effect = override.string('effect') ?? '';
-        orig['$key|$scope|$dept'] = PayloadDto({
-          'effect': effect,
-          'expiresAt': override.value('expiresAt'),
-        });
+      var values = const CapabilityValues.empty();
+      for (final override in cur) {
+        final dept = override.departmentId ?? '';
         if (dept.isNotEmpty) {
           depts.add(dept);
           continue;
         }
-        values[scope] = {...?values[scope], key: effect};
+        values = values.withValue(
+          override.siteId ?? '',
+          override.key,
+          override.effect,
+        );
       }
+      final orig = StoredCapabilityOverrides.of(cur);
       if (!isClosed) {
         emit(
           state.copyWith(
@@ -93,12 +87,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
   void setDur(CapabilityDuration dur) => emit(state.copyWith(dur: dur));
 
   void setValue(String key, String value) => emit(
-    state.copyWith(
-      values: {
-        ...state.values,
-        state.scope: {...?state.values[state.scope], key: value},
-      },
-    ),
+    state.copyWith(values: state.values.withValue(state.scope, key, value)),
   );
 
   void setDept(String id, bool on) {
@@ -111,15 +100,21 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     emit(state.copyWith(depts: depts));
   }
 
-  PayloadDto _expiry(String id, String effect, DateTime now) {
-    final stored = state.orig[id];
-    if (stored != null && stored.string('effect') == effect) {
-      return PayloadDto({'expiresAt': stored.value('expiresAt')});
+  /// The end date a saved override carries: an unchanged grant keeps
+  /// its stored one; a changed one ends after the chosen duration, or
+  /// never (no expiry key at all) when no duration was chosen.
+  CapabilityOverrideDto _withExpiry(CapabilityOverrideDto draft, DateTime now) {
+    final stored = state.orig[draft.mapKey];
+    if (stored != null && stored.effect == draft.effect) {
+      return draft.withExpiry(stored.expiresAt, include: true);
     }
     final length = state.dur.length;
     return length == null
-        ? const PayloadDto.empty()
-        : PayloadDto({'expiresAt': now.toUtc().add(length).toIso8601String()});
+        ? draft
+        : draft.withExpiry(
+            now.toUtc().add(length).toIso8601String(),
+            include: true,
+          );
   }
 
   /// Saves the overrides. Throws the original error after resetting
@@ -129,23 +124,26 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     emit(state.copyWith(saving: true));
     final savedAt = now ?? DateTime.now();
     final overrides = [
-      for (final entry in state.values.entries)
-        for (final choice in entry.value.entries)
-          if (choice.value != CapabilityValue.byDefault.wire &&
-              choice.key != specific)
-            PayloadDto({
-              'key': choice.key,
-              'effect': choice.value,
-              if (entry.key.isNotEmpty) 'siteId': entry.key,
-              ..._expiry('${choice.key}|${entry.key}|', choice.value, savedAt),
-            }),
+      for (final choice in state.values.choices)
+        if (choice.effect != CapabilityValue.byDefault.wire &&
+            choice.key != specific)
+          _withExpiry(
+            CapabilityOverrideDto(
+              key: choice.key,
+              effect: choice.effect,
+              siteId: choice.scope.isEmpty ? null : choice.scope,
+            ),
+            savedAt,
+          ),
       for (final dept in state.depts)
-        PayloadDto({
-          'key': specific,
-          'effect': CapabilityValue.allow.wire,
-          'departmentId': dept,
-          ..._expiry('$specific||$dept', CapabilityValue.allow.wire, savedAt),
-        }),
+        _withExpiry(
+          CapabilityOverrideDto(
+            key: specific,
+            effect: CapabilityValue.allow.wire,
+            departmentId: dept,
+          ),
+          savedAt,
+        ),
     ];
     try {
       return await _admin.saveCapabilities(userId, overrides);

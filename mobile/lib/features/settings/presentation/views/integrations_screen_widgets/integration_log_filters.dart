@@ -26,50 +26,106 @@ class IntegrationLogFilters extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: FlowPicker(
-                  label: strings('integrations.direction'),
-                  placeholder: strings('common.all'),
-                  value: direction.wire.isEmpty ? null : direction.wire,
-                  options: () => {
-                    '': strings('common.all'),
-                    'outbound': strings('integrations.outbound'),
-                    'inbound': strings('integrations.inbound'),
-                  },
-                  onChanged: (value) =>
-                      context.read<IntegrationsCubit>().setDirection(
-                        IntegrationDirectionFilter.values.firstWhere(
-                          (filter) => filter.wire == value,
-                          orElse: () => IntegrationDirectionFilter.all,
-                        ),
-                      ),
+                child: IntegrationDirectionPicker(
+                  strings: strings,
+                  direction: direction,
                 ),
               ),
               const SizedBox(width: Tk.s3),
               Expanded(
-                child: FlowPicker(
-                  label: strings('common.status'),
-                  placeholder: strings('common.all'),
-                  value: stateFilter.wire.isEmpty ? null : stateFilter.wire,
-                  options: () => {
-                    '': strings('common.all'),
-                    'pending': strings('integrations.stateKind.pending'),
-                    'delivered': strings('integrations.stateKind.delivered'),
-                    'failed': strings('integrations.stateKind.failed'),
-                    'dead': strings('integrations.stateKind.dead'),
-                  },
-                  onChanged: (value) =>
-                      context.read<IntegrationsCubit>().setStateFilter(
-                        IntegrationStateFilter.values.firstWhere(
-                          (filter) => filter.wire == value,
-                          orElse: () => IntegrationStateFilter.all,
-                        ),
-                      ),
+                child: IntegrationStatePicker(
+                  strings: strings,
+                  stateFilter: stateFilter,
                 ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Which way the logged calls went.
+class IntegrationDirectionPicker extends StatelessWidget {
+  const IntegrationDirectionPicker({
+    super.key,
+    required this.strings,
+    required this.direction,
+  });
+
+  final Strings strings;
+  final IntegrationDirectionFilter direction;
+
+  @override
+  Widget build(BuildContext context) {
+    return FlowPicker(
+      label: strings('integrations.direction'),
+      placeholder: strings('common.all'),
+      value: direction.wire.isEmpty ? null : direction.wire,
+      options: () => [
+        FlowPickerOptionDto(value: '', label: strings('common.all')),
+        FlowPickerOptionDto(
+          value: 'outbound',
+          label: strings('integrations.outbound'),
+        ),
+        FlowPickerOptionDto(
+          value: 'inbound',
+          label: strings('integrations.inbound'),
+        ),
+      ],
+      onChanged: (value) => context.read<IntegrationsCubit>().setDirection(
+        IntegrationDirectionFilter.values.firstWhere(
+          (filter) => filter.wire == value,
+          orElse: () => IntegrationDirectionFilter.all,
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the logged calls ended up.
+class IntegrationStatePicker extends StatelessWidget {
+  const IntegrationStatePicker({
+    super.key,
+    required this.strings,
+    required this.stateFilter,
+  });
+
+  final Strings strings;
+  final IntegrationStateFilter stateFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    return FlowPicker(
+      label: strings('common.status'),
+      placeholder: strings('common.all'),
+      value: stateFilter.wire.isEmpty ? null : stateFilter.wire,
+      options: () => [
+        FlowPickerOptionDto(value: '', label: strings('common.all')),
+        FlowPickerOptionDto(
+          value: 'pending',
+          label: strings('integrations.stateKind.pending'),
+        ),
+        FlowPickerOptionDto(
+          value: 'delivered',
+          label: strings('integrations.stateKind.delivered'),
+        ),
+        FlowPickerOptionDto(
+          value: 'failed',
+          label: strings('integrations.stateKind.failed'),
+        ),
+        FlowPickerOptionDto(
+          value: 'dead',
+          label: strings('integrations.stateKind.dead'),
+        ),
+      ],
+      onChanged: (value) => context.read<IntegrationsCubit>().setStateFilter(
+        IntegrationStateFilter.values.firstWhere(
+          (filter) => filter.wire == value,
+          orElse: () => IntegrationStateFilter.all,
+        ),
+      ),
     );
   }
 }

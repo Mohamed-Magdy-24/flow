@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_draft.dart';
@@ -51,9 +50,7 @@ class FormFieldsCard extends StatelessWidget {
             onPressed: draft.fields.length >= 30
                 ? null
                 : () {
-                    draft.fields.add(
-                      DocTypeFieldDraft(const PayloadDto.empty()),
-                    );
+                    draft.fields.add(DocTypeFieldDraft.blank());
                     onChanged();
                   },
             child: Text(strings('docadmin.addField')),

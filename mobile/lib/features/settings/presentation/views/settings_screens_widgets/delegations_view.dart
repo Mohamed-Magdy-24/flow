@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/domain/entities/delegation.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/delegation_dto.dart';
@@ -50,13 +50,13 @@ class DelegationsView extends StatelessWidget {
       body:
           BlocSelector<
             DelegationsCubit,
-            ResourceState<List<PayloadDto>>,
-            ResourceState<List<PayloadDto>>
+            ResourceState<List<Delegation>>,
+            ResourceState<List<Delegation>>
           >(
             selector: (state) => state,
             builder: (context, state) {
-              final delegations = state is ResourceLoaded<List<PayloadDto>>
-                  ? DelegationDto.listFromPayloads(
+              final delegations = state is ResourceLoaded<List<Delegation>>
+                  ? DelegationDto.listFromDelegations(
                       state.data,
                       now: DateTime.now(),
                       strings: strings,
@@ -94,9 +94,9 @@ class DelegationsView extends StatelessWidget {
                           ),
                   ),
                   const SizedBox(height: Tk.s4),
-                  if (state is ResourceLoading<List<PayloadDto>>)
+                  if (state is ResourceLoading<List<Delegation>>)
                     FlowLoadingView(size: 64, inCard: true)
-                  else if (state is ResourceFailed<List<PayloadDto>>)
+                  else if (state is ResourceFailed<List<Delegation>>)
                     FlowFailed(
                       message: state.failure.sentence(strings),
                       onRetry: () => context.read<DelegationsCubit>().reload(),

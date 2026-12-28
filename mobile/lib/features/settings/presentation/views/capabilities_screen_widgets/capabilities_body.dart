@@ -34,7 +34,7 @@ class CapabilitiesBody extends StatelessWidget {
           pending == null ? 'settings.saved' : 'pendingChanges.submitted',
         ),
       );
-      context.safePop<Object?>(true);
+      FlowPop.safePop<Object?>(context, true);
     } catch (e) {
       if (context.mounted) gToast(context, failureText(strings, e));
     }

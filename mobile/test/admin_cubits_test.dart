@@ -1,4 +1,3 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +9,9 @@ import 'package:flow_mobile/features/settings/presentation/cubit/capabilities_cu
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_types_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/factories_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/access_view_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/location_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/users_screen_dto.dart';
 
 import 'support/fake_server.dart';
 
@@ -29,19 +31,15 @@ void main() {
       await settle(cubit);
       final state = cubit.state;
       expect(state, isA<ResourceLoaded<AccessData>>());
-      expect(
-        ((state as ResourceLoaded<AccessData>).data.users['items'] as List)
-            .length,
-        1,
-      );
-      expect((state.data.options['sites'] as List).length, 1);
+      expect((state as ResourceLoaded<AccessData>).data.users.length, 1);
+      expect(state.data.options.sites.length, 1);
       await cubit.saveAccess(
         'u5',
-        PayloadDto({
-          'typeCodes': ['CDV'],
-          'siteIds': ['s1'],
-          'departmentId': null,
-        }),
+        const AccessGrantDraft(
+          typeCodes: {'CDV'},
+          siteIds: {'s1'},
+          departmentId: null,
+        ),
       );
       expect(calls, contains('PUT /api/v1/access/users/u5'));
       expect(
@@ -58,12 +56,14 @@ void main() {
     await settle(cubit);
     expect((cubit.state as ResourceLoaded).data.length, 1);
     await cubit.createUser(
-      PayloadDto({
-        'email': 'k@example.com',
-        'fullName': 'K K',
-        'password': 'secret123',
-        'roleCodes': ['standard_user'],
-      }),
+      const NewUserDraft(
+        name: 'K K',
+        email: 'k@example.com',
+        password: 'secret123',
+        roleCodes: {'standard_user'},
+        siteIds: {},
+        departmentId: null,
+      ),
     );
     expect(calls, contains('POST /api/v1/users'));
     await cubit.setUserRoles('u5', ['standard_user', 'dept_manager']);
@@ -95,11 +95,14 @@ void main() {
       await settle(cubit);
       expect((cubit.state as ResourceLoaded).data.length, 1);
       await cubit.createSite(
-        PayloadDto({
-          'code': 'F2',
-          'nameEn': 'Factory 2',
-          'nameAr': 'Factory 2',
-        }),
+        const LocationDraftDto(
+          code: 'F2',
+          nameEn: 'Factory 2',
+          nameAr: 'Factory 2',
+          address: '',
+          active: true,
+          isNew: true,
+        ),
       );
       expect(calls, contains('POST /api/v1/sites'));
       expect(
@@ -108,12 +111,14 @@ void main() {
       );
       await cubit.updateSite(
         's1',
-        PayloadDto({
-          'nameEn': 'Factory 1',
-          'nameAr': 'F1',
-          'address': '',
-          'active': false,
-        }),
+        const LocationDraftDto(
+          code: 'F1',
+          nameEn: 'Factory 1',
+          nameAr: 'F1',
+          address: '',
+          active: false,
+          isNew: false,
+        ),
       );
       expect(calls, contains('PATCH /api/v1/sites/s1'));
       await cubit.close();
@@ -145,7 +150,7 @@ void main() {
     expect(cubit.state.error, isNull);
     expect(cubit.state.caps.length, 2); // only the enforced capabilities
     expect(
-      cubit.state.values[CapabilitiesCubit.global]?['archive.upload'],
+      cubit.state.values.effectAt(CapabilitiesCubit.global, 'archive.upload'),
       'allow',
     ); // stored override
     cubit.setValue('communication.dm', 'deny');

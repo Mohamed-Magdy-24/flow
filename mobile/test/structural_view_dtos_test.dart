@@ -1,5 +1,6 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/flow_picker.dart';
 import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/login_state.dart';
 import 'package:flow_mobile/features/auth/presentation/dtos/login_view_dto.dart';
@@ -37,8 +38,12 @@ void main() {
       expect(dto.showServer, isTrue);
       expect(dto.showRegisterFields, isTrue);
       expect(dto.showRememberMe, isFalse);
-      expect(dto.factoryOptions, {'BNF': 'BNF'});
-      expect(dto.departmentOptions, {'d1': 'Finance'});
+      expect(dto.factoryOptions, [
+        const FlowPickerOptionDto(value: 'BNF', label: 'BNF'),
+      ]);
+      expect(dto.departmentOptions, [
+        const FlowPickerOptionDto(value: 'd1', label: 'Finance'),
+      ]);
     });
 
     test('awaiting code hides credentials and server', () {

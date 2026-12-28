@@ -1,5 +1,6 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 
 /// Who a saved filter can be shared with; carries its translation keys
 /// and the field name the API expects for the target.
@@ -11,6 +12,28 @@ enum ShellShareSubjectKind {
   const ShellShareSubjectKind(this.labelKey, this.bodyKey);
   final String labelKey;
   final String bodyKey;
+}
+
+/// Sharing a saved filter with one subject, as the API takes it.
+class ShellFilterShareRequestDto {
+  const ShellFilterShareRequestDto({required this.kind, required this.target});
+
+  final ShellShareSubjectKind kind;
+  final String target;
+
+  Map<String, String> toJson() => {
+    'subjectKind': kind.name,
+    kind.bodyKey: target,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShellFilterShareRequestDto &&
+      other.kind == kind &&
+      other.target == target;
+
+  @override
+  int get hashCode => Object.hash(kind, target);
 }
 
 /// One existing share of a saved filter.
@@ -63,10 +86,6 @@ class ShellSavedFilterDto {
   final String ownerName;
   final List<ShellFilterShareDto> shares;
 
-  static List<ShellSavedFilterDto> listFrom(List<PayloadDto> saved) => [
-    for (final row in saved) ShellSavedFilterDto.fromPayload(row),
-  ];
-
   String label(Strings t) => mine
       ? name
       : '$name · ${t('documents.sharedBy').replaceAll('{name}', ownerName)}';
@@ -104,10 +123,10 @@ class ShellSavedFilterParamsDto {
       status: value('status'),
       type: value('type'),
       sort: value('sort'),
-      filters: {
+      filters: DocumentFilterParams({
         for (final key in shellExtraFilterKeys)
           if (value(key).isNotEmpty) key: value(key),
-      },
+      }),
     );
   }
 
@@ -115,5 +134,5 @@ class ShellSavedFilterParamsDto {
   final String status;
   final String type;
   final String sort;
-  final Map<String, String> filters;
+  final DocumentFilterParams filters;
 }

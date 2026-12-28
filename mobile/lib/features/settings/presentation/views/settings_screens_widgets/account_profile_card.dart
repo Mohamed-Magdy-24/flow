@@ -16,11 +16,11 @@ class AccountProfileCard extends StatelessWidget {
     required this.profile,
     required this.avatar,
     required this.photoBusy,
-    required this.name,
-    required this.job,
-    required this.phone,
+    required this.draft,
     required this.canSave,
-    required this.onChanged,
+    required this.onNameChanged,
+    required this.onJobChanged,
+    required this.onPhoneChanged,
     required this.onUploadPhoto,
     required this.onRemovePhoto,
     required this.onSave,
@@ -30,11 +30,11 @@ class AccountProfileCard extends StatelessWidget {
   final AccountProfileDto profile;
   final List<int>? avatar;
   final bool photoBusy;
-  final TextEditingController name;
-  final TextEditingController job;
-  final TextEditingController phone;
+  final ProfileDraftDto draft;
   final bool canSave;
-  final VoidCallback onChanged;
+  final ValueChanged<String> onNameChanged;
+  final ValueChanged<String> onJobChanged;
+  final ValueChanged<String> onPhoneChanged;
   final VoidCallback onUploadPhoto;
   final VoidCallback onRemovePhoto;
   final VoidCallback onSave;
@@ -71,9 +71,9 @@ class AccountProfileCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.fullName'),
-            controller: name,
+            initialValue: draft.name,
             rtlAware: true,
-            onChanged: (_) => onChanged(),
+            onChanged: onNameChanged,
           ),
           const SizedBox(height: Tk.s3),
           AccountFieldLabel(strings('account.email')),
@@ -85,16 +85,16 @@ class AccountProfileCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.jobTitle'),
-            controller: job,
+            initialValue: draft.job,
             rtlAware: true,
-            onChanged: (_) => onChanged(),
+            onChanged: onJobChanged,
           ),
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.phone'),
-            controller: phone,
+            initialValue: draft.phone,
             keyboard: TextInputType.phone,
-            onChanged: (_) => onChanged(),
+            onChanged: onPhoneChanged,
           ),
           const SizedBox(height: Tk.s4),
           Align(

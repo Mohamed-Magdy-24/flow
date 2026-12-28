@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_filter_actions.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_state.dart';
-import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_notification_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_dto.dart';
 
@@ -20,8 +21,13 @@ export 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_
 /// The app shell: who is signed in, the counters, and the list the user
 /// is looking at.
 class ShellCubit extends Cubit<ShellState> {
-  ShellCubit(this._shell, this._profile) : super(const ShellState()) {
+  ShellCubit(
+    this._shell,
+    this._profile, {
+    ShellView initialView = ShellView.home,
+  }) : super(ShellState(view: initialView)) {
     _loadMe();
+    if (initialView != ShellView.home) open(initialView);
     // Live notifications, same channel as the web: a ping refetches the
     // counters and, when a live list is open, that list. No polling.
     _pings = _shell.realtimePings().listen((_) {
@@ -60,13 +66,13 @@ class ShellCubit extends Cubit<ShellState> {
   Future<void> _loadMe() async {
     await _optional(() async {
       final me = await _profile.me();
-      if (!isClosed) emit(state.copy(me: me));
+      if (!isClosed) {
+        emit(state.copy(account: ShellAccountDto.fromMe(me), hasAccount: true));
+      }
     });
     await _optional(() async {
       final types = await _shell.documentTypes();
-      if (!isClosed) {
-        emit(state.copy(types: ShellDocumentTypeDto.listFrom(types)));
-      }
+      if (!isClosed) emit(state.copy(types: types));
     });
     await _loadCounts();
   }
@@ -100,7 +106,7 @@ class ShellCubit extends Cubit<ShellState> {
     String? status,
     String? type,
     String? sort,
-    Map<String, String>? filters,
+    DocumentFilterParams? filters,
   }) async {
     final same = view == state.view;
     final q = same ? (query ?? state.query) : (query ?? '');
@@ -109,12 +115,12 @@ class ShellCubit extends Cubit<ShellState> {
     final so = same ? (sort ?? state.sort) : (sort ?? '');
     final fi = same
         ? (filters ?? state.filters)
-        : (filters ?? const <String, String>{});
+        : (filters ?? const DocumentFilterParams.empty());
     emit(
       state.copy(
         view: view,
         items: view == ShellView.home
-            ? const ResourceLoaded(<PayloadDto>[])
+            ? const ResourceLoaded(<ShellListItemDto>[])
             : const ResourceLoading(),
         query: q,
         status: st,
@@ -154,7 +160,7 @@ class ShellCubit extends Cubit<ShellState> {
   Future<void> search(String text) => _actions.search(text);
   Future<void> filter({String? status, String? type, String? sort}) =>
       _actions.filter(status: status, type: type, sort: sort);
-  Future<void> applyFilters(Map<String, String> filters) =>
+  Future<void> applyFilters(DocumentFilterParams filters) =>
       _actions.applyFilters(filters);
   Future<void> clearFilters() => _actions.clearFilters();
   Future<void> loadFilterSheet() => _actions.loadFilterSheet();
@@ -177,14 +183,18 @@ class ShellCubit extends Cubit<ShellState> {
       _actions.renameSavedFilter(id, name);
   Future<void> updateSavedFilterToCurrent(String id) =>
       _actions.updateSavedFilterToCurrent(id);
-  Future<void> shareSavedFilter(String id, Map<String, String> body) =>
-      _actions.shareSavedFilter(id, body);
+  Future<void> shareSavedFilter(String id, ShellFilterShareRequestDto share) =>
+      _actions.shareSavedFilter(id, share);
   Future<void> unshareSavedFilter(String id, String shareId) =>
       _actions.unshareSavedFilter(id, shareId);
   Future<void> deleteSavedFilter(String id) => _actions.deleteSavedFilter(id);
   Future<void> openNotification(ShellNotificationDto note) =>
       _actions.openNotification(note);
   Future<void> markAllRead() => _actions.markAllRead();
-
+  Future<bool> actOnNotification(
+    ShellNotificationDto note,
+    String action, {
+    String? comment,
+  }) => _actions.actOnNotification(note, action, comment: comment);
   Future<void> logout() => _shell.logout();
 }

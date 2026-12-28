@@ -1,9 +1,9 @@
 import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 typedef _FiltersSheetSlice = ({
   List<ShellPersonDto> directory,
   List<ShellSavedFilterDto> savedFilters,
-  PayloadDto? me,
+  List<ShellSiteDto> sites,
 });
 
 /// The filter sheet itself; this state owns the typed values.
@@ -61,13 +61,13 @@ class _DocumentFiltersSheetState extends State<DocumentFiltersSheet> {
       selector: (state) => (
         directory: state.directory,
         savedFilters: state.savedFilters,
-        me: state.me,
+        sites: state.sites,
       ),
       builder: (context, slice) => FiltersSheetBody(
         strings: strings,
         controllers: _controllers,
         people: slice.directory,
-        sites: ShellAccountDto.fromPayload(slice.me).sites,
+        sites: slice.sites,
         savedFilters: slice.savedFilters,
         creatorId: _creatorId,
         handlerId: _handlerId,
@@ -87,7 +87,7 @@ class _DocumentFiltersSheetState extends State<DocumentFiltersSheet> {
     );
   }
 
-  Map<String, String> _values() => _controllers.values(
+  DocumentFilterParams _values() => _controllers.values(
     creatorId: _creatorId,
     handlerId: _handlerId,
     siteId: _siteId,
@@ -100,7 +100,7 @@ class _DocumentFiltersSheetState extends State<DocumentFiltersSheet> {
 
   Future<void> _closeAfter(Future<void> job) async {
     await job;
-    if (mounted) context.safePop<Object?>();
+    if (mounted) FlowPop.safePop<Object?>(context);
   }
 
   Future<void> _run(
@@ -172,10 +172,10 @@ class _DocumentFiltersSheetState extends State<DocumentFiltersSheet> {
       sites: state.account.sites,
       onShare: (kind, target) => _run(
         strings,
-        () => _cubit.shareSavedFilter(saved.id, {
-          'subjectKind': kind.name,
-          kind.bodyKey: target,
-        }),
+        () => _cubit.shareSavedFilter(
+          saved.id,
+          ShellFilterShareRequestDto(kind: kind, target: target),
+        ),
         'documents.filterShared',
       ),
       onUnshare: (shareId) => _run(

@@ -102,10 +102,11 @@ class FilterPeoplePickers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = strings;
-    final peopleOptions = {
-      '': t('documents.anyPerson'),
-      for (final person in people) person.id: person.fullName,
-    };
+    final peopleOptions = [
+      FlowPickerOptionDto(value: '', label: t('documents.anyPerson')),
+      for (final person in people)
+        FlowPickerOptionDto(value: person.id, label: person.fullName),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -130,10 +131,11 @@ class FilterPeoplePickers extends StatelessWidget {
           label: t('documents.factory'),
           placeholder: t('documents.allFactories'),
           value: siteId.isEmpty ? null : siteId,
-          options: () => {
-            '': t('documents.allFactories'),
-            for (final site in sites) site.id: site.label(t),
-          },
+          options: () => [
+            FlowPickerOptionDto(value: '', label: t('documents.allFactories')),
+            for (final site in sites)
+              FlowPickerOptionDto(value: site.id, label: site.label(t)),
+          ],
           onChanged: onSiteChanged,
         ),
       ],

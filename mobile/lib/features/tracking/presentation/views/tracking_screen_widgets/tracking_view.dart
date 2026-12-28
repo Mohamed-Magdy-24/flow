@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
@@ -16,7 +16,7 @@ class TrackingView extends StatelessWidget {
   const TrackingView({super.key, required this.onOpenDoc, required this.sites});
 
   final void Function(String id) onOpenDoc;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class TrackingView extends StatelessWidget {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop<Object?>(),
+          onPressed: () => FlowPop.safePop<Object?>(context),
         ),
       ),
       body: BlocSelector<TrackingCubit, TrackingState, TrackingViewDto>(

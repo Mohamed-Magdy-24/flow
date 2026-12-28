@@ -2,14 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/core/utils/signature_image.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/signature_state.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/signature_dto.dart';
 
 export 'signature_state.dart';
 
@@ -23,11 +24,11 @@ class SignatureCubit extends Cubit<SignatureState> {
   final ProfileRepository _repo;
   final NoticeCubit _notice;
 
-  /// How a row is named in [SignatureState.images]. The single signature of
-  /// a single-signature server has no id; it is the active one by definition.
-  static String keyOf(PayloadDto item) => item.string('id') ?? 'active';
-  static bool isActive(PayloadDto item) =>
-      item.boolean('active') == true || item.boolean('isActive') == true;
+  /// The name being typed for a new signature; owned here and disposed
+  /// on close, so the view stays stateless.
+  final label = TextEditingController();
+
+  static bool isActive(SignatureItemDto item) => item.active;
 
   Future<void> load() async {
     if (!isClosed) emit(state.copyWith(loading: true, clearFailure: true));
@@ -43,12 +44,12 @@ class SignatureCubit extends Cubit<SignatureState> {
     }
   }
 
-  Future<void> _loadImages(List<PayloadDto> items) async {
-    final images = <String, List<int>>{};
+  Future<void> _loadImages(List<SignatureItemDto> items) async {
+    var images = const SignatureImages.empty();
     for (final item in items) {
       try {
-        final bytes = await _repo.signatureImage(item.string('id'));
-        if (bytes != null) images[keyOf(item)] = bytes;
+        final bytes = await _repo.signatureImage(item.id);
+        if (bytes != null) images = images.withImage(item.key, bytes);
       } catch (e, st) {
         // A row without its picture still lists; it can be activated or removed.
         FlowErrorLog.swallowed('signature', e, st);
@@ -75,7 +76,9 @@ class SignatureCubit extends Cubit<SignatureState> {
         _notice.show('actionsSignatureType');
         return false;
       }
-      if (!isClosed) emit(state.copyWith(draft: png));
+      if (!isClosed) {
+        emit(state.copyWith(draft: png, padEpoch: state.padEpoch + 1));
+      }
       return true;
     } finally {
       if (!isClosed) emit(state.copyWith(busy: false));
@@ -83,6 +86,32 @@ class SignatureCubit extends Cubit<SignatureState> {
   }
 
   void clearDraft() => emit(state.copyWith(clearDraft: true));
+
+  void setActivateOnAdd(bool value) {
+    if (!isClosed) emit(state.copyWith(activateOnAdd: value));
+  }
+
+  /// Replacing [item]'s picture: old draft goes, pad starts empty.
+  void startReplacing(SignatureItemDto item) {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        clearDraft: true,
+        replacing: item,
+        padEpoch: state.padEpoch + 1,
+      ),
+    );
+  }
+
+  void cancelReplace() {
+    if (!isClosed) emit(state.copyWith(clearReplacing: true));
+  }
+
+  /// A save attempt finished: replace target and typed name clear.
+  void draftSaveFinished() {
+    label.clear();
+    if (!isClosed) emit(state.copyWith(clearReplacing: true));
+  }
 
   /// Saves the draft as another signature on the account, named and made
   /// active when asked; with [replacingId] it replaces that signature's
@@ -117,8 +146,8 @@ class SignatureCubit extends Cubit<SignatureState> {
   }
 
   /// Renames one signature (PATCH); its picture and active flag stay.
-  Future<void> rename(PayloadDto item, String label) async {
-    final id = item.string('id');
+  Future<void> rename(SignatureItemDto item, String label) async {
+    final id = item.id;
     if (id == null || label.trim().isEmpty || state.busy) return;
     emit(state.copyWith(busy: true));
     try {
@@ -133,8 +162,8 @@ class SignatureCubit extends Cubit<SignatureState> {
   }
 
   /// Makes this the signature approvals carry.
-  Future<void> activate(PayloadDto item) async {
-    final id = item.string('id');
+  Future<void> activate(SignatureItemDto item) async {
+    final id = item.id;
     if (id == null || isActive(item) || state.busy) return;
     emit(state.copyWith(busy: true));
     try {
@@ -148,11 +177,11 @@ class SignatureCubit extends Cubit<SignatureState> {
     }
   }
 
-  Future<void> remove(PayloadDto item) async {
+  Future<void> remove(SignatureItemDto item) async {
     if (state.busy) return;
     emit(state.copyWith(busy: true));
     try {
-      await _repo.deleteSignature(item.string('id'));
+      await _repo.deleteSignature(item.id);
       _notice.show('account.signatureRemoved');
       await load();
     } catch (e) {
@@ -160,5 +189,11 @@ class SignatureCubit extends Cubit<SignatureState> {
     } finally {
       if (!isClosed) emit(state.copyWith(busy: false));
     }
+  }
+
+  @override
+  Future<void> close() {
+    label.dispose();
+    return super.close();
   }
 }

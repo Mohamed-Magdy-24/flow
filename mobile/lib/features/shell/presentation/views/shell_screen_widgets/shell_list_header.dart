@@ -2,7 +2,6 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_list_pickers.dart';
@@ -33,7 +32,7 @@ class ShellListHeader extends StatelessWidget {
           String type,
           String sort,
           bool hasExtraFilters,
-          PayloadDto? me,
+          ShellAccountDto account,
           List<ShellDocumentTypeDto> types,
           String? activeSite,
         })
@@ -44,13 +43,13 @@ class ShellListHeader extends StatelessWidget {
           type: state.type,
           sort: state.sort,
           hasExtraFilters: state.hasExtraFilters,
-          me: state.me,
+          account: state.account,
           types: state.types,
           activeSite: context.read<ShellCubit>().activeSite,
         ),
         builder: (context, slice) {
           final cubit = context.read<ShellCubit>();
-          final account = ShellAccountDto.fromPayload(slice.me);
+          final account = slice.account;
           final documentList =
               slice.view == ShellView.mine || slice.view == ShellView.all;
           return Column(

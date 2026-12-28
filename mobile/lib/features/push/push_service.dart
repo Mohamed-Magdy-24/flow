@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/network/api_paths.dart';
@@ -175,8 +174,7 @@ class PushService {
 
   /// Asks the server to send a test push to this account's devices.
   /// Throws on refusal so the screen can show the server's reason.
-  Future<void> sendTest() =>
-      _api.post(ApiPaths.pushTest, const PayloadDto.empty());
+  Future<void> sendTest() => _api.post(ApiPaths.pushTest, const {});
 
   void _tokenRefreshed(String token) {
     unawaited(() async {

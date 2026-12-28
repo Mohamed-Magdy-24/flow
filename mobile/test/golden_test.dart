@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/effective_capabilities_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
@@ -73,9 +73,7 @@ void main() {
         (a, s) => ArchiveScreen(
           crossSearch: false,
           onOpenDoc: (_) {},
-          sites: [
-            ArchiveSiteDto(id: 's1', label: 'F1'),
-          ],
+          sites: [ArchiveSiteDto(id: 's1', label: 'F1')],
           canUpload: true,
         ),
         lang,
@@ -101,7 +99,7 @@ void main() {
         t,
         'users',
         (a, s) => UsersScreen(
-          eff: PayloadDto({'manageUserRoles': true}),
+          eff: const EffectiveCapabilitiesDto({'manageUserRoles': true}),
           roleCatalog: const ['standard_user', 'dept_manager'],
         ),
         lang,

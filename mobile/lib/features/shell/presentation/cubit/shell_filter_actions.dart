@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flow_mobile/core/error/error_reporting.dart';
+import 'package:flow_mobile/features/shell/domain/entities/document_filter_params.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_state.dart';
-import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_notification_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_dto.dart';
 
@@ -14,7 +14,7 @@ typedef ShellOpenView = Future<void> Function(
   String? status,
   String? type,
   String? sort,
-  Map<String, String>? filters,
+  DocumentFilterParams? filters,
 });
 
 /// The filter, saved-filter and notification writes of the shell, kept
@@ -45,7 +45,7 @@ class ShellFilterActions {
       _openView(_state().view, status: status, type: type, sort: sort);
 
   /// The filter sheet's set, applied whole.
-  Future<void> applyFilters(Map<String, String> filters) =>
+  Future<void> applyFilters(DocumentFilterParams filters) =>
       _openView(_state().view, filters: ShellState.extraFilters(filters));
 
   Future<void> clearFilters() => _openView(
@@ -54,7 +54,7 @@ class ShellFilterActions {
     status: '',
     type: '',
     sort: '',
-    filters: const {},
+    filters: const DocumentFilterParams.empty(),
   );
 
   /// Saved filters and the directory, read when the filter sheet opens.
@@ -62,16 +62,11 @@ class ShellFilterActions {
   Future<void> loadFilterSheet() async {
     await _optional(() async {
       final saved = await _shell.savedFilters();
-      _update(
-        (state) =>
-            state.copy(savedFilters: ShellSavedFilterDto.listFrom(saved)),
-      );
+      _update((state) => state.copy(savedFilters: saved));
     });
     await _optional(() async {
       final directory = await _shell.directory();
-      _update(
-        (state) => state.copy(directory: ShellPersonDto.listFrom(directory)),
-      );
+      _update((state) => state.copy(directory: directory));
     });
   }
 
@@ -113,8 +108,8 @@ class ShellFilterActions {
     () => _shell.updateSavedFilter(id, params: _state().currentParams),
   );
 
-  Future<void> shareSavedFilter(String id, Map<String, String> body) =>
-      _savedChanged(() => _shell.shareSavedFilter(id, body));
+  Future<void> shareSavedFilter(String id, ShellFilterShareRequestDto share) =>
+      _savedChanged(() => _shell.shareSavedFilter(id, share));
 
   Future<void> unshareSavedFilter(String id, String shareId) =>
       _savedChanged(() => _shell.unshareSavedFilter(id, shareId));
@@ -142,5 +137,29 @@ class ShellFilterActions {
       FlowErrorLog.swallowed('shell', e, st);
     }
     await _openView(_state().view);
+  }
+
+  /// Approve/return from the notification row (#36), then re-read the list
+  /// so the decided notice loses its buttons.
+  Future<bool> actOnNotification(
+    ShellNotificationDto note,
+    String action, {
+    String? comment,
+  }) async {
+    final version = note.documentVersion;
+    if (version == null) return false;
+    try {
+      await _shell.actOnNotification(
+        note.id,
+        action: action,
+        version: version,
+        comment: comment,
+      );
+      await _openView(_state().view);
+      return true;
+    } catch (_) {
+      await _openView(_state().view);
+      return false;
+    }
   }
 }

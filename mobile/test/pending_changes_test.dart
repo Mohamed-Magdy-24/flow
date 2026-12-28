@@ -8,6 +8,7 @@ import 'package:flow_mobile/features/pending_changes/domain/entities/pending_cha
 import 'package:flow_mobile/features/pending_changes/domain/repositories/pending_change_repository.dart';
 import 'package:flow_mobile/features/pending_changes/presentation/cubit/pending_changes_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
 class _Repo implements PendingChangeRepository {
   final List<String> decided = [];
@@ -56,7 +57,7 @@ class _Repo implements PendingChangeRepository {
 
 class _Profile implements ProfileRepository {
   @override
-  Future<PayloadDto> me() async => PayloadDto({'id': 'me'});
+  Future<MeAccount> me() async => MeAccount.fromPayload(PayloadDto({'id': 'me'}));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

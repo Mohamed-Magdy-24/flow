@@ -1,15 +1,19 @@
 import 'package:flow_mobile/core/network/api_paths.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/domain/entities/delegation.dart';
+import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/settings/domain/settings_payload.dart';
 
 class CollaborationRepositoryImpl implements CollaborationRepository {
   const CollaborationRepositoryImpl(this._api);
   final ApiClient _api;
 
   @override
-  Future<List<PayloadDto>> directory() async =>
-      (await _api.getDto(ApiPaths.directory)).list('items');
+  Future<List<DirectoryPerson>> directory() async => [
+    for (final person in (await _api.getDto(ApiPaths.directory)).list('items'))
+      DirectoryPerson.fromPayload(SettingsPayload(person)),
+  ];
 
   @override
   Future<int> announce(String title, String body) async {
@@ -25,10 +29,12 @@ class CollaborationRepositoryImpl implements CollaborationRepository {
       _api.post(ApiPaths.delegationRequest, {'note': note});
 
   @override
-  Future<List<PayloadDto>> delegations() async =>
-      ((await _api.getDto(ApiPaths.delegations))['items'] as List<dynamic>)
-          .map(PayloadDto.fromDynamic)
-          .toList();
+  Future<List<Delegation>> delegations() async => [
+    for (final delegation in (await _api.getDto(
+      ApiPaths.delegations,
+    )).list('items'))
+      Delegation.fromPayload(SettingsPayload(delegation)),
+  ];
 
   @override
   Future<void> deleteDelegation(String id) =>
@@ -48,20 +54,28 @@ class CollaborationRepositoryImpl implements CollaborationRepository {
   });
 
   @override
-  Future<List<PayloadDto>> contacts() async =>
-      ((await _api.getDto(ApiPaths.contacts))['items'] as List<dynamic>)
-          .map(PayloadDto.fromDynamic)
-          .toList();
+  Future<List<DelegationPerson>> contacts() async => [
+    for (final contact in (await _api.getDto(ApiPaths.contacts)).list('items'))
+      DelegationPerson.fromContact(SettingsPayload(contact)),
+  ];
 
   @override
-  Future<List<PayloadDto>> users() async =>
-      (await _api.getDto(ApiPaths.users)).list('items');
+  Future<List<DelegationPerson>> users() async => [
+    for (final user in (await _api.getDto(ApiPaths.users)).list('items'))
+      DelegationPerson.fromUser(SettingsPayload(user)),
+  ];
 
   @override
-  Future<PayloadDto> auditPage({required int page, String? document}) =>
-      _api.getDto(ApiPaths.auditLog(page: page, document: document));
+  Future<AuditPage> auditPage({required int page, String? document}) async =>
+      AuditPage.fromPayload(
+        SettingsPayload(
+          await _api.getDto(ApiPaths.auditLog(page: page, document: document)),
+        ),
+      );
 
   @override
-  Future<List<PayloadDto>> myActivity() async =>
-      (await _api.getDto(ApiPaths.myAudit)).list('items');
+  Future<List<AuditEntry>> myActivity() async => [
+    for (final entry in (await _api.getDto(ApiPaths.myAudit)).list('items'))
+      AuditEntry.fromPayload(SettingsPayload(entry)),
+  ];
 }

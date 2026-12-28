@@ -1,5 +1,6 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
+import 'package:flow_mobile/features/tracking/domain/entities/tracking_rows.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
 
@@ -21,7 +22,7 @@ enum TrackingPhase { loading, failed, ready }
 
 /// One tracking list, display-ready: its phase, its failure sentence, and
 /// its rows. An empty ready list shows the empty sentence.
-class TrackingListDto<T> {
+class TrackingListDto<T, R> {
   const TrackingListDto({
     required this.phase,
     required this.failureLabel,
@@ -29,21 +30,21 @@ class TrackingListDto<T> {
   });
 
   factory TrackingListDto.fromState(
-    ResourceState<List<PayloadDto>> state, {
+    ResourceState<List<R>> state, {
     required Strings strings,
-    required T Function(PayloadDto row) rowOf,
+    required T Function(R row) rowOf,
   }) => switch (state) {
-    ResourceLoading<List<PayloadDto>>() => TrackingListDto(
+    ResourceLoading<List<R>>() => TrackingListDto(
       phase: TrackingPhase.loading,
       failureLabel: null,
       rows: const [],
     ),
-    ResourceFailed<List<PayloadDto>>(:final failure) => TrackingListDto(
+    ResourceFailed<List<R>>(:final failure) => TrackingListDto(
       phase: TrackingPhase.failed,
       failureLabel: failure.sentence(strings),
       rows: const [],
     ),
-    ResourceLoaded<List<PayloadDto>>(:final data) => TrackingListDto(
+    ResourceLoaded<List<R>>(:final data) => TrackingListDto(
       phase: TrackingPhase.ready,
       failureLabel: null,
       rows: [for (final row in data) rowOf(row)],
@@ -61,10 +62,8 @@ class TrackingListDto<T> {
 class TrackingSiteDto {
   const TrackingSiteDto({required this.id, required this.label});
 
-  factory TrackingSiteDto.fromPayload(PayloadDto site) => TrackingSiteDto(
-    id: site.stringOr('id'),
-    label: site.string('code') ?? site.stringOr('nameEn'),
-  );
+  factory TrackingSiteDto.fromSite(SiteDto site) =>
+      TrackingSiteDto(id: site.id, label: site.code ?? site.nameEn ?? '');
 
   final String id;
   final String label;
@@ -93,22 +92,19 @@ class TrackingStuckDto {
     required this.metaLine,
   });
 
-  factory TrackingStuckDto.fromPayload(
-    PayloadDto row, {
+  factory TrackingStuckDto.fromRow(
+    StuckPaperRow row, {
     required Strings strings,
-  }) {
-    final role = row.stringOr('roleCode');
-    return TrackingStuckDto(
-      id: row.stringOr('id'),
-      number: row.string('number') ?? '-',
-      waitLabel: trackingWaitLabel(strings, row.integer('hours') ?? 0),
-      summary: row.stringOr('summary'),
-      metaLine:
-          '${row.stringOr('typeCode')} · ${row.stringOr('siteCode')} · '
-          '${strings('tracking.stepN').replaceAll('{step}', '${row.value('step')}')}'
-          '${role.isEmpty ? '' : ' · ${strings('roles.$role')}'}',
-    );
-  }
+  }) => TrackingStuckDto(
+    id: row.id,
+    number: row.number ?? '-',
+    waitLabel: trackingWaitLabel(strings, row.hours ?? 0),
+    summary: row.summary,
+    metaLine:
+        '${row.typeCode} · ${row.siteCode} · '
+        '${strings('tracking.stepN').replaceAll('{step}', row.stepText)}'
+        '${row.roleCode.isEmpty ? '' : ' · ${strings('roles.${row.roleCode}')}'}',
+  );
 
   final String id;
   final String number;
@@ -127,24 +123,17 @@ class TrackingHolderDto {
     required this.oldestDocumentId,
   });
 
-  factory TrackingHolderDto.fromPayload(
-    PayloadDto row, {
+  factory TrackingHolderDto.fromRow(
+    HolderWorkloadRow row, {
     required Strings strings,
-  }) {
-    final oldestNumber = row.value('oldestNumber');
-    final oldestHours = row.value('oldestHours');
-    final showOldest = row.hasValue('oldestNumber') || oldestHours is num;
-    return TrackingHolderDto(
-      name: row.stringOr('name'),
-      oldestLine: showOldest
-          ? '${strings('tracking.oldest')}: ${[if (oldestNumber is String) oldestNumber, if (oldestHours is num) trackingWaitLabel(strings, oldestHours.toInt())].join(' · ')}'
-          : null,
-      countLabel: row.string('count') ?? '—',
-      oldestDocumentId: row.hasValue('oldestDocumentId')
-          ? row.stringOr('oldestDocumentId')
-          : null,
-    );
-  }
+  }) => TrackingHolderDto(
+    name: row.name,
+    oldestLine: row.hasOldest
+        ? '${strings('tracking.oldest')}: ${[?row.oldestNumber, if (row.oldestHours case final hours?) trackingWaitLabel(strings, hours.toInt())].join(' · ')}'
+        : null,
+    countLabel: row.count ?? '—',
+    oldestDocumentId: row.oldestDocumentId,
+  );
 
   final String name;
   final String? oldestLine;
@@ -164,12 +153,12 @@ class TrackingViewDto {
 
   factory TrackingViewDto.fromState(
     TrackingState state, {
-    required List<PayloadDto> sites,
+    required List<SiteDto> sites,
     required Strings strings,
     required DateTime now,
   }) => TrackingViewDto(
     siteId: state.siteId,
-    sites: [for (final site in sites) TrackingSiteDto.fromPayload(site)],
+    sites: [for (final site in sites) TrackingSiteDto.fromSite(site)],
     hourChoices: [
       for (final hours in TrackingCubit.hourChoices)
         TrackingHourChoiceDto(
@@ -181,20 +170,20 @@ class TrackingViewDto {
     stuck: TrackingListDto.fromState(
       state.stuck,
       strings: strings,
-      rowOf: (row) => TrackingStuckDto.fromPayload(row, strings: strings),
+      rowOf: (row) => TrackingStuckDto.fromRow(row, strings: strings),
     ),
     workload: TrackingListDto.fromState(
       state.workload,
       strings: strings,
-      rowOf: (row) => TrackingHolderDto.fromPayload(row, strings: strings),
+      rowOf: (row) => TrackingHolderDto.fromRow(row, strings: strings),
     ),
   );
 
   final String? siteId;
   final List<TrackingSiteDto> sites;
   final List<TrackingHourChoiceDto> hourChoices;
-  final TrackingListDto<TrackingStuckDto> stuck;
-  final TrackingListDto<TrackingHolderDto> workload;
+  final TrackingListDto<TrackingStuckDto, StuckPaperRow> stuck;
+  final TrackingListDto<TrackingHolderDto, HolderWorkloadRow> workload;
 
   bool get showSitePicker => sites.length > 1;
 }

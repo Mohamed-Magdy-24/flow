@@ -7,7 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// The signed-in shell, with its cubit.
 class DocumentsScreen extends StatelessWidget {
-  const DocumentsScreen({super.key, this.now});
+  const DocumentsScreen({
+    super.key,
+    this.now,
+    this.initialView = ShellView.home,
+  });
+
+  /// The desk list to open on, from an addressable desk route.
+  final ShellView initialView;
 
   /// Clock for the home greeting; tests inject a fixed time. Defaults
   /// to the real clock.
@@ -18,6 +25,7 @@ class DocumentsScreen extends StatelessWidget {
     create: (context) => ShellCubit(
       context.read<ShellRepository>(),
       context.read<ProfileRepository>(),
+      initialView: initialView,
     ),
     child: ShellPage(now: now),
   );

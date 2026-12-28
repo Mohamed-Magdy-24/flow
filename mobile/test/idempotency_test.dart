@@ -2,13 +2,12 @@ import 'dart:convert';
 
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/utils/idempotency.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/new_document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_draft_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
@@ -27,11 +26,14 @@ class _FakeDocs implements DocumentRepository {
   var attempts = 0;
 
   @override
-  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
+  Future<CreatedDocumentDto> create(
+    DocumentDraft draft, {
+    String? idempotencyKey,
+  }) async {
     keys.add(idempotencyKey);
     attempts++;
     if (attempts == 1) throw Exception('answer lost');
-    return PayloadDto({'id': 'doc-1', 'version': 1});
+    return const CreatedDocumentDto(id: 'doc-1', version: 1);
   }
 
   @override
@@ -61,7 +63,7 @@ void main() {
       typeCode: 'CDV',
       siteId: 's1',
       summary: 'Paper',
-      payload: PayloadDto({}),
+      payload: const NewDocumentFieldValuesDto.empty(),
     );
     expect(await cubit.save(draft, submit: false), isNull); // first answer lost
     final saved = await cubit.save(draft, submit: false); // retry, same body
@@ -73,7 +75,7 @@ void main() {
       typeCode: 'CDV',
       siteId: 's1',
       summary: 'Paper, corrected',
-      payload: PayloadDto({}),
+      payload: const NewDocumentFieldValuesDto.empty(),
     );
     await cubit.save(edited, submit: false);
     expect(docs.keys[2], isNot(docs.keys[0]));

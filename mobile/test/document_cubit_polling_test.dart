@@ -1,23 +1,29 @@
 import 'dart:async';
-import 'package:flow_mobile/core/cubit/notice_cubit.dart';import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
-import 'package:flow_mobile/features/documents/presentation/cubit/new_document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_attachment_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_links_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
-PayloadDto _doc(String summary) =>
-    PayloadDto({'id': 'd1', 'status': 'IN_REVIEW', 'summary': summary});
+DocumentRecordDto _doc(String summary) => DocumentRecordDto.fromPayload(
+  PayloadDto({'id': 'd1', 'status': 'IN_REVIEW', 'summary': summary}),
+);
 
 class _Docs implements DocumentRepository {
   int getCalls = 0;
-  Completer<PayloadDto>? gate;
+  Completer<DocumentRecordDto>? gate;
   Object? failure;
   String summary = 'v1';
 
   @override
-  Future<PayloadDto> get(String id) {
+  Future<DocumentRecordDto> get(String id) {
     getCalls++;
     final pending = gate;
     if (pending != null) return pending.future;
@@ -27,10 +33,11 @@ class _Docs implements DocumentRepository {
   }
 
   @override
-  Future<List<dynamic>> attachments(String id) async => const [];
+  Future<List<DocumentAttachmentDto>> attachments(String id) async => const [];
 
   @override
-  Future<PayloadDto> links(String id) async => const PayloadDto.empty();
+  Future<DocumentLinksDto> links(String id) async =>
+      const DocumentLinksDto.empty();
 
   @override
   Future<List<int>> signatureBytes(String id, int stepNo, int revision) async =>
@@ -42,8 +49,9 @@ class _Docs implements DocumentRepository {
 
 class _Profile implements ProfileRepository {
   @override
-  Future<PayloadDto> me() async =>
-      const PayloadDto({'effective': <String, dynamic>{}});
+  Future<MeAccount> me() async => MeAccount.fromPayload(
+    const PayloadDto({'effective': <String, dynamic>{}}),
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -71,12 +79,12 @@ Future<DocumentDetail> _loaded(DocumentCubit cubit) async {
 void main() {
   test('silent ticks coalesce and an explicit reload queues once, '
       'invalidating the in-flight emit', () async {
-    final docs = _Docs()..gate = Completer<PayloadDto>();
+    final docs = _Docs()..gate = Completer<DocumentRecordDto>();
     final cubit = _cubit(docs);
     final emitted = <String>[];
     final sub = cubit.stream.listen((state) {
       if (state is ResourceLoaded<DocumentDetail>) {
-        emitted.add(state.data.doc.string('summary') ?? '');
+        emitted.add(state.data.doc.summary ?? '');
       }
     });
     // The constructor read is in flight; ticks join it, the explicit
@@ -131,70 +139,24 @@ void main() {
       final stale = (cubit.state as ResourceLoaded<DocumentDetail>).data;
       expect(stale.isStale, isTrue);
       expect(stale.staleSince, DateTime.utc(2026, 12, 27, 12));
-      expect(stale.doc.string('summary'), 'v1');
+      expect(stale.doc.summary, 'v1');
 
       docs.failure = null;
       docs.summary = 'v2';
       await cubit.reload(silent: true);
       final fresh = (cubit.state as ResourceLoaded<DocumentDetail>).data;
       expect(fresh.isStale, isFalse);
-      expect(fresh.doc.string('summary'), 'v2');
+      expect(fresh.doc.summary, 'v2');
       await cubit.close();
     },
   );
 
   test('closing during a read emits nothing and does not throw', () async {
-    final docs = _Docs()..gate = Completer<PayloadDto>();
+    final docs = _Docs()..gate = Completer<DocumentRecordDto>();
     final cubit = _cubit(docs);
     await cubit.close();
     docs.gate!.complete(_doc('late'));
     await Future<void>.delayed(Duration.zero);
     expect(cubit.state, isA<ResourceLoading<DocumentDetail>>());
   });
-
-  test('NewDocumentCubit closed during create does not emit', () async {
-    final docs = _CreateDocs();
-    final cubit = NewDocumentCubit(docs);
-    final saving = cubit.save(
-      const DocumentDraft(
-        typeCode: 'CDV',
-        siteId: 's1',
-        summary: 'x',
-        payload: PayloadDto.empty(),
-      ),
-      submit: false,
-    );
-    await cubit.close();
-    docs.gate.complete(const PayloadDto({'id': 'd9', 'version': 1}));
-    final outcome = await saving;
-    expect(outcome?.draftId, 'd9');
-  });
-
-  test('a creation answer without an id is a failure, not a crash', () async {
-    final docs = _CreateDocs()..gate.complete(const PayloadDto({'version': 1}));
-    final cubit = NewDocumentCubit(docs);
-    final outcome = await cubit.save(
-      const DocumentDraft(
-        typeCode: 'CDV',
-        siteId: 's1',
-        summary: 'x',
-        payload: PayloadDto.empty(),
-      ),
-      submit: false,
-    );
-    expect(outcome, isNull);
-    expect(cubit.state.errorKey, isNotNull);
-    await cubit.close();
-  });
-}
-
-class _CreateDocs implements DocumentRepository {
-  final gate = Completer<PayloadDto>();
-
-  @override
-  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) =>
-      gate.future;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

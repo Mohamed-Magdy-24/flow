@@ -5,40 +5,54 @@ import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/account_dto.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 
 class AccountState {
   const AccountState({
     this.me,
+    this.profile,
     this.failure,
     this.avatar,
     this.sessions = const [],
+    this.singleSession = false,
     this.saving = false,
     this.changing = false,
     this.photoBusy = false,
   });
-  final PayloadDto? me;
+
+  /// The signed-in account, parsed once on load. The access-requests
+  /// card rebuilds the payload its contract takes from this.
+  final MeAccount? me;
+
+  /// The same account as this page prints it, parsed once on load.
+  final AccountProfileDto? profile;
   final Failure? failure;
   final List<int>? avatar;
-  final List<PayloadDto> sessions;
+  final List<AccountSessionDto> sessions;
+  final bool singleSession;
   final bool saving, changing, photoBusy;
 
   AccountState copyWith({
-    PayloadDto? me,
+    MeAccount? me,
+    AccountProfileDto? profile,
     Failure? failure,
     List<int>? avatar,
     bool clearAvatar = false,
-    List<PayloadDto>? sessions,
+    List<AccountSessionDto>? sessions,
+    bool? singleSession,
     bool? saving,
     bool? changing,
     bool? photoBusy,
   }) => AccountState(
     me: me ?? this.me,
+    profile: profile ?? this.profile,
     failure: failure ?? this.failure,
     avatar: clearAvatar ? null : (avatar ?? this.avatar),
     sessions: sessions ?? this.sessions,
+    singleSession: singleSession ?? this.singleSession,
     saving: saving ?? this.saving,
     changing: changing ?? this.changing,
     photoBusy: photoBusy ?? this.photoBusy,
@@ -57,7 +71,7 @@ class AccountCubit extends Cubit<AccountState> {
     try {
       final me = await _repo.me();
       if (isClosed) return;
-      emit(state.copyWith(me: me));
+      emit(state.copyWith(me: me, profile: AccountProfileDto.fromMe(me)));
       unawaited(_loadAvatar());
     } catch (e) {
       if (!isClosed) emit(state.copyWith(failure: Failure.from(e)));
@@ -66,9 +80,9 @@ class AccountCubit extends Cubit<AccountState> {
   }
 
   Future<void> _loadAvatar() async {
-    final me = state.me;
-    final id = me?.string('id');
-    if (me == null || me.value('hasAvatar') != true || id == null) {
+    final profile = state.profile;
+    final id = profile?.id;
+    if (profile == null || state.me?.avatarOnFile != true || id == null) {
       if (!isClosed) emit(state.copyWith(clearAvatar: true));
       return;
     }
@@ -83,9 +97,25 @@ class AccountCubit extends Cubit<AccountState> {
   Future<void> _loadSessions() async {
     try {
       final items = await _repo.sessions();
-      if (!isClosed) emit(state.copyWith(sessions: items));
+      final single = await _repo.singleSession().catchError((_) => false);
+      if (!isClosed) {
+        emit(state.copyWith(sessions: items, singleSession: single));
+      }
     } catch (e, st) {
       FlowErrorLog.swallowed('account', e, st);
+    }
+  }
+
+  /// One session only (#45): turning it on ends every other device now.
+  Future<void> setSingleSession(bool enabled) async {
+    emit(state.copyWith(singleSession: enabled));
+    try {
+      await _repo.setSingleSession(enabled);
+      _notice.show('saved');
+      await _loadSessions();
+    } catch (e) {
+      if (!isClosed) emit(state.copyWith(singleSession: !enabled));
+      _notice.fail(e);
     }
   }
 

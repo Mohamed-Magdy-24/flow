@@ -7,7 +7,9 @@ import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary
 class DocTypesCubit extends ResourceCubit<List<DocTypeSummaryDto>> {
   DocTypesCubit(AdminRepository repo)
     : super(
-        () async =>
-            DocTypeSummaryDto.listFromPayloads(await repo.documentTypes()),
+        () async => [
+          for (final type in await repo.documentTypes())
+            DocTypeSummaryDto.fromDefinition(type),
+        ],
       );
 }

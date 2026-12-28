@@ -1,194 +1,166 @@
-import 'package:flow_mobile/core/network/api_paths.dart';
-import 'package:flow_mobile/core/utils/json.dart';
-import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
-import 'package:flow_mobile/features/settings/presentation/dtos/outbound_destination_dto.dart';
-import 'package:flow_mobile/core/network/api_client.dart';
-import 'package:flow_mobile/features/pending_changes/data/dtos/pending_change_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/features/pending_changes/domain/entities/pending_change.dart';
+import 'package:flow_mobile/features/settings/data/repositories/admin_access_gateway.dart';
+import 'package:flow_mobile/features/settings/data/repositories/admin_catalog_gateway.dart';
+import 'package:flow_mobile/features/settings/data/repositories/admin_cycles_gateway.dart';
+import 'package:flow_mobile/features/settings/data/repositories/admin_integrations_gateway.dart';
+import 'package:flow_mobile/features/settings/data/repositories/admin_transfer_gateway.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/config_transfer_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/csv_import_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/paper_permissions_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/cycle_editor_options_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/settings_dtos.dart';
 
-class AdminRepositoryImpl implements AdminRepository {
-  const AdminRepositoryImpl(this._api);
-  final ApiClient _api;
-
-  @override
-  Future<List<PayloadDto>> documentTypes() async =>
-      (await _api.getDto(ApiPaths.adminDocumentTypes)).list('items');
-
-  @override
-  Future<void> createDocumentType(PayloadDto definition) async {
-    await _api.postDto(ApiPaths.adminDocumentTypes, definition);
-  }
-
-  @override
-  Future<List<PayloadDto>> cycles() async =>
-      ((await _api.getDto(ApiPaths.adminCycles))['items'] as List<dynamic>? ??
-              const [])
-          .map(PayloadDto.fromDynamic)
-          .toList();
-
-  @override
-  Future<List<PayloadDto>> integrations() async =>
-      ((await _api.getDto(ApiPaths.integrations))['items'] as List<dynamic>? ??
-              const [])
-          .map(PayloadDto.fromDynamic)
-          .toList();
+/// The catalogue surface (roles, ETA) is inherited from its gateway;
+/// the rest delegates to one gateway per area.
+class AdminRepositoryImpl extends AdminCatalogGateway
+    implements AdminRepository {
+  const AdminRepositoryImpl(super.api);
+  AdminAccessGateway get _access => AdminAccessGateway(api);
+  AdminCyclesGateway get _cycles => AdminCyclesGateway(api);
+  AdminIntegrationsGateway get _integrations => AdminIntegrationsGateway(api);
+  AdminTransferGateway get _transfer => AdminTransferGateway(api);
 
   @override
-  Future<List<PayloadDto>> integrationCalls({
+  Future<List<CycleCanvasDto>> cycles() => _cycles.cycles();
+  @override
+  Future<CycleBoardDto> saveCycle(String id, CycleCanvasSaveDto definition) =>
+      _cycles.saveCycle(id, definition);
+  @override
+  Future<CycleBoardDto> autobuildCycle({
+    required List<String> roles,
+    num? threshold,
+    String? thresholdRole,
+  }) => _cycles.autobuildCycle(
+    roles: roles,
+    threshold: threshold,
+    thresholdRole: thresholdRole,
+  );
+  @override
+  Future<void> copyCycle(String id) => _cycles.copyCycle(id);
+  @override
+  Future<List<CycleOwnerWorkloadDto>> ownerWorkload() =>
+      _cycles.ownerWorkload();
+  @override
+  Future<List<CycleHealthDto>> cycleHealth() => _cycles.cycleHealth();
+  @override
+  Future<List<CycleVersionDto>> cycleVersions(String cycleId) =>
+      _cycles.cycleVersions(cycleId);
+  @override
+  Future<void> publishCycle(String cycleId) => _cycles.publishCycle(cycleId);
+  @override
+  Future<void> rollbackCycle(String cycleId, int version) =>
+      _cycles.rollbackCycle(cycleId, version);
+  @override
+  Future<List<IntegrationConnectionDto>> integrations() =>
+      _integrations.integrations();
+  @override
+  Future<List<IntegrationCallDto>> integrationCalls({
     String direction = '',
     String state = '',
-  }) async =>
-      ((await _api.getDto(
-                    ApiPaths.integrationCalls(
-                      direction: direction,
-                      state: state,
-                    ),
-                  ))['items']
-                  as List<dynamic>? ??
-              const [])
-          .map(PayloadDto.fromDynamic)
-          .toList();
-
+  }) => _integrations.integrationCalls(direction: direction, state: state);
   @override
   Future<void> replayIntegrationCall(String id) =>
-      _api.post(ApiPaths.integrationCallReplay(id), {});
-
+      _integrations.replayIntegrationCall(id);
   @override
-  Future<List<OutboundDestinationDto>> outboundDestinations() async =>
-      (await _api.getDto(ApiPaths.outboundDestinations))
-          .list('items')
-          .map(OutboundDestinationDto.fromPayload)
-          .whereType<OutboundDestinationDto>()
-          .toList();
-
+  Future<List<OutboundDestinationDto>> outboundDestinations() =>
+      _integrations.outboundDestinations();
   @override
   Future<OutboundDestinationDto> requestOutboundDestination({
     required String url,
     required DestinationPurpose purpose,
     String? note,
-  }) async => _destination(
-    await _api.postDto(ApiPaths.outboundDestinations, {
-      'url': url,
-      'purpose': purpose.wire,
-      'note': note,
-    }),
+  }) => _integrations.requestOutboundDestination(
+    url: url,
+    purpose: purpose,
+    note: note,
   );
-
   @override
   Future<OutboundDestinationDto> approveOutboundDestination(
     String id, {
     required bool allowPrivate,
-  }) async => _destination(
-    await _api.postDto(ApiPaths.outboundDestinationApprove(id), {
-      'allowPrivate': allowPrivate,
-    }),
-  );
-
+  }) =>
+      _integrations.approveOutboundDestination(id, allowPrivate: allowPrivate);
   @override
-  Future<OutboundDestinationDto> revokeOutboundDestination(String id) async =>
-      _destination(
-        await _api.postDto(ApiPaths.outboundDestinationRevoke(id), {}),
-      );
-
-  OutboundDestinationDto _destination(PayloadDto payload) {
-    final destination = OutboundDestinationDto.fromPayload(payload);
-    if (destination == null) {
-      throw StateError('The destination answer could not be read');
-    }
-    return destination;
-  }
-
+  Future<OutboundDestinationDto> revokeOutboundDestination(String id) =>
+      _integrations.revokeOutboundDestination(id);
   @override
-  Future<void> updateDocumentType(String id, PayloadDto definition) =>
-      _api.put(ApiPaths.adminDocumentType(id), definition);
-
+  Future<List<SettingsUserDto>> accessUsers() => _access.accessUsers();
   @override
-  Future<PayloadDto> uploadPdfTemplate(
-    String id,
-    String filename,
-    List<int> bytes,
-  ) => _api.uploadDto(ApiPaths.adminPdfTemplate(id), filename, bytes);
-
+  Future<AccessOptionsData> accessOptions() => _access.accessOptions();
   @override
-  Future<PayloadDto> accessUsers() => _api.getDto(ApiPaths.accessUsers);
-
+  Future<PendingOutcome?> saveAccess(String userId, AccessGrantDraft access) =>
+      _access.saveAccess(userId, access);
   @override
-  Future<PayloadDto> accessOptions() => _api.getDto(ApiPaths.accessOptions);
-
-  @override
-  Future<PendingOutcome?> saveAccess(String userId, PayloadDto access) async =>
-      PendingChangeDto.outcome(
-        await _api.putDto(ApiPaths.accessUser(userId), access),
-      );
-
-  @override
-  Future<PayloadDto> capabilities(String userId) =>
-      _api.getDto(ApiPaths.accessUserCapabilities(userId));
-
+  Future<List<CapabilityOverrideDto>> capabilities(String userId) =>
+      _access.capabilities(userId);
   @override
   Future<PendingOutcome?> saveCapabilities(
     String userId,
-    List<PayloadDto> overrides,
-  ) async => PendingChangeDto.outcome(
-    await _api.putDto(ApiPaths.accessUserCapabilities(userId), {
-      'overrides': overrides,
-    }),
-  );
-
+    List<CapabilityOverrideDto> overrides,
+  ) => _access.saveCapabilities(userId, overrides);
   @override
-  Future<PendingOutcome?> setReadOnly(String userId, bool readOnly) async =>
-      PendingChangeDto.outcome(
-        await _api.putDto(ApiPaths.accessUserReadOnly(userId), {
-          'readOnly': readOnly,
-        }),
-      );
-
+  Future<PendingOutcome?> setReadOnly(String userId, bool readOnly) =>
+      _access.setReadOnly(userId, readOnly);
   @override
-  Future<List<PayloadDto>> users({bool includeDisabled = false}) async =>
-      (await _api.getDto(ApiPaths.userList(includeDisabled: includeDisabled)))
-          .list('items');
-
+  Future<List<SettingsUserDto>> users({bool includeDisabled = false}) =>
+      _access.users(includeDisabled: includeDisabled);
   @override
-  Future<void> createUser(PayloadDto user) async {
-    await _api.postDto(ApiPaths.users, user);
-  }
-
+  Future<void> createUser(NewUserDraft user) => _access.createUser(user);
   @override
   Future<void> setUserRoles(String userId, List<String> roleCodes) =>
-      _api.put(ApiPaths.userRoles(userId), {'roleCodes': roleCodes});
-
+      _access.setUserRoles(userId, roleCodes);
   @override
   Future<void> setUserSites(String userId, List<String> siteIds) =>
-      _api.put(ApiPaths.userSites(userId), {'siteIds': siteIds});
-
+      _access.setUserSites(userId, siteIds);
   @override
   Future<void> setUserStatus(String userId, {required bool active}) =>
-      _api.patch(ApiPaths.accessUserStatus(userId), {
-        'status': active ? 'active' : 'disabled',
-      });
-
+      _access.setUserStatus(userId, active: active);
   @override
-  Future<String?> resetPassword(String userId) async =>
-      (await _api.postDto(
-            ApiPaths.accessUserPasswordReset(userId),
-            {},
-          ))['temporaryPassword']
-          as String?;
-
+  Future<String?> resetPassword(String userId) => _access.resetPassword(userId);
   @override
   Future<void> endUserSessions(String userId) =>
-      _api.delete(ApiPaths.accessUserSessions(userId));
-
+      _access.endUserSessions(userId);
   @override
-  Future<List<PayloadDto>> sites() async =>
-      (await _api.getDto(ApiPaths.sites)).list('items');
-
+  Future<List<SiteDto>> sites() => _transfer.sites();
   @override
-  Future<void> createSite(PayloadDto site) async {
-    await _api.postDto(ApiPaths.sites, site);
-  }
-
+  Future<void> createSite(LocationDraftDto site) => _transfer.createSite(site);
   @override
-  Future<void> updateSite(String id, PayloadDto site) =>
-      _api.patch(ApiPaths.site(id), site);
+  Future<void> updateSite(String id, LocationDraftDto site) =>
+      _transfer.updateSite(id, site);
+  @override
+  Future<CsvImportReportDto> csvImport({
+    required String kind,
+    String? csv,
+    String? xlsxBase64,
+    String? pdfBase64,
+    required bool dryRun,
+    String? idempotencyKey,
+  }) => _transfer.csvImport(
+    kind: kind,
+    csv: csv,
+    xlsxBase64: xlsxBase64,
+    pdfBase64: pdfBase64,
+    dryRun: dryRun,
+    idempotencyKey: idempotencyKey,
+  );
+  @override
+  Future<List<int>> exportConfiguration() => _transfer.exportConfiguration();
+  @override
+  Future<ConfigTransferReportDto> importConfiguration(
+    String fileText, {
+    required bool dryRun,
+  }) => _transfer.importConfiguration(fileText, dryRun: dryRun);
+  @override
+  Future<List<ConfigTransferRowDto>> configurationTransfers() =>
+      _transfer.configurationTransfers();
+  @override
+  Future<PaperPermissionsOverviewDto> paperPermissions() =>
+      _transfer.paperPermissions();
+  @override
+  Future<PendingOutcome?> savePaperPermissions(
+    String userId,
+    List<PaperGrantDto> grants,
+  ) => _transfer.savePaperPermissions(userId, grants);
 }

@@ -1,5 +1,8 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
+import 'package:flow_mobile/features/portal/domain/entities/portal_rows.dart';
+import 'package:flow_mobile/features/tracking/domain/entities/tracking_rows.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/portal/presentation/dtos/portal_view_dto.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
@@ -20,34 +23,38 @@ void main() {
 
     test('view resolves picker, choices, stuck and holder rows', () {
       final dto = TrackingViewDto.fromState(
-        const TrackingState(
+        TrackingState(
           hours: 48,
           siteId: 's1',
           stuck: ResourceLoaded([
-            PayloadDto({
-              'id': 'doc-1',
-              'number': 'CDV-7',
-              'hours': 50,
-              'summary': 'Waiting',
-              'typeCode': 'CDV',
-              'siteCode': 'BNF',
-              'step': 2,
-            }),
+            StuckPaperRow.fromPayload(
+              const PayloadDto({
+                'id': 'doc-1',
+                'number': 'CDV-7',
+                'hours': 50,
+                'summary': 'Waiting',
+                'typeCode': 'CDV',
+                'siteCode': 'BNF',
+                'step': 2,
+              }),
+            ),
           ]),
           workload: ResourceLoaded([
-            PayloadDto({
-              'name': 'Mona',
-              'count': '4',
-              'oldestNumber': 'CDV-1',
-              'oldestHours': 30,
-              'oldestDocumentId': 'doc-2',
-            }),
-            PayloadDto({'name': 'Omar'}),
+            HolderWorkloadRow.fromPayload(
+              const PayloadDto({
+                'name': 'Mona',
+                'count': '4',
+                'oldestNumber': 'CDV-1',
+                'oldestHours': 30,
+                'oldestDocumentId': 'doc-2',
+              }),
+            ),
+            HolderWorkloadRow.fromPayload(const PayloadDto({'name': 'Omar'})),
           ]),
         ),
         sites: const [
-          PayloadDto({'id': 's1', 'code': 'BNF'}),
-          PayloadDto({'id': 's2', 'code': 'RNF'}),
+          SiteDto(id: 's1', name: 'First', code: 'BNF'),
+          SiteDto(id: 's2', name: 'Second', code: 'RNF'),
         ],
         strings: _t,
         now: _now,
@@ -79,13 +86,15 @@ void main() {
 
     test('connections and papers resolve display lines', () {
       final view = PortalViewDto.fromState(
-        const ResourceLoaded(
-          PayloadDto({
-            'items': [
-              {'id': 'c1', 'companyName': 'Acme', 'taxRegistrationNo': '123'},
-            ],
-          }),
-        ),
+        ResourceLoaded([
+          PortalConnectionRow.fromPayload(
+            const PayloadDto({
+              'id': 'c1',
+              'companyName': 'Acme',
+              'taxRegistrationNo': '123',
+            }),
+          ),
+        ]),
         strings: _t,
         now: _now,
       );
@@ -93,23 +102,20 @@ void main() {
       expect(view.firstConnectionId, 'c1');
       expect(view.connections.single.label, 'Acme · 123');
 
-      final papers = PortalPaperDto.listFrom(
-        const PayloadDto({
-          'items': [
-            {
-              'uuid': 'u1',
-              'internalId': 'INV-1',
-              'type': 'invoice',
-              'issueDate': '2026-12-01',
-              'receiverName': 'Buyer',
-              'status': 'valid',
-              'totalAmount': '10',
-              'currency': 'EGP',
-            },
-          ],
-        }),
-        strings: _t,
-      );
+      final papers = PortalPaperDto.listFrom([
+        PortalPaperRow.fromPayload(
+          const PayloadDto({
+            'uuid': 'u1',
+            'internalId': 'INV-1',
+            'type': 'invoice',
+            'issueDate': '2026-12-01',
+            'receiverName': 'Buyer',
+            'status': 'valid',
+            'totalAmount': '10',
+            'currency': 'EGP',
+          }),
+        ),
+      ], strings: _t);
       expect(papers.single.uuid, 'u1');
       expect(papers.single.title, 'INV-1');
       expect(papers.single.metaLine, contains('Buyer'));

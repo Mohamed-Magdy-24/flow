@@ -3,6 +3,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/signature_image_cache.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_attachment_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_header_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_timeline_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_sections_widgets/timeline_signature_image.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,12 +67,12 @@ void main() {
     test('missing fields stay empty instead of crashing or inventing', () {
       const t = Strings('en');
       final timeline = DocumentTimelineDto.fromDocument(
-        const PayloadDto.empty(),
+        const DocumentRecordDto(),
         t,
       );
       expect(timeline.isEmpty, isTrue);
 
-      final header = DocumentHeaderDto.fromDocument(const PayloadDto.empty());
+      final header = DocumentHeaderDto.fromDocument(const DocumentRecordDto());
       expect(header.status, isNull);
       expect(header.currentStep, isNull);
       expect(header.hasWhere, isFalse);
@@ -85,13 +86,11 @@ void main() {
 
     test('a signed step without a revision asks for no picture '
         'but still names the signer', () {
-      final step = TimelineStepDto.fromPayload(
-        const PayloadDto({
-          'step_no': 2,
-          'decision': 'APPROVED',
-          'signed': true,
-          'signer_name': 'Sara',
-        }),
+      const step = TimelineStepDto(
+        stepNo: 2,
+        decision: 'APPROVED',
+        signed: true,
+        signerName: 'Sara',
       );
       expect(step.canLoadSignature, isFalse);
       expect(step.signatureCaption, 'Sara');
@@ -100,16 +99,18 @@ void main() {
     test('pending row joins holder names and skips unnamed holders', () {
       const t = Strings('en');
       final timeline = DocumentTimelineDto.fromDocument(
-        const PayloadDto({
-          'status': 'IN_REVIEW',
-          'currentStep': 3,
-          'revision': 2,
-          'pendingHolders': [
-            {'name': 'Omar'},
-            {'name': ''},
-            <String, dynamic>{},
-          ],
-        }),
+        DocumentRecordDto.fromPayload(
+          const PayloadDto({
+            'status': 'IN_REVIEW',
+            'currentStep': 3,
+            'revision': 2,
+            'pendingHolders': [
+              {'name': 'Omar'},
+              {'name': ''},
+              <String, dynamic>{},
+            ],
+          }),
+        ),
         t,
       );
       expect(timeline.rows, hasLength(1));

@@ -33,13 +33,13 @@ class ShellDocumentDto {
     required this.number,
     required this.summary,
     required this.status,
-    required this.statusLabel,
     required this.amountLabel,
     required this.step,
     required this.totalSteps,
+    required this.version,
   });
 
-  static ShellDocumentDto? fromPayload(PayloadDto document, Strings t) {
+  static ShellDocumentDto? fromPayload(PayloadDto document) {
     final id = document.string('id');
     final status = document.string('status');
     if (id == null || id.isEmpty || status == null || status.isEmpty) {
@@ -51,14 +51,16 @@ class ShellDocumentDto {
       number: '${document.value('number') ?? ''}',
       summary: '${document.value('summary')}',
       status: status,
-      statusLabel: t(status),
       amountLabel: amount == null
           ? null
           : Strings.ltr(
               formatMoney(amount, '${document.value('currency') ?? ''}'),
             ),
       step: document.number('currentStep'),
-      totalSteps: _totalSteps(document),
+      totalSteps: document.value('workflowSteps') is List
+          ? (document.value('workflowSteps') as List).length
+          : document.number('stepTotal'),
+      version: document.integer('version'),
     );
   }
 
@@ -66,22 +68,21 @@ class ShellDocumentDto {
   final String number;
   final String summary;
   final String status;
-  final String statusLabel;
   final String? amountLabel;
   final num? step;
   final num? totalSteps;
+
+  /// The version a bulk approval is taken against, as sent.
+  final int? version;
+
+  /// The status in the reader's language.
+  String statusLabel(Strings t) => t(status);
 
   bool get showStageStrip => totalSteps != null && totalSteps! > 0;
   bool get showAmountRow => amountLabel != null || step != null;
   String? get stepLabel => step != null && totalSteps != null
       ? Strings.ltr('$step/$totalSteps')
       : null;
-
-  static num? _totalSteps(PayloadDto document) {
-    final steps = document.value('workflowSteps');
-    if (steps is List) return steps.length;
-    return document.number('stepTotal');
-  }
 }
 
 /// One conversation row of the messages list.
@@ -126,10 +127,6 @@ class ShellDocumentTypeDto {
         formSchema: type.value('formSchema'),
       );
 
-  static List<ShellDocumentTypeDto> listFrom(List<PayloadDto> types) => [
-    for (final type in types) ShellDocumentTypeDto.fromPayload(type),
-  ];
-
   final String code;
   final Object? nameAr;
   final Object? nameEn;
@@ -143,13 +140,6 @@ class ShellDocumentTypeDto {
       '${t.isAr ? nameAr ?? nameEn : nameEn ?? nameAr ?? code}';
 
   /// The shape the new-document route still takes.
-  PayloadDto toPayload() => PayloadDto({
-    'code': code,
-    'nameAr': nameAr,
-    'nameEn': nameEn,
-    'minAttachments': minAttachments,
-    'formSchema': formSchema,
-  });
 }
 
 /// One colleague the creator/handler pickers offer.
@@ -163,8 +153,4 @@ class ShellPersonDto {
 
   final String id;
   final String fullName;
-
-  static List<ShellPersonDto> listFrom(List<PayloadDto> people) => [
-    for (final person in people) ShellPersonDto.fromPayload(person),
-  ];
 }

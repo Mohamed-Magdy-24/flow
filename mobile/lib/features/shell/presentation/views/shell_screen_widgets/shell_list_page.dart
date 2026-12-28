@@ -1,10 +1,10 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_list_item_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_notification_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/bulk_approve_bar.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_list_actions.dart';
@@ -37,24 +37,26 @@ class ShellListPage extends StatelessWidget {
       BlocSelector<
         ShellCubit,
         ShellState,
-        ({ShellView view, ResourceState<List<PayloadDto>> items})
+        ({ShellView view, ResourceState<List<ShellListItemDto>> items})
       >(
         selector: (state) => (view: state.view, items: state.items),
         builder: (context, slice) => switch (slice.items) {
-          ResourceLoading<List<PayloadDto>>() => const ShellListLoading(),
-          ResourceFailed<List<PayloadDto>>(:final failure) => ShellListFailed(
-            strings: strings,
-            message: failure.sentence(strings),
-          ),
-          ResourceLoaded<List<PayloadDto>>(:final data) => ShellListLoaded(
-            strings: strings,
-            view: slice.view,
-            rows: data,
-            searchController: searchController,
-            onOpenDoc: onOpenDoc,
-            onOpenNote: onOpenNote,
-            onOpenConversation: onOpenConversation,
-          ),
+          ResourceLoading<List<ShellListItemDto>>() => const ShellListLoading(),
+          ResourceFailed<List<ShellListItemDto>>(:final failure) =>
+            ShellListFailed(
+              strings: strings,
+              message: failure.sentence(strings),
+            ),
+          ResourceLoaded<List<ShellListItemDto>>(:final data) =>
+            ShellListLoaded(
+              strings: strings,
+              view: slice.view,
+              rows: data,
+              searchController: searchController,
+              onOpenDoc: onOpenDoc,
+              onOpenNote: onOpenNote,
+              onOpenConversation: onOpenConversation,
+            ),
         },
       );
 }
@@ -74,7 +76,7 @@ class ShellListLoaded extends StatefulWidget {
 
   final Strings strings;
   final ShellView view;
-  final List<PayloadDto> rows;
+  final List<ShellListItemDto> rows;
   final TextEditingController searchController;
   final void Function(String id) onOpenDoc;
   final void Function(ShellNotificationDto note) onOpenNote;
@@ -102,9 +104,9 @@ class _ShellListLoadedState extends State<ShellListLoaded> {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          context.pagePad,
+          FlowResponsive.of(context).pagePad,
           Tk.s5,
-          context.pagePad,
+          FlowResponsive.of(context).pagePad,
           Tk.s8,
         ),
         children: [
@@ -115,7 +117,8 @@ class _ShellListLoadedState extends State<ShellListLoaded> {
               strings: strings,
               selected: [
                 for (final row in rows)
-                  if (_picked.contains(row.stringOr('id'))) row,
+                  if (_picked.contains(row.id))
+                    BulkApproveSelectionDto.fromItem(row),
               ],
               onDone: () {
                 setState(_picked.clear);
@@ -131,12 +134,12 @@ class _ShellListLoadedState extends State<ShellListLoaded> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Checkbox(
-                      value: _picked.contains(row.stringOr('id')),
+                      value: _picked.contains(row.id),
                       onChanged: (checked) => setState(() {
                         if (checked ?? false) {
-                          _picked.add(row.stringOr('id'));
+                          _picked.add(row.id);
                         } else {
-                          _picked.remove(row.stringOr('id'));
+                          _picked.remove(row.id);
                         }
                       }),
                     ),

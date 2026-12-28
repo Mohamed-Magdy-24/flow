@@ -1,10 +1,10 @@
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/guide_view_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/guide_screen_widgets/guide_target_opener.dart';
@@ -20,7 +20,7 @@ class GuideStepRow extends StatelessWidget {
   });
 
   final Strings strings;
-  final PayloadDto me;
+  final MeAccount me;
   final GuideStepDto step;
 
   @override
@@ -78,7 +78,7 @@ class _GuideStepWords extends StatelessWidget {
   });
 
   final Strings strings;
-  final PayloadDto me;
+  final MeAccount me;
   final GuideStepDto step;
 
   @override

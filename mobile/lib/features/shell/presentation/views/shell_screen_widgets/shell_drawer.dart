@@ -1,5 +1,5 @@
 import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -7,6 +7,7 @@ import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_admin_items.dart';
+import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_config_items.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_desk_items.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_item.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_support_items.dart';
@@ -37,16 +38,16 @@ class ShellDrawer extends StatelessWidget {
       BlocSelector<
         ShellCubit,
         ShellState,
-        ({ShellCounts counts, ShellView view, PayloadDto? me})
+        ({ShellCounts counts, ShellView view, ShellAccountDto account})
       >(
         selector: (state) =>
-            (counts: state.counts, view: state.view, me: state.me),
+            (counts: state.counts, view: state.view, account: state.account),
         builder: (context, slice) => ShellDrawerBody(
           strings: strings,
-          account: ShellAccountDto.fromPayload(slice.me),
+          account: slice.account,
           counts: slice.counts,
           current: slice.view,
-          sites: slice.me?.list('sites') ?? const [],
+          sites: [for (final site in slice.account.sites) site.site],
           guideBadge: guideBadge,
           onOpenView: onOpenView,
           onGuideReturned: onGuideReturned,
@@ -74,7 +75,7 @@ class ShellDrawerBody extends StatelessWidget {
   final ShellAccountDto account;
   final ShellCounts counts;
   final ShellView current;
-  final List<PayloadDto> sites;
+  final List<SiteDto> sites;
   final int guideBadge;
   final void Function(ShellView view) onOpenView;
   final VoidCallback onGuideReturned;
@@ -82,7 +83,7 @@ class ShellDrawerBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Drawer(
-    width: context.drawerWidth,
+    width: FlowResponsive.of(context).drawerWidth,
     backgroundColor: Palette.surface,
     shape: const RoundedRectangleBorder(),
     child: SafeArea(
@@ -128,7 +129,7 @@ class ShellDrawerBody extends StatelessWidget {
               child: LangPill(
                 label: strings('language'),
                 onPressed: () {
-                  context.safePop<Object?>();
+                  FlowPop.safePop<Object?>(context);
                   context.read<LocaleCubit>().toggle();
                 },
               ),

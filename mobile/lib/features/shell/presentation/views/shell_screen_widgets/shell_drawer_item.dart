@@ -29,7 +29,7 @@ class ShellDrawerItem extends StatelessWidget {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        context.safePop<Object?>();
+        FlowPop.safePop<Object?>(context);
         onTap();
       },
       child: Container(
