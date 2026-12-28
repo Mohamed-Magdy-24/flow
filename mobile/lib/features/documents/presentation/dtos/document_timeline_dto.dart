@@ -1,6 +1,6 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_rows_dto.dart';
 
 /// One timeline row of a document, parsed once from the payload.
 ///
@@ -20,17 +20,6 @@ class TimelineStepDto {
     this.signed = false,
     this.roleLabel = '',
   });
-
-  factory TimelineStepDto.fromPayload(PayloadDto step) => TimelineStepDto(
-    stepNo: step.integer('step_no'),
-    revision: step.integer('revision'),
-    decision: _text(step, 'decision'),
-    comment: _text(step, 'comment'),
-    decidedAt: _text(step, 'decided_at'),
-    assigneeName: _text(step, 'assignee_name'),
-    signerName: _text(step, 'signer_name'),
-    signed: step.boolean('signed'),
-  );
 
   final int? stepNo;
   final int? revision;
@@ -70,11 +59,6 @@ class TimelineStepDto {
 
   /// A signature picture can only be asked for with both coordinates.
   bool get canLoadSignature => signed && stepNo != null && revision != null;
-
-  static String? _text(PayloadDto payload, String key) {
-    final value = payload.string(key);
-    return (value == null || value.isEmpty) ? null : value;
-  }
 }
 
 /// The decided stages plus, while the paper is in review, the pending
@@ -82,11 +66,10 @@ class TimelineStepDto {
 class DocumentTimelineDto {
   const DocumentTimelineDto(this.rows);
 
-  factory DocumentTimelineDto.fromDocument(PayloadDto doc, Strings t) {
-    final decided = doc
-        .list('steps')
-        .where((step) => step.hasValue('decision'))
-        .map(TimelineStepDto.fromPayload);
+  factory DocumentTimelineDto.fromDocument(DocumentRecordDto doc, Strings t) {
+    final decided = doc.steps
+        .where((step) => step.hasDecision)
+        .map(_rowFromStep);
     final pending = _pendingRow(doc, t);
     return DocumentTimelineDto([
       for (final row in [...decided, ?pending])
@@ -100,40 +83,51 @@ class DocumentTimelineDto {
 
   bool get isEmpty => rows.isEmpty;
 
-  static String _roleLabel(PayloadDto doc, int stepNo, Strings t) {
-    final steps = payloadRows(doc.value('workflowSteps'));
-    for (final step in steps) {
-      if ((step.number('stepNo'))?.toInt() != stepNo) continue;
+  static TimelineStepDto _rowFromStep(DocumentStepDto step) => TimelineStepDto(
+    stepNo: step.stepNo,
+    revision: step.revision,
+    decision: _textValue(step.decision),
+    comment: _textValue(step.comment),
+    decidedAt: _textValue(step.decidedAt),
+    assigneeName: _textValue(step.assigneeName),
+    signerName: _textValue(step.signerName),
+    signed: step.signed,
+  );
+
+  static String? _textValue(String? value) =>
+      (value == null || value.isEmpty) ? null : value;
+
+  static String _roleLabel(DocumentRecordDto doc, int stepNo, Strings t) {
+    for (final step in doc.workflowSteps) {
+      if (step.stepNo != stepNo) continue;
       // A subflow stage is held by nobody: it waits on a linked paper
       // of the invoked type.
-      if (step.value('actionKind') == 'subflow') {
-        final type = step.value('subflowTypeCode');
+      if (step.actionKind == 'subflow') {
+        final type = step.subflowTypeCode;
         return type == null || '$type'.isEmpty
             ? t('canvas.kind.subflow')
             : t('canvas.subflowWaiting')
                   .replaceAll('{type}', Strings.ltr('$type'));
       }
-      return step.hasValue('assigneeName')
-          ? Strings.iso('${step.value('assigneeName')}')
-          : t('roles.${step.value('roleCode')}');
+      return step.assigneeName != null
+          ? Strings.iso('${step.assigneeName}')
+          : t('roles.${step.roleCode}');
     }
     return t('roles.standard_user');
   }
 
-  static TimelineStepDto? _pendingRow(PayloadDto doc, Strings t) {
-    if (doc.string('status') != 'IN_REVIEW' || !doc.hasValue('currentStep')) {
+  static TimelineStepDto? _pendingRow(DocumentRecordDto doc, Strings t) {
+    if (!doc.isInReview || doc.currentStep == null) {
       return null;
     }
-    final holders = doc
-        .list('pendingHolders')
-        .map((holder) => holder.string('name'))
-        .whereType<String>()
+    final holders = doc.pendingHolders
+        .map((holder) => holder.name)
         .where((name) => name.isNotEmpty)
         .map(Strings.iso)
         .join(t('detailNameSep'));
     return TimelineStepDto(
-      stepNo: doc.integer('currentStep'),
-      revision: doc.integer('revision'),
+      stepNo: doc.currentStep,
+      revision: doc.revision,
       assigneeName: holders.isEmpty ? null : holders,
     );
   }

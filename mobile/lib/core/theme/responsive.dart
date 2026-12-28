@@ -6,8 +6,13 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 
 /// How much room a screen has, in the product's own steps. A screen asks the frame, never a
 /// raw pixel count, so phone, foldable and tablet agree without being told to.
-extension FlowResponsive on BuildContext {
-  double get _width => MediaQuery.sizeOf(this).width;
+final class FlowResponsive {
+  const FlowResponsive._(this._width);
+
+  factory FlowResponsive.of(BuildContext context) =>
+      FlowResponsive._(MediaQuery.sizeOf(context).width);
+
+  final double _width;
 
   /// A phone in portrait: one column, the tightest frame padding.
   bool get isCompact => _width < Tk.bpMedium;

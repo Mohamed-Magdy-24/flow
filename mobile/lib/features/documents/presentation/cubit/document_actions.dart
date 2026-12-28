@@ -4,10 +4,8 @@ import 'package:flow_mobile/core/utils/idempotency.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/signature_image_cache.dart';
 
-/// Every change the document page can make, run one at a time: a
-/// double tap while an action is in flight is dropped here, and the
-/// idempotency key each action carries makes the server replay a
-/// retry instead of deciding the paper twice.
+/// Every change the document page can make, one at a time: double taps
+/// drop here, and each action's idempotency key makes a retry replay.
 class DocumentActions {
   DocumentActions({
     required this._docs,
@@ -16,6 +14,8 @@ class DocumentActions {
     required this._signatures,
     required this._reload,
     required this._isClosed,
+    required this._applyOptimistic,
+    required this._rollbackOptimistic,
   });
 
   final DocumentRepository _docs;
@@ -24,6 +24,10 @@ class DocumentActions {
   final SignatureImageCache _signatures;
   final Future<void> Function() _reload;
   final bool Function() _isClosed;
+
+  /// Shows the decision at once; returns the copy to restore on refusal.
+  final Object? Function(String action, {String? to}) _applyOptimistic;
+  final void Function(Object? previous) _rollbackOptimistic;
 
   bool _acting = false;
   final _actionKeys = <String, String>{};
@@ -35,8 +39,7 @@ class DocumentActions {
 
   Future<void> reload() => _reload();
 
-  /// Cached by stage/revision: timeline rebuilds during the live
-  /// refresh do not re-download a signature already fetched.
+  /// Cached by stage/revision (see [SignatureImageCache]).
   Future<List<int>?> signatureBytes(int stepNo, int revision) =>
       _signatures.bytes(stepNo, revision);
 
@@ -95,45 +98,47 @@ class DocumentActions {
     }
   }
 
-  Future<void> approve(Object? version, {String? signature}) async {
-    if (_acting) return;
-    _acting = true;
-    try {
-      await _docs.approve(
-        id,
-        version,
-        signature: signature,
-        idempotencyKey: _keyFor('approve', version),
-      );
-      if (!isClosed) _notice.show('approved');
-    } catch (e) {
-      if (!isClosed) {
-        _notice.show(
-          e is ApiException && e.status == 409
-              ? 'changed'
-              : Failure.from(e).messageKey,
-        );
-      }
-    } finally {
-      _acting = false;
-    }
-    if (!isClosed) await reload();
-  }
+  Future<void> approve(Object? version, {String? signature}) => _run(
+    () => _docs.approve(
+      id,
+      version,
+      signature: signature,
+      idempotencyKey: _keyFor('approve', version),
+    ),
+    'approved',
+    optimistic: 'approve',
+    conflictAsChanged: true,
+  );
 
-  /// Runs one change and refreshes the page. Returns true when [leave] is set and the change went through, so the screen can close.
+  /// Runs one change and refreshes; true when [leave] went through. A
+  /// decision ([optimistic] set) shows at once and rolls back whole on
+  /// refusal (#27); the final reload reads the server's truth either way.
   Future<bool> _run(
     Future<void> Function() job,
     String okKey, {
     bool leave = false,
+    String? optimistic,
+    String? optimisticTo,
+    bool conflictAsChanged = false,
   }) async {
     if (_acting) return false;
     _acting = true;
+    final previous = optimistic == null
+        ? null
+        : _applyOptimistic(optimistic, to: optimisticTo);
     try {
       await job();
       if (!isClosed) _notice.show(okKey);
       if (leave) return true;
     } catch (e) {
-      if (!isClosed) _notice.fail(e);
+      if (optimistic != null) _rollbackOptimistic(previous);
+      if (!isClosed) {
+        if (conflictAsChanged && e is ApiException && e.status == 409) {
+          _notice.show('changed');
+        } else {
+          _notice.fail(e);
+        }
+      }
     } finally {
       _acting = false;
     }
@@ -152,6 +157,8 @@ class DocumentActions {
           idempotencyKey: _keyFor('return', version, '$to:$comment'),
         ),
         'g.returned',
+        optimistic: 'return',
+        optimisticTo: to,
       );
 
   /// Adds one file to the paper, then refreshes so the list shows it.
@@ -159,19 +166,10 @@ class DocumentActions {
     String fileName,
     List<int> bytes, {
     String? slotKey,
-  }) async {
-    if (_acting) return;
-    _acting = true;
-    try {
-      await _docs.uploadAttachment(id, fileName, bytes, slotKey: slotKey);
-      if (!isClosed) _notice.show('attachmentsUploaded');
-    } catch (e) {
-      if (!isClosed) _notice.fail(e);
-    } finally {
-      _acting = false;
-    }
-    if (!isClosed) await reload();
-  }
+  }) => _run(
+    () => _docs.uploadAttachment(id, fileName, bytes, slotKey: slotKey),
+    'attachmentsUploaded',
+  );
 
   /// One attachment's bytes, or null (reason shown) when the download failed.
   Future<List<int>?> attachmentBytes(String fileId) async {

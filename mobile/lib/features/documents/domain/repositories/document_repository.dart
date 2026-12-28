@@ -1,12 +1,24 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_attachment_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_header_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_links_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_trail_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_draft_dto.dart';
 
 /// One document and the custody tracking around it.
 abstract interface class DocumentRepository {
-  Future<PayloadDto> get(String id);
+  /// Server + active-site scope for offline copies of a paper; a copy
+  /// read under another scope is never served. Read it at use time:
+  /// the active site can change while the page is open.
+  String get offlineCacheScope;
+
+  Future<DocumentRecordDto> get(String id);
 
   /// Null when the account may not see tracking data for this document.
-  Future<PayloadDto?> paper(String id);
-  Future<List<dynamic>?> trail(String id);
+  Future<PaperCustodyDto?> paper(String id);
+
+  /// Null when the account may not see tracking data for this document.
+  Future<List<DocumentTrailEntryDto>?> trail(String id);
 
   /// Approving, with the signature drawn here when the stage needs one. The picture is saved to the
   /// account first, exactly like the web, so the same signature signs every approval after it.
@@ -27,7 +39,7 @@ abstract interface class DocumentRepository {
   Future<int> remind(String id);
   Future<void> savePaper(String id, {String? holder, String? location});
   Future<List<int>> attachmentsZip(String id);
-  Future<List<dynamic>> attachments(String id);
+  Future<List<DocumentAttachmentDto>> attachments(String id);
   Future<void> uploadAttachment(
     String id,
     String fileName,
@@ -40,7 +52,7 @@ abstract interface class DocumentRepository {
   Future<List<int>> pdfFormBytes(String id, String mode);
 
   /// The paper's place in the tree: the papers it came from and the papers it produced.
-  Future<PayloadDto> links(String id);
+  Future<DocumentLinksDto> links(String id);
 
   /// The picture one stage's approver gave, for the timeline.
   Future<List<int>> signatureBytes(String id, int stepNo, int revision);
@@ -57,7 +69,10 @@ abstract interface class DocumentRepository {
   /// Creates a draft and returns it (id and version). [idempotencyKey] names
   /// this intended paper: a retry with the same key and body replays the
   /// first answer, never a duplicate.
-  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey});
+  Future<CreatedDocumentDto> create(
+    DocumentDraft draft, {
+    String? idempotencyKey,
+  });
 
   /// Submits a draft. [idempotencyKey] names this intended submit: a retry
   /// after a timeout replays the first answer instead of a version conflict.

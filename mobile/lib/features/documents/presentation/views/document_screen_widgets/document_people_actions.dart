@@ -54,7 +54,7 @@ Future<void> deleteDocumentDraft(
     return;
   }
   if (await cubit.deleteDraft(header.version) && context.mounted) {
-    context.safePop<Object?>();
+    FlowPop.safePop<Object?>(context);
   }
 }
 

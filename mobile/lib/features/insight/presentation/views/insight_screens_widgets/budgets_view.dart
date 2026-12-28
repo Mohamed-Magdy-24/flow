@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/insight/domain/entities/insight_rows.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/insight/presentation/cubit/insight_cubits.dart';
 import 'package:flow_mobile/features/insight/presentation/dtos/budget_dto.dart';
@@ -14,7 +14,11 @@ import 'package:flow_mobile/features/insight/presentation/views/insight_screens_
 
 /// One year of budgets, with the year stepper above them.
 class BudgetsView extends StatelessWidget {
-  const BudgetsView({super.key});
+  const BudgetsView({super.key, this.canEdit = false});
+
+  /// The server grants this account `budgets`: its lines can be set
+  /// here, as on the web. Everyone else reads.
+  final bool canEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +28,7 @@ class BudgetsView extends StatelessWidget {
       body:
           BlocSelector<
             BudgetsCubit,
-            ResourceState<List<PayloadDto>>,
+            ResourceState<List<BudgetLineRow>>,
             BudgetsViewDto
           >(
             selector: (state) => BudgetsViewDto.fromState(
@@ -32,14 +36,17 @@ class BudgetsView extends StatelessWidget {
               strings: t,
               year: context.read<BudgetsCubit>().year,
               now: DateTime.now(),
+              canEdit: canEdit,
             ),
             builder: (context, dto) => ListView(
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
-                const InsightScreenHead(
+                InsightScreenHead(
                   titleKey: 'budgetsTitle',
                   subtitleKey: 'budgetsSubtitle',
-                  readOnlyKey: 'budgetsReadOnly',
+                  readOnlyKey: canEdit
+                      ? 'budgetsEditableHint'
+                      : 'budgetsReadOnly',
                 ),
                 Row(
                   children: [
@@ -68,8 +75,7 @@ class BudgetsView extends StatelessWidget {
                   InsightMessageCard(message: message),
                 if (dto.phase == InsightPhase.loading)
                   FlowLoadingView(size: 64, inCard: true),
-                if (dto.showEmpty)
-                  InsightMessageCard(message: t('budgetsEmpty')),
+                if (dto.showEmpty) InsightMessageCard(message: dto.emptyLabel),
                 for (final line in dto.rows) ...[
                   FlowCard(child: BudgetCard(line: line)),
                   const SizedBox(height: Tk.s3),

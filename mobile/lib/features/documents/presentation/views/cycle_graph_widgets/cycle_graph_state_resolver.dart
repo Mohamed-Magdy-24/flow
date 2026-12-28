@@ -87,17 +87,19 @@ CycleGraphStates cycleGraphStates({
 
   final marked = cycleGraphMarkTakenPaths(
     edges: edges,
-    outgoing: outgoing,
-    byId: byId,
-    byStep: byStep,
+    index: CycleGraphIndex(
+      outgoing: outgoing,
+      byId: byId,
+      byStep: byStep,
+      latest: latest,
+    ),
     anchors: anchors,
     currentNode: currentNode,
     visitedSteps: visitedSteps,
-    latest: latest,
   );
   final edgeStates = marked.edgeStates;
   final onPath = marked.onPath;
-  final takenBranchByNode = marked.takenBranchByNode;
+  var takenBranchByNode = marked.takenBranchByNode;
 
   // A finished paper whose last stage is a condition took the side that ends the cycle,
   // claimed only when exactly one side fits.
@@ -106,7 +108,7 @@ CycleGraphStates cycleGraphStates({
     final sides = (outgoing[last.id] ?? const <int>[])
         .where((i) => edges[i].branch != null)
         .toList();
-    if (sides.isNotEmpty && !takenBranchByNode.containsKey(last.id)) {
+    if (sides.isNotEmpty && !takenBranchByNode.contains(last.id)) {
       final ending = sides.where((i) {
         final downstream = reachableFrom(edges[i].to);
         return !downstream.any((id) {
@@ -118,7 +120,10 @@ CycleGraphStates cycleGraphStates({
       }).toList();
       if (ending.length == 1) {
         final i = ending.single;
-        takenBranchByNode[last.id] = edges[i].branch!;
+        takenBranchByNode = takenBranchByNode.withBranch(
+          last.id,
+          edges[i].branch!,
+        );
         edgeStates[i] = CycleEdgeState.taken;
         var cursor = edges[i].to;
         onPath.add(cursor);

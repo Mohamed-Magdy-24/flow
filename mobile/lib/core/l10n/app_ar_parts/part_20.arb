@@ -1,0 +1,180 @@
+{
+  "accountSingleSession": "جلسة واحدة فقط",
+  "accountSingleSessionHint": "تسجيل الدخول في أي مكان يسجّل الخروج من كل الأجهزة الأخرى. تفعيل هذا يسجّل الخروج منها الآن.",
+  "notifprefsEventChatMention": "يشير إليّ أحدهم في ورقة",
+  "notificationsEventsChatMention": "تمت الإشارة إليك في ورقة",
+  "evChatMention": "تمت الإشارة إليك في ورقة",
+  "notifprefsQuietTitle": "ساعات الهدوء",
+  "notifprefsQuietHint": "تُحجز الإشعارات الخارجية والتنبيهات المباشرة في هذه الساعات؛ الإشعارات نفسها تصل هنا.",
+  "notifprefsQuietFrom": "من",
+  "notifprefsQuietTo": "إلى",
+  "notifprefsQuietSave": "حفظ ساعات الهدوء",
+  "notifprefsQuietSnooze": "كتم الإشعارات مؤقتًا",
+  "notifprefsQuietSnooze1h": "ساعة",
+  "notifprefsQuietSnoozeTomorrow": "حتى الغد 7:00",
+  "notifprefsQuietSnoozeOff": "إلغاء الكتم",
+  "notifprefsQuietSnoozedUntil": "مكتومة حتى",
+  "flowForecast": "متوقع أن تنتهي بحلول",
+  "flowForecastBasis": "من {samples} مرحلة محسومة في هذه الدورة",
+  "@flowForecastBasis": {
+    "placeholders": {
+      "samples": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReason": "منتظرة لأن",
+  "flowWaitingReasonBy": "— {name}",
+  "@flowWaitingReasonBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReasonLabel": "لماذا تنتظر هذه الورقة؟",
+  "flowWaitingReasonPlaceholder": "مثال: بانتظار فاتورة المورد",
+  "flowWaitingReasonSave": "حفظ السبب",
+  "flowWaitingReasonClear": "مسح",
+  "chatMentionLabel": "الإشارة إلى شخص",
+  "chatMentionHint": "اكتب @ وجزءًا من الاسم، ثم اختر الشخص. سيصله إشعار. لا يمكن الإشارة إلا لمن يستطيع فتح هذه الورقة.",
+  "chatMentionNone": "لا أحد يطابق",
+  "chatMentioned": "تمت الإشارة إلى: {names}",
+  "@chatMentioned": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportTitle": "الاستيراد من جدول بيانات",
+  "csvImportSubtitle": "استورد حسابات أو أوراقًا من جدول بيانات، بعد فحص كل سطر قبل كتابة أي شيء.",
+  "csvImportUsers": "الحسابات",
+  "csvImportPapers": "الأوراق",
+  "csvImportUsersBody": "الأعمدة: email وfull_name، واختياريًا job_title وlocale (en أو ar) وsite_code وdepartment_name. تصل الحسابات معطّلة وبدون أي أدوار أو صلاحيات عدا الدور الأساسي. لا تُستورد كلمات المرور من ملف أبدًا.",
+  "csvImportPapersBody": "الأعمدة: type_code وsite_code وsummary، واختياريًا amount وcurrency وعمود field_<key> لكل حقل في النموذج (مثل field_payee). تصل الأوراق كمسودات خاصة بك، جاهزة للمراجعة والإرسال.",
+  "csvImportOrPaste": "الصق محتوى CSV هنا",
+  "csvImportPreview": "فحص الملف",
+  "csvImportChecking": "جارٍ الفحص…",
+  "csvImportCommit": "استيراد السطور الجاهزة",
+  "csvImportPreviewTitle": "ما سيفعله هذا الاستيراد",
+  "csvImportDoneTitle": "ما فعله هذا الاستيراد",
+  "csvImportSummary": "{total} سطرًا: {ready} جاهز، و{created} تم إنشاؤه، و{failed} به أخطاء.",
+  "@csvImportSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "ready": {
+        "type": "String"
+      },
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportReady": "جاهز",
+  "csvImportCreated": "تم إنشاؤه",
+  "csvImportError": "خطأ",
+  "csvImportImported": "انتهى الاستيراد: تم إنشاء {created}، و{failed} به أخطاء.",
+  "@csvImportImported": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchTitle": "البحث في الأوراق",
+  "globalSearchHint": "الرقم أو الملخص أو المبلغ أو الشخص أو المرفق",
+  "globalSearchEmpty": "لا توجد ورقة يمكنك فتحها تطابق ذلك.",
+  "stagePermissionsTitle": "صلاحيات المرحلة",
+  "stageViewRoles": "يمكنه العرض: {roles}",
+  "@stageViewRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditRoles": "يمكنه التعديل: {roles}",
+  "@stageEditRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageViewPeople": "يمكنه العرض: {count} أشخاص",
+  "@stageViewPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditPeople": "يمكنه التعديل: {count} أشخاص",
+  "@stageEditPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageAccessView": "يمكنك عرض هذه الورقة في هذه المرحلة",
+  "stageAccessEdit": "يمكنك عرض هذه الورقة وتعديلها في هذه المرحلة",
+  "cycleHealthTitle": "صحة الدورة",
+  "cycleHealthScore": "الدرجة {score} / 100",
+  "@cycleHealthScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthNoScore": "لا توجد مرحلة منتهية بعد",
+  "cycleHealthReturnRate": "معدل الإرجاع {rate}%",
+  "@cycleHealthReturnRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthAvgStage": "متوسط المرحلة {hours} ساعة",
+  "@cycleHealthAvgStage": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlocking": "المعطِّلة: المرحلة {step}، {count} تنتظر",
+  "@cycleHealthBlocking": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlockingNone": "لا شيء ينتظر",
+  "csvImportChooseFile": "اختيار ملف CSV أو Excel ‏(.xlsx) أو PDF",
+  "csvImportChosen": "الملف المختار: {name}",
+  "@csvImportChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportUnsupportedFile": "اختر ملف CSV أو Excel ‏(.xlsx) أو PDF فيه نص قابل للقراءة. لا يمكن استيراد غيرها كسطور، وملف PDF الممسوح ضوئيًا لا نص فيه يُقرأ.",
+  "csvImportFileTooLarge": "هذا الملف أكبر من 1 ميغابايت. قسّمه واستورد كل جزء على حدة."
+}

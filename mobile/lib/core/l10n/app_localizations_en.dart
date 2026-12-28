@@ -118,6 +118,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get twoFactorBack => 'Back to sign in';
 
   @override
+  String get ssoSubmit => 'Sign in with single sign-on';
+
+  @override
+  String get ssoFailed =>
+      'Single sign-on did not finish. Try again, or sign in with your email and password.';
+
+  @override
   String get network => 'Could not reach the server.';
 
   @override
@@ -2277,6 +2284,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionsApproveTitle => 'Approve this document?';
 
   @override
+  String get actionsNotifyActionStale =>
+      'This paper is no longer waiting for your decision, so nothing was approved or returned.';
+
+  @override
   String get actionsCancel => 'Cancel document';
 
   @override
@@ -2903,6 +2914,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsAllocated => 'Allocated';
 
   @override
+  String get budgetsClearLimit => 'Clear limit';
+
+  @override
+  String get budgetsEdit => 'Set allocation';
+
+  @override
+  String get budgetsEditableHint =>
+      'Set what each department may spend per document type. Clearing an amount removes its limit.';
+
+  @override
+  String get budgetsInvalidAmount =>
+      'Enter an amount of zero or more, or leave it empty for no limit.';
+
+  @override
   String get budgetsConsumed => 'Committed';
 
   @override
@@ -3378,6 +3403,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configTransferEntitiesAccess => 'Grants and permissions';
 
   @override
+  String get configTransferEntitiesArchivePolicy => 'Archive policy';
+
+  @override
+  String get configTransferEntitiesAutomation => 'Automations';
+
+  @override
+  String get configTransferEntitiesEtaTaxCode => 'ETA tax codes';
+
+  @override
   String get configTransferEntitiesAccount => 'Accounts';
 
   @override
@@ -3396,6 +3430,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configTransferEntitiesFactory => 'Factories';
 
   @override
+  String get configTransferEntitiesRole => 'Role definitions';
+
+  @override
+  String get configTransferEntitiesPaperPermission => 'Paper permissions';
+
+  @override
+  String get configTransferEntitiesDelegation => 'Delegations';
+
+  @override
+  String get configTransferEntitiesAccessRule => 'Access rules';
+
+  @override
+  String get configTransferEntitiesRecurringPaper => 'Recurring papers';
+
+  @override
+  String get configTransferEntitiesSavedFilter => 'Saved filters';
+
+  @override
   String get configTransferEntity => 'Setting';
 
   @override
@@ -3403,7 +3455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configTransferExportBody =>
-      'Downloads one JSON file with every setting: factories, departments, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, and the department budgets. It carries no passwords and no documents.';
+      'Downloads one JSON file with every setting: factories, departments and their managers, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, the department budgets, the ETA tax codes, the role definitions with their capability bundles, the paper permissions each person holds, the live delegations, the manual access rules, the recurring papers, the saved filters, the outbound destinations (they land pending approval), the separation-of-duties rules and the notification quiet hours and mutes. It carries no passwords and no documents.';
 
   @override
   String get configTransferExportTitle => 'Export';
@@ -5633,7 +5685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cycleBoardNote =>
-      'The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.';
+      'The cycle as it runs. Every stage, its branch and where each side leads — edit a card to change its holder, branch, quorum, raised papers and stage permissions, then save.';
 
   @override
   String get cycleNeedsSignature => 'Needs a signature';
@@ -7122,11 +7174,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetsReadOnly =>
-      'Read-only on the phone: what is left, what is spent and what is spoken for. Setting an annual allocation stays on the web.';
+      'Read-only for your role: what is left, what is spent and what is spoken for. Setting an allocation needs the budgets permission.';
 
   @override
   String get dashboardsListOnly =>
-      'The figures as a list. The chart and the CSV export are on the web.';
+      'The same figures, charts and CSV export as the web.';
 
   @override
   String get adminDescEInvoicing =>
@@ -9645,7 +9697,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get canvasAutobuildHint =>
-      'Regenerate this board from its approvers in order, with an optional extra approver over an amount.';
+      'Regenerate this board from its approvers in order, with an optional extra approver over an amount. It lands unsaved for review.';
 
   @override
   String get canvasAutobuildThreshold => 'Over this amount, add';
@@ -9654,10 +9706,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvasAutobuildThresholdRole => 'Extra approver';
 
   @override
-  String get canvasAutobuildBuild => 'Build and save';
+  String get canvasAutobuildBuild => 'Build';
 
   @override
-  String get canvasAutobuildDone => 'Cycle rebuilt and saved';
+  String get canvasAutobuildDone => 'Board generated — review it, then save';
 
   @override
   String get canvasAutobuildConfirm =>
@@ -9688,4 +9740,919 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifprefsEventRecurringPaperCreated =>
       'My recurring paper is raised';
+
+  @override
+  String get accountSingleSession => 'One session only';
+
+  @override
+  String get accountSingleSessionHint =>
+      'Signing in anywhere signs out every other device. Turning this on signs out the others now.';
+
+  @override
+  String get notifprefsEventChatMention => 'Someone mentions me on a paper';
+
+  @override
+  String get notificationsEventsChatMention => 'You were mentioned on a paper';
+
+  @override
+  String get evChatMention => 'You were mentioned on a paper';
+
+  @override
+  String get notifprefsQuietTitle => 'Quiet hours';
+
+  @override
+  String get notifprefsQuietHint =>
+      'Push and live pings are held during these hours; notifications still land here.';
+
+  @override
+  String get notifprefsQuietFrom => 'From';
+
+  @override
+  String get notifprefsQuietTo => 'Until';
+
+  @override
+  String get notifprefsQuietSave => 'Save quiet hours';
+
+  @override
+  String get notifprefsQuietSnooze => 'Snooze notifications';
+
+  @override
+  String get notifprefsQuietSnooze1h => '1 hour';
+
+  @override
+  String get notifprefsQuietSnoozeTomorrow => 'Until tomorrow 7:00';
+
+  @override
+  String get notifprefsQuietSnoozeOff => 'Turn snooze off';
+
+  @override
+  String get notifprefsQuietSnoozedUntil => 'Snoozed until';
+
+  @override
+  String get flowForecast => 'Expected to finish by';
+
+  @override
+  String flowForecastBasis(String samples) {
+    return 'from $samples decided stages of this cycle';
+  }
+
+  @override
+  String get flowWaitingReason => 'Waiting because';
+
+  @override
+  String flowWaitingReasonBy(String name) {
+    return '— $name';
+  }
+
+  @override
+  String get flowWaitingReasonLabel => 'Why is this paper waiting?';
+
+  @override
+  String get flowWaitingReasonPlaceholder =>
+      'e.g. Waiting for the supplier invoice';
+
+  @override
+  String get flowWaitingReasonSave => 'Save reason';
+
+  @override
+  String get flowWaitingReasonClear => 'Clear';
+
+  @override
+  String get chatMentionLabel => 'Mention someone';
+
+  @override
+  String get chatMentionHint =>
+      'Type @ and part of a name, then pick the person. They get a notification. Only people who can open this paper can be mentioned.';
+
+  @override
+  String get chatMentionNone => 'Nobody matches';
+
+  @override
+  String chatMentioned(String names) {
+    return 'Mentioned: $names';
+  }
+
+  @override
+  String get csvImportTitle => 'Spreadsheet import';
+
+  @override
+  String get csvImportSubtitle =>
+      'Bring accounts or papers in from a spreadsheet, checked line by line before anything is written.';
+
+  @override
+  String get csvImportUsers => 'Accounts';
+
+  @override
+  String get csvImportPapers => 'Papers';
+
+  @override
+  String get csvImportUsersBody =>
+      'Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one. Passwords are never imported from a file.';
+
+  @override
+  String get csvImportPapersBody =>
+      'Columns: type_code, site_code, summary, and optionally amount, currency and one field_<key> column per form field (for example field_payee). Papers arrive as your own drafts, ready to review and submit.';
+
+  @override
+  String get csvImportOrPaste => 'Paste the CSV here';
+
+  @override
+  String get csvImportPreview => 'Check the file';
+
+  @override
+  String get csvImportChecking => 'Checking…';
+
+  @override
+  String get csvImportCommit => 'Import the ready rows';
+
+  @override
+  String get csvImportPreviewTitle => 'What this import would do';
+
+  @override
+  String get csvImportDoneTitle => 'What this import did';
+
+  @override
+  String csvImportSummary(
+    String total,
+    String ready,
+    String created,
+    String failed,
+  ) {
+    return '$total rows: $ready ready, $created created, $failed with errors.';
+  }
+
+  @override
+  String get csvImportReady => 'Ready';
+
+  @override
+  String get csvImportCreated => 'Created';
+
+  @override
+  String get csvImportError => 'Error';
+
+  @override
+  String csvImportImported(String created, String failed) {
+    return 'Import finished: $created created, $failed with errors.';
+  }
+
+  @override
+  String get globalSearchTitle => 'Search papers';
+
+  @override
+  String get globalSearchHint =>
+      'Number, summary, amount, person or attachment';
+
+  @override
+  String get globalSearchEmpty => 'No paper you may open matches that.';
+
+  @override
+  String get stagePermissionsTitle => 'Stage permissions';
+
+  @override
+  String stageViewRoles(String roles) {
+    return 'May view: $roles';
+  }
+
+  @override
+  String stageEditRoles(String roles) {
+    return 'May edit: $roles';
+  }
+
+  @override
+  String stageViewPeople(String count) {
+    return 'May view: $count people';
+  }
+
+  @override
+  String stageEditPeople(String count) {
+    return 'May edit: $count people';
+  }
+
+  @override
+  String get stageAccessView => 'You may view this paper at this stage';
+
+  @override
+  String get stageAccessEdit =>
+      'You may view and edit this paper at this stage';
+
+  @override
+  String get cycleHealthTitle => 'Cycle health';
+
+  @override
+  String cycleHealthScore(String score) {
+    return 'Score $score / 100';
+  }
+
+  @override
+  String get cycleHealthNoScore => 'No decided stage yet';
+
+  @override
+  String cycleHealthReturnRate(String rate) {
+    return 'Return rate $rate%';
+  }
+
+  @override
+  String cycleHealthAvgStage(String hours) {
+    return 'Avg stage ${hours}h';
+  }
+
+  @override
+  String cycleHealthBlocking(String step, String count) {
+    return 'Blocking: stage $step, $count waiting';
+  }
+
+  @override
+  String get cycleHealthBlockingNone => 'Nothing waiting';
+
+  @override
+  String get csvImportChooseFile => 'Choose a CSV, Excel (.xlsx) or PDF file';
+
+  @override
+  String csvImportChosen(String name) {
+    return 'Chosen file: $name';
+  }
+
+  @override
+  String get csvImportUnsupportedFile =>
+      'Choose a CSV, Excel (.xlsx) or text-layer PDF file. Other files cannot be imported as rows, and a scanned PDF has no text to read.';
+
+  @override
+  String get csvImportFileTooLarge =>
+      'That file is larger than 1 MB. Split it and import each part.';
+
+  @override
+  String get demoDataTitle => 'Demo data';
+
+  @override
+  String get demoDataHint =>
+      'Create clearly marked demo draft papers to explore Flow, then remove them in one action. They are your own drafts and are never submitted.';
+
+  @override
+  String demoDataCount(String count) {
+    return '$count demo drafts';
+  }
+
+  @override
+  String get demoDataCreate => 'Create demo papers';
+
+  @override
+  String get demoDataRemove => 'Remove demo papers';
+
+  @override
+  String get demoDataDone => 'Demo data updated';
+
+  @override
+  String demoDataSkipped(String types) {
+    return 'Some types were skipped: $types';
+  }
+
+  @override
+  String get demoDataRefused => 'Only a top approver can manage demo data.';
+
+  @override
+  String get demoDataTenantOn =>
+      'Demo location is on: new demo papers are created there, away from real locations.';
+
+  @override
+  String get demoDataTenantOff =>
+      'Demo location is off: demo papers are created in your own location.';
+
+  @override
+  String get demoDataTenantTurnOn => 'Turn demo location on';
+
+  @override
+  String get demoDataTenantTurnOff => 'Turn demo location off';
+
+  @override
+  String get emailPaperTitle => 'Paper from email';
+
+  @override
+  String get emailPaperHint =>
+      'Paste a raw email you sent yourself. Subject like [CDV] title, body lines amount: and currency: become the paper.';
+
+  @override
+  String get emailPaperRaw => 'Raw email';
+
+  @override
+  String get emailPaperAction => 'Create draft paper';
+
+  @override
+  String get emailPaperDone => 'Draft paper created from the email.';
+
+  @override
+  String get emailPaperReplayed =>
+      'That email was already turned into a paper; nothing was duplicated.';
+
+  @override
+  String emailPaperAttachmentsStored(String count) {
+    return '$count attachment(s) stored.';
+  }
+
+  @override
+  String emailPaperAttachmentsRefused(String count) {
+    return '$count attachment(s) refused.';
+  }
+
+  @override
+  String get emailPaperFailed => 'That email could not be turned into a paper.';
+
+  @override
+  String get whatsappTitle => 'WhatsApp notifications';
+
+  @override
+  String get whatsappHint =>
+      'Send a WhatsApp message, or open WhatsApp to send it yourself.';
+
+  @override
+  String get whatsappPhone => 'Phone with country code';
+
+  @override
+  String get whatsappMessage => 'Message';
+
+  @override
+  String get whatsappSend => 'Send or get link';
+
+  @override
+  String get whatsappReady => 'Automatic WhatsApp sending is configured.';
+
+  @override
+  String get whatsappMissing =>
+      'Automatic sending is not configured; open the link to send from your own WhatsApp.';
+
+  @override
+  String get whatsappOpened => 'WhatsApp opened.';
+
+  @override
+  String get whatsappInvalidPhone => 'Enter a phone number with country code.';
+
+  @override
+  String get whatsappTemplateParameters => 'Template values, one per line';
+
+  @override
+  String get whatsappTemplateParametersHint =>
+      'In template order, for the automatic send only. Leave empty when the template has none; the message above is for the manual link.';
+
+  @override
+  String get whatsappTemplateParametersTooMany =>
+      'At most 10 template values, each at most 500 characters.';
+
+  @override
+  String get whatsappDeliveries => 'Recent deliveries';
+
+  @override
+  String get whatsappNoDeliveries =>
+      'No WhatsApp messages sent as the company number yet.';
+
+  @override
+  String get whatsappDeliverySent => 'Sent';
+
+  @override
+  String get whatsappDeliveryDelivered => 'Delivered';
+
+  @override
+  String get whatsappDeliveryRead => 'Read';
+
+  @override
+  String get whatsappDeliveryFailed => 'Failed';
+
+  @override
+  String whatsappDeliveryError(String code) {
+    return 'Meta error $code';
+  }
+
+  @override
+  String get canvasTestRun => 'Test route';
+
+  @override
+  String get canvasTestRunHint =>
+      'Try the route with sample values. This only walks the drawing — nothing is saved, sent or approved.';
+
+  @override
+  String get canvasTestRunGo => 'Run test';
+
+  @override
+  String get canvasTestRunClear => 'Clear';
+
+  @override
+  String get canvasTestRunStopEnd => 'The route ends here.';
+
+  @override
+  String get canvasTestRunStopNoEdge =>
+      'The route stops here — no link leaves this card.';
+
+  @override
+  String canvasTestRunStopMissingSide(String side) {
+    return 'The $side side has no link drawn, so the route stops here.';
+  }
+
+  @override
+  String get canvasTestRunStopLoopLimit =>
+      'The route keeps going around in a circle, so the test stopped.';
+
+  @override
+  String get canvasTestRunStopEmpty => 'Add a card to test a route.';
+
+  @override
+  String get canvasSideTrue => 'True';
+
+  @override
+  String get canvasSideFalse => 'False';
+
+  @override
+  String get canvasSideBody => 'Repeat';
+
+  @override
+  String get canvasSideDone => 'Done';
+
+  @override
+  String get automationCanvasViewSubtitle =>
+      'The trigger, the conditions it checks, and what it does. Drag cards, wire them, and the arrows show which way a run travels.';
+
+  @override
+  String get automationCanvasEmpty =>
+      'This workflow has no cards yet. Add a card to start.';
+
+  @override
+  String get biometricTitle => 'Biometric lock';
+
+  @override
+  String get biometricHint =>
+      'Ask for your fingerprint or face when the app opens.';
+
+  @override
+  String get biometricNotEnrolled =>
+      'No fingerprint or face is set up on this phone yet.';
+
+  @override
+  String get biometricUnavailable =>
+      'Biometrics are not available on this phone.';
+
+  @override
+  String get biometricUnlock => 'Unlock';
+
+  @override
+  String get biometricUsePassword => 'Use password instead';
+
+  @override
+  String get biometricReason => 'Confirm it is you to open Flow';
+
+  @override
+  String get canvasUndo => 'Undo';
+
+  @override
+  String get canvasRedo => 'Redo';
+
+  @override
+  String canvasConnectSide(Object side) {
+    return 'Connect: $side';
+  }
+
+  @override
+  String canvasConnectHintSide(Object side) {
+    return 'Drawing the $side wire — tap the card it leads to.';
+  }
+
+  @override
+  String canvasSideTaken(Object side) {
+    return 'The $side side is already wired. Remove that link before drawing another.';
+  }
+
+  @override
+  String get canvasLinks => 'Links';
+
+  @override
+  String get automationCanvasUnsaved => 'Unsaved changes';
+
+  @override
+  String get canvasNodeCommentsEmpty => 'No comments on this card yet.';
+
+  @override
+  String get canvasNodeCommentHint =>
+      'Leave a note on this card for the next manager…';
+
+  @override
+  String get canvasNodeCommentAdd => 'Add comment';
+
+  @override
+  String get canvasQuorum => 'Approvers needed (parallel)';
+
+  @override
+  String get canvasQuorumHint =>
+      'How many distinct approvers this stage needs before the paper moves. 1 is the usual single approval.';
+
+  @override
+  String get canvasStagePermissions => 'Stage permissions';
+
+  @override
+  String get canvasStagePermissionsHint =>
+      'Beyond the holder: who may open this paper while it stands at this stage, and who may edit its content there. Editing never approves.';
+
+  @override
+  String get canvasStageViewRoles => 'May view — roles';
+
+  @override
+  String get canvasStageEditRoles => 'May edit — roles';
+
+  @override
+  String get canvasStageViewPeople => 'May view — people';
+
+  @override
+  String get canvasStageEditPeople => 'May edit — people';
+
+  @override
+  String get canvasStagePermissionsNone => 'Nobody extra';
+
+  @override
+  String get canvasLeadsTo => 'Leads to';
+
+  @override
+  String get canvasNeedsStage =>
+      'A cycle needs at least one approval or subflow stage.';
+
+  @override
+  String get canvasNodeNeedsLabel => 'Every card needs a name.';
+
+  @override
+  String get canvasSubflowNeedsType =>
+      'A subflow stage needs the paper type it invokes.';
+
+  @override
+  String get canvasQuorumPerson =>
+      'A stage given to one named person cannot need a quorum.';
+
+  @override
+  String get canvasConditionInvalid =>
+      'The branch condition needs a field key, a comparison and a value.';
+
+  @override
+  String canvasValidationNoHolder(String label) {
+    return '$label has no holder yet';
+  }
+
+  @override
+  String get canvasUnsavedChanges => 'Unsaved changes';
+
+  @override
+  String get canvasDiscardChanges => 'Discard changes';
+
+  @override
+  String get canvasPublishDraft => 'Publish draft';
+
+  @override
+  String get canvasRollback => 'Rollback';
+
+  @override
+  String canvasHeldByRole(String role) {
+    return '$role';
+  }
+
+  @override
+  String canvasHeldByNamed(String names) {
+    return 'also granted to $names';
+  }
+
+  @override
+  String get canvasHeldByNobody => 'no holder yet';
+
+  @override
+  String get canvasGrantOnePerson => 'Give this stage to one person';
+
+  @override
+  String get canvasOpenGrantRule => 'Open the rule that grants it';
+
+  @override
+  String get canvasNameSeparator => ', ';
+
+  @override
+  String get canvasNodeLabelTooLong => 'A card name is at most 80 characters.';
+
+  @override
+  String get canvasTooManyCards =>
+      'A cycle holds at most 80 cards and 200 wires.';
+
+  @override
+  String get canvasTemplates => 'Cycle templates';
+
+  @override
+  String get canvasTemplatesHint =>
+      'A named starting point, generated onto the board for you to review before saving.';
+
+  @override
+  String get canvasTemplateSimple => 'Simple approval';
+
+  @override
+  String get canvasTemplatePayment => 'Payment voucher';
+
+  @override
+  String get canvasTemplatePurchase => 'Purchase request';
+
+  @override
+  String get canvasTemplateExecutive => 'Executive sign-off';
+
+  @override
+  String get canvasValidationTitle => 'Live check';
+
+  @override
+  String get canvasValidationOk => 'No problems on this canvas';
+
+  @override
+  String canvasValidationDuplicateId(String label) {
+    return 'Two cards carry the same id: $label';
+  }
+
+  @override
+  String canvasValidationDuplicateEdge(String label) {
+    return 'The same connection is drawn twice from $label';
+  }
+
+  @override
+  String get canvasValidationDanglingEdge =>
+      'A connection points at a card that is not on the canvas';
+
+  @override
+  String canvasValidationSelfEdge(String label) {
+    return '$label points at itself';
+  }
+
+  @override
+  String canvasValidationBranchSides(String label) {
+    return '$label needs exactly one true and one false connection';
+  }
+
+  @override
+  String canvasValidationBranchWithoutCondition(String label) {
+    return '$label has a true/false connection but no condition';
+  }
+
+  @override
+  String canvasValidationTooManyOutgoing(String label) {
+    return '$label points at more than one next stage';
+  }
+
+  @override
+  String canvasValidationUnreachable(String label) {
+    return '$label cannot be reached from the start';
+  }
+
+  @override
+  String canvasOwnerWorkload(String count) {
+    return '$count papers waiting on this holder';
+  }
+
+  @override
+  String get configTransferEntitiesOutboundDestination =>
+      'Outbound destinations (pending approval)';
+
+  @override
+  String get configTransferEntitiesSodRule => 'Separation-of-duties rules';
+
+  @override
+  String get configTransferEntitiesNotificationPrefs =>
+      'Notification quiet hours and mutes';
+
+  @override
+  String get configTransferEntitiesDepartmentManager => 'Department managers';
+
+  @override
+  String get imapTitle => 'Papers mailbox';
+
+  @override
+  String imapPolling(String seconds) {
+    return 'Mailbox polling is on: Flow checks the papers mailbox every $seconds seconds and turns each verified email from a person\'s own account into their draft paper.';
+  }
+
+  @override
+  String get imapConfiguredOff =>
+      'A papers mailbox is configured but polling is off. The operator enables it with EMAIL_IMAP_ENABLED=true.';
+
+  @override
+  String imapMissing(String missing) {
+    return 'Mailbox polling is not configured. The operator sets: $missing. Pasting a raw email above still works.';
+  }
+
+  @override
+  String imapLastPoll(String at) {
+    return 'Last mailbox check: $at';
+  }
+
+  @override
+  String imapLastResult(String created, String replayed, String failed) {
+    return 'Last check created $created papers, replayed $replayed already-created, and refused $failed (refused mail stays unread).';
+  }
+
+  @override
+  String imapLastError(String category) {
+    return 'Last mailbox problem: $category';
+  }
+
+  @override
+  String get imapErrorConnect => 'the mailbox server could not be reached';
+
+  @override
+  String get imapErrorTls => 'the secure connection to the mailbox failed';
+
+  @override
+  String get imapErrorAuth => 'the mailbox login was refused';
+
+  @override
+  String get imapErrorMailbox =>
+      'the mailbox could not be opened for marking mail read';
+
+  @override
+  String get imapErrorProtocol => 'the mailbox server answered unexpectedly';
+
+  @override
+  String get imapErrorTimeout => 'the mailbox server did not answer in time';
+
+  @override
+  String get imapErrorOversize =>
+      'a message was larger than the configured limit';
+
+  @override
+  String get imapErrorUnreadable => 'a message could not be read as a paper';
+
+  @override
+  String get imapErrorSenderUnknown => 'a sender is not an active Flow account';
+
+  @override
+  String get imapErrorSenderUnverified =>
+      'a sender could not be verified (DMARC/DKIM)';
+
+  @override
+  String get imapErrorSenderMismatch => 'a sender did not match its account';
+
+  @override
+  String get imapErrorMissingType =>
+      'a message named no paper type, e.g. [CDV] in the subject';
+
+  @override
+  String get imapErrorMissingSite => 'a message named no location (site: line)';
+
+  @override
+  String get imapErrorRefused =>
+      'a paper was refused by the usual creation rules';
+
+  @override
+  String get imapErrorMarkSeen =>
+      'a paper was created but the message could not be marked read; it will replay safely';
+
+  @override
+  String get imapErrorUnknown => 'an unexpected problem; check the server log';
+
+  @override
+  String get rolesAdminTitle => 'Roles';
+
+  @override
+  String get rolesAdminSubtitle =>
+      'Position roles are data: create one, set its flags and what it may do by default, and it works at once.';
+
+  @override
+  String get rolesAdminNewRole => 'New role';
+
+  @override
+  String rolesAdminEditRole(Object name) {
+    return 'Edit role — $name';
+  }
+
+  @override
+  String get rolesAdminCodeHint =>
+      'Lower-case letters, digits and underscores. The code never changes after creation.';
+
+  @override
+  String get rolesAdminFlags => 'Flags';
+
+  @override
+  String get rolesAdminBundle => 'Default capabilities';
+
+  @override
+  String get rolesAdminHolders => 'Holders';
+
+  @override
+  String get rolesAdminSystem => 'System';
+
+  @override
+  String get rolesAdminBundleHint =>
+      'What a holder of this role may do by default. Per-person overrides on the access screen still apply on top.';
+
+  @override
+  String get rolesAdminActiveHint =>
+      'An inactive role cannot be assigned and stops counting for the people who hold it.';
+
+  @override
+  String get rolesAdminClaimScope => 'Claimed';
+
+  @override
+  String get rolesAdminFlagAllSites => 'Every factory';
+
+  @override
+  String get rolesAdminFlagSiteWideView => 'Site-wide view';
+
+  @override
+  String get rolesAdminFlagTopApprover => 'Top approver';
+
+  @override
+  String get rolesAdminFlagAdminGrantOnly => 'Administrator grants only';
+
+  @override
+  String get rolesAdminFlagSignupOffered => 'Offered at sign-up';
+
+  @override
+  String get rolesAdminFlagHintAllSites =>
+      'Holders reach every factory, assigned or not.';
+
+  @override
+  String get rolesAdminFlagHintSiteWideView =>
+      'Holders see every document of the factories they can access.';
+
+  @override
+  String get rolesAdminFlagHintTopApprover =>
+      'Holders approve at the top of any factory\'s chain.';
+
+  @override
+  String get rolesAdminFlagHintAdminGrantOnly =>
+      'Only the Administrator may grant this role; lower admins cannot.';
+
+  @override
+  String get rolesAdminFlagHintSignupOffered =>
+      'Shown on the sign-up form while its claim is free.';
+
+  @override
+  String get rolesAdminClaimNone => 'Freely held';
+
+  @override
+  String get rolesAdminClaimGlobal => 'Once, company-wide';
+
+  @override
+  String get rolesAdminClaimFactory => 'Once per factory';
+
+  @override
+  String get rolesAdminClaimDepartment => 'Once per department';
+
+  @override
+  String get navRoles => 'Roles';
+
+  @override
+  String get etaFloor => 'Floor';
+
+  @override
+  String get etaRoom => 'Room';
+
+  @override
+  String get etaAdditionalInformation => 'Additional information';
+
+  @override
+  String get adminDescGuide =>
+      'How everything here works, for your role: what each screen does and where each task is done.';
+
+  @override
+  String get adminDescRoles =>
+      'The position roles themselves: their flags and what each one may do by default.';
+
+  @override
+  String get adminDescCsvImport =>
+      'Bring accounts or papers in from a CSV file, checked line by line first.';
+
+  @override
+  String get cyclesEmpty =>
+      'No approval cycles yet. Create a document type and its cycle appears here.';
+
+  @override
+  String get notifprefsEventPrivilegeChangeSubmitted =>
+      'Privilege change waiting for a checker';
+
+  @override
+  String get notifprefsEventPrivilegeChangeApproved =>
+      'Privilege change approved';
+
+  @override
+  String get notifprefsEventPrivilegeChangeRejected =>
+      'Privilege change declined';
+
+  @override
+  String get notifprefsEventPrivilegeChangeCancelled =>
+      'Privilege change cancelled';
+
+  @override
+  String get notifprefsEventPrivilegeChangeConflict =>
+      'Privilege change needs proposing again';
+
+  @override
+  String get notificationsEventsPrivilegeChangeSubmitted =>
+      'A privilege change is waiting for a checker';
+
+  @override
+  String get notificationsEventsPrivilegeChangeApproved =>
+      'A privilege change was approved';
+
+  @override
+  String get notificationsEventsPrivilegeChangeRejected =>
+      'A privilege change was declined';
+
+  @override
+  String get notificationsEventsPrivilegeChangeCancelled =>
+      'A privilege change was cancelled';
+
+  @override
+  String get notificationsEventsPrivilegeChangeConflict =>
+      'A privilege change needs proposing again';
 }

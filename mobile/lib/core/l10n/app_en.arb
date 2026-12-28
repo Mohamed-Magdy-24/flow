@@ -36,6 +36,8 @@
   "twoFactorSubmit": "Verify and sign in",
   "twoFactorInvalid": "That code is not right, or it has expired. Try the current code from your app.",
   "twoFactorBack": "Back to sign in",
+  "ssoSubmit": "Sign in with single sign-on",
+  "ssoFailed": "Single sign-on did not finish. Try again, or sign in with your email and password.",
   "network": "Could not reach the server.",
   "rateLimited": "Too many attempts. Wait a few minutes, then try again.",
   "sessionEnded": "Your session ended. Sign in again.",
@@ -1137,6 +1139,7 @@
   "actionsApproveBody": "It moves to the next stage and cannot be undone by you.",
   "actionsApproveNeedsSignature": "This stage needs your signature before it can be approved.",
   "actionsApproveTitle": "Approve this document?",
+  "actionsNotifyActionStale": "This paper is no longer waiting for your decision, so nothing was approved or returned.",
   "actionsCancel": "Cancel document",
   "actionsCancelBody": "It stops moving through the pipeline and closes as cancelled. The creator is notified with your reason.",
   "actionsCancelReason": "Reason shown to the creator",
@@ -1313,6 +1316,10 @@
   "automationTitle": "Automation",
   "automationType": "Document type",
   "budgetsAllocated": "Allocated",
+  "budgetsClearLimit": "Clear limit",
+  "budgetsEdit": "Set allocation",
+  "budgetsEditableHint": "Set what each department may spend per document type. Clearing an amount removes its limit.",
+  "budgetsInvalidAmount": "Enter an amount of zero or more, or leave it empty for no limit.",
   "budgetsConsumed": "Committed",
   "budgetsEmpty": "No budget lines for this year yet",
   "budgetsEmptyHint": "Set an amount on a department and type to start tracking it.",
@@ -1461,15 +1468,24 @@
   "configTransferChosen": "Chosen file: {name}",
   "configTransferCreated": "Created",
   "configTransferEntitiesAccess": "Grants and permissions",
+  "configTransferEntitiesArchivePolicy": "Archive policy",
+  "configTransferEntitiesAutomation": "Automations",
+  "configTransferEntitiesEtaTaxCode": "ETA tax codes",
   "configTransferEntitiesAccount": "Accounts",
   "configTransferEntitiesBudget": "Budgets",
   "configTransferEntitiesCycle": "Cycles",
   "configTransferEntitiesDepartment": "Departments",
   "configTransferEntitiesDocumentType": "Document types",
   "configTransferEntitiesFactory": "Factories",
+  "configTransferEntitiesRole": "Role definitions",
+  "configTransferEntitiesPaperPermission": "Paper permissions",
+  "configTransferEntitiesDelegation": "Delegations",
+  "configTransferEntitiesAccessRule": "Access rules",
+  "configTransferEntitiesRecurringPaper": "Recurring papers",
+  "configTransferEntitiesSavedFilter": "Saved filters",
   "configTransferEntity": "Setting",
   "configTransferExportAction": "Export configuration",
-  "configTransferExportBody": "Downloads one JSON file with every setting: factories, departments, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, and the department budgets. It carries no passwords and no documents.",
+  "configTransferExportBody": "Downloads one JSON file with every setting: factories, departments and their managers, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, the department budgets, the ETA tax codes, the role definitions with their capability bundles, the paper permissions each person holds, the live delegations, the manual access rules, the recurring papers, the saved filters, the outbound destinations (they land pending approval), the separation-of-duties rules and the notification quiet hours and mutes. It carries no passwords and no documents.",
   "configTransferExportTitle": "Export",
   "configTransferExported": "Configuration exported",
   "configTransferExporting": "Exporting…",
@@ -2172,7 +2188,7 @@
   "navGroupInsight": "Insight",
   "navGroupWork": "Work",
   "printSkipped": "skipped (branch)",
-  "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
+  "cycleBoardNote": "The cycle as it runs. Every stage, its branch and where each side leads — edit a card to change its holder, branch, quorum, raised papers and stage permissions, then save.",
   "cycleNeedsSignature": "Needs a signature",
   "integrationsEmpty": "No connections yet.",
   "integrationsPhoneNote": "The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.",
@@ -2612,8 +2628,8 @@
   "rulesWhyTitle": "Why",
   "automationReadOnlyWorkflows": "Read-only on the phone: you see every workflow, its state and what it last did. Building, editing and publishing a workflow stay on the web.",
   "automationReadOnlyRuns": "Read-only on the phone: cancelling a run and replaying a step stay on the web.",
-  "budgetsReadOnly": "Read-only on the phone: what is left, what is spent and what is spoken for. Setting an annual allocation stays on the web.",
-  "dashboardsListOnly": "The figures as a list. The chart and the CSV export are on the web.",
+  "budgetsReadOnly": "Read-only for your role: what is left, what is spent and what is spoken for. Setting an allocation needs the budgets permission.",
+  "dashboardsListOnly": "The same figures, charts and CSV export as the web.",
   "adminDescEInvoicing": "The factory's registration number, its rates, and the invoice a paper carries.",
   "automationRunsVerdictWaitingNoDate": "Waiting at {where}.",
   "detailFieldsNotShared": "Not shared with you: {fields}",
@@ -3399,11 +3415,11 @@
     }
   },
   "canvasAutobuild": "Autobuild a cycle",
-  "canvasAutobuildHint": "Regenerate this board from its approvers in order, with an optional extra approver over an amount.",
+  "canvasAutobuildHint": "Regenerate this board from its approvers in order, with an optional extra approver over an amount. It lands unsaved for review.",
   "canvasAutobuildThreshold": "Over this amount, add",
   "canvasAutobuildThresholdRole": "Extra approver",
-  "canvasAutobuildBuild": "Build and save",
-  "canvasAutobuildDone": "Cycle rebuilt and saved",
+  "canvasAutobuildBuild": "Build",
+  "canvasAutobuildDone": "Board generated — review it, then save",
   "canvasAutobuildConfirm": "This replaces the drawn board with the generated one. Papers already on the old route keep it.",
   "canvasCopyCycle": "Copy this cycle",
   "canvasCopyDone": "Cycle copied",
@@ -3422,5 +3438,531 @@
     }
   },
   "notifprefsEventFollowedPaperUpdate": "A paper I follow moves",
-  "notifprefsEventRecurringPaperCreated": "My recurring paper is raised"
+  "notifprefsEventRecurringPaperCreated": "My recurring paper is raised",
+  "accountSingleSession": "One session only",
+  "accountSingleSessionHint": "Signing in anywhere signs out every other device. Turning this on signs out the others now.",
+  "notifprefsEventChatMention": "Someone mentions me on a paper",
+  "notificationsEventsChatMention": "You were mentioned on a paper",
+  "evChatMention": "You were mentioned on a paper",
+  "notifprefsQuietTitle": "Quiet hours",
+  "notifprefsQuietHint": "Push and live pings are held during these hours; notifications still land here.",
+  "notifprefsQuietFrom": "From",
+  "notifprefsQuietTo": "Until",
+  "notifprefsQuietSave": "Save quiet hours",
+  "notifprefsQuietSnooze": "Snooze notifications",
+  "notifprefsQuietSnooze1h": "1 hour",
+  "notifprefsQuietSnoozeTomorrow": "Until tomorrow 7:00",
+  "notifprefsQuietSnoozeOff": "Turn snooze off",
+  "notifprefsQuietSnoozedUntil": "Snoozed until",
+  "flowForecast": "Expected to finish by",
+  "flowForecastBasis": "from {samples} decided stages of this cycle",
+  "@flowForecastBasis": {
+    "placeholders": {
+      "samples": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReason": "Waiting because",
+  "flowWaitingReasonBy": "— {name}",
+  "@flowWaitingReasonBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "flowWaitingReasonLabel": "Why is this paper waiting?",
+  "flowWaitingReasonPlaceholder": "e.g. Waiting for the supplier invoice",
+  "flowWaitingReasonSave": "Save reason",
+  "flowWaitingReasonClear": "Clear",
+  "chatMentionLabel": "Mention someone",
+  "chatMentionHint": "Type @ and part of a name, then pick the person. They get a notification. Only people who can open this paper can be mentioned.",
+  "chatMentionNone": "Nobody matches",
+  "chatMentioned": "Mentioned: {names}",
+  "@chatMentioned": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportTitle": "Spreadsheet import",
+  "csvImportSubtitle": "Bring accounts or papers in from a spreadsheet, checked line by line before anything is written.",
+  "csvImportUsers": "Accounts",
+  "csvImportPapers": "Papers",
+  "csvImportUsersBody": "Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one. Passwords are never imported from a file.",
+  "csvImportPapersBody": "Columns: type_code, site_code, summary, and optionally amount, currency and one field_<key> column per form field (for example field_payee). Papers arrive as your own drafts, ready to review and submit.",
+  "csvImportOrPaste": "Paste the CSV here",
+  "csvImportPreview": "Check the file",
+  "csvImportChecking": "Checking…",
+  "csvImportCommit": "Import the ready rows",
+  "csvImportPreviewTitle": "What this import would do",
+  "csvImportDoneTitle": "What this import did",
+  "csvImportSummary": "{total} rows: {ready} ready, {created} created, {failed} with errors.",
+  "@csvImportSummary": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "ready": {
+        "type": "String"
+      },
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportReady": "Ready",
+  "csvImportCreated": "Created",
+  "csvImportError": "Error",
+  "csvImportImported": "Import finished: {created} created, {failed} with errors.",
+  "@csvImportImported": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchTitle": "Search papers",
+  "globalSearchHint": "Number, summary, amount, person or attachment",
+  "globalSearchEmpty": "No paper you may open matches that.",
+  "stagePermissionsTitle": "Stage permissions",
+  "stageViewRoles": "May view: {roles}",
+  "@stageViewRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditRoles": "May edit: {roles}",
+  "@stageEditRoles": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
+  },
+  "stageViewPeople": "May view: {count} people",
+  "@stageViewPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageEditPeople": "May edit: {count} people",
+  "@stageEditPeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stageAccessView": "You may view this paper at this stage",
+  "stageAccessEdit": "You may view and edit this paper at this stage",
+  "cycleHealthTitle": "Cycle health",
+  "cycleHealthScore": "Score {score} / 100",
+  "@cycleHealthScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthNoScore": "No decided stage yet",
+  "cycleHealthReturnRate": "Return rate {rate}%",
+  "@cycleHealthReturnRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthAvgStage": "Avg stage {hours}h",
+  "@cycleHealthAvgStage": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlocking": "Blocking: stage {step}, {count} waiting",
+  "@cycleHealthBlocking": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleHealthBlockingNone": "Nothing waiting",
+  "csvImportChooseFile": "Choose a CSV, Excel (.xlsx) or PDF file",
+  "csvImportChosen": "Chosen file: {name}",
+  "@csvImportChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportUnsupportedFile": "Choose a CSV, Excel (.xlsx) or text-layer PDF file. Other files cannot be imported as rows, and a scanned PDF has no text to read.",
+  "csvImportFileTooLarge": "That file is larger than 1 MB. Split it and import each part.",
+  "demoDataTitle": "Demo data",
+  "demoDataHint": "Create clearly marked demo draft papers to explore Flow, then remove them in one action. They are your own drafts and are never submitted.",
+  "demoDataCount": "{count} demo drafts",
+  "@demoDataCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataCreate": "Create demo papers",
+  "demoDataRemove": "Remove demo papers",
+  "demoDataDone": "Demo data updated",
+  "demoDataSkipped": "Some types were skipped: {types}",
+  "@demoDataSkipped": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataRefused": "Only a top approver can manage demo data.",
+  "demoDataTenantOn": "Demo location is on: new demo papers are created there, away from real locations.",
+  "demoDataTenantOff": "Demo location is off: demo papers are created in your own location.",
+  "demoDataTenantTurnOn": "Turn demo location on",
+  "demoDataTenantTurnOff": "Turn demo location off",
+  "emailPaperTitle": "Paper from email",
+  "emailPaperHint": "Paste a raw email you sent yourself. Subject like [CDV] title, body lines amount: and currency: become the paper.",
+  "emailPaperRaw": "Raw email",
+  "emailPaperAction": "Create draft paper",
+  "emailPaperDone": "Draft paper created from the email.",
+  "emailPaperReplayed": "That email was already turned into a paper; nothing was duplicated.",
+  "emailPaperAttachmentsStored": "{count} attachment(s) stored.",
+  "@emailPaperAttachmentsStored": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperAttachmentsRefused": "{count} attachment(s) refused.",
+  "@emailPaperAttachmentsRefused": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperFailed": "That email could not be turned into a paper.",
+  "whatsappTitle": "WhatsApp notifications",
+  "whatsappHint": "Send a WhatsApp message, or open WhatsApp to send it yourself.",
+  "whatsappPhone": "Phone with country code",
+  "whatsappMessage": "Message",
+  "whatsappSend": "Send or get link",
+  "whatsappReady": "Automatic WhatsApp sending is configured.",
+  "whatsappMissing": "Automatic sending is not configured; open the link to send from your own WhatsApp.",
+  "whatsappOpened": "WhatsApp opened.",
+  "whatsappInvalidPhone": "Enter a phone number with country code.",
+  "whatsappTemplateParameters": "Template values, one per line",
+  "whatsappTemplateParametersHint": "In template order, for the automatic send only. Leave empty when the template has none; the message above is for the manual link.",
+  "whatsappTemplateParametersTooMany": "At most 10 template values, each at most 500 characters.",
+  "whatsappDeliveries": "Recent deliveries",
+  "whatsappNoDeliveries": "No WhatsApp messages sent as the company number yet.",
+  "whatsappDeliverySent": "Sent",
+  "whatsappDeliveryDelivered": "Delivered",
+  "whatsappDeliveryRead": "Read",
+  "whatsappDeliveryFailed": "Failed",
+  "whatsappDeliveryError": "Meta error {code}",
+  "@whatsappDeliveryError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRun": "Test route",
+  "canvasTestRunHint": "Try the route with sample values. This only walks the drawing — nothing is saved, sent or approved.",
+  "canvasTestRunGo": "Run test",
+  "canvasTestRunClear": "Clear",
+  "canvasTestRunStopEnd": "The route ends here.",
+  "canvasTestRunStopNoEdge": "The route stops here — no link leaves this card.",
+  "canvasTestRunStopMissingSide": "The {side} side has no link drawn, so the route stops here.",
+  "@canvasTestRunStopMissingSide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRunStopLoopLimit": "The route keeps going around in a circle, so the test stopped.",
+  "canvasTestRunStopEmpty": "Add a card to test a route.",
+  "canvasSideTrue": "True",
+  "canvasSideFalse": "False",
+  "canvasSideBody": "Repeat",
+  "canvasSideDone": "Done",
+  "automationCanvasViewSubtitle": "The trigger, the conditions it checks, and what it does. Drag cards, wire them, and the arrows show which way a run travels.",
+  "automationCanvasEmpty": "This workflow has no cards yet. Add a card to start.",
+  "biometricTitle": "Biometric lock",
+  "biometricHint": "Ask for your fingerprint or face when the app opens.",
+  "biometricNotEnrolled": "No fingerprint or face is set up on this phone yet.",
+  "biometricUnavailable": "Biometrics are not available on this phone.",
+  "biometricUnlock": "Unlock",
+  "biometricUsePassword": "Use password instead",
+  "biometricReason": "Confirm it is you to open Flow",
+  "canvasUndo": "Undo",
+  "canvasRedo": "Redo",
+  "canvasConnectSide": "Connect: {side}",
+  "canvasConnectHintSide": "Drawing the {side} wire — tap the card it leads to.",
+  "canvasSideTaken": "The {side} side is already wired. Remove that link before drawing another.",
+  "canvasLinks": "Links",
+  "automationCanvasUnsaved": "Unsaved changes",
+  "canvasNodeCommentsEmpty": "No comments on this card yet.",
+  "canvasNodeCommentHint": "Leave a note on this card for the next manager…",
+  "canvasNodeCommentAdd": "Add comment",
+  "canvasQuorum": "Approvers needed (parallel)",
+  "canvasQuorumHint": "How many distinct approvers this stage needs before the paper moves. 1 is the usual single approval.",
+  "canvasStagePermissions": "Stage permissions",
+  "canvasStagePermissionsHint": "Beyond the holder: who may open this paper while it stands at this stage, and who may edit its content there. Editing never approves.",
+  "canvasStageViewRoles": "May view — roles",
+  "canvasStageEditRoles": "May edit — roles",
+  "canvasStageViewPeople": "May view — people",
+  "canvasStageEditPeople": "May edit — people",
+  "canvasStagePermissionsNone": "Nobody extra",
+  "canvasLeadsTo": "Leads to",
+  "canvasNeedsStage": "A cycle needs at least one approval or subflow stage.",
+  "canvasNodeNeedsLabel": "Every card needs a name.",
+  "canvasSubflowNeedsType": "A subflow stage needs the paper type it invokes.",
+  "canvasQuorumPerson": "A stage given to one named person cannot need a quorum.",
+  "canvasConditionInvalid": "The branch condition needs a field key, a comparison and a value.",
+  "canvasValidationNoHolder": "{label} has no holder yet",
+  "@canvasValidationNoHolder": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasUnsavedChanges": "Unsaved changes",
+  "canvasDiscardChanges": "Discard changes",
+  "canvasPublishDraft": "Publish draft",
+  "canvasRollback": "Rollback",
+  "canvasHeldByRole": "{role}",
+  "@canvasHeldByRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNamed": "also granted to {names}",
+  "@canvasHeldByNamed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNobody": "no holder yet",
+  "canvasGrantOnePerson": "Give this stage to one person",
+  "canvasOpenGrantRule": "Open the rule that grants it",
+  "canvasNameSeparator": ", ",
+  "canvasNodeLabelTooLong": "A card name is at most 80 characters.",
+  "canvasTooManyCards": "A cycle holds at most 80 cards and 200 wires.",
+  "canvasTemplates": "Cycle templates",
+  "canvasTemplatesHint": "A named starting point, generated onto the board for you to review before saving.",
+  "canvasTemplateSimple": "Simple approval",
+  "canvasTemplatePayment": "Payment voucher",
+  "canvasTemplatePurchase": "Purchase request",
+  "canvasTemplateExecutive": "Executive sign-off",
+  "canvasValidationTitle": "Live check",
+  "canvasValidationOk": "No problems on this canvas",
+  "canvasValidationDuplicateId": "Two cards carry the same id: {label}",
+  "@canvasValidationDuplicateId": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationDuplicateEdge": "The same connection is drawn twice from {label}",
+  "@canvasValidationDuplicateEdge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationDanglingEdge": "A connection points at a card that is not on the canvas",
+  "canvasValidationSelfEdge": "{label} points at itself",
+  "@canvasValidationSelfEdge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationBranchSides": "{label} needs exactly one true and one false connection",
+  "@canvasValidationBranchSides": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationBranchWithoutCondition": "{label} has a true/false connection but no condition",
+  "@canvasValidationBranchWithoutCondition": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationTooManyOutgoing": "{label} points at more than one next stage",
+  "@canvasValidationTooManyOutgoing": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasValidationUnreachable": "{label} cannot be reached from the start",
+  "@canvasValidationUnreachable": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasOwnerWorkload": "{count} papers waiting on this holder",
+  "@canvasOwnerWorkload": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "configTransferEntitiesOutboundDestination": "Outbound destinations (pending approval)",
+  "configTransferEntitiesSodRule": "Separation-of-duties rules",
+  "configTransferEntitiesNotificationPrefs": "Notification quiet hours and mutes",
+  "configTransferEntitiesDepartmentManager": "Department managers",
+  "imapTitle": "Papers mailbox",
+  "imapPolling": "Mailbox polling is on: Flow checks the papers mailbox every {seconds} seconds and turns each verified email from a person's own account into their draft paper.",
+  "@imapPolling": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "imapConfiguredOff": "A papers mailbox is configured but polling is off. The operator enables it with EMAIL_IMAP_ENABLED=true.",
+  "imapMissing": "Mailbox polling is not configured. The operator sets: {missing}. Pasting a raw email above still works.",
+  "@imapMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastPoll": "Last mailbox check: {at}",
+  "@imapLastPoll": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastResult": "Last check created {created} papers, replayed {replayed} already-created, and refused {failed} (refused mail stays unread).",
+  "@imapLastResult": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "replayed": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastError": "Last mailbox problem: {category}",
+  "@imapLastError": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "imapErrorConnect": "the mailbox server could not be reached",
+  "imapErrorTls": "the secure connection to the mailbox failed",
+  "imapErrorAuth": "the mailbox login was refused",
+  "imapErrorMailbox": "the mailbox could not be opened for marking mail read",
+  "imapErrorProtocol": "the mailbox server answered unexpectedly",
+  "imapErrorTimeout": "the mailbox server did not answer in time",
+  "imapErrorOversize": "a message was larger than the configured limit",
+  "imapErrorUnreadable": "a message could not be read as a paper",
+  "imapErrorSenderUnknown": "a sender is not an active Flow account",
+  "imapErrorSenderUnverified": "a sender could not be verified (DMARC/DKIM)",
+  "imapErrorSenderMismatch": "a sender did not match its account",
+  "imapErrorMissingType": "a message named no paper type, e.g. [CDV] in the subject",
+  "imapErrorMissingSite": "a message named no location (site: line)",
+  "imapErrorRefused": "a paper was refused by the usual creation rules",
+  "imapErrorMarkSeen": "a paper was created but the message could not be marked read; it will replay safely",
+  "imapErrorUnknown": "an unexpected problem; check the server log",
+  "rolesAdminTitle": "Roles",
+  "rolesAdminSubtitle": "Position roles are data: create one, set its flags and what it may do by default, and it works at once.",
+  "rolesAdminNewRole": "New role",
+  "rolesAdminEditRole": "Edit role — {name}",
+  "rolesAdminCodeHint": "Lower-case letters, digits and underscores. The code never changes after creation.",
+  "rolesAdminFlags": "Flags",
+  "rolesAdminBundle": "Default capabilities",
+  "rolesAdminHolders": "Holders",
+  "rolesAdminSystem": "System",
+  "rolesAdminBundleHint": "What a holder of this role may do by default. Per-person overrides on the access screen still apply on top.",
+  "rolesAdminActiveHint": "An inactive role cannot be assigned and stops counting for the people who hold it.",
+  "rolesAdminClaimScope": "Claimed",
+  "rolesAdminFlagAllSites": "Every factory",
+  "rolesAdminFlagSiteWideView": "Site-wide view",
+  "rolesAdminFlagTopApprover": "Top approver",
+  "rolesAdminFlagAdminGrantOnly": "Administrator grants only",
+  "rolesAdminFlagSignupOffered": "Offered at sign-up",
+  "rolesAdminFlagHintAllSites": "Holders reach every factory, assigned or not.",
+  "rolesAdminFlagHintSiteWideView": "Holders see every document of the factories they can access.",
+  "rolesAdminFlagHintTopApprover": "Holders approve at the top of any factory's chain.",
+  "rolesAdminFlagHintAdminGrantOnly": "Only the Administrator may grant this role; lower admins cannot.",
+  "rolesAdminFlagHintSignupOffered": "Shown on the sign-up form while its claim is free.",
+  "rolesAdminClaimNone": "Freely held",
+  "rolesAdminClaimGlobal": "Once, company-wide",
+  "rolesAdminClaimFactory": "Once per factory",
+  "rolesAdminClaimDepartment": "Once per department",
+  "navRoles": "Roles",
+  "etaFloor": "Floor",
+  "etaRoom": "Room",
+  "etaAdditionalInformation": "Additional information",
+  "adminDescGuide": "How everything here works, for your role: what each screen does and where each task is done.",
+  "adminDescRoles": "The position roles themselves: their flags and what each one may do by default.",
+  "adminDescCsvImport": "Bring accounts or papers in from a CSV file, checked line by line first.",
+  "cyclesEmpty": "No approval cycles yet. Create a document type and its cycle appears here.",
+  "notifprefsEventPrivilegeChangeSubmitted": "Privilege change waiting for a checker",
+  "notifprefsEventPrivilegeChangeApproved": "Privilege change approved",
+  "notifprefsEventPrivilegeChangeRejected": "Privilege change declined",
+  "notifprefsEventPrivilegeChangeCancelled": "Privilege change cancelled",
+  "notifprefsEventPrivilegeChangeConflict": "Privilege change needs proposing again",
+  "notificationsEventsPrivilegeChangeSubmitted": "A privilege change is waiting for a checker",
+  "notificationsEventsPrivilegeChangeApproved": "A privilege change was approved",
+  "notificationsEventsPrivilegeChangeRejected": "A privilege change was declined",
+  "notificationsEventsPrivilegeChangeCancelled": "A privilege change was cancelled",
+  "notificationsEventsPrivilegeChangeConflict": "A privilege change needs proposing again"
 }

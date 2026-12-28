@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/paper_progress_dto.dart';
-import 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/blocker_holder_chip.dart';
+import 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/paper_progress_notes.dart';
 
 /// Progress bar + blocker on the paper itself: stage x/y, percent
 /// cleared, days left, and the named people the paper waits on.
@@ -49,33 +49,8 @@ class PaperProgressBlocker extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(Palette.accent),
             ),
           ),
-          if (dto.quorumRequired > 1) ...[
-            const SizedBox(height: Tk.s2),
-            Text(
-              dto.quorumLabel(t),
-              style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.muted),
-            ),
-          ],
-          if (dto.holders.isNotEmpty) ...[
-            const SizedBox(height: Tk.s2),
-            Wrap(
-              spacing: Tk.s3,
-              runSpacing: Tk.s1,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  t('heldBy'),
-                  style: flowText(
-                    Tk.tSm,
-                    w: FontWeight.w600,
-                    color: Palette.muted,
-                  ),
-                ),
-                for (final holder in dto.holders)
-                  BlockerHolderChip(holder: holder),
-              ],
-            ),
-          ],
+          PaperProgressNotes(dto: dto, t: t),
+          PaperProgressHolders(dto: dto, t: t),
         ],
       ),
     );

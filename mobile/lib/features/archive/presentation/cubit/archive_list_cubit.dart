@@ -26,14 +26,10 @@ class ArchiveQuery {
 }
 
 /// The archive list: search text and factory filter drive one request; every change shows the loading state again.
-class ArchiveListCubit extends ResourceCubit<ArchiveListDto> {
+class ArchiveListCubit extends ResourceCubit<List<ArchiveRecordDto>> {
   ArchiveListCubit(ArchiveRepository repo, this._notice)
     : _repo = repo,
-      super(
-        () async => ArchiveListDto.fromPayload(
-          await repo.search(query: '', siteId: null),
-        ),
-      );
+      super(() => repo.search(query: '', siteId: null));
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
   ArchiveQuery _query = const ArchiveQuery();
@@ -43,17 +39,15 @@ class ArchiveListCubit extends ResourceCubit<ArchiveListDto> {
   Future<void> search(ArchiveQuery query) async {
     _query = query;
     retarget(
-      () async => ArchiveListDto.fromPayload(
-        await _repo.search(
-          query: query.text.trim(),
-          siteId: query.siteId,
-          type: query.type,
-          dateFrom: query.dateFrom,
-          dateTo: query.dateTo,
-          mine: query.mine,
-          hasFiles: query.hasFiles,
-          sort: query.sort,
-        ),
+      () => _repo.search(
+        query: query.text.trim(),
+        siteId: query.siteId,
+        type: query.type,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
+        mine: query.mine,
+        hasFiles: query.hasFiles,
+        sort: query.sort,
       ),
     );
     await reload();

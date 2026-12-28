@@ -1,4 +1,5 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/core/domain/capability.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
 /// One screen of the first-time tour. [target] names the configure screen the
 /// step can open mid-tour (null for the welcome screens themselves); the view
@@ -12,37 +13,31 @@ class OnboardingStep {
   String get bodyKey => 'onboarding.$id.body';
 }
 
-/// Whether [me] holds any of [capabilities] in its effective map.
-bool hasAnyCapability(PayloadDto me, List<String> capabilities) {
-  final effective = me.value('effective');
-  if (effective is! Map) return false;
-  return capabilities.any((c) => effective[c] == true);
-}
-
 /// The tour for this account: welcome screens for everyone, then the setup
 /// tutorial step by step, with only the setup steps this account can
 /// actually perform. A standard user is never walked through creating
 /// locations; a system admin is.
-List<OnboardingStep> onboardingStepsFor(PayloadDto me) => [
+List<OnboardingStep> onboardingStepsFor(MeAccount me) => [
   const OnboardingStep('welcome'),
   const OnboardingStep('documents'),
   const OnboardingStep('approvals'),
   const OnboardingStep('account', target: 'account'),
   const OnboardingStep('notifications', target: 'notifications'),
-  if (hasAnyCapability(me, const ['manageSites']))
+  if (me.grantedAny(const [Capability.manageSites]))
     const OnboardingStep('locations', target: 'locations'),
-  if (hasAnyCapability(me, const [
-    'manageUserRoles',
-    'manageAccess',
-    'users.suspend',
+  if (me.grantedAny(const [
+    Capability.manageUserRoles,
+    Capability.manageAccess,
+    Capability.usersSuspend,
   ]))
     const OnboardingStep('people', target: 'people'),
-  if (hasAnyCapability(me, const ['manageDocuments']))
+  if (me.grantedAny(const [Capability.manageDocuments]))
     const OnboardingStep('types', target: 'types'),
-  if (hasAnyCapability(me, const [
-    'admin.integrations',
-    'integrations.ownAccount',
-  ]))
+  if (me.grantedAny(const [
+        Capability.adminIntegrations,
+        Capability.integrationsOwnAccount,
+      ]) ||
+      me.integrationsUsable > 0)
     const OnboardingStep('integrations', target: 'integrations'),
   const OnboardingStep('guide', target: 'guide'),
 ];
@@ -50,7 +45,4 @@ List<OnboardingStep> onboardingStepsFor(PayloadDto me) => [
 /// True when the account has already finished (or skipped) the tour.
 /// The server stamps `onboardingCompletedAt` on PATCH /me/onboarding;
 /// a missing or empty stamp is a first sign-in.
-bool onboardingDone(PayloadDto me) {
-  final at = me.value('onboardingCompletedAt');
-  return at is String && at.isNotEmpty;
-}
+bool onboardingDone(MeAccount me) => me.onboardingDone;

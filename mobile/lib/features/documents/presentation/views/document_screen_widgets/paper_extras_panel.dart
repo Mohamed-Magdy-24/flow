@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/di/service_locator.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/documents/domain/repositories/paper_extras_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/paper_extras_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/paper_extras_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/paper_qr_code.dart';
@@ -30,7 +30,7 @@ class PaperExtrasPanel extends StatelessWidget {
     return BlocProvider(
       key: ValueKey(documentId),
       create: (_) => PaperExtrasCubit(
-        getIt<ApiClient>(),
+        getIt<PaperExtrasRepository>(),
         getIt<NoticeCubit>(),
         documentId: documentId,
       ),

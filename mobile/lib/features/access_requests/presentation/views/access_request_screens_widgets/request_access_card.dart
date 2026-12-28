@@ -6,8 +6,8 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/request_access_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/dtos/access_request_view_dto.dart';
@@ -19,7 +19,7 @@ import 'package:flow_mobile/features/access_requests/presentation/dtos/access_in
 /// withdraw it, read the answer.
 class RequestAccessCard extends StatelessWidget {
   const RequestAccessCard({super.key, required this.me});
-  final PayloadDto me;
+  final MeAccount me;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -31,24 +31,13 @@ class RequestAccessCard extends StatelessWidget {
   );
 }
 
-class _RequestAccessView extends StatefulWidget {
+class _RequestAccessView extends StatelessWidget {
   const _RequestAccessView({required this.me});
-  final PayloadDto me;
+  final MeAccount me;
 
-  @override
-  State<_RequestAccessView> createState() => __RequestAccessViewState();
-}
-
-class __RequestAccessViewState extends State<_RequestAccessView> {
-  bool _asking = false;
-  bool _cancelling = false;
-
-  Strings get t => context.read<LocaleCubit>().state;
-
-  Future<void> _ask(AccessOptions opts) async {
-    if (_asking) return;
-    _asking = true;
+  Future<void> _ask(BuildContext context, AccessOptions opts) async {
     final cubit = context.read<RequestAccessCubit>();
+    if (!cubit.beginAsk()) return;
     try {
       final sent = await showModalBottomSheet<bool>(
         context: context,
@@ -57,46 +46,50 @@ class __RequestAccessViewState extends State<_RequestAccessView> {
         isDismissible: false,
         enableDrag: false,
         backgroundColor: Palette.surface,
-        builder: (_) => AskAccessSheet(opts: opts, me: widget.me),
+        builder: (_) => AskAccessSheet(opts: opts, me: me),
       );
       if (sent == true) cubit.sent();
     } finally {
-      _asking = false;
+      cubit.endAsk();
     }
   }
 
-  Future<void> _cancel(AccessRequestRowDto pending) async {
-    if (_cancelling) return;
+  Future<void> _cancel(
+    BuildContext context,
+    AccessRequestRowDto pending,
+  ) async {
     final cubit = context.read<RequestAccessCubit>();
+    if (cubit.cancelling.value) return;
+    final strings = context.read<LocaleCubit>().state;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => CancelRequestDialog(strings: t, reason: pending.reason),
+      builder: (_) =>
+          CancelRequestDialog(strings: strings, reason: pending.reason),
     );
-    if (ok != true || _cancelling) return;
-    if (mounted) setState(() => _cancelling = true);
-    try {
-      await cubit.cancel(pending.id);
-    } finally {
-      if (mounted) setState(() => _cancelling = false);
-    }
+    if (ok != true || cubit.cancelling.value) return;
+    await cubit.cancel(pending.id);
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = context.watch<LocaleCubit>().state;
+    final cubit = context.read<RequestAccessCubit>();
     return BlocSelector<
       RequestAccessCubit,
       ResourceState<MyRequests>,
       MyRequestsViewDto
     >(
       selector: (state) => MyRequestsViewDto.fromState(state, strings: strings),
-      builder: (context, dto) => RequestAccessBody(
-        strings: strings,
-        dto: dto,
-        cancelling: _cancelling,
-        onRetry: context.read<RequestAccessCubit>().reload,
-        onAsk: _ask,
-        onCancel: _cancel,
+      builder: (context, dto) => ValueListenableBuilder<bool>(
+        valueListenable: cubit.cancelling,
+        builder: (context, cancelling, _) => RequestAccessBody(
+          strings: strings,
+          dto: dto,
+          cancelling: cancelling,
+          onRetry: cubit.reload,
+          onAsk: (opts) => _ask(context, opts),
+          onCancel: (pending) => _cancel(context, pending),
+        ),
       ),
     );
   }

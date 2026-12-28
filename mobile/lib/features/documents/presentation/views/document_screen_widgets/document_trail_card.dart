@@ -15,7 +15,7 @@ class DocumentTrailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       DocumentPanelCard(t('trail'), LucideIcons.history, [
-        for (final line in trail.lines)
+        for (final line in trail.lines(t))
           Padding(
             padding: const EdgeInsets.only(bottom: Tk.s1),
             child: Text(line, style: flowText(Tk.tSm, height: 1.5)),

@@ -1,14 +1,15 @@
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request_grant.dart';
 
 abstract interface class AccessRequestRepository {
   Future<AccessOptions> options();
 
   /// The requests this account sent.
-  Future<List<PayloadDto>> mine();
+  Future<List<AccessRequest>> mine();
 
   /// The requests waiting for this account to answer, and the answered ones.
-  Future<List<PayloadDto>> forApproval();
+  Future<List<AccessRequest>> forApproval();
 
   Future<void> submit({
     required String reason,
@@ -19,6 +20,7 @@ abstract interface class AccessRequestRepository {
   });
   Future<void> cancel(String id);
 
-  /// [action] is approve or reject; [body] carries the final grant or the note.
-  Future<void> decide(String id, String action, PayloadDto body);
+  /// [action] is approve or reject; [decision] carries the final grant
+  /// or the note.
+  Future<void> decide(String id, String action, AccessDecision decision);
 }

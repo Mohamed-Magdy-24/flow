@@ -39,15 +39,16 @@ sealed class Failure {
   factory Failure.from(Object error) {
     if (error is Failure) return error;
     if (error is! ApiException) return const NetworkFailure();
-    final err = error.body?.dto('error') ?? const PayloadDto.empty();
-    final code = err.string('code');
-    final fields = err.dto('fields');
+    final err = error.body?.dto('error');
+    final code = err?.string('code');
+    final fields = err?.dto('fields');
     final details = <String, String>{
-      for (final key in fields.keys)
-        if (fields.value(key) case final String value) key: value,
+      if (fields != null)
+        for (final key in fields.keys)
+          if (fields.value(key) case final String value) key: value,
     };
     final reasons = <String>[
-      if (details['reason'] case final String reason) reason,
+      if (fields?.string('reason') case final String reason) reason,
       for (final value in details.values)
         if (value.isNotEmpty) value,
     ];

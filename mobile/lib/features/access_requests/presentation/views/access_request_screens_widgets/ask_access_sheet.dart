@@ -6,8 +6,8 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/ask_access_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/dtos/access_options_view_dto.dart';
@@ -18,7 +18,7 @@ import 'package:flow_mobile/features/access_requests/presentation/views/access_r
 class AskAccessSheet extends StatelessWidget {
   const AskAccessSheet({super.key, required this.opts, required this.me});
   final AccessOptions opts;
-  final PayloadDto me;
+  final MeAccount me;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -33,7 +33,7 @@ class AskAccessSheet extends StatelessWidget {
 class AskAccessForm extends StatefulWidget {
   const AskAccessForm({super.key, required this.opts, required this.me});
   final AccessOptions opts;
-  final PayloadDto me;
+  final MeAccount me;
 
   @override
   State<AskAccessForm> createState() => _AskAccessFormState();
@@ -87,7 +87,7 @@ class _AskAccessFormState extends State<AskAccessForm> {
         sites: _sites,
         capabilities: _caps,
       );
-      if (ok && mounted) context.safePop<Object?>(true);
+      if (ok && mounted) FlowPop.safePop<Object?>(context, true);
     } finally {
       if (mounted) setState(() => _sending = false);
     }

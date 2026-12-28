@@ -99,7 +99,7 @@ object FlowPush {
     }
 
     private val ROUTE_KEYS =
-        listOf("documentId", "document_id", "docId", "route", "url", "path")
+        listOf("documentId", "document_id", "docId", "route", "url", "path", "notificationAction", "notificationId", "category")
 
     private fun decodePayload(raw: String): Map<String, String>? = try {
         val json = JSONObject(raw)

@@ -7,7 +7,7 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 class ArchiveItemCubit extends ResourceCubit<ArchiveItemDto> {
   ArchiveItemCubit(ArchiveRepository repo, this._notice, this.id)
     : _repo = repo,
-      super(() async => ArchiveItemDto.fromPayload(await repo.item(id)));
+      super(() => repo.item(id));
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
   final String id;

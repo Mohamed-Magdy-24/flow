@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/cubit/document_custody_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_header_dto.dart';
 
 /// Records who holds the paper original and where it is.
@@ -22,7 +23,7 @@ Future<void> showDocumentCustodyDialog(
 }
 
 /// The custody dialog itself; pops the holder and location as typed.
-class DocumentCustodyDialog extends StatefulWidget {
+class DocumentCustodyDialog extends StatelessWidget {
   const DocumentCustodyDialog({
     super.key,
     required this.custody,
@@ -33,25 +34,24 @@ class DocumentCustodyDialog extends StatefulWidget {
   final Strings t;
 
   @override
-  State<DocumentCustodyDialog> createState() => _DocumentCustodyDialogState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => DocumentCustodyCubit(
+      holder: custody.holder,
+      location: custody.location,
+    ),
+    child: DocumentCustodyDialogBody(t: t),
+  );
 }
 
-class _DocumentCustodyDialogState extends State<DocumentCustodyDialog> {
-  late final _holder = TextEditingController(text: widget.custody.holder ?? '');
-  late final _location = TextEditingController(
-    text: widget.custody.location ?? '',
-  );
+/// The custody prompt's body; the entry lives in [DocumentCustodyCubit].
+class DocumentCustodyDialogBody extends StatelessWidget {
+  const DocumentCustodyDialogBody({super.key, required this.t});
 
-  @override
-  void dispose() {
-    _holder.dispose();
-    _location.dispose();
-    super.dispose();
-  }
+  final Strings t;
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.t;
+    final entry = context.read<DocumentCustodyCubit>();
     return AlertDialog(
       title: Text(t('trackingPaperTitle')),
       content: SingleChildScrollView(
@@ -60,13 +60,15 @@ class _DocumentCustodyDialogState extends State<DocumentCustodyDialog> {
           children: [
             FlowField(
               label: t('paperHolder'),
-              controller: _holder,
+              initialValue: entry.state.holder,
+              onChanged: entry.holderChanged,
               rtlAware: true,
             ),
             const SizedBox(height: Tk.s3),
             FlowField(
               label: t('paperLocation'),
-              controller: _location,
+              initialValue: entry.state.location,
+              onChanged: entry.locationChanged,
               rtlAware: true,
             ),
           ],
@@ -79,8 +81,8 @@ class _DocumentCustodyDialogState extends State<DocumentCustodyDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, (
-            holder: _holder.text,
-            location: _location.text,
+            holder: entry.state.holder,
+            location: entry.state.location,
           )),
           child: Text(t('save')),
         ),

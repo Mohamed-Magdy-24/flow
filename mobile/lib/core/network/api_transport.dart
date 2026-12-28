@@ -60,8 +60,10 @@ class ApiTransport {
     '${AppConfig.apiPrefix}$path',
   );
 
-  /// The refusal body as a DTO, so the server's error code and field
-  /// reasons reach [Failure] instead of being dropped on the floor.
+  /// A response body as a DTO: a refusal's error code and field reasons
+  /// reach [Failure] instead of being dropped on the floor, and the
+  /// unauthenticated sign-in calls read their answers through the same
+  /// one decoder. Null when the body is not a JSON object.
   PayloadDto? decode(http.Response response) {
     try {
       final value = jsonDecode(utf8.decode(response.bodyBytes));
@@ -126,10 +128,10 @@ class ApiTransport {
   }) async {
     final request = http.Request(method, uri(path));
     if (accessToken != null) {
-      request.headers['authorization'] = 'Bearer $accessToken';
+      request.headers[AppConfig.authorizationHeader] = 'Bearer $accessToken';
     }
     if (idempotencyKey != null) {
-      request.headers['idempotency-key'] = idempotencyKey;
+      request.headers[AppConfig.idempotencyKeyHeader] = idempotencyKey;
     }
     if (activeSite != null && AppConfig.activeSitePaths.any(path.startsWith)) {
       request.headers[AppConfig.activeSiteHeader] = activeSite!;
@@ -137,12 +139,13 @@ class ApiTransport {
     if (AppConfig.carriesSessionCookie(path)) {
       final token = await readRefresh();
       if (token != null) {
-        request.headers['cookie'] = '${AppConfig.refreshCookie}=$token';
+        request.headers[AppConfig.cookieHeader] =
+            '${AppConfig.refreshCookie}=$token';
         request.headers[AppConfig.csrfHeader] = AppConfig.csrfValue;
       }
     }
     if (body != null) {
-      request.headers['content-type'] = 'application/json';
+      request.headers[AppConfig.contentTypeHeader] = 'application/json';
       request.body = jsonEncode(body);
     }
     return exchange(request, requestTimeout);

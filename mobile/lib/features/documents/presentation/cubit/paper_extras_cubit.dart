@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
-import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/documents/domain/repositories/paper_extras_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/paper_extras_dto.dart';
 
 /// What the extras panel shows: the paper's extras once read, the
@@ -40,26 +40,21 @@ class PaperExtrasState {
 /// here. Beside the paper, never in its way: a failed read leaves the
 /// panel absent, a failed write only says so.
 class PaperExtrasCubit extends Cubit<PaperExtrasState> {
-  PaperExtrasCubit(this._api, this._notice, {required this.documentId})
+  PaperExtrasCubit(this._repository, this._notice, {required this.documentId})
     : super(const PaperExtrasState()) {
     _load();
   }
 
-  final ApiClient _api;
+  final PaperExtrasRepository _repository;
   final NoticeCubit _notice;
   final String documentId;
 
   Future<void> _load() async {
     try {
-      final extras = await _api.getDto('/documents/$documentId/extras');
-      final rules = await _api.getDto('/recurring-papers');
+      final extras = await _repository.extras(documentId);
+      final rules = await _repository.recurringRules();
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          extras: PaperExtrasDto.fromPayload(extras),
-          rules: RecurringPaperDto.listFromPayload(rules),
-        ),
-      );
+      emit(state.copyWith(extras: extras, rules: rules));
     } catch (e, st) {
       FlowErrorLog.swallowed('paper-extras', e, st);
     }
@@ -73,24 +68,19 @@ class PaperExtrasCubit extends Cubit<PaperExtrasState> {
   Future<void> toggleFollow() {
     final following = state.extras?.following ?? false;
     return _act(
-      () => following
-          ? _api.delete('/documents/$documentId/follow')
-          : _api.post('/documents/$documentId/follow', const {}),
+      () => _repository.setFollowing(documentId, following: !following),
     );
   }
 
   Future<void> createRecurring() => _act(
-    () => _api.post('/documents/$documentId/recurring', {
-      'cadence': state.cadence,
-    }),
+    () => _repository.createRecurring(documentId, cadence: state.cadence),
   );
 
-  Future<void> toggleRule(RecurringPaperDto rule) => _act(
-    () => _api.patch('/recurring-papers/${rule.id}', {'active': !rule.active}),
-  );
+  Future<void> toggleRule(RecurringPaperDto rule) =>
+      _act(() => _repository.setRuleActive(rule.id, active: !rule.active));
 
   Future<void> deleteRule(RecurringPaperDto rule) =>
-      _act(() => _api.delete('/recurring-papers/${rule.id}'));
+      _act(() => _repository.deleteRule(rule.id));
 
   Future<void> _act(Future<void> Function() run) async {
     if (state.busy || isClosed) return;

@@ -34,7 +34,7 @@ class ApiSession {
       jsonDecode(utf8.decode(response.bodyBytes)),
     ).string('accessToken');
     final cookie = RegExp('${AppConfig.refreshCookie}=([^;]+)')
-        .firstMatch(response.headers['set-cookie'] ?? '');
+        .firstMatch(response.headers[AppConfig.setCookieHeader] ?? '');
     if (cookie != null) {
       if (persist) {
         await _transport.storage.write(

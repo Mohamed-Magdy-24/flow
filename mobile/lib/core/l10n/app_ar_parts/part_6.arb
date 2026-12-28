@@ -21,6 +21,7 @@
   "actionsApproveBody": "سينتقل إلى المرحلة التالية ولا يمكنك التراجع.",
   "actionsApproveNeedsSignature": "المرحلة دي محتاجة توقيعك قبل الاعتماد.",
   "actionsApproveTitle": "اعتماد هذا المستند؟",
+  "actionsNotifyActionStale": "لم تعد هذه الورقة بانتظار قرارك، فلم تتم الموافقة عليها ولم تُرجع.",
   "actionsCancel": "إلغاء المستند",
   "actionsCancelBody": "سيتوقف عن الحركة في المسار ويُغلق كملغي. سيتم إخطار المنشئ بالسبب.",
   "actionsCancelReason": "السبب الذي سيظهر للمنشئ",

@@ -21,6 +21,7 @@
   "actionsApproveBody": "It moves to the next stage and cannot be undone by you.",
   "actionsApproveNeedsSignature": "This stage needs your signature before it can be approved.",
   "actionsApproveTitle": "Approve this document?",
+  "actionsNotifyActionStale": "This paper is no longer waiting for your decision, so nothing was approved or returned.",
   "actionsCancel": "Cancel document",
   "actionsCancelBody": "It stops moving through the pipeline and closes as cancelled. The creator is notified with your reason.",
   "actionsCancelReason": "Reason shown to the creator",

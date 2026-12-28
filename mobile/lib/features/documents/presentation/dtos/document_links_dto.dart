@@ -1,12 +1,11 @@
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
 
 /// One linked paper: where it came from or what it produced.
 class LinkedPaperDto {
   const LinkedPaperDto({
     required this.id,
-    required this.numberLabel,
+    required this.number,
     required this.navCodeLabel,
     required this.summary,
     required this.statusKey,
@@ -14,11 +13,17 @@ class LinkedPaperDto {
   });
 
   final String id;
-  final String numberLabel;
+
+  /// The paper's number as sent; null when it has none yet.
+  final Object? number;
   final String? navCodeLabel;
   final String summary;
   final String statusKey;
   final bool required;
+
+  /// The number in the reader's language, or the no-number words.
+  String numberLabel(Strings t) =>
+      Strings.ltr('${number ?? t('linksNoNumber')}');
 }
 
 /// The papers this one came from and the papers it produced, each with
@@ -26,14 +31,15 @@ class LinkedPaperDto {
 class DocumentLinksDto {
   const DocumentLinksDto({required this.parents, required this.children});
 
-  factory DocumentLinksDto.fromPayload(PayloadDto? links, Strings t) {
-    final payload = links ?? const PayloadDto.empty();
+  /// No links read yet: empty, nothing invented.
+  const DocumentLinksDto.empty() : parents = const [], children = const [];
+
+  factory DocumentLinksDto.fromPayload(PayloadDto payload) {
     return DocumentLinksDto(
       parents: [
-        for (final row in payloadRows(payload.value('parents')))
+        for (final row in payload.rows('parents'))
           _row(
             row,
-            t,
             'parentId',
             'parentNumber',
             'parentNavCode',
@@ -42,10 +48,9 @@ class DocumentLinksDto {
           ),
       ],
       children: [
-        for (final row in payloadRows(payload.value('children')))
+        for (final row in payload.rows('children'))
           _row(
             row,
-            t,
             'childId',
             'childNumber',
             'childNavCode',
@@ -64,20 +69,19 @@ class DocumentLinksDto {
 
   static LinkedPaperDto _row(
     PayloadDto row,
-    Strings t,
     String idKey,
     String numberKey,
     String navCodeKey,
     String summaryKey,
     String statusKey,
   ) => LinkedPaperDto(
-    id: '${row[idKey]}',
-    numberLabel: Strings.ltr('${row[numberKey] ?? t('linksNoNumber')}'),
-    navCodeLabel: row[navCodeKey] == null
+    id: '${row.value(idKey)}',
+    number: row.value(numberKey),
+    navCodeLabel: row.value(navCodeKey) == null
         ? null
-        : Strings.ltr('Navision ${row[navCodeKey]}'),
-    summary: '${row[summaryKey]}',
-    statusKey: '${row[statusKey]}',
+        : Strings.ltr('Navision ${row.value(navCodeKey)}'),
+    summary: '${row.value(summaryKey)}',
+    statusKey: '${row.value(statusKey)}',
     required: row.boolean('required'),
   );
 }

@@ -1,0 +1,110 @@
+{
+  "imapTitle": "Papers mailbox",
+  "imapPolling": "Mailbox polling is on: Flow checks the papers mailbox every {seconds} seconds and turns each verified email from a person's own account into their draft paper.",
+  "@imapPolling": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "imapConfiguredOff": "A papers mailbox is configured but polling is off. The operator enables it with EMAIL_IMAP_ENABLED=true.",
+  "imapMissing": "Mailbox polling is not configured. The operator sets: {missing}. Pasting a raw email above still works.",
+  "@imapMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastPoll": "Last mailbox check: {at}",
+  "@imapLastPoll": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastResult": "Last check created {created} papers, replayed {replayed} already-created, and refused {failed} (refused mail stays unread).",
+  "@imapLastResult": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "replayed": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "imapLastError": "Last mailbox problem: {category}",
+  "@imapLastError": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "imapErrorConnect": "the mailbox server could not be reached",
+  "imapErrorTls": "the secure connection to the mailbox failed",
+  "imapErrorAuth": "the mailbox login was refused",
+  "imapErrorMailbox": "the mailbox could not be opened for marking mail read",
+  "imapErrorProtocol": "the mailbox server answered unexpectedly",
+  "imapErrorTimeout": "the mailbox server did not answer in time",
+  "imapErrorOversize": "a message was larger than the configured limit",
+  "imapErrorUnreadable": "a message could not be read as a paper",
+  "imapErrorSenderUnknown": "a sender is not an active Flow account",
+  "imapErrorSenderUnverified": "a sender could not be verified (DMARC/DKIM)",
+  "imapErrorSenderMismatch": "a sender did not match its account",
+  "imapErrorMissingType": "a message named no paper type, e.g. [CDV] in the subject",
+  "imapErrorMissingSite": "a message named no location (site: line)",
+  "imapErrorRefused": "a paper was refused by the usual creation rules",
+  "imapErrorMarkSeen": "a paper was created but the message could not be marked read; it will replay safely",
+  "imapErrorUnknown": "an unexpected problem; check the server log",
+  "rolesAdminTitle": "Roles",
+  "rolesAdminSubtitle": "Position roles are data: create one, set its flags and what it may do by default, and it works at once.",
+  "rolesAdminNewRole": "New role",
+  "rolesAdminEditRole": "Edit role — {name}",
+  "rolesAdminCodeHint": "Lower-case letters, digits and underscores. The code never changes after creation.",
+  "rolesAdminFlags": "Flags",
+  "rolesAdminBundle": "Default capabilities",
+  "rolesAdminHolders": "Holders",
+  "rolesAdminSystem": "System",
+  "rolesAdminBundleHint": "What a holder of this role may do by default. Per-person overrides on the access screen still apply on top.",
+  "rolesAdminActiveHint": "An inactive role cannot be assigned and stops counting for the people who hold it.",
+  "rolesAdminClaimScope": "Claimed",
+  "rolesAdminFlagAllSites": "Every factory",
+  "rolesAdminFlagSiteWideView": "Site-wide view",
+  "rolesAdminFlagTopApprover": "Top approver",
+  "rolesAdminFlagAdminGrantOnly": "Administrator grants only",
+  "rolesAdminFlagSignupOffered": "Offered at sign-up",
+  "rolesAdminFlagHintAllSites": "Holders reach every factory, assigned or not.",
+  "rolesAdminFlagHintSiteWideView": "Holders see every document of the factories they can access.",
+  "rolesAdminFlagHintTopApprover": "Holders approve at the top of any factory's chain.",
+  "rolesAdminFlagHintAdminGrantOnly": "Only the Administrator may grant this role; lower admins cannot.",
+  "rolesAdminFlagHintSignupOffered": "Shown on the sign-up form while its claim is free.",
+  "rolesAdminClaimNone": "Freely held",
+  "rolesAdminClaimGlobal": "Once, company-wide",
+  "rolesAdminClaimFactory": "Once per factory",
+  "rolesAdminClaimDepartment": "Once per department",
+  "navRoles": "Roles",
+  "etaFloor": "Floor",
+  "etaRoom": "Room",
+  "etaAdditionalInformation": "Additional information",
+  "adminDescGuide": "How everything here works, for your role: what each screen does and where each task is done.",
+  "adminDescRoles": "The position roles themselves: their flags and what each one may do by default.",
+  "adminDescCsvImport": "Bring accounts or papers in from a CSV file, checked line by line first.",
+  "cyclesEmpty": "No approval cycles yet. Create a document type and its cycle appears here.",
+  "notifprefsEventPrivilegeChangeSubmitted": "Privilege change waiting for a checker",
+  "notifprefsEventPrivilegeChangeApproved": "Privilege change approved",
+  "notifprefsEventPrivilegeChangeRejected": "Privilege change declined",
+  "notifprefsEventPrivilegeChangeCancelled": "Privilege change cancelled",
+  "notifprefsEventPrivilegeChangeConflict": "Privilege change needs proposing again",
+  "notificationsEventsPrivilegeChangeSubmitted": "A privilege change is waiting for a checker",
+  "notificationsEventsPrivilegeChangeApproved": "A privilege change was approved",
+  "notificationsEventsPrivilegeChangeRejected": "A privilege change was declined",
+  "notificationsEventsPrivilegeChangeCancelled": "A privilege change was cancelled",
+  "notificationsEventsPrivilegeChangeConflict": "A privilege change needs proposing again"
+}

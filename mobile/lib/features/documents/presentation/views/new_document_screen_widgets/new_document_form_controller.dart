@@ -1,33 +1,29 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_validation_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_autosave.dart';
+import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
 
 /// The new-document form's state and rules, apart from its widgets:
 /// the chosen type and location, the controllers, the inline
 /// refusals and the autosave. The widget rebuilds through [onChanged].
 class NewDocumentFormController {
   NewDocumentFormController({
-    required List<PayloadDto> types,
-    required List<PayloadDto> sites,
+    required this.types,
+    required this.sites,
     required this._autosaveStore,
     required this._ownerId,
     required this._isMounted,
     required this._onChanged,
-  }) : types = types.map(DocumentTypeDto.fromPayload).toList(),
-       sites = sites.map(DocumentSiteDto.fromPayload).toList() {
-    siteId = this.sites.isEmpty
+  }) {
+    siteId = sites.isEmpty
         ? null
-        : this.sites
-              .firstWhere(
-                (site) => site.isDefault,
-                orElse: () => this.sites.first,
-              )
+        : sites
+              .firstWhere((site) => site.isDefault, orElse: () => sites.first)
               .id;
-    if (this.types.length == 1) type = this.types.first;
+    if (types.length == 1) type = types.first;
     summary.addListener(autosave.schedule);
     currency.addListener(autosave.schedule);
   }
@@ -48,7 +44,7 @@ class NewDocumentFormController {
   final _values = <String, TextEditingController>{};
 
   /// Inline refusals by field key, shown under the field itself.
-  final errors = <String, String>{};
+  FieldErrors errors = const FieldErrors.empty();
   final _fieldKeys = <String, GlobalKey>{};
 
   late final autosave = NewDocumentAutosave(
@@ -73,9 +69,9 @@ class NewDocumentFormController {
 
   GlobalKey keyFor(String key) => _fieldKeys.putIfAbsent(key, GlobalKey.new);
 
-  Map<String, String> get typedValues => {
+  FieldValues get typedValues => FieldValues({
     for (final entry in _values.entries) entry.key: entry.value.text,
-  };
+  });
 
   LocalDraft _currentDraft() => LocalDraft(
     typeCode: type?.code,
@@ -124,7 +120,10 @@ class NewDocumentFormController {
   );
 
   void clearError(String key) {
-    if (errors.remove(key) != null) _onChanged();
+    if (errors[key] != null) {
+      errors = errors.without(key);
+      _onChanged();
+    }
   }
 
   void changeType(String? code) {
@@ -132,7 +131,7 @@ class NewDocumentFormController {
     for (final value in _values.values) {
       value.clear();
     }
-    errors.clear();
+    errors = const FieldErrors.empty();
     _onChanged();
     autosave.schedule();
   }
@@ -145,7 +144,7 @@ class NewDocumentFormController {
 
   void fieldChanged(NewDocumentFieldDto field) {
     if (field.type == NewDocumentFieldType.select) {
-      errors.remove(field.key);
+      errors = errors.without(field.key);
       _onChanged();
       autosave.schedule();
     } else {
@@ -161,9 +160,7 @@ class NewDocumentFormController {
       currencyText: currency.text,
       values: typedValues,
     );
-    errors
-      ..clear()
-      ..addAll(validation.errors);
+    errors = validation.errors;
     _onChanged();
     final first = validation.firstField;
     if (first != null) {

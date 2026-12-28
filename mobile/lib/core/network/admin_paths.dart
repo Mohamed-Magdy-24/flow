@@ -18,6 +18,9 @@ abstract final class AdminPaths {
   static String adminTypeCanvas(String id) =>
       '/admin/document-types/$id/canvas';
   static const String adminCycles = '/admin/cycles';
+  static String adminCycle(String id) => '/admin/cycles/$id';
+  static const String adminCyclesAutobuild = '/admin/cycles/autobuild';
+  static String adminCycleCopy(String id) => '/admin/cycles/$id/copy';
   static String adminCycleDraft(String id) => '/admin/cycles/$id/draft';
   static String adminCycleVersions(String id) => '/admin/cycles/$id/versions';
   static String adminCyclePublish(String id) => '/admin/cycles/$id/publish';
@@ -40,4 +43,21 @@ abstract final class AdminPaths {
   static const String sites = '/sites';
   static String site(String id) => '/sites/$id';
   static const String documentTypes = '/document-types';
+  static const String csvImport = '/csv-import';
+  static const String configurationExport = '/configuration/export';
+  static const String configurationImport = '/configuration/import';
+  static const String configurationTransfers = '/configuration/transfers';
+  static const String paperPermissions = '/access/paper-permissions';
+  static String paperPermissionsOf(String id) =>
+      '/access/users/$id/paper-permissions';
+  static const String roles = '/roles';
+  static String role(String code) => '/roles/${Uri.encodeComponent(code)}';
+  static String etaProfile(String siteId) =>
+      '/eta/profile?siteId=${Uri.encodeQueryComponent(siteId)}';
+  static String etaTaxCodes(String siteId) =>
+      '/eta/tax-codes?siteId=${Uri.encodeQueryComponent(siteId)}';
+  static String etaTaxCode(String siteId, String code, String subtype) =>
+      '/eta/tax-codes/${Uri.encodeComponent(code)}'
+      '${subtype.isEmpty ? '' : '/${Uri.encodeComponent(subtype)}'}'
+      '?siteId=${Uri.encodeQueryComponent(siteId)}';
 }

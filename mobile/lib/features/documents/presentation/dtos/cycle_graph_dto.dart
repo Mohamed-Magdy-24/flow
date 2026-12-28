@@ -115,6 +115,44 @@ class CycleGraphEdgeData {
       CycleGraphEdgeData(from: from, to: to, branch: branch, state: next);
 }
 
+/// Which side of each condition the paper took, by node id.
+final class TakenBranches {
+  const TakenBranches([this._byNode = const {}]);
+
+  const TakenBranches.empty() : _byNode = const {};
+
+  final Map<String, String> _byNode;
+
+  String? operator [](String nodeId) => _byNode[nodeId];
+
+  bool contains(String nodeId) => _byNode.containsKey(nodeId);
+
+  TakenBranches withBranch(String nodeId, String branch) =>
+      TakenBranches({..._byNode, nodeId: branch});
+
+  Map<String, String> toJson() => Map.of(_byNode);
+
+  @override
+  bool operator ==(Object other) =>
+      other is TakenBranches &&
+      other._byNode.length == _byNode.length &&
+      _byNode.entries.every((e) => other._byNode[e.key] == e.value);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(
+    _byNode.entries.map((e) => Object.hash(e.key, e.value)),
+  );
+}
+
+/// Where every node stands for this paper, by node id.
+final class CycleNodeStates {
+  const CycleNodeStates([this._byNode = const {}]);
+
+  final Map<String, CycleNodeState> _byNode;
+
+  CycleNodeState? operator [](String nodeId) => _byNode[nodeId];
+}
+
 /// The graph to draw for one paper.
 class CycleGraphData {
   const CycleGraphData({
@@ -125,7 +163,7 @@ class CycleGraphData {
 
   final List<CycleGraphNodeData> nodes;
   final List<CycleGraphEdgeData> edges;
-  final Map<String, String> takenBranchByNode;
+  final TakenBranches takenBranchByNode;
 
   CycleGraphNodeData? get currentNode =>
       nodes.where((node) => node.state == CycleNodeState.current).firstOrNull;
@@ -156,7 +194,7 @@ class CycleGraphStates {
     this.takenBranchByNode,
   );
 
-  final Map<String, CycleNodeState> nodeStates;
+  final CycleNodeStates nodeStates;
   final List<CycleEdgeState> edgeStates;
-  final Map<String, String> takenBranchByNode;
+  final TakenBranches takenBranchByNode;
 }

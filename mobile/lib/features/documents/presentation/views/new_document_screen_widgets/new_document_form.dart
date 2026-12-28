@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/new_document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_validation_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_form_card.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_form_controller.dart';
@@ -26,8 +26,8 @@ class NewDocumentForm extends StatefulWidget {
   });
 
   final bool canOnBehalf;
-  final List<PayloadDto> types;
-  final List<PayloadDto> sites;
+  final List<DocumentTypeDto> types;
+  final List<DocumentSiteDto> sites;
   final String? ownerId;
   final DraftAutosaveStore autosaveStore;
 

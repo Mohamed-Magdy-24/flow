@@ -45,7 +45,7 @@ class PendingChangesCubit extends ResourceCubit<PendingChangesData> {
     final me = await profile.me();
     return PendingChangesData(
       queue: queue,
-      myId: me.stringOr('id'),
+      myId: me.id ?? '',
       mine: mine,
     );
   }

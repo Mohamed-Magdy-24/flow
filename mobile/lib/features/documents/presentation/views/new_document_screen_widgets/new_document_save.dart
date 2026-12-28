@@ -6,6 +6,7 @@ import 'package:flow_mobile/core/utils/numerals.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/new_document_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_payload_dto.dart';
+import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
 
 /// Saves the form as a draft, or submits it, and closes the screen
 /// with the draft's id. A draft whose submit failed still opens, so
@@ -18,7 +19,7 @@ Future<void> saveNewDocument(
   required String summary,
   required String amountText,
   required String currencyText,
-  required Map<String, String> values,
+  required FieldValues values,
   required bool submit,
   required Future<void> Function() clearAutosave,
   required bool Function() isMounted,
@@ -49,5 +50,5 @@ Future<void> saveNewDocument(
   }
   // Guarded by isMounted above; the analyzer cannot see through it.
   // ignore: use_build_context_synchronously
-  context.safePop<Object?>(outcome.draftId);
+  FlowPop.safePop<Object?>(context, outcome.draftId);
 }

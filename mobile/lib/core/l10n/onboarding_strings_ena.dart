@@ -163,5 +163,12 @@ const onboardingEnA = <String, String>{
   'guide.entry.documents.body':
       'Create, attach, submit and track. A draft is yours alone until '
       'you submit it into its approval cycle.',
+  'guide.entry.emailPaper.title': 'Paper from email',
+  'guide.entry.emailPaper.body':
+      'Paste a raw email you sent yourself, or — when the operator has '
+      'configured the papers mailbox — email it from your own account '
+      'address with a subject like [CDV] title and amount:, currency: and '
+      'site: lines. Either way it becomes your draft paper with its '
+      'attachments, and the same email never creates two papers.',
   'guide.entry.integrations.title': 'Integrations',
 };

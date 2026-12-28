@@ -1,7 +1,8 @@
 import 'package:flow_mobile/core/network/api_paths.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
-import 'package:flow_mobile/features/archive/data/dtos/archive_policy_dto.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/navision_record_dto.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/navision_view_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 
 class ArchiveRepositoryImpl implements ArchiveRepository {
@@ -9,7 +10,7 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   final ApiClient _api;
 
   @override
-  Future<PayloadDto> search({
+  Future<List<ArchiveRecordDto>> search({
     String? query,
     String? siteId,
     String? type,
@@ -18,71 +19,92 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
     bool mine = false,
     bool? hasFiles,
     String? sort,
-  }) => _api.getDto(
-    ApiPaths.archiveSearch(
-      query: query,
-      siteId: siteId,
-      type: type,
-      dateFrom: dateFrom,
-      dateTo: dateTo,
-      mine: mine,
-      hasFiles: hasFiles,
-      sort: sort,
-    ),
-  );
+  }) async => [
+    for (final record in (await _api.getDto(
+      ApiPaths.archiveSearch(
+        query: query,
+        siteId: siteId,
+        type: type,
+        dateFrom: dateFrom,
+        dateTo: dateTo,
+        mine: mine,
+        hasFiles: hasFiles,
+        sort: sort,
+      ),
+    )).list('items'))
+      ArchiveRecordDto.fromPayload(record),
+  ];
 
   @override
-  Future<PayloadDto> navSources() => _api.getDto(ApiPaths.navArchiveSources);
+  Future<List<NavisionSourceDto>> navSources() async => [
+    for (final source in (await _api.getDto(
+      ApiPaths.navArchiveSources,
+    )).list('items'))
+      NavisionSourceDto.fromPayload(source),
+  ];
 
   @override
-  Future<PayloadDto> navPapers(
+  Future<NavisionPapersDto> navPapers(
     String integrationId,
     String sourceId, {
     String? query,
     String? type,
     String? from,
     String? to,
-  }) => _api.getDto(
-    ApiPaths.navArchivePapers(
-      integrationId,
-      sourceId,
-      query: query,
-      type: type,
-      from: from,
-      to: to,
+  }) async => NavisionPapersDto.fromPayload(
+    await _api.getDto(
+      ApiPaths.navArchivePapers(
+        integrationId,
+        sourceId,
+        query: query,
+        type: type,
+        from: from,
+        to: to,
+      ),
     ),
   );
 
   @override
-  Future<PayloadDto> navModules() => _api.getDto(ApiPaths.navModules);
+  Future<List<NavisionModuleDto>> navModules() async => [
+    for (final module in (await _api.getDto(ApiPaths.navModules)).list('items'))
+      NavisionModuleDto.fromPayload(module),
+  ];
 
   @override
-  Future<PayloadDto> navModuleRecords(
+  Future<NavisionRecordsDto> navModuleRecords(
     String integrationId,
     String sourceId, {
     String? query,
-  }) => _api.getDto(
-    ApiPaths.navModuleRecords(integrationId, sourceId, query: query),
+  }) async => NavisionRecordsDto.fromPayload(
+    await _api.getDto(
+      ApiPaths.navModuleRecords(integrationId, sourceId, query: query),
+    ),
   );
 
   @override
-  Future<PayloadDto> navModuleWrite(
+  Future<void> navModuleWrite(
     String integrationId,
     String sourceId,
-    PayloadDto body,
-  ) => _api.postDto(ApiPaths.navModuleRecords(integrationId, sourceId), body);
+    NavisionWriteDto body,
+  ) async {
+    await _api.postDto(
+      ApiPaths.navModuleRecords(integrationId, sourceId),
+      body.toPayload(),
+    );
+  }
 
   @override
-  Future<PayloadDto> item(String id) => _api.getDto(ApiPaths.archiveItem(id));
+  Future<ArchiveItemDto> item(String id) async =>
+      ArchiveItemDto.fromPayload(await _api.getDto(ApiPaths.archiveItem(id)));
 
   @override
   Future<int> autoArchiveDays() async {
-    final policy = ArchivePolicyDto.fromPayload(
-      await _api.getDto(ApiPaths.archivePolicy),
-    );
+    final days = (await _api.getDto(ApiPaths.archivePolicy))
+        .number('autoArchiveDays')
+        ?.toInt();
     // The server contract always sends the number; a missing one is a
     // failure the caller shows, never a rule invented here.
-    return policy.days!;
+    return days!;
   }
 
   @override
@@ -109,17 +131,19 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   }
 
   @override
-  Future<PayloadDto> importZip({
+  Future<ArchiveImportSummaryDto> importZip({
     required String siteId,
     required String typeCode,
     required String docDate,
     required String filename,
     required List<int> bytes,
-  }) => _api.uploadDto(
-    ApiPaths.archiveImport,
-    filename,
-    bytes,
-    fields: {'siteId': siteId, 'typeCode': typeCode, 'docDate': docDate},
+  }) async => ArchiveImportSummaryDto.fromPayload(
+    await _api.uploadDto(
+      ApiPaths.archiveImport,
+      filename,
+      bytes,
+      fields: {'siteId': siteId, 'typeCode': typeCode, 'docDate': docDate},
+    ),
   );
 
   @override

@@ -9,7 +9,7 @@ import 'package:flow_mobile/features/documents/presentation/dtos/document_links_
 import 'package:flow_mobile/features/documents/presentation/dtos/document_timeline_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/document_trail_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/paper_progress_dto.dart';
-import 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/cycle_graph_factory.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_document_dto.dart';
 
 /// Everything the document page prints, parsed once from the loaded
 /// detail. Widgets only render these fields and wire callbacks; a
@@ -38,22 +38,18 @@ class DocumentPageDto {
     final doc = detail.doc;
     return DocumentPageDto(
       header: DocumentHeaderDto.fromDocument(doc),
-      custody: PaperCustodyDto.fromPayload(detail.paper),
-      actions: DocumentActionsDto.fromDocument(doc),
-      capabilities: DocumentCapabilitiesDto.fromPayload(detail.eff),
+      custody: detail.custody ?? const PaperCustodyDto(),
+      actions: doc.actions,
+      capabilities: detail.capabilities,
       board: CycleGraphBoardDto.fromGraph(graphForDocument(doc), doc, t),
       progress: PaperProgressDto.fromDocument(doc),
-      links: DocumentLinksDto.fromPayload(detail.links, t),
+      links: detail.links ?? const DocumentLinksDto.empty(),
       fields: DocumentFieldsDto.fromDocument(doc, t),
       statuses: DocumentStatusListDto.fromDocument(doc, t),
-      attachments: detail.attachments
-          .map(DocumentAttachmentDto.fromPayload)
-          .toList(),
+      attachments: detail.attachments,
       timeline: DocumentTimelineDto.fromDocument(doc, t),
-      trail: detail.trail == null
-          ? null
-          : DocumentTrailDto.fromTrail(detail.trail, t),
-      hasPaper: detail.paper != null,
+      trail: detail.trail == null ? null : DocumentTrailDto(detail.trail!),
+      hasPaper: detail.hasPaper,
       canPaper: detail.canPaper,
       isStale: detail.isStale,
       lastRefreshedAt: detail.lastRefreshedAt,

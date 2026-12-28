@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
 
 /// The lifecycle states the server reports for an access request. Anything
 /// else is [unknown] and must be shown as itself, never as pending.
@@ -39,23 +39,17 @@ class AccessRequestGrant {
   });
 
   factory AccessRequestGrant.prefill(
-    PayloadDto request, {
+    AccessRequest request, {
     required bool canGrantRoles,
   }) {
-    final requester = request.dto('requester');
-    final currentRoles = requester.strings('roleCodes');
+    final requester = request.requester;
+    final currentRoles = requester.roleCodes;
     return AccessRequestGrant(
       currentRoles: currentRoles,
-      roleCodes: {
-        ...currentRoles,
-        if (canGrantRoles) ...request.strings('roleCodes'),
-      },
-      typeCodes: {
-        ...requester.strings('typeCodes'),
-        ...request.strings('typeCodes'),
-      },
-      siteIds: {...requester.strings('siteIds'), ...request.strings('siteIds')},
-      capabilityKeys: {if (canGrantRoles) ...request.strings('capabilityKeys')},
+      roleCodes: {...currentRoles, if (canGrantRoles) ...request.roleCodes},
+      typeCodes: {...requester.typeCodes, ...request.typeCodes},
+      siteIds: {...requester.siteIds, ...request.siteIds},
+      capabilityKeys: {if (canGrantRoles) ...request.capabilityKeys},
     );
   }
 
@@ -73,17 +67,37 @@ class AccessRequestGrant {
 
   bool get canSubmit => effectiveRoles.isNotEmpty;
 
-  /// The approve body, with every grant key present, or null when there are
-  /// no roles to send and the decision must not go out at all.
-  PayloadDto? payload({String? note}) {
+  /// The approve decision, with every grant list present, or null when
+  /// there are no roles to send and the decision must not go out at all.
+  AccessDecision? decision({String? note}) {
     if (!canSubmit) return null;
     final trimmed = note?.trim() ?? '';
-    return PayloadDto({
-      'roleCodes': effectiveRoles,
-      'typeCodes': typeCodes.toList(),
-      'siteIds': siteIds.toList(),
-      'capabilityKeys': capabilityKeys.toList(),
-      if (trimmed.isNotEmpty) 'note': trimmed,
-    });
+    return AccessDecision(
+      roleCodes: effectiveRoles,
+      typeCodes: typeCodes.toList(),
+      siteIds: siteIds.toList(),
+      capabilityKeys: capabilityKeys.toList(),
+      note: trimmed.isEmpty ? null : trimmed,
+    );
   }
+}
+
+/// One answer to an access request as the approver made it: a plain
+/// approve or reject carries only its note (or nothing), an
+/// edit-and-approve carries the final grant lists as well. The
+/// repository serializes exactly the parts that are present.
+class AccessDecision {
+  const AccessDecision({
+    this.roleCodes,
+    this.typeCodes,
+    this.siteIds,
+    this.capabilityKeys,
+    this.note,
+  });
+
+  final List<String>? roleCodes;
+  final List<String>? typeCodes;
+  final List<String>? siteIds;
+  final List<String>? capabilityKeys;
+  final String? note;
 }

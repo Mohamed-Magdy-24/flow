@@ -144,3 +144,19 @@ class LoginModeLinks extends StatelessWidget {
     ],
   );
 }
+
+/// Single sign-on (#58): rendered only when the server reports a
+/// provider enabled; the label is the operator's or the translated
+/// default, resolved in the DTO.
+class LoginSsoButton extends StatelessWidget {
+  const LoginSsoButton({super.key, required this.dto, required this.onPressed});
+
+  final LoginViewDto dto;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: dto.busy ? null : onPressed,
+    child: Text(dto.ssoLabel),
+  );
+}

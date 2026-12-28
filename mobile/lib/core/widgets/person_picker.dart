@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/widgets/person_picker_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
@@ -19,7 +19,7 @@ Future<String?> pickPerson(BuildContext context, {String? title}) {
     isScrollControlled: true,
     backgroundColor: Palette.surface,
     builder: (_) => BlocProvider(
-      create: (context) => ResourceCubit<List<PayloadDto>>(
+      create: (context) => ResourceCubit<List<DirectoryPerson>>(
         context.read<CollaborationRepository>().directory,
       ),
       child: PersonSheet(title: title ?? t('g.choose')),
@@ -87,8 +87,8 @@ class _PersonSheetState extends State<PersonSheet> {
             Expanded(
               child:
                   BlocSelector<
-                    ResourceCubit<List<PayloadDto>>,
-                    ResourceState<List<PayloadDto>>,
+                    ResourceCubit<List<DirectoryPerson>>,
+                    ResourceState<List<DirectoryPerson>>,
                     PersonPickerDto
                   >(
                     selector: (state) => PersonPickerDto.fromState(

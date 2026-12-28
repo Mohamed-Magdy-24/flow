@@ -1,17 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/features/documents/data/offline_paper_cache.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_actions.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_detail.dart';
+import 'package:flow_mobile/features/documents/presentation/cubit/document_live_refresh.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_loader.dart';
+import 'package:flow_mobile/features/documents/presentation/cubit/document_offline_reading.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_reload_queue.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/signature_image_cache.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_actions_dto.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 
 export 'package:flow_mobile/features/documents/presentation/cubit/document_detail.dart';
@@ -28,8 +30,9 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     Duration pollInterval = const Duration(seconds: 5),
     bool Function()? isForeground,
     DateTime Function()? clock,
+    this.paperCache,
+    this.cacheScope,
   }) : _docs = docs,
-       _isForeground = isForeground ?? _appInForeground,
        _clock = clock ?? DateTime.now,
        super(const ResourceLoading()) {
     _loader = DocumentLoader(
@@ -45,39 +48,79 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       signatures: _signatures,
       reload: reload,
       isClosed: () => isClosed,
+      applyOptimistic: _applyOptimistic,
+      rollbackOptimistic: _rollbackOptimistic,
     );
     reload();
-    // Live: while the paper walks its cycle, re-read it every few
-    // seconds so the strip, percentages and timeline move the moment a
-    // real transition happens, whoever decided it. A settled paper
-    // stops being polled; there is no replay or simulated playback
-    // anywhere. Polling pauses while the app is in the background, and
-    // a tick that lands while a read is already running is coalesced
-    // into it (see [reload]) instead of stacking overlapping reads.
-    _live = Timer.periodic(pollInterval, (_) {
-      if (!_isForeground()) return;
-      final current = state;
-      if (current is ResourceLoaded<DocumentDetail> &&
-          current.data.doc.value('status') == 'IN_REVIEW') {
-        reload(silent: true);
-      }
-    });
-  }
-
-  /// The app counts as foreground only while resumed; a null lifecycle
-  /// (no binding yet, tests) must not silently stop the live refresh.
-  static bool _appInForeground() {
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    // Live: re-read while in review; settled papers stop ticking.
+    _live = DocumentLiveRefresh(
+      interval: pollInterval,
+      isForeground: isForeground,
+      onTick: () {
+        final current = state;
+        if (current is ResourceLoaded<DocumentDetail> &&
+            current.data.doc.isInReview) {
+          reload(silent: true);
+        }
+      },
+    )..start();
   }
 
   final DocumentRepository _docs;
+  final OfflinePaperCache? paperCache;
+
+  /// Server + active-site scope for offline copies; a copy read under
+  /// another scope is never served here.
+  final String Function()? cacheScope;
   final String id;
-  Timer? _live;
-  final bool Function() _isForeground;
+  late final DocumentLiveRefresh _live;
   final DateTime Function() _clock;
   late final DocumentLoader _loader;
   late final DocumentActions _actions;
+
+  /// The page's actions; the methods below forward to them so the
+  /// page talks to the cubit, never to the action runner directly.
+  DocumentActions get actions => _actions;
+
+  /// Cached by stage/revision (see [SignatureImageCache]).
+  Future<List<int>?> signatureBytes(int stepNo, int revision) =>
+      actions.signatureBytes(stepNo, revision);
+  Future<void> forward(String userId) => actions.forward(userId);
+  Future<void> reassign(Object? v, String u) => actions.reassign(v, u);
+  Future<bool> deleteDraft(Object? version) => actions.deleteDraft(version);
+  Future<void> breakGlass(String reason) => actions.breakGlass(reason);
+  Future<void> transfer(String userId) => actions.transfer(userId);
+  Future<void> remind() => actions.remind();
+  Future<void> savePaper({required String holder, required String location}) =>
+      actions.savePaper(holder: holder, location: location);
+  Future<List<int>?> pdfFormBytes(String mode) => actions.pdfFormBytes(mode);
+  Future<List<int>?> attachmentsZip() => actions.attachmentsZip();
+  Future<void> approve(Object? version, {String? signature}) =>
+      actions.approve(version, signature: signature);
+  Future<void> returnDocument(Object? version, String comment, String to) =>
+      actions.returnDocument(version, comment, to);
+  Future<void> uploadAttachment(
+    String fileName,
+    List<int> bytes, {
+    String? slotKey,
+  }) => actions.uploadAttachment(fileName, bytes, slotKey: slotKey);
+  Future<List<int>?> attachmentBytes(String f) => actions.attachmentBytes(f);
+
+  // A decision showing optimistically (#27): silent ticks must not
+  // resurrect its buttons before the server answers.
+  bool _decisionInFlight = false;
+  Object? _applyOptimistic(String action, {String? to}) {
+    final current = state;
+    if (isClosed || current is! ResourceLoaded<DocumentDetail>) return null;
+    _decisionInFlight = true;
+    emit(ResourceLoaded(current.data.optimistic(action, to: to)));
+    return current.data;
+  }
+
+  void _rollbackOptimistic(Object? previous) {
+    _decisionInFlight = false;
+    if (!isClosed && previous is DocumentDetail) emit(ResourceLoaded(previous));
+  }
 
   /// Reads never overlap and never emit out of generation order.
   late final _reloads = DocumentReloadQueue(isClosed: () => isClosed);
@@ -96,21 +139,22 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
 
   /// The account's capabilities, known as soon as the profile has
   /// loaded, even when the document itself is refused.
-  PayloadDto capabilities = const PayloadDto.empty();
+  DocumentCapabilitiesDto capabilities = const DocumentCapabilitiesDto();
 
   @override
   Future<void> close() {
-    _live?.cancel();
+    _live.dispose();
     _reloads.dispose();
     _signatures.clear();
     return super.close();
   }
 
-  /// Re-reads the document. [silent] re-reads without blanking the
-  /// page: the live refresh behind a walking paper. Overlapping
-  /// requests are coalesced or queued by [DocumentReloadQueue].
-  Future<void> reload({bool silent = false}) =>
-      _reloads.reload(silent: silent, read: _read);
+  /// Re-reads the document; [silent] keeps the page up (live refresh).
+  Future<void> reload({bool silent = false}) {
+    if (silent && _decisionInFlight) return Future.value();
+    if (!silent) _decisionInFlight = false;
+    return _reloads.reload(silent: silent, read: _read);
+  }
 
   bool _isCurrent(int generation) => _reloads.isCurrent(generation);
 
@@ -120,9 +164,12 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     }
     try {
       final detail = await _loader.read(
-        onCapabilities: (eff) => capabilities = eff,
+        onCapabilities: (capabilities) => this.capabilities = capabilities,
       );
       if (_isCurrent(generation)) emit(ResourceLoaded(detail));
+      // Not awaited: caching must not hold the reload queue (a silent
+      // tick coalescing into this read would skip its own refresh).
+      unawaited(_offline.remember(detail));
     } catch (e) {
       if (!_isCurrent(generation)) return;
       final current = state;
@@ -132,36 +179,22 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
         if (!current.data.isStale) {
           emit(ResourceLoaded(current.data.copyWithStaleSince(_clock())));
         }
-      } else if (!silent) {
-        emit(ResourceFailed(Failure.from(e)));
+      } else {
+        // Offline reading (#57): a cached copy stands in, marked stale.
+        final cached = await _offline.cachedDetail(e, capabilities);
+        if (cached != null && _isCurrent(generation)) {
+          emit(ResourceLoaded(cached));
+        } else if (!silent && _isCurrent(generation)) {
+          emit(ResourceFailed(Failure.from(e)));
+        }
       }
     }
   }
 
-  /// Cached by stage/revision: timeline rebuilds during the live
-  /// refresh do not re-download a signature already fetched.
-  Future<List<int>?> signatureBytes(int stepNo, int revision) =>
-      _actions.signatureBytes(stepNo, revision);
-  Future<void> forward(String userId) => _actions.forward(userId);
-  Future<void> reassign(Object? version, String userId) =>
-      _actions.reassign(version, userId);
-  Future<bool> deleteDraft(Object? version) => _actions.deleteDraft(version);
-  Future<void> breakGlass(String reason) => _actions.breakGlass(reason);
-  Future<void> transfer(String userId) => _actions.transfer(userId);
-  Future<void> remind() => _actions.remind();
-  Future<void> savePaper({required String holder, required String location}) =>
-      _actions.savePaper(holder: holder, location: location);
-  Future<List<int>?> pdfFormBytes(String mode) => _actions.pdfFormBytes(mode);
-  Future<List<int>?> attachmentsZip() => _actions.attachmentsZip();
-  Future<void> approve(Object? version, {String? signature}) =>
-      _actions.approve(version, signature: signature);
-  Future<void> returnDocument(Object? version, String comment, String to) =>
-      _actions.returnDocument(version, comment, to);
-  Future<void> uploadAttachment(
-    String fileName,
-    List<int> bytes, {
-    String? slotKey,
-  }) => _actions.uploadAttachment(fileName, bytes, slotKey: slotKey);
-  Future<List<int>?> attachmentBytes(String fileId) =>
-      _actions.attachmentBytes(fileId);
+  DocumentOfflineReading get _offline => DocumentOfflineReading(
+    cache: paperCache,
+    scope: cacheScope,
+    id: id,
+    clock: _clock,
+  );
 }

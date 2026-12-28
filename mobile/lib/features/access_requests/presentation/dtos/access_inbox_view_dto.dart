@@ -1,7 +1,7 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/access_requests_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/request_access_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/dtos/access_options_view_dto.dart';
@@ -30,8 +30,8 @@ class MyRequestsViewDto {
       strings: strings,
     );
     final rows = [
-      for (final r in data?.items ?? const <PayloadDto>[])
-        AccessRequestRowDto.fromPayload(
+      for (final r in data?.items ?? const <AccessRequest>[])
+        AccessRequestRowDto.fromRequest(
           r,
           labels: labels,
           canGrantRoles: false,
@@ -80,8 +80,8 @@ class ApprovalInboxViewDto {
       strings: strings,
     );
     final rows = [
-      for (final r in data?.items ?? const <PayloadDto>[])
-        AccessRequestRowDto.fromPayload(
+      for (final r in data?.items ?? const <AccessRequest>[])
+        AccessRequestRowDto.fromRequest(
           r,
           labels: labels,
           canGrantRoles: data?.canGrantRoles ?? false,

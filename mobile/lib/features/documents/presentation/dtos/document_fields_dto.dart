@@ -1,7 +1,7 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/format.dart';
-import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_options_dto.dart';
 
 /// One labelled fact of the paper, display-ready.
 class DocumentFieldRowDto {
@@ -17,27 +17,25 @@ class DocumentFieldRowDto {
 class DocumentFieldsDto {
   const DocumentFieldsDto(this.rows);
 
-  factory DocumentFieldsDto.fromDocument(PayloadDto doc, Strings t) {
-    final fields = payloadRows(doc.value('fields'));
-    final payload = doc.dto('payload');
+  factory DocumentFieldsDto.fromDocument(DocumentRecordDto doc, Strings t) {
     return DocumentFieldsDto([
       DocumentFieldRowDto(
         label: t('commonFactory'),
-        value: Strings.ltr('${doc.value('siteCode') ?? ''}'),
+        value: Strings.ltr(doc.siteCode ?? ''),
       ),
       DocumentFieldRowDto(
         label: t('commonType'),
-        value: Strings.ltr('${doc.value('typeCode') ?? ''}'),
+        value: Strings.ltr(doc.typeCode ?? ''),
       ),
       DocumentFieldRowDto(
         label: t('detailCreatedAt'),
-        value: !doc.hasValue('createdAt')
+        value: doc.createdAt == null
             ? ''
-            : formatTimestamp('${doc.value('createdAt')}', isAr: t.isAr),
+            : formatTimestamp('${doc.createdAt}', isAr: t.isAr),
       ),
-      for (final entry in payload.entries)
+      for (final entry in doc.payloadValues.entries)
         DocumentFieldRowDto(
-          label: _label(fields, entry.key, t),
+          label: _label(doc.fields, entry.key, t),
           value: _value(entry.value, t),
         ),
     ]);
@@ -45,14 +43,18 @@ class DocumentFieldsDto {
 
   final List<DocumentFieldRowDto> rows;
 
-  static String _label(List<PayloadDto> fields, String key, Strings t) {
+  static String _label(
+    List<DocumentFieldDefinitionDto> fields,
+    String key,
+    Strings t,
+  ) {
     for (final field in fields) {
-      if ('${field.value('key')}' != key) continue;
+      if ('${field.key}' != key) continue;
       final own = t.isAr
-          ? field.value('labelAr') ?? field.value('labelEn')
-          : field.value('labelEn') ?? field.value('labelAr');
+          ? field.labelAr ?? field.labelEn
+          : field.labelEn ?? field.labelAr;
       if (own != null && '$own'.isNotEmpty) return '$own';
-      final labelKey = field.value('labelKey');
+      final labelKey = field.labelKey;
       if (labelKey != null) return t('$labelKey');
     }
     return key;
@@ -84,13 +86,12 @@ class DocumentStatusDto {
 class DocumentStatusListDto {
   const DocumentStatusListDto(this.statuses);
 
-  factory DocumentStatusListDto.fromDocument(PayloadDto doc, Strings t) {
-    final current = doc.dto('currentStatus');
+  factory DocumentStatusListDto.fromDocument(DocumentRecordDto doc, Strings t) {
     return DocumentStatusListDto([
-      for (final status in payloadRows(doc.value('statuses')))
+      for (final status in doc.statuses)
         DocumentStatusDto(
           label: _label(status, t),
-          current: '${status.value('code')}' == '${current.value('code')}',
+          current: '${status.code}' == '${doc.currentStatusCode}',
         ),
     ]);
   }
@@ -99,16 +100,16 @@ class DocumentStatusListDto {
 
   bool get isEmpty => statuses.isEmpty;
 
-  static String _label(PayloadDto status, Strings t) {
+  static String _label(DocumentStatusOptionDto status, Strings t) {
     final own = t.isAr
-        ? status.value('nameAr') ?? status.value('nameEn')
-        : status.value('nameEn') ?? status.value('nameAr');
+        ? status.nameAr ?? status.nameEn
+        : status.nameEn ?? status.nameAr;
     if (own != null && '$own'.isNotEmpty) return '$own';
     // A stage has no name of its own: it is "Stage 3", the words the
     // web uses for it, never a code.
-    if (status.value('kind') == 'stage' && status.hasValue('stepNo')) {
-      return t('docadmin.stage').replaceAll('{n}', '${status.value('stepNo')}');
+    if (status.kind == 'stage' && status.stepNo != null) {
+      return t('docadmin.stage').replaceAll('{n}', '${status.stepNo}');
     }
-    return t('${status.value('code')}');
+    return t('${status.code}');
   }
 }

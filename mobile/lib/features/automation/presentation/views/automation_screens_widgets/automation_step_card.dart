@@ -7,9 +7,14 @@ import 'package:flow_mobile/features/automation/presentation/dtos/automation_run
 
 /// One step: what it sent, what a rule left out, and what came back.
 class AutomationStepCard extends StatelessWidget {
-  const AutomationStepCard({super.key, required this.step});
+  const AutomationStepCard({
+    super.key,
+    required this.step,
+    required this.onReplay,
+  });
 
   final AutomationStepDto step;
+  final ValueChanged<String> onReplay;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +80,16 @@ class AutomationStepCard extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: flowMono(Tk.tXs, height: 1.45),
           ),
+          if (step.canReplay) ...[
+            const SizedBox(height: Tk.s2),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(
+                onPressed: step.replayBusy ? null : () => onReplay(step.stepId),
+                child: Text(step.replayLabel),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -83,9 +98,14 @@ class AutomationStepCard extends StatelessWidget {
 
 /// Every step of the run, or the sentence that says there were none.
 class AutomationSteps extends StatelessWidget {
-  const AutomationSteps({super.key, required this.steps});
+  const AutomationSteps({
+    super.key,
+    required this.steps,
+    required this.onReplay,
+  });
 
   final List<AutomationStepDto> steps;
+  final ValueChanged<String> onReplay;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +122,7 @@ class AutomationSteps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final step in steps) ...[
-          AutomationStepCard(step: step),
+          AutomationStepCard(step: step, onReplay: onReplay),
           const SizedBox(height: Tk.s3),
         ],
       ],

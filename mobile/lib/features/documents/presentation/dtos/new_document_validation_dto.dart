@@ -1,6 +1,7 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/numerals.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
+import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
 
 /// The form checked where the person can see it: every refusal lands
 /// under its own field. Numbers typed with Arabic digits are read as
@@ -13,7 +14,7 @@ class NewDocumentValidationDto {
     required String summary,
     required String amountText,
     required String currencyText,
-    required Map<String, String> values,
+    required FieldValues values,
   }) {
     final trimmedSummary = summary.trim();
     final summaryError = trimmedSummary.isEmpty
@@ -47,22 +48,22 @@ class NewDocumentValidationDto {
         errors[field.key] = 'errors.field.invalid';
       }
     }
-    return NewDocumentValidationDto(errors);
+    return NewDocumentValidationDto(FieldErrors(errors));
   }
 
   /// Field key to refusal key, in the order they are shown.
-  final Map<String, String> errors;
+  final FieldErrors errors;
 
   bool get isValid => errors.isEmpty;
-  String? get firstField => errors.isEmpty ? null : errors.keys.first;
+  String? get firstField => errors.firstField;
 }
 
 /// The refusal printed under one field: the local check first, then
 /// the server's per-field reason.
 String? newDocumentErrorLabel(
   String key, {
-  required Map<String, String> localErrors,
-  required Map<String, String> serverFieldErrors,
+  required FieldErrors localErrors,
+  required FieldErrors serverFieldErrors,
   required Strings t,
 }) {
   final local = localErrors[key];

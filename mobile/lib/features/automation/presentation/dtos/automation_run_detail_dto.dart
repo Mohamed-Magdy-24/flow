@@ -1,77 +1,13 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/automation/domain/automation_text.dart';
+import 'package:flow_mobile/features/automation/presentation/cubit/automation_cubits.dart';
 import 'package:flow_mobile/features/automation/presentation/dtos/automation_phase.dart';
+import 'package:flow_mobile/features/automation/presentation/dtos/automation_step_dto.dart';
 
-/// One labelled fact on the run's meta card.
-class AutomationFactDto {
-  const AutomationFactDto(
-    this.label,
-    this.value, {
-    this.mono = false,
-    this.ltr = false,
-  });
+export 'package:flow_mobile/features/automation/presentation/dtos/automation_step_dto.dart';
 
-  final String label;
-  final String value;
-  final bool mono;
-  final bool ltr;
-}
-
-/// One step card, display-ready.
-class AutomationStepDto {
-  const AutomationStepDto({
-    required this.title,
-    required this.statusLabel,
-    required this.statusTone,
-    required this.kindLine,
-    required this.whyLabel,
-    required this.didLabel,
-    required this.didIsCall,
-    required this.leftOutLabel,
-    required this.backLabel,
-  });
-
-  factory AutomationStepDto.fromPayload(
-    PayloadDto step, {
-    required PayloadDto version,
-    required Strings strings,
-  }) {
-    final status = step.stringOr('status');
-    final attempt = lastAttempt(step);
-    final did = didLine(strings, step, attempt);
-    return AutomationStepDto(
-      title:
-          '${step.value('seq')} · '
-          '${nodeLabel(strings, version, step.stringOr('nodeId'))}',
-      statusLabel: catalogueSentence(strings, 'automation.stepStatus', status),
-      statusTone: AutomationStatus.fromCode(status).tone,
-      kindLine:
-          '${catalogueSentence(strings, 'automation.nodeKind', step.value('nodeKind'))}'
-          ' · ${strings('automationRunsColumnsAttempt')} ${step.value('attempt')}',
-      whyLabel: reasonSentence(strings, step.value('reasonCode')),
-      didLabel: did,
-      didIsCall: RegExp(r'^(POST|PUT|PATCH|GET|DELETE) ').hasMatch(did),
-      leftOutLabel: leftOutLine(strings, attempt),
-      backLabel: returnedLine(attempt),
-    );
-  }
-
-  final String title;
-  final String statusLabel;
-  final Tone statusTone;
-  final String kindLine;
-  final String whyLabel;
-  final String didLabel;
-  final bool didIsCall;
-  final String leftOutLabel;
-  final String backLabel;
-}
-
-/// Everything the run detail screen prints. Null sections are hidden;
-/// nothing is invented for a missing piece.
+/// Everything the run detail screen prints; null sections are hidden.
 class AutomationRunDetailViewDto {
   const AutomationRunDetailViewDto({
     required this.phase,
@@ -81,15 +17,19 @@ class AutomationRunDetailViewDto {
     required this.eventTitle,
     required this.eventBody,
     required this.steps,
+    required this.canCancel,
+    required this.cancelBusy,
+    required this.cancelLabel,
   });
 
   factory AutomationRunDetailViewDto.fromState(
-    ResourceState<PayloadDto> state, {
+    ResourceState<RunDetailData> state, {
     required Strings strings,
     required DateTime now,
   }) {
     final resolved = automationPhaseOf(state, strings);
-    final detail = state is ResourceLoaded<PayloadDto> ? state.data : null;
+    final data = state is ResourceLoaded<RunDetailData> ? state.data : null;
+    final detail = data?.detail;
     if (detail == null) {
       return AutomationRunDetailViewDto(
         phase: resolved.phase,
@@ -99,20 +39,15 @@ class AutomationRunDetailViewDto {
         eventTitle: null,
         eventBody: null,
         steps: const [],
+        canCancel: false,
+        cancelBusy: false,
+        cancelLabel: strings('automationRunsCancel'),
       );
     }
-    final run = detail.dto('run');
-    final workflow = detail.dto('workflow');
-    final version = detail.dto('version');
-    final paper = detail.dto('document');
-    final versionNo = version.string('versionNo');
-    final event = detail.dto('event');
-    final payload = event.value('payload');
-    final eventPayload = payload is Map ? event.dto('payload') : null;
-    final nested = eventPayload?.dto('event');
-    final chosen = nested != null && nested.isNotEmpty
-        ? nested.toJson()
-        : eventPayload?.value('trigger');
+    final run = detail.run;
+    final workflow = detail.workflow;
+    final versionNo = detail.versionNo;
+    final event = detail.event;
     return AutomationRunDetailViewDto(
       phase: resolved.phase,
       failureLabel: resolved.failureLabel,
@@ -124,11 +59,7 @@ class AutomationRunDetailViewDto {
         ),
         AutomationFactDto(
           strings('commonStatus'),
-          catalogueSentence(
-            strings,
-            'automation.runStatus',
-            run.stringOr('status'),
-          ),
+          catalogueSentence(strings, 'automation.runStatus', run.status),
         ),
         AutomationFactDto(
           strings('automationWorkflowsVersion'),
@@ -139,20 +70,17 @@ class AutomationRunDetailViewDto {
         AutomationFactDto(
           strings('automationRunsColumnsPaper'),
           Strings.ltr(
-            paper.string('number') ?? strings('automationRunsDraftPaper'),
+            detail.paperNumber ?? strings('automationRunsDraftPaper'),
           ),
-          ltr: paper.isNotEmpty,
+          ltr: detail.hasPaper,
         ),
         AutomationFactDto(
           strings('automationRunsActsAs'),
-          detail.string('actorName') ?? '—',
+          detail.actorName ?? '—',
         ),
         AutomationFactDto(
           strings('automationRunsColumnsStarted'),
-          automationWhen(
-            strings,
-            run.value('startedAt') ?? run.value('createdAt'),
-          ),
+          automationWhen(strings, run.beganAt),
         ),
         AutomationFactDto(
           strings('automationRunsColumnsTook'),
@@ -161,18 +89,27 @@ class AutomationRunDetailViewDto {
       ],
       eventTitle:
           '${strings('automationRunsColumnsEvent')} · '
-          '${automationWhen(strings, event.value('occurredAt'))}',
+          '${automationWhen(strings, event.occurredAt)}',
       eventBody:
-          '${catalogueSentence(strings, 'automation.triggerKind', event.value('type'))}\n'
-          '${eventPayload == null ? '—' : short(automationJson(chosen))}',
+          '${catalogueSentence(strings, 'automation.triggerKind', event.type)}\n'
+          '${event.hasPayload ? short(automationJson(event.payloadJson)) : '—'}',
       steps: [
-        for (final step in detail.list('steps'))
-          AutomationStepDto.fromPayload(
+        for (final step in detail.steps)
+          AutomationStepDto.fromStep(
             step,
-            version: version,
+            nodes: detail.nodes,
             strings: strings,
+            busyKey: data?.busyKey,
           ),
       ],
+      // The web offers cancel only while the run is live.
+      canCancel:
+          run.id.isNotEmpty &&
+          (run.status == 'queued' ||
+              run.status == 'running' ||
+              run.status == 'waiting'),
+      cancelBusy: data?.busyKey == 'cancel',
+      cancelLabel: strings('automationRunsCancel'),
     );
   }
 
@@ -183,6 +120,9 @@ class AutomationRunDetailViewDto {
   final String? eventTitle;
   final String? eventBody;
   final List<AutomationStepDto> steps;
+  final bool canCancel;
+  final bool cancelBusy;
+  final String cancelLabel;
 
   bool get showDetail => verdict != null;
   bool get showNoSteps => showDetail && steps.isEmpty;

@@ -16,6 +16,11 @@ class ApiAuth {
   final ApiTransport _transport;
   final ApiRequests _requests;
 
+  /// Runs on every sign-out, after the session is dropped: device
+  /// caches of account data (offline papers) clear here, in the one
+  /// logout funnel both sign-out paths share. Best effort.
+  Future<void> Function()? onLogout;
+
   Future<void> loadServer() async {
     if (_transport.baseUrl.isEmpty) {
       final saved = await _transport.storage.read(AppConfig.serverKey) ?? '';
@@ -143,6 +148,11 @@ class ApiAuth {
       }
     }
     await _transport.clearSession();
+    try {
+      await onLogout?.call();
+    } catch (e) {
+      debugPrint('best-effort failed: ');
+    }
   }
 
   Future<void> changePassword(String current, String next) async {

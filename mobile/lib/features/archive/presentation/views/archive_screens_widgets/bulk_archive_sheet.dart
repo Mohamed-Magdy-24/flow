@@ -73,7 +73,7 @@ class _BulkArchiveFormState extends State<BulkArchiveForm> {
         onDatePicked: (date) => setState(() => _date = date),
         onChanged: () => setState(() {}),
         onPickFile: _pick,
-        onCancel: () => context.safePop<Object?>(null),
+        onCancel: () => FlowPop.safePop<Object?>(context, null),
         onRun: _run,
       ),
     );
@@ -98,7 +98,7 @@ class _BulkArchiveFormState extends State<BulkArchiveForm> {
       bytes: await _file!.readAsBytes(),
     );
     if (result != null && mounted) {
-      context.safePop<Object?>(result.sentence(strings));
+      FlowPop.safePop<Object?>(context, result.sentence(strings));
     }
   }
 }

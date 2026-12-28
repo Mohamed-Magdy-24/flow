@@ -128,7 +128,9 @@ class AskAccessActions extends StatelessWidget {
     runSpacing: Tk.s2,
     children: [
       TextButton(
-        onPressed: sending ? null : () => context.safePop<Object?>(false),
+        onPressed: sending
+            ? null
+            : () => FlowPop.safePop<Object?>(context, false),
         child: Text(strings('cancel')),
       ),
       BlocSelector<AskAccessCubit, bool, bool>(

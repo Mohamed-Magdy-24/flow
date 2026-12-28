@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 
 /// One stage row of the stage-mix card, display-ready.
@@ -35,19 +35,18 @@ class HomeDashboardDto {
     required this.chartApproved,
   });
 
-  factory HomeDashboardDto.fromPayload(PayloadDto dashboard, Strings t) {
-    final months = dashboard.list('byMonth');
+  factory HomeDashboardDto.fromData(HomeDashboardData dashboard, Strings t) {
+    final months = dashboard.byMonth;
     final thisMonth = months.isEmpty ? null : months.last;
-    final rate = dashboard.dto('returnedRate');
-    final submitted = rate.number('submitted');
-    final returned = rate.number('returned');
+    final submitted = dashboard.returnedRateSubmitted;
+    final returned = dashboard.returnedRateReturned;
     final returnedPercent = _percent(returned, submitted);
-    final stages = _stages(dashboard.list('pendingByStage'), t);
+    final stages = _stages(dashboard.pendingByStage, t);
     final pendingTotal = stages.fold<int>(0, (sum, s) => sum + s.count);
     final chartMonths = <({double submitted, double approved})>[
       for (final month in months)
-        if (month.number('submitted') case final num submitted)
-          if (month.number('approved') case final num approved)
+        if (month.submitted case final num submitted)
+          if (month.approved case final num approved)
             (submitted: submitted.toDouble(), approved: approved.toDouble()),
     ];
     // A line needs a history to draw. One month of data, or a run of empty
@@ -57,8 +56,8 @@ class HomeDashboardDto {
         .length;
     final showChart = activeMonths > 1;
     return HomeDashboardDto(
-      thisMonthSubmittedLabel: _label(thisMonth?.number('submitted')),
-      thisMonthApprovedLabel: _label(thisMonth?.number('approved')),
+      thisMonthSubmittedLabel: _label(thisMonth?.submitted),
+      thisMonthApprovedLabel: _label(thisMonth?.approved),
       deltaLabel: _deltaLabel(months, t),
       pendingNowLabel: '$pendingTotal',
       returnedRateLabel: _label(returnedPercent, suffix: '%'),
@@ -112,17 +111,17 @@ class HomeDashboardDto {
 
   /// Change in submitted documents against the month before, in percent.
   /// Null when there is nothing to compare.
-  static String? _deltaLabel(List<PayloadDto> months, Strings t) {
+  static String? _deltaLabel(List<DashboardMonthRow> months, Strings t) {
     if (months.length < 2) return null;
-    final previous = months[months.length - 2].number('submitted');
-    final current = months.last.number('submitted');
+    final previous = months[months.length - 2].submitted;
+    final current = months.last.submitted;
     if (previous == null || current == null || previous <= 0) return null;
     final delta = ((current - previous) / previous * 100).round();
     return '${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}';
   }
 
   static List<({HomeStageDto dto, int count})> _stages(
-    List<PayloadDto> pending,
+    List<DashboardStageRow> pending,
     Strings t,
   ) {
     // A stage row needs its step, role and count; a row missing any of
@@ -130,14 +129,14 @@ class HomeDashboardDto {
     final rows =
         <({Object? stepNo, String roleCode, num count, Object? countValue})>[
           for (final stage in pending)
-            if (stage.number('count') case final num count)
-              if (_text(stage.string('roleCode')) case final String roleCode)
-                if (stage.value('stepNo') != null)
+            if (stage.count case final num count)
+              if (_text(stage.roleCode) case final String roleCode)
+                if (stage.stepNo != null)
                   (
-                    stepNo: stage.value('stepNo'),
+                    stepNo: stage.stepNo,
                     roleCode: roleCode,
                     count: count,
-                    countValue: stage.value('count'),
+                    countValue: stage.countValue,
                   ),
         ];
     final maxCount = rows.fold<int>(1, (max, row) {

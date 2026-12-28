@@ -44,7 +44,7 @@ class ApiRealtime {
           }
           final ticket = (await _requests.postDto(
             '/realtime/ticket',
-            const PayloadDto.empty(),
+            const {},
           )).string('ticket')!;
           final wsBase = _transport.baseUrl
               .replaceAll(RegExp(r'/+$'), '')

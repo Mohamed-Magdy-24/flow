@@ -1,6 +1,8 @@
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request.dart';
+import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 
 /// One pickable choice: the value sent and the label shown.
 class AccessOptionItemDto {
@@ -20,34 +22,40 @@ class AccessOptionsViewDto {
   final Strings strings;
 
   String typeLabel(String code) {
-    final type = options?.types.firstWhere(
-      (x) => x.value('code') == code,
-      orElse: () => const PayloadDto.empty(),
-    );
+    AccessTypeOption? type;
+    for (final candidate in options?.types ?? const <AccessTypeOption>[]) {
+      if (candidate.code == code) {
+        type = candidate;
+        break;
+      }
+    }
     return strings('type.$code') != 'type.$code'
         ? strings('type.$code')
-        : '${type?[strings.isAr ? 'nameAr' : 'nameEn'] ?? code}';
+        : '${(strings.isAr ? type?.nameAr : type?.nameEn) ?? code}';
   }
 
-  String siteLabel(String id) =>
-      '${options?.sites.firstWhere((s) => s.value('id') == id, orElse: () => PayloadDto({'code': '?'})).value('code') ?? '?'}';
+  String siteLabel(String id) {
+    for (final site in options?.sites ?? const <SiteDto>[]) {
+      if (site.id == id) return site.code ?? '?';
+    }
+    return '?';
+  }
 
-  String siteItemLabel(PayloadDto site) =>
-      '${site.value('code')} · ${strings.isAr ? site.value('nameAr') : site.value('nameEn')}';
+  String siteItemLabel(SiteDto site) =>
+      '${site.code} · ${strings.isAr ? site.nameAr : site.nameEn}';
 
   /// Everything one request asked for, as badge labels.
-  List<String> askedLabels(PayloadDto request) => [
-    for (final x in request.strings('roleCodes')) strings('roles.$x'),
-    for (final x in request.strings('typeCodes')) typeLabel(x),
-    for (final x in request.strings('siteIds')) siteLabel(x),
-    for (final x in request.strings('capabilityKeys'))
-      strings('capabilities.name.$x'),
+  List<String> askedLabels(AccessRequest request) => [
+    for (final x in request.roleCodes) strings('roles.$x'),
+    for (final x in request.typeCodes) typeLabel(x),
+    for (final x in request.siteIds) siteLabel(x),
+    for (final x in request.capabilityKeys) strings('capabilities.name.$x'),
   ];
 
   /// What the requester already holds, as badge labels.
-  List<String> currentLabels(PayloadDto requester) => [
-    for (final x in requester.strings('roleCodes')) strings('roles.$x'),
-    for (final x in requester.strings('typeCodes')) typeLabel(x),
+  List<String> currentLabels(AccessRequester requester) => [
+    for (final x in requester.roleCodes) strings('roles.$x'),
+    for (final x in requester.typeCodes) typeLabel(x),
   ];
 
   List<AccessOptionItemDto> get roleItems => [
@@ -56,23 +64,20 @@ class AccessOptionsViewDto {
   ];
 
   List<AccessOptionItemDto> get typeItems => [
-    for (final x in options?.types ?? const <PayloadDto>[])
-      AccessOptionItemDto(
-        key: '${x.value('code')}',
-        label: typeLabel('${x.value('code')}'),
-      ),
+    for (final x in options?.types ?? const <AccessTypeOption>[])
+      AccessOptionItemDto(key: '${x.code}', label: typeLabel('${x.code}')),
   ];
 
   List<AccessOptionItemDto> get siteItems => [
-    for (final s in options?.sites ?? const <PayloadDto>[])
-      AccessOptionItemDto(key: '${s.value('id')}', label: siteItemLabel(s)),
+    for (final s in options?.sites ?? const <SiteDto>[])
+      AccessOptionItemDto(key: s.id, label: siteItemLabel(s)),
   ];
 
   List<AccessOptionItemDto> get capabilityItems => [
-    for (final c in options?.capabilities ?? const <PayloadDto>[])
+    for (final c in options?.capabilities ?? const <AccessCapabilityOption>[])
       AccessOptionItemDto(
-        key: '${c.value('key')}',
-        label: strings('capabilities.name.${c.value('key')}'),
+        key: '${c.key}',
+        label: strings('capabilities.name.${c.key}'),
       ),
   ];
 }
@@ -89,16 +94,13 @@ class AskFormViewDto {
 
   factory AskFormViewDto.fromOptions(
     AccessOptions options, {
-    required PayloadDto me,
+    required MeAccount me,
     required Strings strings,
   }) {
     final view = AccessOptionsViewDto(options: options, strings: strings);
-    final myRoles = me.strings('roles');
-    final myTypes = me.strings('typeCodes');
-    final mySites = {
-      for (final s in me.rawList('sites'))
-        s is Map ? '${PayloadDto.fromDynamic(s).value('id')}' : '$s',
-    };
+    final myRoles = me.roles;
+    final myTypes = me.typeCodes;
+    final mySites = {for (final site in me.sites) site.id};
     return AskFormViewDto(
       roleItems: [
         for (final item in view.roleItems)
@@ -136,13 +138,13 @@ class EditGrantViewDto {
   });
 
   factory EditGrantViewDto.fromRequest(
-    PayloadDto request, {
+    AccessRequest request, {
     required AccessOptions options,
     required bool canRoles,
     required Strings strings,
   }) {
     final view = AccessOptionsViewDto(options: options, strings: strings);
-    final askedCaps = request.strings('capabilityKeys');
+    final askedCaps = request.capabilityKeys;
     return EditGrantViewDto(
       showRoles: canRoles,
       showCapabilities: canRoles && askedCaps.isNotEmpty,

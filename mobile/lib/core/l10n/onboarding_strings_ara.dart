@@ -149,5 +149,11 @@ const onboardingArA = <String, String>{
   'guide.entry.documents.body':
       'أنشئ وأرفق وقدّم وتتبع. المسودة لك وحدك حتى تقدمها '
       'إلى دورة اعتمادها.',
+  'guide.entry.emailPaper.title': 'ورقة من بريد إلكتروني',
+  'guide.entry.emailPaper.body':
+      'الصق بريدًا خامًا أرسلته بنفسك، أو — عندما يهيئ المشغّل صندوق '
+      'بريد الأوراق — أرسله من عنوان حسابك بعنوان مثل [CDV] ثم العنوان '
+      'وسطور amount: وcurrency: وsite:. في الحالتين يصبح مسودة ورقة لك '
+      'بمرفقاته، والبريد نفسه لا ينشئ ورقتين أبدًا.',
   'guide.entry.integrations.title': 'التكاملات',
 };

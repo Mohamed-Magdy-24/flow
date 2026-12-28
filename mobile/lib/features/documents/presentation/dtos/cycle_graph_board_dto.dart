@@ -1,7 +1,6 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
-import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_record_dto.dart';
 
 /// One placed node of the board, with every word it prints.
 class CycleBoardNodeDto {
@@ -25,7 +24,7 @@ class CycleGraphBoardDto {
 
   factory CycleGraphBoardDto.fromGraph(
     CycleGraphData graph,
-    PayloadDto doc,
+    DocumentRecordDto doc,
     Strings t,
   ) => CycleGraphBoardDto(
     graph: graph,
@@ -45,37 +44,39 @@ class CycleGraphBoardDto {
 
   String get signature => graph.nodes.map((node) => node.id).join('|');
 
-  static String _subLine(CycleGraphNodeData node, PayloadDto doc, Strings t) {
+  static String _subLine(
+    CycleGraphNodeData node,
+    DocumentRecordDto doc,
+    Strings t,
+  ) {
     final parts = <String>[];
     if (node.stepNo != null) {
       parts.add(t('flow.stage').replaceAll('{n}', '${node.stepNo}'));
     }
     if (node.state == CycleNodeState.current) {
-      final holders = payloadRows(doc.value('pendingHolders'))
-          .map((holder) => '${holder.value('name') ?? ''}')
+      final holders = doc.pendingHolders
+          .map((holder) => holder.name)
           .where((name) => name.isNotEmpty)
           .join(t('detailNameSep'));
       parts.add(
         holders.isEmpty ? t(node.state.labelKey) : Strings.iso(holders),
       );
     } else if (node.state == CycleNodeState.completed && node.stepNo != null) {
-      final revision = (doc.number('revision'))?.toInt() ?? 1;
-      final decided = payloadRows(doc.value('steps'))
+      final revision = doc.revision ?? 1;
+      final decided = doc.steps
           .where(
             (step) =>
-                (step.number('step_no'))?.toInt() == node.stepNo &&
-                (step.number('revision'))?.toInt() == revision &&
-                step.value('decision') == 'approved' &&
-                step.hasValue('assignee_name'),
+                step.stepNo == node.stepNo &&
+                step.revision == revision &&
+                step.decision == 'approved' &&
+                step.hasAssigneeName,
           )
           .firstOrNull;
       parts.add(
         decided == null
             ? t(node.state.labelKey)
-            : t('flow.approvedByNoDate').replaceAll(
-                '{name}',
-                Strings.iso('${decided.value('assignee_name')}'),
-              ),
+            : t('flow.approvedByNoDate')
+                  .replaceAll('{name}', Strings.iso('${decided.assigneeName}')),
       );
     } else {
       parts.add(t(node.state.labelKey));

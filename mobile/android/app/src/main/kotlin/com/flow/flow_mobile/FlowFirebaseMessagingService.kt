@@ -50,10 +50,11 @@ class FlowFirebaseMessagingService : FirebaseMessagingService() {
             title = title,
             body = body,
             payloadJson = payload.toString(),
+            actionable = data["category"] == "paper_approval",
         )
     }
 
-    private fun showNotification(id: Int, title: String, body: String, payloadJson: String) {
+    private fun showNotification(id: Int, title: String, body: String, payloadJson: String, actionable: Boolean = false) {
         ensureChannel(this)
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -75,7 +76,7 @@ class FlowFirebaseMessagingService : FirebaseMessagingService() {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-        val notification = builder
+        builder
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
@@ -83,7 +84,34 @@ class FlowFirebaseMessagingService : FirebaseMessagingService() {
             .setPriority(Notification.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .build()
+        // Approve / Return buttons (#36). They open the paper inside the
+        // signed-in app with the chosen action named in the payload; the
+        // decision itself is confirmed there, where authority, version and
+        // signature checks run — a notification button never decides alone.
+        if (actionable) {
+            for ((action, label) in listOf(
+                "approve" to R.string.flow_notification_action_approve,
+                "return" to R.string.flow_notification_action_return,
+            )) {
+                val actionPayload = JSONObject(payloadJson).put("notificationAction", action)
+                val actionIntent = Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    putExtra(FlowPush.EXTRA_PAYLOAD, actionPayload.toString())
+                }
+                val actionPending = PendingIntent.getActivity(
+                    this,
+                    id * 31 + action.hashCode(),
+                    actionIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                builder.addAction(
+                    Notification.Action.Builder(null, getString(label), actionPending).build(),
+                )
+            }
+        }
+        val notification = builder.build()
         try {
             // Without POST_NOTIFICATIONS this is a silent no-op on
             // Android 13+, which is the person's choice to make.

@@ -1,0 +1,194 @@
+{
+  "demoDataTitle": "بيانات تجريبية",
+  "demoDataHint": "أنشئ مسودات تجريبية موسومة بوضوح لاستكشاف Flow، ثم احذفها بإجراء واحد. هي مسوداتك الخاصة ولا تُرسل أبدًا.",
+  "demoDataCount": "{count} مسودة تجريبية",
+  "@demoDataCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataCreate": "إنشاء أوراق تجريبية",
+  "demoDataRemove": "حذف الأوراق التجريبية",
+  "demoDataDone": "تم تحديث البيانات التجريبية",
+  "demoDataSkipped": "تم تخطي بعض الأنواع: {types}",
+  "@demoDataSkipped": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDataRefused": "إدارة البيانات التجريبية متاحة فقط لأعلى مستوى اعتماد.",
+  "demoDataTenantOn": "الموقع التجريبي مفعّل: تُنشأ الأوراق التجريبية الجديدة هناك، بعيدًا عن المواقع الحقيقية.",
+  "demoDataTenantOff": "الموقع التجريبي غير مفعّل: تُنشأ الأوراق التجريبية في موقعك.",
+  "demoDataTenantTurnOn": "تفعيل الموقع التجريبي",
+  "demoDataTenantTurnOff": "إيقاف الموقع التجريبي",
+  "emailPaperTitle": "ورقة من بريد إلكتروني",
+  "emailPaperHint": "الصق بريدًا أرسلته بنفسك بصيغته الخام. العنوان مثل [CDV] ثم العنوان، وسطور المبلغ والعملة في النص تصبح بيانات الورقة.",
+  "emailPaperRaw": "البريد الخام",
+  "emailPaperAction": "إنشاء مسودة ورقة",
+  "emailPaperDone": "أُنشئت مسودة الورقة من البريد.",
+  "emailPaperReplayed": "هذا البريد تحوّل إلى ورقة من قبل؛ لم يتكرر شيء.",
+  "emailPaperAttachmentsStored": "تم حفظ {count} مرفق.",
+  "@emailPaperAttachmentsStored": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperAttachmentsRefused": "تم رفض {count} مرفق.",
+  "@emailPaperAttachmentsRefused": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPaperFailed": "تعذّر تحويل هذا البريد إلى ورقة.",
+  "whatsappTitle": "تنبيهات واتساب",
+  "whatsappHint": "أرسل رسالة واتساب، أو افتح واتساب للإرسال بنفسك.",
+  "whatsappPhone": "رقم الهاتف مع كود الدولة",
+  "whatsappMessage": "الرسالة",
+  "whatsappSend": "أرسل أو احصل على الرابط",
+  "whatsappReady": "الإرسال التلقائي عبر واتساب مُهيأ.",
+  "whatsappMissing": "الإرسال التلقائي غير مُهيأ؛ افتح الرابط للإرسال من واتساب الخاص بك.",
+  "whatsappOpened": "تم فتح واتساب.",
+  "whatsappInvalidPhone": "أدخل رقم هاتف مع كود الدولة.",
+  "whatsappTemplateParameters": "قيم القالب، قيمة في كل سطر",
+  "whatsappTemplateParametersHint": "بترتيب القالب، للإرسال التلقائي فقط. اتركها فارغة إذا لم يكن للقالب قيم؛ والرسالة أعلاه للرابط اليدوي.",
+  "whatsappTemplateParametersTooMany": "بحد أقصى 10 قيم للقالب، كل قيمة 500 حرف على الأكثر.",
+  "whatsappDeliveries": "أحدث عمليات التسليم",
+  "whatsappNoDeliveries": "لا رسائل واتساب أُرسلت من رقم الشركة بعد.",
+  "whatsappDeliverySent": "أُرسلت",
+  "whatsappDeliveryDelivered": "تم التسليم",
+  "whatsappDeliveryRead": "تمت القراءة",
+  "whatsappDeliveryFailed": "فشلت",
+  "whatsappDeliveryError": "خطأ ميتا {code}",
+  "@whatsappDeliveryError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRun": "تجربة المسار",
+  "canvasTestRunHint": "جرّب المسار بقيم تجريبية. هذا يمشي على الرسم فقط — لا يُحفظ شيء ولا يُرسل ولا يُعتمد.",
+  "canvasTestRunGo": "تشغيل التجربة",
+  "canvasTestRunClear": "مسح",
+  "canvasTestRunStopEnd": "ينتهي المسار هنا.",
+  "canvasTestRunStopNoEdge": "يتوقف المسار هنا — لا خط يخرج من هذه البطاقة.",
+  "canvasTestRunStopMissingSide": "طرف «{side}» بلا خط مرسوم، فيتوقف المسار هنا.",
+  "@canvasTestRunStopMissingSide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasTestRunStopLoopLimit": "المسار يدور في حلقة، فتوقفت التجربة.",
+  "canvasTestRunStopEmpty": "أضف بطاقة لتجربة مسار.",
+  "canvasSideTrue": "تحقّق",
+  "canvasSideFalse": "لم يتحقّق",
+  "canvasSideBody": "تكرار",
+  "canvasSideDone": "انتهى",
+  "automationCanvasViewSubtitle": "المُشغِّل، والشروط التي يفحصها، وما يفعله. اسحب البطاقات واربطها، والأسهم تُظهر اتجاه سير التشغيل.",
+  "automationCanvasEmpty": "لا بطاقات في هذا المسار بعد. أضف بطاقة للبدء.",
+  "biometricTitle": "قفل البصمة",
+  "biometricHint": "اطلب بصمتك أو وجهك عند فتح التطبيق.",
+  "biometricNotEnrolled": "لا توجد بصمة أو وجه مُعدّ على هذا الهاتف بعد.",
+  "biometricUnavailable": "البصمة غير متاحة على هذا الهاتف.",
+  "biometricUnlock": "فتح القفل",
+  "biometricUsePassword": "استخدام كلمة المرور بدلًا من ذلك",
+  "biometricReason": "أكّد هويتك لفتح Flow",
+  "canvasUndo": "تراجع",
+  "canvasRedo": "إعادة",
+  "canvasConnectSide": "ربط: {side}",
+  "canvasConnectHintSide": "ترسم خط «{side}» — اضغط البطاقة التي يؤدي إليها.",
+  "canvasSideTaken": "طرف «{side}» مربوط بالفعل. احذف ذلك الخط قبل رسم غيره.",
+  "canvasLinks": "الروابط",
+  "automationCanvasUnsaved": "تغييرات غير محفوظة",
+  "canvasNodeCommentsEmpty": "لا تعليقات على هذه البطاقة بعد.",
+  "canvasNodeCommentHint": "اترك ملحوظة على هذه البطاقة للمدير التالي…",
+  "canvasNodeCommentAdd": "أضف تعليقاً",
+  "canvasQuorum": "عدد الموافقين المطلوب (بالتوازي)",
+  "canvasQuorumHint": "كم موافق مختلف تحتاج هذه المرحلة قبل أن تتحرك الورقة. ١ هي الموافقة الفردية المعتادة.",
+  "canvasStagePermissions": "صلاحيات المرحلة",
+  "canvasStagePermissionsHint": "بخلاف صاحب المرحلة: من يمكنه فتح هذه الورقة أثناء وجودها في هذه المرحلة، ومن يمكنه تعديل محتواها هناك. التعديل لا يعني الاعتماد أبدًا.",
+  "canvasStageViewRoles": "يمكنه العرض — الأدوار",
+  "canvasStageEditRoles": "يمكنه التعديل — الأدوار",
+  "canvasStageViewPeople": "يمكنه العرض — الأشخاص",
+  "canvasStageEditPeople": "يمكنه التعديل — الأشخاص",
+  "canvasStagePermissionsNone": "لا أحد إضافي",
+  "canvasLeadsTo": "يؤدي إلى",
+  "canvasNeedsStage": "تحتاج الدورة إلى مرحلة اعتماد أو استدعاء ورقة واحدة على الأقل.",
+  "canvasNodeNeedsLabel": "كل بطاقة تحتاج إلى اسم.",
+  "canvasSubflowNeedsType": "مرحلة استدعاء الورقة تحتاج إلى نوع الورقة التي تستدعيها.",
+  "canvasQuorumPerson": "المرحلة الممنوحة لشخص مسمّى واحد لا يمكن أن تحتاج إلى عدد موافقين.",
+  "canvasConditionInvalid": "شرط التفرّع يحتاج إلى مفتاح حقل ومقارنة وقيمة.",
+  "canvasValidationNoHolder": "{label} ليس لها مسؤول بعد",
+  "@canvasValidationNoHolder": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasUnsavedChanges": "تغييرات غير محفوظة",
+  "canvasDiscardChanges": "تجاهل التغييرات",
+  "canvasPublishDraft": "نشر المسودة",
+  "canvasRollback": "الرجوع لهذه النسخة",
+  "canvasHeldByRole": "{role}",
+  "@canvasHeldByRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNamed": "وأيضًا ممنوحة لـ {names}",
+  "@canvasHeldByNamed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "canvasHeldByNobody": "لا يوجد من يحملها بعد",
+  "canvasGrantOnePerson": "أعطِ هذه المرحلة لشخص محدد",
+  "canvasOpenGrantRule": "افتح القاعدة التي تمنحها",
+  "canvasNameSeparator": "، ",
+  "canvasNodeLabelTooLong": "اسم البطاقة ٨٠ حرفًا على الأكثر.",
+  "canvasTooManyCards": "الدورة تحمل ٨٠ بطاقة و٢٠٠ وصلة على الأكثر.",
+  "canvasTemplates": "قوالب الدورات",
+  "canvasTemplatesHint": "نقطة بداية مسماة، تُبنى على اللوحة لتراجعها قبل الحفظ.",
+  "canvasTemplateSimple": "اعتماد بسيط",
+  "canvasTemplatePayment": "سند صرف",
+  "canvasTemplatePurchase": "طلب شراء",
+  "canvasTemplateExecutive": "اعتماد تنفيذي",
+  "canvasValidationTitle": "فحص مباشر",
+  "canvasValidationOk": "لا توجد مشاكل في هذه اللوحة",
+  "canvasValidationDuplicateId": "بطاقتان تحملان نفس المعرف: {label}",
+  "@canvasValidationDuplicateId": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationDuplicateEdge": "نفس الوصلة مرسومة مرتين من {label}",
+  "@canvasValidationDuplicateEdge": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationDanglingEdge": "وصلة تشير إلى بطاقة غير موجودة على اللوحة",
+  "canvasValidationSelfEdge": "{label} تشير إلى نفسها",
+  "@canvasValidationSelfEdge": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationBranchSides": "{label} تحتاج وصلة صحيحة واحدة ووصلة خاطئة واحدة بالضبط",
+  "@canvasValidationBranchSides": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationBranchWithoutCondition": "{label} لديها وصلة صح/خطأ بدون شرط",
+  "@canvasValidationBranchWithoutCondition": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationTooManyOutgoing": "{label} تشير إلى أكثر من مرحلة تالية واحدة",
+  "@canvasValidationTooManyOutgoing": {"placeholders": {"label": {"type": "String"}}},
+  "canvasValidationUnreachable": "لا يمكن الوصول إلى {label} من البداية",
+  "@canvasValidationUnreachable": {"placeholders": {"label": {"type": "String"}}},
+  "canvasOwnerWorkload": "{count} مستند بانتظار هذا المسؤول",
+  "@canvasOwnerWorkload": {"placeholders": {"count": {"type": "String"}}},
+  "configTransferEntitiesOutboundDestination": "وجهات الاتصال الخارجية (بانتظار الاعتماد)",
+  "configTransferEntitiesSodRule": "قواعد فصل المهام",
+  "configTransferEntitiesNotificationPrefs": "ساعات هدوء التنبيهات وكتمها",
+  "configTransferEntitiesDepartmentManager": "مديرو الأقسام"
+}

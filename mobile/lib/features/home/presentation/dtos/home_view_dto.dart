@@ -1,4 +1,4 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/presentation/dtos/home_dashboard_dto.dart';
@@ -20,15 +20,24 @@ enum HomeGreeting {
   };
 }
 
+/// The signed-in account as home reads it: the name it greets and
+/// whether the dashboard numbers may show, from the typed account.
+class HomeAccountDto {
+  const HomeAccountDto({required this.fullName, required this.dashboards});
+
+  final String? fullName;
+  final bool dashboards;
+}
+
 /// One entry of the location picker.
 class HomeSiteDto {
   const HomeSiteDto({required this.id, required this.label});
 
   /// Null when the payload has no usable id or label; such a location is
   /// left out of the picker instead of shown as a blank or "null" entry.
-  static HomeSiteDto? fromPayload(PayloadDto site) {
-    final id = _text(site.string('id'));
-    final label = _text(site.string('code')) ?? _text(site.string('nameEn'));
+  static HomeSiteDto? fromSite(SiteDto site) {
+    final id = _text(site.id);
+    final label = _text(site.code) ?? _text(site.nameEn);
     if (id == null || label == null) return null;
     return HomeSiteDto(id: id, label: label);
   }
@@ -49,13 +58,13 @@ class HomeRecentDocumentDto {
 
   /// Null when the row has no id to open or nothing to print; the row is
   /// hidden instead of crashing on a cast or showing "null".
-  static HomeRecentDocumentDto? fromPayload(PayloadDto document, Strings t) {
-    final id = _text(document.string('id'));
+  static HomeRecentDocumentDto? fromRow(RecentDocumentRow document, Strings t) {
+    final id = _text(document.id);
     if (id == null) return null;
-    final summary = _text(document.string('summary'));
-    final statusCode = _text(document.string('status'));
+    final summary = _text(document.summary);
+    final statusCode = _text(document.status);
     final statusLabel = statusCode == null ? null : t(statusCode);
-    final secondaryLabel = _text(document.string('number')) ?? statusLabel;
+    final secondaryLabel = _text(document.number) ?? statusLabel;
     if (summary == null && secondaryLabel == null && statusLabel == null) {
       return null;
     }
@@ -100,8 +109,8 @@ class HomeViewDto {
 
   factory HomeViewDto.fromSummary({
     required HomeSummary? summary,
-    required PayloadDto? me,
-    required List<PayloadDto> sites,
+    required HomeAccountDto? me,
+    required List<SiteDto> sites,
     required String? activeSiteId,
     required bool approver,
     required bool loading,
@@ -110,11 +119,11 @@ class HomeViewDto {
   }) {
     final siteDtos = [
       for (final site in sites)
-        if (HomeSiteDto.fromPayload(site) case final HomeSiteDto dto) dto,
+        if (HomeSiteDto.fromSite(site) case final HomeSiteDto dto) dto,
     ];
     final recent = [
-      for (final document in summary?.recent ?? const <PayloadDto>[])
-        if (HomeRecentDocumentDto.fromPayload(document, strings)
+      for (final document in summary?.recent ?? const <RecentDocumentRow>[])
+        if (HomeRecentDocumentDto.fromRow(document, strings)
             case final HomeRecentDocumentDto dto)
           dto,
     ];
@@ -130,7 +139,7 @@ class HomeViewDto {
           : null,
       dashboard: dashboard == null
           ? null
-          : HomeDashboardDto.fromPayload(dashboard, strings),
+          : HomeDashboardDto.fromData(dashboard, strings),
       awaiting: summary?.awaiting,
       returned: summary?.returned,
       review: summary?.review,
@@ -160,14 +169,9 @@ class HomeViewDto {
 
   bool get showSitePicker => sites.length > 1;
 
-  /// Whether the account may see the dashboard numbers, per its effective
-  /// permissions. The server still decides what the numbers contain.
-  static bool dashboardsEnabled(PayloadDto? me) =>
-      me?.dto('effective').value('dashboards') == true;
-
-  static String _greetingLine(PayloadDto? me, Strings t, DateTime now) {
+  static String _greetingLine(HomeAccountDto? me, Strings t, DateTime now) {
     final greeting = t(HomeGreeting.at(now).labelKey);
-    final firstName = _text(me?.string('fullName'))?.split(' ').first;
+    final firstName = _text(me?.fullName)?.split(' ').first;
     if (firstName == null || firstName.isEmpty) return greeting;
     return '$greeting${t.isAr ? '، ' : ', '}${Strings.iso(firstName)}';
   }

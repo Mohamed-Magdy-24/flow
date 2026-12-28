@@ -6,7 +6,9 @@ import 'package:flow_mobile/features/automation/domain/repositories/automation_r
 import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
 import 'package:flow_mobile/features/pending_changes/domain/repositories/pending_change_repository.dart';
+import 'package:flow_mobile/features/rules/domain/repositories/rules_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
+import 'package:flow_mobile/features/documents/data/offline_paper_cache.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
 import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repository.dart';
@@ -22,6 +24,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/features/productivity/domain/repositories/productivity_repository.dart';
 import 'package:flow_mobile/features/push/push_service.dart';
 import 'package:flow_mobile/core/di/service_locator.dart';
 import 'package:flow_mobile/core/app/flow_material_app.dart';
@@ -72,6 +75,9 @@ class AppRepositoryProviders extends StatelessWidget {
       RepositoryProvider<PendingChangeRepository>.value(
         value: getIt<PendingChangeRepository>(),
       ),
+      RepositoryProvider<RulesRepository>.value(
+        value: getIt<RulesRepository>(),
+      ),
       RepositoryProvider<AutomationRepository>.value(
         value: getIt<AutomationRepository>(),
       ),
@@ -99,6 +105,12 @@ class AppRepositoryProviders extends StatelessWidget {
       ),
       RepositoryProvider<DocumentRepository>.value(
         value: getIt<DocumentRepository>(),
+      ),
+      RepositoryProvider<ProductivityRepository>.value(
+        value: getIt<ProductivityRepository>(),
+      ),
+      RepositoryProvider<OfflinePaperCache>.value(
+        value: getIt<OfflinePaperCache>(),
       ),
       RepositoryProvider<PushService>.value(value: getIt<PushService>()),
     ],

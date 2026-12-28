@@ -1,8 +1,6 @@
-import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
-import 'package:flow_mobile/features/auth/data/dtos/department_dto.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl(this._api);
@@ -18,6 +16,18 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required bool rememberMe,
   }) => _api.login(server, email, password, rememberMe: rememberMe);
+
+  @override
+  Future<({bool enabled, String? label})> oidcStatus(String server) =>
+      _api.oidcStatus(server);
+
+  @override
+  Future<String?> signInWithSso({
+    required String server,
+    required bool rememberMe,
+    required Future<bool> Function(String authorizationUrl) openBrowser,
+  }) =>
+      _api.oidcSignIn(server, rememberMe: rememberMe, openBrowser: openBrowser);
 
   @override
   Future<void> verifyTwoFactor({
@@ -45,10 +55,17 @@ class AuthRepositoryImpl implements AuthRepository {
     locale: locale,
   );
 
+  /// Registration departments, parsed once here at the data boundary
+  /// into the typed [Department]s the form reads.
   @override
   Future<List<Department>> departments(String server) async => [
     for (final d in await _api.registrationDepartments(server))
-      DepartmentDto.fromJson(PayloadDto.fromDynamic(d)).toEntity(),
+      Department(
+        id: d.string('id')!,
+        siteCode: d.string('siteCode')!,
+        nameEn: d.string('nameEn')!,
+        nameAr: d.string('nameAr')!,
+      ),
   ];
 
   @override

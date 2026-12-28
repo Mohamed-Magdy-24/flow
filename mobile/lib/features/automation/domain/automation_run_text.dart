@@ -1,6 +1,7 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/format.dart';
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/automation/domain/entities/automation_step.dart';
+import 'package:flow_mobile/features/automation/domain/entities/automation_workflow.dart';
 
 /// The words a run is read in. Every line here comes from the shared
 /// catalogue, so the phone and the web say the same sentence about the same
@@ -9,9 +10,9 @@ import 'package:flow_mobile/core/utils/json.dart';
 
 /// A workflow's name in the reader's language, falling back to the other
 /// one rather than to blank.
-String automationName(Strings t, PayloadDto workflow) {
-  final ar = workflow.stringOr('nameAr').trim();
-  final en = workflow.stringOr('nameEn').trim();
+String automationName(Strings t, AutomationWorkflow workflow) {
+  final ar = workflow.nameAr.trim();
+  final en = workflow.nameEn.trim();
   final pick = t.isAr ? (ar.isEmpty ? en : ar) : (en.isEmpty ? ar : en);
   return pick.isEmpty ? t('automationWorkflowsName') : pick;
 }
@@ -42,14 +43,13 @@ String automationWhen(Strings t, Object? iso) =>
 
 /// The canvas card's name, so a step reads as what it did rather than as a
 /// node id.
-String nodeLabel(Strings t, PayloadDto? version, String nodeId) {
-  final nodes = version?.dto('definition').list('nodes') ?? const [];
-  for (final raw in nodes) {
-    if (raw.stringOr('id') != nodeId) continue;
-    final ar = raw.stringOr('labelAr').trim();
-    final en = raw.stringOr('labelEn').trim();
+String nodeLabel(Strings t, List<AutomationNode> nodes, String nodeId) {
+  for (final node in nodes) {
+    if (node.id != nodeId) continue;
+    final ar = node.labelAr.trim();
+    final en = node.labelEn.trim();
     final pick = t.isAr ? (ar.isEmpty ? en : ar) : (en.isEmpty ? ar : en);
-    return pick.isEmpty ? raw.stringOr('kind') : pick;
+    return pick.isEmpty ? node.kind : pick;
   }
   return t('automationRunsNodeGone');
 }
@@ -57,11 +57,10 @@ String nodeLabel(Strings t, PayloadDto? version, String nodeId) {
 /// How long a run took, in the reader's units. A run still going is
 /// measured to [now], like the web; [now] is a parameter so the line is
 /// testable without the real clock.
-String durationLine(Strings t, PayloadDto run, {DateTime? now}) {
-  final started = DateTime.tryParse(run.stringOr('startedAt'));
+String durationLine(Strings t, AutomationRun run, {DateTime? now}) {
+  final started = DateTime.tryParse('${run.startedAt ?? ''}');
   if (started == null) return '—';
-  final finished =
-      DateTime.tryParse(run.stringOr('finishedAt')) ?? now ?? DateTime.now();
+  final finished = DateTime.tryParse(run.finishedAt) ?? now ?? DateTime.now();
   final ms = finished.difference(started).inMilliseconds;
   String withValue(String key, int value) =>
       t(key).replaceAll('{value}', '$value');

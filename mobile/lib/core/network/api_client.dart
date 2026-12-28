@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/network/api_auth.dart';
+import 'package:flow_mobile/core/network/api_oidc.dart';
 import 'package:flow_mobile/core/network/api_realtime.dart';
 import 'package:flow_mobile/core/network/api_requests.dart';
 import 'package:flow_mobile/core/network/api_transport.dart';
@@ -32,12 +33,14 @@ class ApiClient {
        ) {
     _requests = ApiRequests(_transport);
     _auth = ApiAuth(_transport, _requests);
+    _oidc = ApiOidc(_transport, _auth);
     _realtime = ApiRealtime(_transport, _requests);
   }
 
   final ApiTransport _transport;
   late final ApiRequests _requests;
   late final ApiAuth _auth;
+  late final ApiOidc _oidc;
   late final ApiRealtime _realtime;
 
   String get baseUrl => _transport.baseUrl;
@@ -78,6 +81,15 @@ class ApiClient {
     bool rememberMe = true,
   }) => _auth.login(server, email, password, rememberMe: rememberMe);
 
+  Future<({bool enabled, String? label})> oidcStatus(String server) =>
+      _oidc.status(server);
+
+  Future<String?> oidcSignIn(
+    String server, {
+    required bool rememberMe,
+    required Future<bool> Function(String authorizationUrl) openBrowser,
+  }) => _oidc.signIn(server, rememberMe: rememberMe, openBrowser: openBrowser);
+
   Future<void> verifyTotp(
     String challengeToken,
     String code, {
@@ -85,6 +97,9 @@ class ApiClient {
   }) => _auth.verifyTotp(challengeToken, code, rememberMe: rememberMe);
 
   Future<void> logout() => _auth.logout();
+
+  /// Sign-out hook for clearing device caches of account data.
+  set onLogout(Future<void> Function()? hook) => _auth.onLogout = hook;
 
   Future<void> changePassword(String current, String next) =>
       _auth.changePassword(current, next);
@@ -114,7 +129,17 @@ class ApiClient {
   Future<void> delete(String path, {Object? body}) =>
       _requests.delete(path, body: body);
 
+  /// A write whose answer matters: a privilege write held for a checker
+  /// answers 202 with the pending outcome in the body.
+  Future<PayloadDto> patchDto(String path, Object body) =>
+      _requests.patchDto(path, body);
+
+  Future<PayloadDto> deleteDto(String path) => _requests.deleteDto(path);
+
   Future<PayloadDto> getDto(String path) => _requests.getDto(path);
+
+  Future<List<PayloadDto>> getListDto(String path) =>
+      _requests.getListDto(path);
 
   Future<void> post(String path, Object body, {String? idempotencyKey}) =>
       _requests.post(path, body, idempotencyKey: idempotencyKey);

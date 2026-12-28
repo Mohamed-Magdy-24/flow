@@ -2,23 +2,19 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/theme/flow_field_border.dart';
+import 'package:flow_mobile/core/theme/flow_field_reveal_button.dart';
 import 'package:flow_mobile/core/theme/text_styles.dart';
 import 'package:flow_mobile/core/theme/tokens.dart';
 
-/// A field's border in one colour and weight, at the field radius.
-OutlineInputBorder flowFieldBorder(Color color, [double width = 1]) =>
-    OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Tk.rMd),
-      borderSide: BorderSide(color: color, width: width),
-    );
-
 /// .field: label above, 44px control, 12px radius, strong border.
-/// For password fields (obscure), [showLabel] and [hideLabel] enable the show/hide icon at the end of the field.
+/// Password fields with [showLabel]/[hideLabel] get the show/hide eye.
 class FlowField extends StatefulWidget {
   const FlowField({
     super.key,
     required this.label,
-    required this.controller,
+    this.controller,
+    this.initialValue,
     this.hint,
     this.obscure = false,
     this.showLabel,
@@ -32,26 +28,32 @@ class FlowField extends StatefulWidget {
     this.errorText,
     this.textInputAction,
     this.focusNode,
+    this.maxLength,
   });
 
-  /// The refusal for this field alone, shown under it in red. An error that
-  /// only appears at the bottom of a long form is an error nobody finds.
+  /// The refusal for this field alone, shown under it in red.
   final String? errorText;
 
-  /// What the keyboard's action key does. Unset, a single-line field offers
-  /// Next (moving to the following field) and a field that submits on Enter
-  /// offers Done, so a form can be walked from the keyboard alone.
+  /// The keyboard action; unset, Next, or Done for a submitting field.
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
+
+  /// The longest text the field accepts; unset, no cap. The counter
+  /// never shows: the cap is the server's, not a thing to watch.
+  final int? maxLength;
   final ValueChanged<String>? onChanged;
   final bool rtlAware;
 
-  /// Where the text sits inside the field. A number belongs on the same edge as the web's: the
-  /// right in Arabic, the left in English. Left unset, a field follows its own direction, which put
-  /// a count on the left edge of a right-to-left form.
+  /// Where the text sits; a number belongs on the web's edge per language.
   final TextAlign? textAlign;
   final String label;
-  final TextEditingController controller;
+
+  /// The caller's controller, when the caller owns the text. Without
+  /// one the field owns its controller seeded from [initialValue] and
+  /// reports every change through onChanged, so a Cubit can hold the
+  /// text and the widget above stays stateless.
+  final TextEditingController? controller;
+  final String? initialValue;
   final String? hint;
   final bool obscure;
   final String? showLabel;
@@ -59,15 +61,12 @@ class FlowField extends StatefulWidget {
   final TextInputType? keyboard;
   final ValueChanged<String>? onSubmitted;
 
-  /// 1 for a single line, more (or null) for a comment the person writes across lines.
+  /// 1 for a single line, more (or null) for a multi-line comment.
   final int? maxLines;
 
-  /// Whether the show/hide eye is offered: a password field whose labels
-  /// were given.
+  /// Whether the show/hide eye is offered.
   bool get canReveal => obscure && showLabel != null && hideLabel != null;
 
-  /// The keyboard action, resolved: the caller's, else newline for a
-  /// multi-line field, Done for a field that submits, Next otherwise.
   TextInputAction get resolvedTextInputAction =>
       textInputAction ??
       (maxLines != 1
@@ -85,6 +84,27 @@ class _FlowFieldState extends State<FlowField> {
   Timer? _visibleTimer;
   FocusNode? _ownNode;
   FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
+  TextEditingController? _ownController;
+  TextEditingController get _controller =>
+      widget.controller ??
+      (_ownController ??= TextEditingController(text: widget.initialValue));
+
+  @override
+  void didUpdateWidget(FlowField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A value pushed in from outside replaces what the field shows;
+    // the echo of the user's own typing leaves the cursor alone.
+    final incoming = widget.initialValue;
+    if (widget.controller == null &&
+        incoming != null &&
+        incoming != oldWidget.initialValue &&
+        incoming != _controller.text) {
+      _controller.value = TextEditingValue(
+        text: incoming,
+        selection: TextSelection.collapsed(offset: incoming.length),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -97,6 +117,7 @@ class _FlowFieldState extends State<FlowField> {
     _visibleTimer?.cancel();
     _node.removeListener(_keepVisible);
     _ownNode?.dispose();
+    _ownController?.dispose();
     super.dispose();
   }
 
@@ -130,12 +151,13 @@ class _FlowFieldState extends State<FlowField> {
         ),
         const SizedBox(height: Tk.s2),
         TextField(
-          controller: f.controller,
+          controller: _controller,
           focusNode: _node,
           textInputAction: f.resolvedTextInputAction,
           obscureText: f.obscure && !_visible,
           keyboardType: f.keyboard,
           maxLines: f.maxLines,
+          maxLength: f.maxLength,
           onSubmitted: f.onSubmitted,
           onChanged: f.onChanged,
           textDirection: f.rtlAware ? null : TextDirection.ltr,
@@ -143,6 +165,7 @@ class _FlowFieldState extends State<FlowField> {
           style: flowText(Tk.tSm),
           cursorColor: Palette.accent,
           decoration: InputDecoration(
+            counterText: '',
             hintText: f.hint,
             hintStyle: flowText(Tk.tSm, color: Palette.subtle),
             isDense: true,
@@ -154,14 +177,11 @@ class _FlowFieldState extends State<FlowField> {
               vertical: 13,
             ),
             suffixIcon: f.canReveal
-                ? IconButton(
-                    tooltip: _visible ? f.hideLabel : f.showLabel,
-                    icon: Icon(
-                      _visible ? Icons.visibility_off : Icons.visibility,
-                      size: 18,
-                      color: Palette.muted,
-                    ),
-                    onPressed: () => setState(() => _visible = !_visible),
+                ? FlowFieldRevealButton(
+                    visible: _visible,
+                    showLabel: f.showLabel,
+                    hideLabel: f.hideLabel,
+                    onToggle: () => setState(() => _visible = !_visible),
                   )
                 : null,
             errorText: f.errorText,

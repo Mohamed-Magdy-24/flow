@@ -8,8 +8,8 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
+import 'package:flow_mobile/features/access_requests/domain/entities/access_request_grant.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
 import 'package:flow_mobile/features/access_requests/presentation/cubit/access_requests_cubit.dart';
 import 'package:flow_mobile/features/access_requests/presentation/dtos/access_request_view_dto.dart';
@@ -35,78 +35,61 @@ class AccessRequestsScreen extends StatelessWidget {
   );
 }
 
-class AccessRequestsView extends StatefulWidget {
+class AccessRequestsView extends StatelessWidget {
   const AccessRequestsView({super.key});
 
-  @override
-  State<AccessRequestsView> createState() => _AccessRequestsViewState();
-}
-
-class _AccessRequestsViewState extends State<AccessRequestsView> {
-  /// Requests with an answer already in flight; their buttons stay
-  /// disabled until it lands, so one request cannot be answered twice.
-  final Set<String> _busyIds = {};
-
-  Strings get t => context.read<LocaleCubit>().state;
-
-  Future<bool> _runDecision(
-    AccessRequestsCubit cubit,
-    AccessRequestRowDto row,
-    String action,
-    PayloadDto body,
-  ) async {
-    if (!_busyIds.add(row.id)) return false;
-    if (mounted) setState(() {});
-    try {
-      return await cubit.decide(row.id, action, body, 'settings.saved');
-    } finally {
-      _busyIds.remove(row.id);
-      if (mounted) setState(() {});
-    }
-  }
-
-  Future<void> _approve(AccessRequestRowDto row) async {
-    if (_busyIds.contains(row.id)) return;
+  Future<void> _approve(BuildContext context, AccessRequestRowDto row) async {
     final cubit = context.read<AccessRequestsCubit>();
+    if (cubit.isDeciding(row.id)) return;
+    final strings = context.read<LocaleCubit>().state;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => ApproveRequestDialog(strings: t, row: row),
+      builder: (_) => ApproveRequestDialog(strings: strings, row: row),
     );
     if (ok == true) {
-      await _runDecision(cubit, row, 'approve', const PayloadDto.empty());
+      await cubit.decide(
+        row.id,
+        'approve',
+        const AccessDecision(),
+        'settings.saved',
+      );
     }
   }
 
   Future<void> _edit(
+    BuildContext context,
     AccessRequestRowDto row,
     AccessOptions opts,
     bool canRoles,
   ) async {
-    if (_busyIds.contains(row.id)) return;
     final cubit = context.read<AccessRequestsCubit>();
-    final grant = await showModalBottomSheet<PayloadDto>(
+    if (cubit.isDeciding(row.id)) return;
+    final grant = await showModalBottomSheet<AccessDecision>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Palette.surface,
       builder: (_) =>
           EditGrantSheet(request: row.request, opts: opts, canRoles: canRoles),
     );
-    if (grant != null) await _runDecision(cubit, row, 'approve', grant);
+    if (grant != null) {
+      await cubit.decide(row.id, 'approve', grant, 'settings.saved');
+    }
   }
 
-  Future<void> _reject(AccessRequestRowDto row) async {
-    if (_busyIds.contains(row.id)) return;
+  Future<void> _reject(BuildContext context, AccessRequestRowDto row) async {
     final cubit = context.read<AccessRequestsCubit>();
+    if (cubit.isDeciding(row.id)) return;
+    final strings = context.read<LocaleCubit>().state;
     final note = await showDialog<String>(
       context: context,
-      builder: (_) => RejectRequestDialog(strings: t),
+      builder: (_) => RejectRequestDialog(strings: strings),
     );
     if (note != null) {
-      await _runDecision(
-        cubit,
-        row,
+      await cubit.decide(
+        row.id,
         'reject',
-        note.isEmpty ? const PayloadDto.empty() : PayloadDto({'note': note}),
+        AccessDecision(note: note.isEmpty ? null : note),
+        'settings.saved',
       );
     }
   }
@@ -114,6 +97,7 @@ class _AccessRequestsViewState extends State<AccessRequestsView> {
   @override
   Widget build(BuildContext context) {
     final strings = context.watch<LocaleCubit>().state;
+    final cubit = context.read<AccessRequestsCubit>();
     return Scaffold(
       appBar: ApprovalInboxTopBar(strings: strings),
       body:
@@ -124,14 +108,18 @@ class _AccessRequestsViewState extends State<AccessRequestsView> {
           >(
             selector: (state) =>
                 ApprovalInboxViewDto.fromState(state, strings: strings),
-            builder: (context, dto) => ApprovalInboxBody(
-              strings: strings,
-              dto: dto,
-              busyIds: _busyIds,
-              onRetry: context.read<AccessRequestsCubit>().reload,
-              onApprove: _approve,
-              onEdit: (row) => _edit(row, dto.options!, dto.canGrantRoles),
-              onReject: _reject,
+            builder: (context, dto) => ValueListenableBuilder<Set<String>>(
+              valueListenable: cubit.decidingIds,
+              builder: (context, busyIds, _) => ApprovalInboxBody(
+                strings: strings,
+                dto: dto,
+                busyIds: busyIds,
+                onRetry: cubit.reload,
+                onApprove: (row) => _approve(context, row),
+                onEdit: (row) =>
+                    _edit(context, row, dto.options!, dto.canGrantRoles),
+                onReject: (row) => _reject(context, row),
+              ),
             ),
           ),
     );
@@ -153,7 +141,7 @@ class ApprovalInboxTopBar extends StatelessWidget
     leading: RoundIconButton(
       icon: strings.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
       tooltip: strings('back'),
-      onPressed: () => context.safePop<Object?>(),
+      onPressed: () => FlowPop.safePop<Object?>(context),
     ),
   );
 }

@@ -59,11 +59,6 @@ class RecurringPaperDto {
         typeNameAr: payload.stringOr('typeNameAr'),
       );
 
-  static List<RecurringPaperDto> listFromPayload(PayloadDto payload) => [
-    for (final item in payload.list('items'))
-      RecurringPaperDto.fromPayload(item),
-  ];
-
   final String id;
   final String summary;
   final String cadence;

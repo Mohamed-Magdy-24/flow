@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/cubit/text_entry_cubit.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -48,46 +51,48 @@ class ApproveRequestDialog extends StatelessWidget {
 }
 
 /// Rejecting, with the note the requester will read.
-class RejectRequestDialog extends StatefulWidget {
+class RejectRequestDialog extends StatelessWidget {
   const RejectRequestDialog({super.key, required this.strings});
 
   final Strings strings;
 
   @override
-  State<RejectRequestDialog> createState() => _RejectRequestDialogState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TextEntryCubit(),
+    child: RejectRequestDialogBody(strings: strings),
+  );
 }
 
-class _RejectRequestDialogState extends State<RejectRequestDialog> {
-  final _note = TextEditingController();
+/// The rejection prompt; the note lives in [TextEntryCubit].
+class RejectRequestDialogBody extends StatelessWidget {
+  const RejectRequestDialogBody({super.key, required this.strings});
 
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
+  final Strings strings;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
     backgroundColor: Palette.surface,
     title: Text(
-      widget.strings('req.rejectTitle'),
+      strings('req.rejectTitle'),
       style: flowText(Tk.tLg, w: FontWeight.w600),
     ),
     content: SingleChildScrollView(
       child: FlowField(
-        label: widget.strings('req.note'),
-        controller: _note,
+        label: strings('req.note'),
+        initialValue: '',
+        onChanged: context.read<TextEntryCubit>().changed,
         rtlAware: true,
       ),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context, null),
-        child: Text(widget.strings('cancel')),
+        child: Text(strings('cancel')),
       ),
       FilledButton(
-        onPressed: () => Navigator.pop(context, _note.text.trim()),
-        child: Text(widget.strings('req.reject')),
+        onPressed: () =>
+            Navigator.pop(context, context.read<TextEntryCubit>().trimmed),
+        child: Text(strings('req.reject')),
       ),
     ],
   );

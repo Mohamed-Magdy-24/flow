@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/theme/micro_interactions.dart';
 import 'package:flow_mobile/core/theme/text_styles.dart';
 import 'package:flow_mobile/core/theme/tokens.dart';
 
@@ -28,14 +29,17 @@ class FlowCard extends StatelessWidget {
     );
     if (onTap == null) return box;
     // A press answers: a quiet wash in the hover role, clipped to the plate's own corners.
-    return Material(
-      color: Tk.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Tk.rLg),
-        splashColor: Palette.surfaceHover,
-        highlightColor: Palette.surfaceHover,
-        child: box,
+    return PressFeedback(
+      haptic: false,
+      child: Material(
+        color: Tk.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Tk.rLg),
+          splashColor: Palette.surfaceHover,
+          highlightColor: Palette.surfaceHover,
+          child: box,
+        ),
       ),
     );
   }

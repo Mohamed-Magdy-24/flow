@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/widgets/failure_text.dart';
+import 'package:flow_mobile/core/widgets/flow_actions.dart';
 import 'package:flow_mobile/features/automation/presentation/cubit/automation_cubits.dart';
 import 'package:flow_mobile/features/automation/presentation/dtos/automation_phase.dart';
 import 'package:flow_mobile/features/automation/presentation/dtos/automation_run_detail_dto.dart';
@@ -12,19 +14,35 @@ import 'package:flow_mobile/features/automation/presentation/views/automation_sc
 import 'package:flow_mobile/features/automation/presentation/views/automation_screens_widgets/automation_step_card.dart';
 import 'package:flow_mobile/features/automation/presentation/views/automation_screens_widgets/automation_top_bar.dart';
 
-/// One run in full: the verdict, the meta, the event and every step.
+/// One run in full: the verdict, the meta, the event and every step, with
+/// the web's actions — cancel while it is live, replay a dead step.
 class AutomationRunView extends StatelessWidget {
   const AutomationRunView({super.key});
+
+  Future<void> _act(
+    BuildContext context,
+    Strings t,
+    Future<void> Function() action,
+    String successKey,
+  ) async {
+    try {
+      await action();
+      if (context.mounted) gToast(context, t(successKey));
+    } catch (e) {
+      if (context.mounted) gToast(context, failureText(t, e));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
+    final cubit = context.read<RunDetailCubit>();
     return Scaffold(
       appBar: const AutomationTopBar(),
       body:
           BlocSelector<
             RunDetailCubit,
-            ResourceState<PayloadDto>,
+            ResourceState<RunDetailData>,
             AutomationRunDetailViewDto
           >(
             selector: (state) => AutomationRunDetailViewDto.fromState(
@@ -37,7 +55,7 @@ class AutomationRunView extends StatelessWidget {
               children: [
                 const AutomationScreenHead(
                   titleKey: 'automationRunsDetailTitle',
-                  subtitleKey: 'automationReadOnlyRuns',
+                  subtitleKey: 'automationRunsSubtitle',
                 ),
                 if (dto.failureLabel case final String message)
                   AutomationMessageCard(message: message),
@@ -58,8 +76,33 @@ class AutomationRunView extends StatelessWidget {
                   const SizedBox(height: Tk.s3),
                   if (dto.eventTitle case final String title)
                     AutomationEventCard(title: title, body: dto.eventBody!),
+                  if (dto.canCancel) ...[
+                    const SizedBox(height: Tk.s3),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton(
+                        onPressed: dto.cancelBusy
+                            ? null
+                            : () => _act(
+                                context,
+                                t,
+                                cubit.cancel,
+                                'automationRunsCancelled',
+                              ),
+                        child: Text(dto.cancelLabel),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: Tk.s3),
-                  AutomationSteps(steps: dto.steps),
+                  AutomationSteps(
+                    steps: dto.steps,
+                    onReplay: (stepId) => _act(
+                      context,
+                      t,
+                      () => cubit.replay(stepId),
+                      'automationRunsReplayed',
+                    ),
+                  ),
                 ],
               ],
             ),

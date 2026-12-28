@@ -62,4 +62,11 @@ abstract final class Tk {
   static const dShimmer = Duration(milliseconds: 1600);
   static const ease = Cubic(0.2, 0, 0, 1);
   static const easeOut = Cubic(0.16, 1, 0.3, 1);
+
+  /// A live arrival overshoots a touch and settles (web --ease-spring).
+  static const easeSpring = Cubic(0.34, 1.56, 0.64, 1);
+
+  // Micro-interactions (#33), mirroring motion.css.
+  static const pressScale = 0.97;
+  static const badgePopScale = 0.6;
 }

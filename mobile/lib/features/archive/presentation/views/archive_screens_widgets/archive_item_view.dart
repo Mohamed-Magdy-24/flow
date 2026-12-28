@@ -29,7 +29,7 @@ class ArchiveItemView extends StatelessWidget {
         leading: RoundIconButton(
           icon: strings.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: strings('back'),
-          onPressed: () => context.safePop<Object?>(),
+          onPressed: () => FlowPop.safePop<Object?>(context),
         ),
         actions: [
           if (screen.canDelete)
