@@ -1603,3 +1603,31 @@ PARTIAL because there is still no in-product tenant clone.
   test length) were fixed by the integrator slice at the end of
   this file. Nothing here is proven on
   `main`/CI until the Jan 1 mass-delete + push.
+
+## Integrator reconciliation 2026-12-28 (slices A/B/C)
+
+Counts: **55 EXISTS / 8 PARTIAL / 0 MISSING** — the one current count.
+Slices A (department managers, migration 134), B (mention chip/body
+parity, #34 EXISTS) and C (WhatsApp template values, #63 stays
+PARTIAL) wrote their notes concurrently at different counts; the
+header, the remaining-gaps table (now exactly the 8 PARTIALs:
+#36/#37/#43/#51/#55/#58/#59/#63) and the slice A/C count lines are
+reconciled to 55/8/0. Dated historical count moves earlier in this
+file are chronology, not current state.
+
+- Architecture guard fallout fixed at the root, no baseline raised:
+  the WhatsApp card extracted from `ProductivityPage` to the named
+  `WhatsAppCard` component (typed model props, same markup/copy),
+  and `paper_chat_mention_combobox_test.dart` (217 lines) split into
+  combobox (115) + chip (96) files with shared helpers in
+  `paper_chat_fakes.dart`; test-name diff before/after identical
+  (10/10). Both architecture guards pass; audit-count ratchet green
+  (payload 175, everything else 0, useState 2).
+- Full suites, chunked and serialized (local tree only): backend
+  unit 137 files / 1,361 tests; backend integration 135 files /
+  857 passed + 2 skipped; web 97 files / 418 tests; mobile 157
+  files / 638 tests + `flutter analyze` clean; backend + web
+  `tsc --noEmit` and eslint clean; contrast audit exit 0, minimum
+  printed pair 4.58:1. Colours/themes/contrast untouched; no
+  push/commit/delete cards. Nothing here is proven on `main`/CI
+  until the Jan 1 mass-delete + push.
