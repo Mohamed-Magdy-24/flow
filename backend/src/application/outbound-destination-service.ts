@@ -128,6 +128,12 @@ export class OutboundDestinationService implements DestinationGate {
     return withTransaction(this.pool, async (tx) => {
       const before = await this.repo.byId(id, tx);
       if (!before) throw notFound('Outbound destination not found');
+      // Maker-checker: the person who asked for a destination is never the person who
+      // clears it. Otherwise an integration administrator can quietly widen where papers
+      // and money leave the company by requesting and approving the same address alone.
+      if (status === DestinationStatus.Approved && before.requestedByUserId === p.id) {
+        throw forbidden('You cannot approve a destination you requested; another administrator must approve it');
+      }
       const after = await this.repo.setStatus(id, status, p.id, allowPrivate, tx);
       if (!after) throw notFound('Outbound destination not found');
       await this.audit.append(tx, {
