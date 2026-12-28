@@ -12,9 +12,15 @@ const idParam = z.object({ id: z.string().uuid() });
 export function canvasRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticateWith(s, 'admin.documentTypes') };
   app.get('/admin/cycles', guard, async (req) => ({ items: await s.canvases.listCycles(requirePrincipal(req)) }));
-  app.put('/admin/cycles/:id', guard, async (req) =>
-    s.canvases.saveCycle(requirePrincipal(req), parse(idParam, req.params).id, parse(canvasInput, req.body)),
-  );
+  // Saving the cycle board stores a draft version and nothing else. The old save applied the
+  // board straight to the live cycle, so a half-finished edit could reroute papers already in
+  // flight while the screen still said Saved. Publishing is now its own, explicit step.
+  app.put('/admin/cycles/:id', guard, async (req) => {
+    const id = parse(idParam, req.params).id;
+    const input = parse(canvasInput, req.body);
+    const draft = await s.canvases.saveCycleDraft(requirePrincipal(req), id, input);
+    return { id, nodes: input.nodes, edges: input.edges, draft };
+  });
   app.get('/admin/document-types/:id/canvas', guard, async (req) =>
     s.canvases.getTypeCanvas(requirePrincipal(req), parse(idParam, req.params).id),
   );

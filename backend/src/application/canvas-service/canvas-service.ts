@@ -32,6 +32,15 @@ constructor(
     ]);
     const newId = made.rows[0].id as string;
     await tx.query('UPDATE document_types SET workflow_id = $2 WHERE workflow_id = $1', [workflowId, newId]);
+    // The type canvas carries the cycle it points at as a cycle_link node, and saving that
+    // canvas copies the node back onto the type. Moving the type without moving the node left
+    // the old workflow id sitting in the canvas, so the next save of the paper's canvas pointed
+    // the type back at the previous cycle without saying so.
+    await tx.query(
+      `UPDATE type_nodes SET config = jsonb_set(config, '{workflowId}', to_jsonb($2::text)), updated_at = now()
+        WHERE kind = 'cycle_link' AND doc_type_id IN (SELECT id FROM document_types WHERE workflow_id = $2)`,
+      [workflowId, newId],
+    );
     // A version nobody can see in the log is the sort of change that gets argued about later.
     await this.audit.append(tx, { actorId, entity: 'workflow', entityId: newId, action: 'version', before: { workflowId }, after: { workflowId: newId } });
     return newId;
@@ -121,8 +130,18 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
     const ids = new Set(input.nodes.map((n) => n.id));
     if (input.nodes.length === 0 || ids.size !== input.nodes.length) throw invalid("Draft needs unique nodes", { nodes: "invalid" });
     for (const e of input.edges) if (!ids.has(e.from) || !ids.has(e.to)) throw invalid("Draft edge endpoint missing", { edges: "invalid" });
-    const r = await withTransaction(this.pool, (tx) => tx.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4) ON CONFLICT (workflow_id) WHERE state=$2 DO UPDATE SET canvas=EXCLUDED.canvas, created_by=EXCLUDED.created_by, created_at=now() RETURNING version, state", [workflowId, "draft", JSON.stringify(input), p.id]));
-    return r.rows[0];
+    return withTransaction(this.pool, async (tx) => {
+      const wf = await tx.query('SELECT id FROM workflows WHERE id = $1', [workflowId]);
+      if (wf.rowCount === 0) throw notFound('Cycle not found');
+      // A save is a version, not an overwrite: the open draft is replaced by the next number so
+      // the history shows what was saved when. Nothing reaches a live paper until it is published.
+      await tx.query("DELETE FROM cycle_versions WHERE workflow_id = $1 AND state = 'draft'", [workflowId]);
+      const r = await tx.query(
+        "INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, 'draft', $2, $3) RETURNING version, state",
+        [workflowId, JSON.stringify(input), p.id],
+      );
+      return r.rows[0];
+    });
   }
   async cycleHistory(p: Principal, workflowId: string) {
     this.requireManager(p);
@@ -134,7 +153,10 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
     const r = await withTransaction(this.pool, (tx) => tx.query("SELECT version, canvas FROM cycle_versions WHERE workflow_id=$1 AND state=$2", [workflowId, "draft"]));
     if (r.rows.length === 0) throw notFound("No cycle draft to publish");
     const saved = await this.saveCycle(p, workflowId, r.rows[0].canvas as CanvasInput);
-    await withTransaction(this.pool, (tx) => tx.query("UPDATE cycle_versions SET state=$3, published_at=now() WHERE workflow_id=$1 AND version=$2", [workflowId, r.rows[0].version, "published"]));
+    await withTransaction(this.pool, async (tx) => {
+      await tx.query("UPDATE cycle_versions SET state=$3, published_at=now(), published_by=$4 WHERE workflow_id=$1 AND version=$2", [workflowId, r.rows[0].version, "published", p.id]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'workflow', entityId: workflowId, action: 'publish_cycle', before: { version: r.rows[0].version, state: 'draft' }, after: { version: r.rows[0].version, state: 'published', publishedBy: p.id } });
+    });
     return { version: r.rows[0].version, canvas: saved };
   }
   async rollbackCycle(p: Principal, workflowId: string, version: number) {
@@ -142,7 +164,11 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
     const r = await withTransaction(this.pool, (tx) => tx.query("SELECT canvas FROM cycle_versions WHERE workflow_id=$1 AND version=$2 AND state=$3", [workflowId, version, "published"]));
     if (r.rows.length === 0) throw notFound("Published cycle version not found");
     const saved = await this.saveCycle(p, workflowId, r.rows[0].canvas as CanvasInput);
-    const n = await withTransaction(this.pool, (tx) => tx.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by, published_at) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4, now()) RETURNING version", [workflowId, "published", JSON.stringify(r.rows[0].canvas), p.id]));
+    const n = await withTransaction(this.pool, async (tx) => {
+      const made = await tx.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by, published_at, published_by) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4, now(), $4) RETURNING version", [workflowId, "published", JSON.stringify(r.rows[0].canvas), p.id]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'workflow', entityId: workflowId, action: 'rollback_cycle', before: { rolledBackTo: version }, after: { version: made.rows[0].version, rolledBackTo: version, publishedBy: p.id } });
+      return made;
+    });
     return { version: n.rows[0].version, rolledBackTo: version, canvas: saved };
   }
 }

@@ -27,7 +27,8 @@ export function useCyclesEditor(active: CycleCanvas | undefined) {
   const save = useMutation({
     mutationFn: () => queries.saveCycleCanvas(active!.id, board!.nodes, board!.edges),
     onSuccess: async (saved) => {
-      toast('success', t('canvas.saved')); setBoard(toBoard(saved)); setDirty(false);
+      // The save stores a draft: say so, because nothing reaches live papers until it is published.
+      toast('success', t('canvas.savedDraft')); setBoard(toBoard(saved)); setDirty(false);
       await queryClient.invalidateQueries({ queryKey: ['cycles'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-doc-types'] });
     },

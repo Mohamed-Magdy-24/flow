@@ -44,6 +44,8 @@
       "auto_archive": "Filed automatically",
       "paper": "Recorded the paper original",
       "publish": "Published the workflow",
+      "publish_cycle": "Published the cycle",
+      "rollback_cycle": "Rolled the cycle back",
       "save_definition": "Saved the workflow definition",
       "pause": "Paused the workflow",
       "resume": "Resumed the workflow",
