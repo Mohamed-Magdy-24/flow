@@ -119,17 +119,11 @@ class _AutomationWorkflowFormSheetState
               style: flowText(Tk.tLg, w: FontWeight.w600),
             ),
             const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('automationWorkflowsNameEn'),
-              controller: _nameEn,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('automationWorkflowsNameAr'),
-              controller: _nameAr,
-              rtlAware: true,
-              onChanged: (_) => setState(() {}),
+            AutomationWorkflowNameFields(
+              strings: t,
+              nameEn: _nameEn,
+              nameAr: _nameAr,
+              onChanged: () => setState(() {}),
             ),
             const SizedBox(height: Tk.s3),
             AutomationWorkflowScopePickers(
@@ -167,4 +161,40 @@ class _AutomationWorkflowFormSheetState
       ),
     );
   }
+}
+
+/// The workflow's two names, English and Arabic.
+class AutomationWorkflowNameFields extends StatelessWidget {
+  const AutomationWorkflowNameFields({
+    super.key,
+    required this.strings,
+    required this.nameEn,
+    required this.nameAr,
+    required this.onChanged,
+  });
+
+  final Strings strings;
+  final TextEditingController nameEn;
+  final TextEditingController nameAr;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      FlowField(
+        label: strings('automationWorkflowsNameEn'),
+        controller: nameEn,
+        onChanged: (_) => onChanged(),
+      ),
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('automationWorkflowsNameAr'),
+        controller: nameAr,
+        rtlAware: true,
+        onChanged: (_) => onChanged(),
+      ),
+      const SizedBox(height: Tk.s3),
+    ],
+  );
 }

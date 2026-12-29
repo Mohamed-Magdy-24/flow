@@ -4,6 +4,8 @@ import 'package:file_picker/file_picker.dart' as fp;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/l10n/strings.dart';
+
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/config_transfer_cubit.dart';
@@ -61,47 +63,69 @@ class ConfigImportCard extends StatelessWidget {
               canApply: state.canApply,
               applying: state.applying,
             ),
-            builder: (context, view) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                OutlinedButton(
-                  onPressed: view.checking ? null : () => _pick(context),
-                  child: Text(t('configTransfer.chooseFile')),
-                ),
-                if (view.fileName case final name?) ...[
-                  const SizedBox(height: Tk.s2),
-                  Text(
-                    t('configTransfer.chosen').replaceAll('{name}', name),
-                    style: flowText(Tk.tSm, color: Palette.muted),
-                  ),
-                ],
-                if (view.checking) ...[
-                  const SizedBox(height: Tk.s2),
-                  Text(
-                    t('configTransfer.checking'),
-                    style: flowText(Tk.tSm, color: Palette.muted),
-                  ),
-                ],
-                if (view.canApply || view.applying) ...[
-                  const SizedBox(height: Tk.s3),
-                  FilledButton(
-                    onPressed: view.canApply
-                        ? () => context.read<ConfigTransferCubit>().apply()
-                        : null,
-                    child: Text(
-                      t(
-                        view.applying
-                            ? 'configTransfer.applying'
-                            : 'configTransfer.applyAction',
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+            builder: (context, view) => ConfigImportActions(
+              strings: t,
+              view: view,
+              onPick: () => _pick(context),
+              onApply: () => context.read<ConfigTransferCubit>().apply(),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Choose a file, then apply it once it has been checked.
+class ConfigImportActions extends StatelessWidget {
+  const ConfigImportActions({
+    super.key,
+    required this.strings,
+    required this.view,
+    required this.onPick,
+    required this.onApply,
+  });
+
+  final Strings strings;
+  final ConfigImportView view;
+  final VoidCallback onPick;
+  final VoidCallback onApply;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      OutlinedButton(
+        onPressed: view.checking ? null : onPick,
+        child: Text(strings('configTransfer.chooseFile')),
+      ),
+      if (view.fileName case final name?) ...[
+        const SizedBox(height: Tk.s2),
+        Text(
+          strings('configTransfer.chosen').replaceAll('{name}', name),
+          style: flowText(Tk.tSm, color: Palette.muted),
+        ),
+      ],
+      if (view.checking) ...[
+        const SizedBox(height: Tk.s2),
+        Text(
+          strings('configTransfer.checking'),
+          style: flowText(Tk.tSm, color: Palette.muted),
+        ),
+      ],
+      if (view.canApply || view.applying) ...[
+        const SizedBox(height: Tk.s3),
+        FilledButton(
+          onPressed: view.canApply ? onApply : null,
+          child: Text(
+            strings(
+              view.applying
+                  ? 'configTransfer.applying'
+                  : 'configTransfer.applyAction',
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
 }
