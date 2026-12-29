@@ -126,6 +126,7 @@ function ChatComposer({ text, pending, onText, onSend, people, mentions, onMenti
     <form className="chat-composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <Textarea
         label={t('chat.placeholder')}
+        required
         value={text}
         maxLength={MAX_LEN}
         onChange={(e) => { onText(e.target.value); setCursor(e.target.selectionStart ?? e.target.value.length); }}

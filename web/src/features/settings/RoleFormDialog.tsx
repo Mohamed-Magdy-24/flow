@@ -63,7 +63,7 @@ export function RoleFormDialog({
             <Check label={t('common.active')} checked={form.active}
               onChange={(next) => setForm({ ...form, active: next })} hint={t('rolesAdmin.activeHint')} />
           )}
-          <Select label={t('rolesAdmin.claimScope')} value={form.claimScope}
+          <Select label={t('rolesAdmin.claimScope')} required value={form.claimScope}
             onChange={(e) => setForm({ ...form, claimScope: e.target.value as RoleForm['claimScope'] })}>
             {(['none', 'global', 'factory', 'department'] as const).map((scope) => (
               <option key={scope} value={scope}>{t(`rolesAdmin.claim.${scope}`)}</option>

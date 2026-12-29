@@ -42,7 +42,7 @@ export function RuleDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <Input label={t('archive.ruleLabel')} type="number" min={0} max={3650} step={1} value={value} hint={t('archive.ruleHint')} onChange={(e) => setTyped(e.target.value)} />
+      <Input label={t('archive.ruleLabel')} required type="number" min={0} max={3650} step={1} value={value} hint={t('archive.ruleHint')} onChange={(e) => setTyped(e.target.value)} />
     </Dialog>
   );
 }

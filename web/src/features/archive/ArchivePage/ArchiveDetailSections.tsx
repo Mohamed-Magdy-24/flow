@@ -76,7 +76,7 @@ export function ArchiveDetailLinks({ model }: { model: ArchiveDetailModel }) {
         onSubmit={(e) => { e.preventDefault(); if (ui.linkNumber.trim()) link.mutate(ui.linkNumber.trim()); }}
       >
         <div style={{ flex: 1 }}>
-          <Input label={t('archive.linkPlaceholder')} aria-label={t('archive.linkPlaceholder')} placeholder="CDV-F1-2026-00001" value={ui.linkNumber} onChange={(e) => patch({ linkNumber: e.target.value })} />
+          <Input label={t('archive.linkPlaceholder')} required aria-label={t('archive.linkPlaceholder')} placeholder="CDV-F1-2026-00001" value={ui.linkNumber} onChange={(e) => patch({ linkNumber: e.target.value })} />
         </div>
         <Button type="submit" variant="secondary" loading={link.isPending} disabled={!ui.linkNumber.trim()}>{t('archive.link')}</Button>
       </form>

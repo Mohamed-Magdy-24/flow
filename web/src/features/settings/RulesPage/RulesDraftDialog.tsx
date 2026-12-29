@@ -31,9 +31,9 @@ export function RulesDraftDialog({ c, catalog, users, sites, departments, types,
         <Select label={t('rules.field.effect')} required value={draft.effect} onChange={(e) => { const effect = e.target.value as 'allow' | 'deny'; setDraft({ ...draft, effect, hardDeny: effect === 'deny' }); }}><option value="allow">{t('rules.effect.allow')}</option><option value="deny">{t('rules.effect.deny')}</option></Select>
         <div className="rules__condition"><h4 className="rules__conditionTitle">{t('rules.condition.title')}</h4>{c.condition.terms.map((term: PayloadDto, index: number) => (
           <div className="rules__term" key={`term-${index}`}>
-            <Select label={t('rules.condition.fact')} value={term.fact} onChange={(e) => setTerm(index, { fact: e.target.value })}>{FACTS.map((f) => <option key={f} value={f}>{t(`rules.fact.${f}`)}</option>)}</Select>
-            <Select label={t('rules.condition.op')} value={term.op} onChange={(e) => setTerm(index, { op: e.target.value })}>{OPS.map((o) => <option key={o} value={o}>{t(`rules.op.${o}`)}</option>)}</Select>
-            {NO_VALUE_OPS.has(term.op) ? null : <Input label={t('rules.condition.value')} value={term.value} onChange={(e) => setTerm(index, { value: e.target.value })} />}
+            <Select label={t('rules.condition.fact')} required value={term.fact} onChange={(e) => setTerm(index, { fact: e.target.value })}>{FACTS.map((f) => <option key={f} value={f}>{t(`rules.fact.${f}`)}</option>)}</Select>
+            <Select label={t('rules.condition.op')} required value={term.op} onChange={(e) => setTerm(index, { op: e.target.value })}>{OPS.map((o) => <option key={o} value={o}>{t(`rules.op.${o}`)}</option>)}</Select>
+            {NO_VALUE_OPS.has(term.op) ? null : <Input label={t('rules.condition.value')} required value={term.value} onChange={(e) => setTerm(index, { value: e.target.value })} />}
             <Button variant="ghost" onClick={() => c.setCondition({ ...c.condition, terms: c.condition.terms.filter((_: PayloadDto, i: number) => i !== index) })}>{t('rules.condition.remove')}</Button>
           </div>
         ))}<Button variant="secondary" onClick={() => c.setCondition({ ...c.condition, terms: [...c.condition.terms, { fact: 'paper.amount', op: 'gt', value: '' }] })}>{t('rules.condition.add')}</Button></div>
