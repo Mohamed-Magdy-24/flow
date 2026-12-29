@@ -30,9 +30,9 @@ export function IntegrationMappingCard({
             </>}
           </>
         ) : <Input label={t('integrations.statusCode')} value={mapping.statusCode} onChange={(e) => setMapping({ ...mapping, statusCode: e.target.value })} maxLength={30} required />}
-        <Input label={t('integrations.idempotencyField')} hint={t('integrations.idempotencyHint')} value={mapping.idempotencyField} onChange={(e) => setMapping({ ...mapping, idempotencyField: e.target.value })} maxLength={60} dir="ltr" />
+        <Input label={t('integrations.idempotencyField')} optional hint={t('integrations.idempotencyHint')} value={mapping.idempotencyField} onChange={(e) => setMapping({ ...mapping, idempotencyField: e.target.value })} maxLength={60} dir="ltr" />
         <Input label={t('integrations.requiredFields')} hint={t('integrations.requiredHint')} value={mapping.required} onChange={(e) => setMapping({ ...mapping, required: e.target.value })} dir="ltr" />
-        <Textarea label={t('integrations.fieldMap')} hint={t('integrations.fieldMapHint')} value={mapping.fieldMap} onChange={(e) => setMapping({ ...mapping, fieldMap: e.target.value })} rows={3} dir="ltr" />
+        <Textarea label={t('integrations.fieldMap')} optional hint={t('integrations.fieldMapHint')} value={mapping.fieldMap} onChange={(e) => setMapping({ ...mapping, fieldMap: e.target.value })} rows={3} dir="ltr" />
         <Button type="submit" loading={mappingActions.addMapping.isPending}>{t('common.add')}</Button>
       </form>
       {mappingTypes.length === 0 && <p className="integrations__hint">{t('integrations.noTypesYet')}</p>}

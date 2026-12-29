@@ -63,14 +63,14 @@ export function TypeCanvasInspector({
   const fields = fieldsOf(node);
   return (
     <div className="cboard__fields">
-      <Input label={t('canvas.label')} value={labelOf(node)} maxLength={80} onChange={(e) => onUpdate(node, { label: e.target.value })} />
+      <Input label={t('canvas.label')} required value={labelOf(node)} maxLength={80} onChange={(e) => onUpdate(node, { label: e.target.value })} />
       {node.kind === 'attachment' && (
-        <Input label={t('docadmin.minAttachments')} hint={t('canvas.attachmentHint')} type="number" min={0} max={20}
+        <Input label={t('docadmin.minAttachments')} optional hint={t('canvas.attachmentHint')} type="number" min={0} max={20}
           value={Number(node.config.minAttachments ?? 0)}
           onChange={(e) => onUpdate(node, { config: { ...node.config, minAttachments: Math.max(0, Math.min(20, Number(e.target.value) || 0)) } })} />
       )}
       {node.kind === 'cycle_link' && (
-        <Select label={t('canvas.cycle')} value={(node.config.workflowId as string) ?? ''} onChange={(e) => onUpdate(node, { config: { ...node.config, workflowId: e.target.value } })}>
+        <Select label={t('canvas.cycle')} optional value={(node.config.workflowId as string) ?? ''} onChange={(e) => onUpdate(node, { config: { ...node.config, workflowId: e.target.value } })}>
           <option value="">{t('canvas.noCycle')}</option>
           {cycleList.map((c) => <option key={c.id} value={c.id}>{t(`workflows.${c.code}`, { defaultValue: c.name })}</option>)}
         </Select>

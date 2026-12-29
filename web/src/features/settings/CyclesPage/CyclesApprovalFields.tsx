@@ -26,7 +26,7 @@ export function CyclesApprovalFields({ node, board, types, people, roles, i18n, 
         <p className="cycles__spawnsHead">{t('canvas.spawns')}</p>
         {spawnsOf(node).map((spawn: PayloadDto, i: number) => (
           <div key={i} className="cycles__spawnRow">
-            <Select label={t('canvas.spawnType')} value={spawn.typeCode} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: PayloadDto, k: number) => (k === i ? { ...x, typeCode: e.target.value } : x)) } })}>
+            <Select label={t('canvas.spawnType')} optional value={spawn.typeCode} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: PayloadDto, k: number) => (k === i ? { ...x, typeCode: e.target.value } : x)) } })}>
               <option value="">{t('canvas.spawnNone')}</option>{(types.data?.items ?? []).filter((ty: PayloadDto) => ty.enabled !== false).map((ty: PayloadDto) => <option key={ty.id} value={ty.code}>{i18n.language === 'ar' ? ty.nameAr : ty.nameEn}</option>)}
             </Select>
             <label className="cycles__check"><input type="checkbox" checked={spawn.required} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: PayloadDto, k: number) => (k === i ? { ...x, required: e.target.checked } : x)) } })} />{t('canvas.spawnRequired')}</label>
@@ -36,7 +36,7 @@ export function CyclesApprovalFields({ node, board, types, people, roles, i18n, 
         <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: [...spawnsOf(node), { typeCode: '', required: true }] } })}><Plus size={14} />{t('canvas.addSpawn')}</Button>
       </div>
       <label className="cycles__check"><input type="checkbox" checked={node.config.requiresSignature === true} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, requiresSignature: e.target.checked } })} />{t('docadmin.stageSignature')}</label>
-      <Input label={t('canvas.quorum')} hint={t('canvas.quorumHint')} type="number" min={1} max={20} step={1}
+      <Input label={t('canvas.quorum')} hint={t('canvas.quorumHint')} optional type="number" min={1} max={20} step={1}
         value={typeof node.config.approvalQuorum === 'number' ? node.config.approvalQuorum : 1}
         onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, approvalQuorum: Math.min(20, Math.max(1, Math.floor(Number(e.target.value) || 1))) } })} />
       <StagePermissionsFields node={node} people={people} roles={roles} roleName={roleName} nodeUpdate={nodeUpdate} />
@@ -52,12 +52,12 @@ function CyclesConditionFields({ node, board, labelOf, nodeUpdate, setBranchTarg
   const targetOf = (branch: 'true' | 'false') => board.edges.find((e: PayloadDto) => e.from === node.id && e.branch === branch)?.to ?? '';
   return condition ? (
     <div className="cycles__condition">
-      <Input label={t('canvas.conditionField')} hint={t('canvas.conditionFieldHint')} value={condition.field} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, field: e.target.value } })} />
-      <Select label={t('canvas.conditionOp')} value={condition.op} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, op: e.target.value } })}>
+      <Input label={t('canvas.conditionField')} hint={t('canvas.conditionFieldHint')} required value={condition.field} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, field: e.target.value } })} />
+      <Select label={t('canvas.conditionOp')} required value={condition.op} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, op: e.target.value } })}>
         {['gt', 'gte', 'lt', 'lte', 'eq', 'neq', 'contains'].map((op) => <option key={op} value={op}>{t(`canvas.op.${op}`)}</option>)}
       </Select>
-      <Input label={t('canvas.conditionValue')} value={condition.value} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, value: e.target.value } })} />
-      {(['true', 'false'] as const).map((branch) => <Select key={branch} label={t(`canvas.branch.${branch}`)} value={targetOf(branch)} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
+      <Input label={t('canvas.conditionValue')} required value={condition.value} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, value: e.target.value } })} />
+      {(['true', 'false'] as const).map((branch) => <Select key={branch} label={t(`canvas.branch.${branch}`)} optional value={targetOf(branch)} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
         <option value="">{t('canvas.branchNone')}</option>{board.nodes.filter((n: PayloadDto) => n.id !== node.id).map((n: PayloadDto) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
       </Select>)}
       <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: null })}>{t('canvas.conditionRemove')}</Button>

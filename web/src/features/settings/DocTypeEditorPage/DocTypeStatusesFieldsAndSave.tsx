@@ -39,7 +39,7 @@ export function DocTypeStatusesFieldsAndSave({ state, set, setStatus, setField, 
               <option value="approver">{t('docadmin.roleApprover')}</option><option value="reference">{t('docadmin.roleReference')}</option>
             </Select>
             <Select label={t('docadmin.required')} disabled={f.reference === true} value={f.required ? '1' : '0'} onChange={(e) => setField(i, { required: e.target.value === '1' })}><option value="1">{t('common.yes')}</option><option value="0">{t('common.no')}</option></Select>
-            {f.type === 'select' && <Input label={t('docadmin.options')} value={(f.options ?? []).join(',')} onChange={(e) => setField(i, { options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />}
+            {f.type === 'select' && <Input label={t('docadmin.options')} optional value={(f.options ?? []).join(',')} onChange={(e) => setField(i, { options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />}
             <span className="docedit__tools">
               <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => set({ fields: move(state.fields, i, -1) })}><ArrowUp size={15} /></IconButton>
               <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => set({ fields: move(state.fields, i, 1) })}><ArrowDown size={15} /></IconButton>

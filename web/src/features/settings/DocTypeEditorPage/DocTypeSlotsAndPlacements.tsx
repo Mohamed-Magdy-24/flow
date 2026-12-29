@@ -36,7 +36,7 @@ export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName 
               </Select>
               {pl.subjectKind === 'person' ? <Select label={t('docadmin.person')} required value={pl.userId ?? ''} onChange={(e) => setPl({ userId: e.target.value || null })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
                 : <Select label={t('docadmin.role')} required value={pl.roleCode ?? ''} onChange={(e) => setPl({ roleCode: e.target.value })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
-              <Select label={t('docadmin.placementAnchor')} value={pl.anchor} onChange={(e) => setPl({ anchor: e.target.value })}>
+              <Select label={t('docadmin.placementAnchor')} optional value={pl.anchor} onChange={(e) => setPl({ anchor: e.target.value })}>
                 <option value="header">{t('docadmin.anchorHeader')}</option><option value="footer">{t('docadmin.anchorFooter')}</option><option value="approvals">{t('docadmin.anchorApprovals')}</option>
                 {state.fields.filter((f: PayloadDto) => f.key).map((f: PayloadDto) => <option key={f.key} value={f.key}>{(i18n.language === 'ar' ? f.labelAr : f.labelEn) || f.key}</option>)}
               </Select>

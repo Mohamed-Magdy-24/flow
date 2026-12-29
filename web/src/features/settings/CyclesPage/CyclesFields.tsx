@@ -37,7 +37,7 @@ export function CyclesOwnerFields({ node, people, roles, roleName, resolverFor, 
         <PersonMentionPicker label={t('canvas.ownerPerson')} people={people} value={node.ownerUserId} valueName={node.ownerName}
           onSelect={(person: MentionPerson | null) => nodeUpdate(node.id, { ownerKind: 'account', ownerUserId: person?.id ?? null, ownerName: person?.fullName ?? null, ownerRole: null, ...(person ? { label: person.fullName } : {}) })} />
       ) : (
-        <Select label={t('canvas.ownerRole')} value={node.ownerRole ?? ''} onChange={(e) => {
+        <Select label={t('canvas.ownerRole')} optional value={node.ownerRole ?? ''} onChange={(e) => {
           const role = e.target.value || null;
           nodeUpdate(node.id, { ownerRole: role, ownerKind: role ? 'role' : 'none', config: { ...node.config, ...(node.kind === 'approval' && role ? { resolver: resolverFor(role) } : {}) } });
         }}>
