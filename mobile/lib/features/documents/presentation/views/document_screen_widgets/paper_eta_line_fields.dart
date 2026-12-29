@@ -87,9 +87,9 @@ class PaperEtaLineFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FlowField(label: t('etaLineDescription'), controller: line.description),
+        FlowField(label: t('etaLineDescription'), controller: line.description, required: true),
         const SizedBox(height: Tk.s2),
-        FlowField(label: t('etaItemCode'), controller: line.itemCode),
+        FlowField(label: t('etaItemCode'), controller: line.itemCode, required: true),
         const SizedBox(height: Tk.s2),
         DropdownButtonFormField<String>(
           initialValue: line.itemType,
@@ -104,7 +104,7 @@ class PaperEtaLineFields extends StatelessWidget {
           },
         ),
         const SizedBox(height: Tk.s2),
-        FlowField(label: t('etaUnitType'), controller: line.unitType),
+        FlowField(label: t('etaUnitType'), controller: line.unitType, required: true),
         const SizedBox(height: Tk.s2),
         EtaLineNumberFields(strings: t, line: line),
         const SizedBox(height: Tk.s2),
@@ -147,18 +147,21 @@ class EtaLineNumberFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('etaQuantity'),
+        required: true,
         controller: line.quantity,
         keyboard: const TextInputType.numberWithOptions(decimal: true),
       ),
       const SizedBox(height: Tk.s2),
       FlowField(
         label: strings('etaUnitPrice'),
+        required: true,
         controller: line.unitPrice,
         keyboard: const TextInputType.numberWithOptions(decimal: true),
       ),
       const SizedBox(height: Tk.s2),
       FlowField(
         label: strings('etaDiscountRate'),
+        optional: true,
         controller: line.discountRate,
         keyboard: const TextInputType.numberWithOptions(decimal: true),
       ),
