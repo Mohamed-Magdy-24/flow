@@ -91,31 +91,7 @@ class EtaRateForm extends StatelessWidget {
           },
         ),
         const SizedBox(height: Tk.s3),
-        EtaTextField(
-          label: t('eta.subtype'),
-          hint: t('eta.subtypeHint'),
-          value: draft.subtype,
-          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(subtype: v)),
-        ),
-        EtaTextField(
-          label: t('eta.nameEn'),
-          value: draft.nameEn,
-          rtlAware: true,
-          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameEn: v)),
-        ),
-        EtaTextField(
-          label: t('eta.nameAr'),
-          value: draft.nameAr,
-          rtlAware: true,
-          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameAr: v)),
-        ),
-        EtaTextField(
-          label: t('eta.rate'),
-          hint: t('eta.rateHint'),
-          value: draft.rate,
-          keyboard: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(rate: v)),
-        ),
+        EtaRateFields(strings: t, draft: draft, cubit: cubit),
         CheckboxListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
@@ -170,6 +146,55 @@ class EtaRatesCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The text of a tax code: subtype, both names and the rate.
+class EtaRateFields extends StatelessWidget {
+  const EtaRateFields({
+    super.key,
+    required this.strings,
+    required this.draft,
+    required this.cubit,
+  });
+
+  final Strings strings;
+  final EtaTaxDraftDto draft;
+  final EtaSettingsCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strings;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EtaTextField(
+          label: t('eta.subtype'),
+          hint: t('eta.subtypeHint'),
+          value: draft.subtype,
+          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(subtype: v)),
+        ),
+        EtaTextField(
+          label: t('eta.nameEn'),
+          value: draft.nameEn,
+          rtlAware: true,
+          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameEn: v)),
+        ),
+        EtaTextField(
+          label: t('eta.nameAr'),
+          value: draft.nameAr,
+          rtlAware: true,
+          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameAr: v)),
+        ),
+        EtaTextField(
+          label: t('eta.rate'),
+          hint: t('eta.rateHint'),
+          value: draft.rate,
+          keyboard: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(rate: v)),
+        ),
+      ],
     );
   }
 }
