@@ -37,7 +37,9 @@ class NewDocumentAmountRow extends StatelessWidget {
         flex: 2,
         child: FlowField(
           key: amountKey,
-          label: '${t('amount')}${amountRequired ? '' : ' (${t('optional')})'}',
+          label: t('amount'),
+          required: amountRequired,
+          optional: !amountRequired,
           controller: amountController,
           keyboard: const TextInputType.numberWithOptions(decimal: true),
           errorText: amountError,
@@ -49,6 +51,7 @@ class NewDocumentAmountRow extends StatelessWidget {
         child: FlowField(
           key: currencyKey,
           label: t('currencyLabel'),
+          optional: true,
           controller: currencyController,
           errorText: currencyError,
           onChanged: (_) => onCurrencyChanged(),

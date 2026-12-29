@@ -60,6 +60,7 @@ class DocumentCustodyDialogBody extends StatelessWidget {
           children: [
             FlowField(
               label: t('paperHolder'),
+              optional: true,
               initialValue: entry.state.holder,
               onChanged: entry.holderChanged,
               rtlAware: true,
@@ -67,6 +68,7 @@ class DocumentCustodyDialogBody extends StatelessWidget {
             const SizedBox(height: Tk.s3),
             FlowField(
               label: t('paperLocation'),
+              optional: true,
               initialValue: entry.state.location,
               onChanged: entry.locationChanged,
               rtlAware: true,
