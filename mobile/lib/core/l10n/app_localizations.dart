@@ -18997,6 +18997,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A privilege change needs proposing again'**
   String get notificationsEventsPrivilegeChangeConflict;
+
+  /// No description provided for @accountTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication'**
+  String get accountTwoFactor;
+
+  /// No description provided for @accountTwoFactorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A second step at sign-in: a code from your authenticator app. Recovery codes cover a lost phone.'**
+  String get accountTwoFactorHint;
+
+  /// No description provided for @accountTwoFactorOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is off.'**
+  String get accountTwoFactorOff;
+
+  /// No description provided for @accountTwoFactorOnNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is on.'**
+  String get accountTwoFactorOnNow;
+
+  /// No description provided for @accountTwoFactorOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On since {at}'**
+  String accountTwoFactorOn(String at);
+
+  /// No description provided for @accountTwoFactorCodesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes left: {count}'**
+  String accountTwoFactorCodesLeft(String count);
+
+  /// No description provided for @accountTwoFactorEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get accountTwoFactorEnable;
+
+  /// No description provided for @accountTwoFactorDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get accountTwoFactorDisable;
+
+  /// No description provided for @accountTwoFactorRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'New recovery codes'**
+  String get accountTwoFactorRegenerate;
+
+  /// No description provided for @accountTwoFactorCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get accountTwoFactorCancel;
+
+  /// No description provided for @accountTwoFactorConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get accountTwoFactorConfirm;
+
+  /// No description provided for @accountTwoFactorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the app'**
+  String get accountTwoFactorCode;
+
+  /// No description provided for @accountTwoFactorPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your password to start. Nothing changes until you confirm a code.'**
+  String get accountTwoFactorPasswordHint;
+
+  /// No description provided for @accountTwoFactorScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this with your authenticator app, then type the six-digit code it shows.'**
+  String get accountTwoFactorScan;
+
+  /// No description provided for @accountTwoFactorSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type this key:'**
+  String get accountTwoFactorSecret;
+
+  /// No description provided for @accountTwoFactorRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes'**
+  String get accountTwoFactorRecoveryTitle;
+
+  /// No description provided for @accountTwoFactorRecoveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each code works once. Keep them somewhere safe and offline; they are shown only now.'**
+  String get accountTwoFactorRecoveryNote;
+
+  /// No description provided for @accountTwoFactorRecoveryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get accountTwoFactorRecoveryDone;
+
+  /// No description provided for @accountTwoFactorDisableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your password and a current code to turn it off.'**
+  String get accountTwoFactorDisableHint;
+
+  /// No description provided for @accountTwoFactorRegenerateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your password and a current code to replace every recovery code.'**
+  String get accountTwoFactorRegenerateHint;
+
+  /// No description provided for @accountTwoFactorEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is on'**
+  String get accountTwoFactorEnabled;
+
+  /// No description provided for @accountTwoFactorDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is off now'**
+  String get accountTwoFactorDisabled;
+
+  /// No description provided for @accountTwoFactorCodesIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'New recovery codes issued'**
+  String get accountTwoFactorCodesIssued;
+
+  /// No description provided for @accountTwoFactorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is not available on this installation.'**
+  String get accountTwoFactorUnavailable;
 }
 
 class _AppLocalizationsDelegate

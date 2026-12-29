@@ -106,5 +106,43 @@
   "notificationsEventsPrivilegeChangeApproved": "A privilege change was approved",
   "notificationsEventsPrivilegeChangeRejected": "A privilege change was declined",
   "notificationsEventsPrivilegeChangeCancelled": "A privilege change was cancelled",
-  "notificationsEventsPrivilegeChangeConflict": "A privilege change needs proposing again"
+  "notificationsEventsPrivilegeChangeConflict": "A privilege change needs proposing again",
+  "accountTwoFactor": "Two-factor authentication",
+  "accountTwoFactorHint": "A second step at sign-in: a code from your authenticator app. Recovery codes cover a lost phone.",
+  "accountTwoFactorOff": "Two-factor authentication is off.",
+  "accountTwoFactorOnNow": "Two-factor authentication is on.",
+  "accountTwoFactorOn": "On since {at}",
+  "@accountTwoFactorOn": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTwoFactorCodesLeft": "Recovery codes left: {count}",
+  "@accountTwoFactorCodesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTwoFactorEnable": "Turn on",
+  "accountTwoFactorDisable": "Turn off",
+  "accountTwoFactorRegenerate": "New recovery codes",
+  "accountTwoFactorCancel": "Cancel",
+  "accountTwoFactorConfirm": "Confirm",
+  "accountTwoFactorCode": "Code from the app",
+  "accountTwoFactorPasswordHint": "Type your password to start. Nothing changes until you confirm a code.",
+  "accountTwoFactorScan": "Scan this with your authenticator app, then type the six-digit code it shows.",
+  "accountTwoFactorSecret": "Or type this key:",
+  "accountTwoFactorRecoveryTitle": "Recovery codes",
+  "accountTwoFactorRecoveryNote": "Each code works once. Keep them somewhere safe and offline; they are shown only now.",
+  "accountTwoFactorRecoveryDone": "Done",
+  "accountTwoFactorDisableHint": "Type your password and a current code to turn it off.",
+  "accountTwoFactorRegenerateHint": "Type your password and a current code to replace every recovery code.",
+  "accountTwoFactorEnabled": "Two-factor authentication is on",
+  "accountTwoFactorDisabled": "Two-factor authentication is off now",
+  "accountTwoFactorCodesIssued": "New recovery codes issued",
+  "accountTwoFactorUnavailable": "Two-factor authentication is not available on this installation."
 }

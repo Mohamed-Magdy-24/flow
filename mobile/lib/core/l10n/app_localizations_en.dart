@@ -10658,4 +10658,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsEventsPrivilegeChangeConflict =>
       'A privilege change needs proposing again';
+
+  @override
+  String get accountTwoFactor => 'Two-factor authentication';
+
+  @override
+  String get accountTwoFactorHint =>
+      'A second step at sign-in: a code from your authenticator app. Recovery codes cover a lost phone.';
+
+  @override
+  String get accountTwoFactorOff => 'Two-factor authentication is off.';
+
+  @override
+  String get accountTwoFactorOnNow => 'Two-factor authentication is on.';
+
+  @override
+  String accountTwoFactorOn(String at) {
+    return 'On since $at';
+  }
+
+  @override
+  String accountTwoFactorCodesLeft(String count) {
+    return 'Recovery codes left: $count';
+  }
+
+  @override
+  String get accountTwoFactorEnable => 'Turn on';
+
+  @override
+  String get accountTwoFactorDisable => 'Turn off';
+
+  @override
+  String get accountTwoFactorRegenerate => 'New recovery codes';
+
+  @override
+  String get accountTwoFactorCancel => 'Cancel';
+
+  @override
+  String get accountTwoFactorConfirm => 'Confirm';
+
+  @override
+  String get accountTwoFactorCode => 'Code from the app';
+
+  @override
+  String get accountTwoFactorPasswordHint =>
+      'Type your password to start. Nothing changes until you confirm a code.';
+
+  @override
+  String get accountTwoFactorScan =>
+      'Scan this with your authenticator app, then type the six-digit code it shows.';
+
+  @override
+  String get accountTwoFactorSecret => 'Or type this key:';
+
+  @override
+  String get accountTwoFactorRecoveryTitle => 'Recovery codes';
+
+  @override
+  String get accountTwoFactorRecoveryNote =>
+      'Each code works once. Keep them somewhere safe and offline; they are shown only now.';
+
+  @override
+  String get accountTwoFactorRecoveryDone => 'Done';
+
+  @override
+  String get accountTwoFactorDisableHint =>
+      'Type your password and a current code to turn it off.';
+
+  @override
+  String get accountTwoFactorRegenerateHint =>
+      'Type your password and a current code to replace every recovery code.';
+
+  @override
+  String get accountTwoFactorEnabled => 'Two-factor authentication is on';
+
+  @override
+  String get accountTwoFactorDisabled => 'Two-factor authentication is off now';
+
+  @override
+  String get accountTwoFactorCodesIssued => 'New recovery codes issued';
+
+  @override
+  String get accountTwoFactorUnavailable =>
+      'Two-factor authentication is not available on this installation.';
 }

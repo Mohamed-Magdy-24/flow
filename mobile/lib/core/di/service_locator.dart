@@ -44,6 +44,8 @@ import 'package:flow_mobile/features/settings/data/repositories/profile_reposito
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/settings/data/repositories/two_factor_repository_impl.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/two_factor_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/collaboration_cubit.dart';
 import 'package:flow_mobile/features/shell/data/repositories/shell_repository_impl.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
@@ -86,6 +88,9 @@ void configureDependencies({ApiClient? api, bool reset = true}) {
   );
   getIt.registerLazySingleton<ProfileRepository>(
     () => ProfileRepositoryImpl(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<TwoFactorRepository>(
+    () => TwoFactorRepositoryImpl(getIt<ApiClient>()),
   );
   getIt.registerLazySingleton<CollaborationRepository>(
     () => CollaborationRepositoryImpl(getIt<ApiClient>()),

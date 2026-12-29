@@ -106,5 +106,43 @@
   "notificationsEventsPrivilegeChangeApproved": "تمت الموافقة على تغيير صلاحية",
   "notificationsEventsPrivilegeChangeRejected": "تم رفض تغيير صلاحية",
   "notificationsEventsPrivilegeChangeCancelled": "تم إلغاء تغيير صلاحية",
-  "notificationsEventsPrivilegeChangeConflict": "يحتاج تغيير صلاحية إلى إعادة تقديم"
+  "notificationsEventsPrivilegeChangeConflict": "يحتاج تغيير صلاحية إلى إعادة تقديم",
+  "accountTwoFactor": "التحقق بخطوتين",
+  "accountTwoFactorHint": "خطوة ثانية عند الدخول: رمز من تطبيق المصادقة. وأكواد الاستعادة تغطي فقدان الهاتف.",
+  "accountTwoFactorOff": "التحقق بخطوتين متوقف.",
+  "accountTwoFactorOnNow": "التحقق بخطوتين مفعّل.",
+  "accountTwoFactorOn": "مفعّل منذ {at}",
+  "@accountTwoFactorOn": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTwoFactorCodesLeft": "أكواد الاستعادة المتبقية: {count}",
+  "@accountTwoFactorCodesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTwoFactorEnable": "تفعيل",
+  "accountTwoFactorDisable": "إيقاف",
+  "accountTwoFactorRegenerate": "أكواد استعادة جديدة",
+  "accountTwoFactorCancel": "إلغاء",
+  "accountTwoFactorConfirm": "تأكيد",
+  "accountTwoFactorCode": "الرمز من التطبيق",
+  "accountTwoFactorPasswordHint": "اكتب كلمة المرور للبدء. لا يتغير شيء حتى تؤكد رمزًا.",
+  "accountTwoFactorScan": "امسح هذا بتطبيق المصادقة، ثم اكتب الرمز المكوّن من ستة أرقام.",
+  "accountTwoFactorSecret": "أو اكتب هذا المفتاح:",
+  "accountTwoFactorRecoveryTitle": "أكواد الاستعادة",
+  "accountTwoFactorRecoveryNote": "كل كود يعمل مرة واحدة. احتفظ بها في مكان آمن دون اتصال؛ تُعرض الآن فقط.",
+  "accountTwoFactorRecoveryDone": "تم",
+  "accountTwoFactorDisableHint": "اكتب كلمة المرور ورمزًا حاليًا لإيقافه.",
+  "accountTwoFactorRegenerateHint": "اكتب كلمة المرور ورمزًا حاليًا لاستبدال كل أكواد الاستعادة.",
+  "accountTwoFactorEnabled": "تم تفعيل التحقق بخطوتين",
+  "accountTwoFactorDisabled": "تم إيقاف التحقق بخطوتين",
+  "accountTwoFactorCodesIssued": "تم إصدار أكواد استعادة جديدة",
+  "accountTwoFactorUnavailable": "التحقق بخطوتين غير متاح على هذا التنصيب."
 }

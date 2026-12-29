@@ -10560,4 +10560,87 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notificationsEventsPrivilegeChangeConflict =>
       'يحتاج تغيير صلاحية إلى إعادة تقديم';
+
+  @override
+  String get accountTwoFactor => 'التحقق بخطوتين';
+
+  @override
+  String get accountTwoFactorHint =>
+      'خطوة ثانية عند الدخول: رمز من تطبيق المصادقة. وأكواد الاستعادة تغطي فقدان الهاتف.';
+
+  @override
+  String get accountTwoFactorOff => 'التحقق بخطوتين متوقف.';
+
+  @override
+  String get accountTwoFactorOnNow => 'التحقق بخطوتين مفعّل.';
+
+  @override
+  String accountTwoFactorOn(String at) {
+    return 'مفعّل منذ $at';
+  }
+
+  @override
+  String accountTwoFactorCodesLeft(String count) {
+    return 'أكواد الاستعادة المتبقية: $count';
+  }
+
+  @override
+  String get accountTwoFactorEnable => 'تفعيل';
+
+  @override
+  String get accountTwoFactorDisable => 'إيقاف';
+
+  @override
+  String get accountTwoFactorRegenerate => 'أكواد استعادة جديدة';
+
+  @override
+  String get accountTwoFactorCancel => 'إلغاء';
+
+  @override
+  String get accountTwoFactorConfirm => 'تأكيد';
+
+  @override
+  String get accountTwoFactorCode => 'الرمز من التطبيق';
+
+  @override
+  String get accountTwoFactorPasswordHint =>
+      'اكتب كلمة المرور للبدء. لا يتغير شيء حتى تؤكد رمزًا.';
+
+  @override
+  String get accountTwoFactorScan =>
+      'امسح هذا بتطبيق المصادقة، ثم اكتب الرمز المكوّن من ستة أرقام.';
+
+  @override
+  String get accountTwoFactorSecret => 'أو اكتب هذا المفتاح:';
+
+  @override
+  String get accountTwoFactorRecoveryTitle => 'أكواد الاستعادة';
+
+  @override
+  String get accountTwoFactorRecoveryNote =>
+      'كل كود يعمل مرة واحدة. احتفظ بها في مكان آمن دون اتصال؛ تُعرض الآن فقط.';
+
+  @override
+  String get accountTwoFactorRecoveryDone => 'تم';
+
+  @override
+  String get accountTwoFactorDisableHint =>
+      'اكتب كلمة المرور ورمزًا حاليًا لإيقافه.';
+
+  @override
+  String get accountTwoFactorRegenerateHint =>
+      'اكتب كلمة المرور ورمزًا حاليًا لاستبدال كل أكواد الاستعادة.';
+
+  @override
+  String get accountTwoFactorEnabled => 'تم تفعيل التحقق بخطوتين';
+
+  @override
+  String get accountTwoFactorDisabled => 'تم إيقاف التحقق بخطوتين';
+
+  @override
+  String get accountTwoFactorCodesIssued => 'تم إصدار أكواد استعادة جديدة';
+
+  @override
+  String get accountTwoFactorUnavailable =>
+      'التحقق بخطوتين غير متاح على هذا التنصيب.';
 }
