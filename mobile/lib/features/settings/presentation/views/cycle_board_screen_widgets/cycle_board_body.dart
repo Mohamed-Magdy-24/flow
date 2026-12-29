@@ -10,6 +10,7 @@ import 'package:flow_mobile/features/settings/presentation/dtos/cycle_board_dto.
 import 'package:flow_mobile/features/settings/presentation/dtos/cycle_canvas_extras_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_board_actions.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_board_extras_panel.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_board_intro.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_board_save_bar.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_node_editor_sheet.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_stage_card.dart';
@@ -85,25 +86,7 @@ class CycleBoardStages extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
-        PageIn(
-          child: Text(
-            title,
-            style: flowText(
-              Tk.tDisplay,
-              w: FontWeight.w600,
-              height: 1.15,
-              letter: -0.68,
-            ),
-          ),
-        ),
-        const SizedBox(height: Tk.s2),
-        PageIn(
-          child: Text(
-            strings('cycleBoardNote'),
-            style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-          ),
-        ),
-        const SizedBox(height: Tk.s4),
+        CycleBoardIntro(strings: strings, title: title),
         if (board == null)
           PageIn(
             child: FlowCard(
