@@ -80,7 +80,7 @@ export function AccessUserEditor({ editing, canRoles, locked, refusal, pending, 
         {locked && <div className="field__hint">{t('access.rolesLocked')}</div>}
         <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.types')}</div><Checks items={typeItems} value={typeCodes} onChange={onTypeCodes} /></div>
         <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.sites')}</div><Checks items={siteItems} value={siteIds} onChange={onSiteIds} /></div>
-        <Select label={t('settings.department')} hint={t('access.departmentHint')} value={departmentId} onChange={(event) => onDepartmentId(event.target.value)}>
+        <Select label={t('settings.department')} hint={t('access.departmentHint')} optional value={departmentId} onChange={(event) => onDepartmentId(event.target.value)}>
           <option value="">{t('common.none')}</option>
           {departments.filter((department) => siteIds.includes(department.siteId) || department.id === departmentId).map((department) => (
             <option key={department.id} value={department.id}>{siteCode(department.siteId)} · {ar ? department.nameAr : department.nameEn}</option>

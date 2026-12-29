@@ -29,7 +29,7 @@ export function EtaSettingsPage() {
       <PageHeader title={t('eta.settingsTitle')} subtitle={t('eta.settingsSubtitle')} />
       <Card>
         <div className="eta__factory">
-          <Select label={t('eta.factory')} value={siteId} onChange={(e) => setSiteId(e.target.value)}>
+          <Select label={t('eta.factory')} required value={siteId} onChange={(e) => setSiteId(e.target.value)}>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>
                 {i18n.language === 'ar' ? s.nameAr : s.nameEn} ({s.code})
