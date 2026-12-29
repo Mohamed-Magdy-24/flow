@@ -33,6 +33,7 @@ export class NotificationRepository {
   async insertMany(
     db: Db,
     items: { userId: string; documentId: string | null; event: string; payload: {[key: string]: unknown} }[],
+    options: { ignoreMutes?: boolean } = {},
   ): Promise<{ id: string; userId: string }[]> {
     if (items.length === 0) return [];
     // One statement for the whole fan-out: the rows travel as parallel arrays and unnest into the insert.
@@ -49,7 +50,7 @@ export class NotificationRepository {
          INSERT INTO notifications (user_id, document_id, event, payload)
          SELECT n.user_id, n.document_id, n.event, n.payload::jsonb
            FROM unnest($1::uuid[], $2::uuid[], $3::text[], $4::text[]) AS n(user_id, document_id, event, payload)
-          WHERE NOT EXISTS (SELECT 1 FROM notification_mutes m WHERE m.user_id = n.user_id AND m.event = n.event)
+          WHERE (${options.ignoreMutes === true ? 'true' : 'NOT EXISTS (SELECT 1 FROM notification_mutes m WHERE m.user_id = n.user_id AND m.event = n.event)'})
             AND (n.document_id IS NULL OR ${canSeeDocumentSql('n.user_id', 'n.document_id')})
          RETURNING id, user_id, event
        ),

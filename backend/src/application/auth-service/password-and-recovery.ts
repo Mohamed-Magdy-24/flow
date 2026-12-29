@@ -38,6 +38,13 @@ export const __AuthService_adminResetPassword: AuthService['adminResetPassword']
       await this.users.setPasswordHash(tx, userId, hash, true);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'admin_reset_password', before: null, after: { sessionsEnded: 'all' } });
+      // The person whose account it is hears about it in the app, even if they muted everything:
+      // a password that changes without their knowledge is how an account is taken over quietly.
+      await this.notifications.insertMany(
+        tx,
+        [{ userId, documentId: null, event: 'security_password_reset', payload: { actorId: p.id } }],
+        { ignoreMutes: true },
+      );
     });
     return { temporaryPassword: temp };
   };

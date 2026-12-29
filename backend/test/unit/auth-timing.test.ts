@@ -32,7 +32,7 @@ function build(record: Record, locked: string[] = []) {
   const tokens = { signAccess: async (id: string) => ({ token: `access:${id}`, jti: `jti-${id}`, expiresAt: new Date(Date.now() + 900_000) }) };
   const refreshTokens = { insert: async () => undefined };
   const totp = { find: async () => null };
-  const svc = new AuthService({} as never, config as never, tokens as never, users as never, refreshTokens as never, {} as never, hasher, codec, totp as never, {} as never);
+  const svc = new AuthService({} as never, config as never, tokens as never, users as never, refreshTokens as never, {} as never, hasher, codec, totp as never, {} as never, { insertMany: async () => [] } as never);
   return { svc, verified, failures, cleared };
 }
 

@@ -19,7 +19,7 @@ import { DelegationService } from '../application/delegation-service.js';
 import { SavedFilterService } from '../application/saved-filter-service.js';
 import { SiteService } from '../application/site-service.js';
 import { RoleService } from '../application/role-service.js';
-import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js'; import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { Services } from '../interfaces/http/context.js';
 import { AccessRequestService } from '../application/access-request-service.js';
 import { AccountService } from '../application/account-service.js';
@@ -105,7 +105,7 @@ siteSvc = new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims, not
 const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads);
 const emailPaper = new EmailPaperService({ pool, users, documentLifecycle, attachments });
 const imapPoller = new ImapPoller(config.imap, new NodeImapTransport(), (raw) => emailPaper.ingestFromMailbox(raw, config.imap));
-const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets);
+const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets, new NotificationRepository());
 const oidcSvc = new OidcService({ pool, config, client: new OidcClient(config.oidc), repo: new OidcRepository(), users, totp: new TotpRepository(), audit, auth: authSvc, secrets, digest: (v) => refreshTokenCodec.digest(v), newToken: () => refreshTokenCodec.generate() });
 return {
     config,

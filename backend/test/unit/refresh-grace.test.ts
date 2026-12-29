@@ -50,7 +50,8 @@ function build(opts: { revokedMsAgo: number | null; graceSeconds: number; family
     codec as never,
     {} as never,
     {} as never,
-  );
+      { insertMany: async () => [] } as never,
+    );
   return { svc, revokedFamilies, inserted };
 }
 

@@ -149,6 +149,11 @@ export const __AuthService_adminResetTwoFactor: AuthService['adminResetTwoFactor
         actorId: p.id, entity: 'user', entityId: userId, action: 'admin_reset_totp',
         before: { enabled: wasEnabled }, after: { enabled: false, sessionsEnded: 'all' },
       });
+      await this.notifications.insertMany(
+        tx,
+        [{ userId, documentId: null, event: 'security_two_factor_reset', payload: { actorId: p.id } }],
+        { ignoreMutes: true },
+      );
       return { wasEnabled };
     });
   };

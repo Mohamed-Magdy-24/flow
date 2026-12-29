@@ -159,6 +159,7 @@ describe('ending a session records its live access tokens', () => {
       { generate: () => 'new-token', digest: (v: string) => v } as never,
       {} as never,
       {} as never,
+      { insertMany: async () => [] } as never,
     );
     await svc.refresh('old-token');
     expect(inserted).toHaveLength(1);

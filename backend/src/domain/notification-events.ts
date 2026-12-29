@@ -39,6 +39,11 @@ export const NOTIFICATION_EVENTS = [
   'privilege_change_conflict',
   'followed_paper_update',
   'recurring_paper_created',
+  // A security change an administrator made to somebody else's account. These are the two a
+  // person must hear about even if they muted everything: losing a second factor or a password
+  // without knowing is how an account is taken over quietly.
+  'security_two_factor_reset',
+  'security_password_reset',
 ] as const;
 
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];

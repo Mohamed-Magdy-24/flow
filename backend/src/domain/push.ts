@@ -109,6 +109,8 @@ export const PUSH_LABELS: { [K in NotificationEvent]: Label } = {
   privilege_change_cancelled: { en: 'A privilege change was cancelled', ar: 'تم إلغاء تغيير صلاحية' },
   privilege_change_conflict: { en: 'A privilege change needs proposing again', ar: 'يحتاج تغيير صلاحية إلى إعادة تقديم' },
   followed_paper_update: { en: 'A paper you follow moved', ar: 'تحرك مستند تتابعه' },
+  security_two_factor_reset: { en: 'An administrator reset your two-factor authentication', ar: 'أعاد مسؤول ضبط المصادقة الثنائية لحسابك' },
+  security_password_reset: { en: 'An administrator reset your password', ar: 'أعاد مسؤول ضبط كلمة المرور لحسابك' },
   recurring_paper_created: { en: 'Your recurring paper was raised', ar: 'تم إنشاء مستندك المتكرر' },
 };
 

@@ -17,6 +17,7 @@ import { normalizeEmail } from '../../domain/identity-text.js';
 import { MS_PER_SECOND } from '../../shared/constants.js';
 import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
 import type { TotpRepository, TotpRecord } from '../../infrastructure/repositories/totp-repository.js';
+import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 
 import type { TokenPair, LoginOutcome } from './password-and-recovery.js';
 
@@ -33,6 +34,8 @@ constructor(
      readonly totp: TotpRepository,
     /** Seals TOTP secrets the way integration secrets are sealed: AES-256-GCM under the installation key. */
      readonly secrets: IntegrationSecret,
+    /** Security notices to the account an administrator just changed. */
+     readonly notifications: NotificationRepository,
   ) {}
 async adminEndSessions(p: Principal, userId: string): Promise<void> {
     if (!can(p, 'security.sessions')) throw forbidden('Ending sessions is not allowed for this account');
