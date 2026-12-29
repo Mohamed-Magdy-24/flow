@@ -1,17 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/portal/domain/entities/portal_rows.dart';
-import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
 import 'package:flow_mobile/features/portal/presentation/dtos/portal_view_dto.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_connect_card.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_connections_panel.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_paper_actions.dart';
+import 'package:flow_mobile/features/portal/presentation/views/portal_screen_widgets/portal_top_bar.dart';
 
 /// The portal page. It owns the form controllers and which connection's
 /// papers are showing; everything printed comes from the DTOs.
@@ -118,13 +117,7 @@ class _PortalViewState extends State<PortalView> {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
     return Scaffold(
-      appBar: FlowTopBar(
-        leading: RoundIconButton(
-          icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
-          tooltip: t('back'),
-          onPressed: () => FlowPop.safePop<Object?>(context),
-        ),
-      ),
+      appBar: PortalTopBar(strings: t),
       body: BlocListener<PortalCubit, ResourceState<List<PortalConnectionRow>>>(
         listener: (context, state) {
           final dto = PortalViewDto.fromState(
