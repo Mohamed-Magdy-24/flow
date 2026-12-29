@@ -5,6 +5,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/cycle_board_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/cycle_board_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_autobuild_actions.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_autobuild_threshold_row.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_template_gallery.dart';
 
@@ -145,26 +146,16 @@ class _CycleBoardActionsState extends State<CycleBoardActions> {
               onRole: (value) => setState(() => _thresholdRole = value),
             ),
             const SizedBox(height: Tk.s3),
-            Wrap(
-              spacing: Tk.s3,
-              children: [
-                FilledButton.icon(
-                  onPressed: canGenerate && _roles.isNotEmpty
-                      ? () => _generate(
-                          roles: _roles,
-                          threshold: num.tryParse(_threshold.text.trim()),
-                          thresholdRole: _thresholdRole,
-                        )
-                      : null,
-                  icon: const Icon(Icons.auto_fix_high, size: 16),
-                  label: Text(t('canvasAutobuildBuild')),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _copy,
-                  icon: const Icon(Icons.copy, size: 16),
-                  label: Text(t('canvasCopyCycle')),
-                ),
-              ],
+            CycleAutobuildActions(
+              strings: t,
+              canBuild: canGenerate && _roles.isNotEmpty,
+              busy: _busy,
+              onBuild: () => _generate(
+                roles: _roles,
+                threshold: num.tryParse(_threshold.text.trim()),
+                thresholdRole: _thresholdRole,
+              ),
+              onCopy: _copy,
             ),
           ],
         ),

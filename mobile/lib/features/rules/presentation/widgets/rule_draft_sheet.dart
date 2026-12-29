@@ -11,6 +11,7 @@ import 'package:flow_mobile/features/rules/domain/entities/rule_draft.dart';
 import 'package:flow_mobile/features/rules/presentation/cubit/rule_draft_cubit.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_condition_editor.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_effect_field.dart';
+import 'package:flow_mobile/features/rules/presentation/widgets/rule_note_fields.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_expiry_field.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_resource_fields.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_subject_fields.dart';
@@ -137,17 +138,11 @@ class RuleDraftForm extends StatelessWidget {
         const SizedBox(height: Tk.s4),
         RuleExpiryField(strings: t, expiresAt: draft.expiresAt),
         const SizedBox(height: Tk.s3),
-        FlowField(
-          label: t('rules.field.priority'),
-          initialValue: '${draft.priority}',
-          keyboard: const TextInputType.numberWithOptions(signed: true),
-          onChanged: cubit.priority,
-        ),
-        const SizedBox(height: Tk.s3),
-        FlowField(
-          label: t('rules.field.note'),
-          initialValue: draft.note,
-          onChanged: cubit.note,
+        RuleNoteFields(
+          strings: t,
+          draft: draft,
+          onPriority: cubit.priority,
+          onNote: cubit.note,
         ),
         const SizedBox(height: Tk.s4),
         AdminSheetActions(

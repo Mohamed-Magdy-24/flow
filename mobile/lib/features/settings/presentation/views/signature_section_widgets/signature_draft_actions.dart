@@ -1,14 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/signature_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/signature_dto.dart';
-import 'package:flow_mobile/features/settings/presentation/views/signature_section_widgets/signature_picture.dart';
+import 'package:flow_mobile/features/settings/presentation/views/signature_section_widgets/signature_draft_upload.dart';
 
 /// The draft's preview, its name/activate choices (or the replace
 /// heading), and the save row.
@@ -44,19 +43,12 @@ class SignatureDraftActions extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: busy ? null : onUploadPhoto,
-                icon: const Icon(LucideIcons.upload, size: 16),
-                label: Text(strings('actionsSignatureUpload')),
-              ),
+            SignatureDraftUpload(
+              strings: strings,
+              draft: draft,
+              busy: busy,
+              onUploadPhoto: onUploadPhoto,
             ),
-            if (draft != null) ...[
-              const SizedBox(height: Tk.s2),
-              // The extracted signature alone, exactly as it will be stored.
-              SignaturePicture(bytes: draft, height: 88),
-            ],
             if (replacing == null) ...[
               const SizedBox(height: Tk.s3),
               SignatureDraftFields(
