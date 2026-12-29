@@ -138,6 +138,7 @@
   "commonNoAccessPage": "You do not have access to this page.",
   "commonNone": "None",
   "commonNumber": "Number",
+  "commonRequired": "Required",
   "commonOptional": "Optional",
   "commonPageSummary": "{from} to {to} of {total}",
   "commonPrevious": "Previous",

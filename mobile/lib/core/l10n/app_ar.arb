@@ -1440,6 +1440,7 @@
   "commonNoAccessPage": "ليس لديك صلاحية لفتح هذه الصفحة.",
   "commonNone": "لا شيء",
   "commonNumber": "الرقم",
+  "commonRequired": "مطلوب",
   "commonOptional": "اختياري",
   "commonPageSummary": "{from} إلى {to} من {total}",
   "commonPrevious": "السابق",

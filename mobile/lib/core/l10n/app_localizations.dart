@@ -6029,6 +6029,12 @@ abstract class AppLocalizations {
   /// **'Number'**
   String get commonNumber;
 
+  /// No description provided for @commonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get commonRequired;
+
   /// No description provided for @commonOptional.
   ///
   /// In en, this message translates to:

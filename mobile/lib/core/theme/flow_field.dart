@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/theme/flow_field_border.dart';
+import 'package:flow_mobile/core/theme/flow_field_label.dart';
 import 'package:flow_mobile/core/theme/flow_field_reveal_button.dart';
 import 'package:flow_mobile/core/theme/text_styles.dart';
 import 'package:flow_mobile/core/theme/tokens.dart';
@@ -29,7 +30,12 @@ class FlowField extends StatefulWidget {
     this.textInputAction,
     this.focusNode,
     this.maxLength,
+    this.required = false,
+    this.optional = false,
   });
+
+  /// See FlowFieldLabel: marked required or labelled optional.
+  final bool required, optional;
 
   /// The refusal for this field alone, shown under it in red.
   final String? errorText;
@@ -38,8 +44,7 @@ class FlowField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
 
-  /// The longest text the field accepts; unset, no cap. The counter
-  /// never shows: the cap is the server's, not a thing to watch.
+  /// The longest text the field accepts; the counter never shows.
   final int? maxLength;
   final ValueChanged<String>? onChanged;
   final bool rtlAware;
@@ -48,10 +53,8 @@ class FlowField extends StatefulWidget {
   final TextAlign? textAlign;
   final String label;
 
-  /// The caller's controller, when the caller owns the text. Without
-  /// one the field owns its controller seeded from [initialValue] and
-  /// reports every change through onChanged, so a Cubit can hold the
-  /// text and the widget above stays stateless.
+  /// The caller's controller, when it owns the text; otherwise the field
+  /// owns one seeded from [initialValue] and reports changes through onChanged.
   final TextEditingController? controller;
   final String? initialValue;
   final String? hint;
@@ -121,10 +124,7 @@ class _FlowFieldState extends State<FlowField> {
     super.dispose();
   }
 
-  /// On a small screen the keyboard covers the lower half of the form, and
-  /// the field being typed in -- often reached by the keyboard's Next key --
-  /// can sit underneath it. Once the keyboard has risen, scroll the focused
-  /// field into the space above it.
+  /// Scroll the focused field clear of the keyboard once it has risen.
   void _keepVisible() {
     _visibleTimer?.cancel();
     if (!_node.hasFocus) return;
@@ -145,9 +145,10 @@ class _FlowFieldState extends State<FlowField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          f.label,
-          style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted),
+        FlowFieldLabel(
+          label: f.label,
+          required: f.required,
+          optional: f.optional,
         ),
         const SizedBox(height: Tk.s2),
         TextField(

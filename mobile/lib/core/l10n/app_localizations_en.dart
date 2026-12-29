@@ -3310,6 +3310,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNumber => 'Number';
 
   @override
+  String get commonRequired => 'Required';
+
+  @override
   String get commonOptional => 'Optional';
 
   @override

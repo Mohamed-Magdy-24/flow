@@ -3285,6 +3285,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonNumber => 'الرقم';
 
   @override
+  String get commonRequired => 'مطلوب';
+
+  @override
   String get commonOptional => 'اختياري';
 
   @override
