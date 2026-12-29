@@ -8,6 +8,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/widgets/failure_text.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/factories_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/views/factories_screen_widgets/factory_sheet_name_fields.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/location_dto.dart';
 
 /// The create/edit location sheet. The code is only asked for a new
@@ -93,23 +94,12 @@ class _FactorySheetState extends State<FactorySheet> {
               ),
               const SizedBox(height: Tk.s3),
             ],
-            FlowField(
-              label: strings('settings.nameEn'),
-              controller: _en,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: strings('settings.nameAr'),
-              controller: _ar,
-              rtlAware: true,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: strings('address'),
-              controller: _address,
-              rtlAware: true,
+            FactorySheetNameFields(
+              strings: strings,
+              nameEn: _en,
+              nameAr: _ar,
+              address: _address,
+              onNameChanged: () => setState(() {}),
             ),
             if (widget.site != null)
               SwitchListTile(

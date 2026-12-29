@@ -125,21 +125,36 @@ class ShellDrawerAdminDataItems extends StatelessWidget {
             onTap: () => context.pushNamed(FlowRoute.configTransfer.name),
           ),
         if (can.canOpenUsers)
-          ShellDrawerItem(
-            icon: LucideIcons.users,
-            label: t('navUsers'),
-            active: false,
-            onTap: () => context.pushNamed(
-              FlowRoute.users.name,
-              extra: UsersArgs(
-                myId: account.id,
-                eff: account.effective,
-                roleCatalog: account.usersRoleCatalog,
-                roleDetails: account.usersRoleDetails,
-              ),
-            ),
-          ),
+          ShellDrawerUsersItem(strings: t, account: account),
       ],
     );
   }
+}
+
+/// The users entry, carrying the account's own id and role catalogue.
+class ShellDrawerUsersItem extends StatelessWidget {
+  const ShellDrawerUsersItem({
+    super.key,
+    required this.strings,
+    required this.account,
+  });
+
+  final Strings strings;
+  final ShellAccountDto account;
+
+  @override
+  Widget build(BuildContext context) => ShellDrawerItem(
+    icon: LucideIcons.users,
+    label: strings('navUsers'),
+    active: false,
+    onTap: () => context.pushNamed(
+      FlowRoute.users.name,
+      extra: UsersArgs(
+        myId: account.id,
+        eff: account.effective,
+        roleCatalog: account.usersRoleCatalog,
+        roleDetails: account.usersRoleDetails,
+      ),
+    ),
+  );
 }
