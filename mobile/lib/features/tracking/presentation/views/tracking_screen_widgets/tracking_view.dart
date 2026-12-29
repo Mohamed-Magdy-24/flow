@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/l10n/strings.dart';
+
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/domain/site_dto.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
@@ -39,21 +41,7 @@ class TrackingView extends StatelessWidget {
         builder: (context, dto) => ListView(
           padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
           children: [
-            Text(
-              t('tracking.title'),
-              style: flowText(
-                Tk.tDisplay,
-                w: FontWeight.w600,
-                height: 1.15,
-                letter: -0.68,
-              ),
-            ),
-            const SizedBox(height: Tk.s2),
-            Text(
-              t('tracking.subtitle'),
-              style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-            ),
-            const SizedBox(height: Tk.s5),
+            TrackingIntro(strings: t),
             if (dto.showSitePicker) TrackingSitePicker(dto: dto),
             Text(
               t('tracking.stuckTitle'),
@@ -80,4 +68,33 @@ class TrackingView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The page title and its one-line explanation.
+class TrackingIntro extends StatelessWidget {
+  const TrackingIntro({super.key, required this.strings});
+
+  final Strings strings;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        strings('tracking.title'),
+        style: flowText(
+          Tk.tDisplay,
+          w: FontWeight.w600,
+          height: 1.15,
+          letter: -0.68,
+        ),
+      ),
+      const SizedBox(height: Tk.s2),
+      Text(
+        strings('tracking.subtitle'),
+        style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+      ),
+      const SizedBox(height: Tk.s5),
+    ],
+  );
 }

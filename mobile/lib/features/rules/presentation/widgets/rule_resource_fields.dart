@@ -40,46 +40,38 @@ class RuleResourceFields extends StatelessWidget {
           labelOf: (code) => t(RuleResourceKind.parse(code).labelKey),
           onChanged: (code) => cubit.resourceKind(RuleResourceKind.parse(code)),
         ),
-        if (resource.kind == RuleResourceKind.factory) ...[
-          const SizedBox(height: Tk.s3),
-          RulesOptionPicker(
+        if (resource.kind == RuleResourceKind.factory)
+          RuleResourceScopeField(
             strings: t,
             label: t('rules.field.factory'),
             value: resource.siteId,
             options: reference.sites,
             onChanged: cubit.resourceSite,
           ),
-        ],
-        if (resource.kind == RuleResourceKind.department) ...[
-          const SizedBox(height: Tk.s3),
-          RulesOptionPicker(
+        if (resource.kind == RuleResourceKind.department)
+          RuleResourceScopeField(
             strings: t,
             label: t('rules.field.department'),
             value: resource.departmentId,
             options: reference.departments,
             onChanged: cubit.resourceDepartment,
           ),
-        ],
-        if (resource.kind == RuleResourceKind.documentType) ...[
-          const SizedBox(height: Tk.s3),
-          RulesOptionPicker(
+        if (resource.kind == RuleResourceKind.documentType)
+          RuleResourceScopeField(
             strings: t,
             label: t('rules.field.type'),
             value: resource.documentTypeId,
             options: reference.types,
             onChanged: cubit.resourceType,
           ),
-        ],
-        if (resource.kind == RuleResourceKind.step) ...[
-          const SizedBox(height: Tk.s3),
-          RulesOptionPicker(
+        if (resource.kind == RuleResourceKind.step)
+          RuleResourceScopeField(
             strings: t,
             label: t('rules.field.stage'),
             value: resource.stepId,
             options: reference.stages,
             onChanged: cubit.resourceStage,
           ),
-        ],
         RuleResourceDetailFields(
           strings: t,
           draft: draft,
@@ -130,25 +122,48 @@ class RuleResourceDetailFields extends StatelessWidget {
             onChanged: cubit.resourcePaper,
           ),
         ],
-        if (resource.kind == RuleResourceKind.route) ...[
-          const SizedBox(height: Tk.s3),
-          RulesOptionPicker(
+        if (resource.kind == RuleResourceKind.route)
+          RuleResourceScopeField(
             strings: t,
             label: t('rules.field.from'),
             value: resource.siteId,
             options: reference.sites,
             onChanged: cubit.resourceSite,
           ),
-          const SizedBox(height: Tk.s3),
-          RulesOptionPicker(
-            strings: t,
-            label: t('rules.field.to'),
-            value: resource.counterpartSiteId,
-            options: reference.sites,
-            onChanged: cubit.resourceCounterpart,
-          ),
-        ],
       ],
     );
   }
+}
+
+/// One scope picker under the resource kind, spaced from the field above it.
+class RuleResourceScopeField extends StatelessWidget {
+  const RuleResourceScopeField({
+    super.key,
+    required this.strings,
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final Strings strings;
+  final String label;
+  final String? value;
+  final List<RuleOption> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: Tk.s3),
+      RulesOptionPicker(
+        strings: strings,
+        label: label,
+        value: value,
+        options: options,
+        onChanged: onChanged,
+      ),
+    ],
+  );
 }
