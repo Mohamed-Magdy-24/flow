@@ -50,7 +50,7 @@ export function LoginRegisterFields({ model }: { model: LoginModel }) {
             </Select>
           )}
           {mode === 'register' && roleCode === 'administrator' && (
-            <Input label={t('register.activationCode')} hint={t('register.activationCodeHint')} autoComplete="off" value={activationCode} onChange={(e) => setActivationCode(e.target.value)} required maxLength={20} />
+            <Input label={t('register.activationCode')} hint={t('register.activationCodeHint')} autoComplete="off" value={activationCode} onChange={(e) => setActivationCode(e.target.value)} optional maxLength={20} />
           )}
           {mode === 'register' && <Input label={t('register.position')} autoComplete="organization-title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} required minLength={2} maxLength={80} />}
     </>
