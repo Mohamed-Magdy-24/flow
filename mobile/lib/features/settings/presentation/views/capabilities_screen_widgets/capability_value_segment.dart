@@ -57,21 +57,25 @@ class CapabilityValueChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: Tk.s2),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: chosen ? tone : Tk.transparent,
-          borderRadius: BorderRadius.circular(Tk.rMd),
-        ),
-        child: Text(
-          label,
-          style: flowText(
-            Tk.tXs,
-            w: FontWeight.w600,
-            color: chosen ? Palette.inverseText : Palette.muted,
+    child: Semantics(
+      button: true,
+      selected: chosen,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: Tk.s2),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: chosen ? tone : Tk.transparent,
+            borderRadius: BorderRadius.circular(Tk.rMd),
+          ),
+          child: Text(
+            label,
+            style: flowText(
+              Tk.tXs,
+              w: FontWeight.w600,
+              color: chosen ? Palette.inverseText : Palette.muted,
+            ),
           ),
         ),
       ),

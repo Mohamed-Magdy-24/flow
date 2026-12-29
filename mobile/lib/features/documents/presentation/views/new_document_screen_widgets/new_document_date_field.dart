@@ -62,20 +62,23 @@ class _NewDocumentDateFieldState extends State<NewDocumentDateField> {
   @override
   Widget build(BuildContext context) {
     final isAr = context.watch<LocaleCubit>().state.isAr;
-    return GestureDetector(
-      onTap: () async {
-        final date = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2020),
-          lastDate: DateTime(2100),
-        );
-        if (date == null) return;
-        widget.controller.text = isoDate(date);
-        setState(() => _shown.text = formatDate(date, isAr: isAr));
-      },
-      child: AbsorbPointer(
-        child: FlowField(label: widget.label, controller: _shown),
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () async {
+          final date = await showDatePicker(
+            context: context,
+            initialDate: DateTime.now(),
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2100),
+          );
+          if (date == null) return;
+          widget.controller.text = isoDate(date);
+          setState(() => _shown.text = formatDate(date, isAr: isAr));
+        },
+        child: AbsorbPointer(
+          child: FlowField(label: widget.label, controller: _shown),
+        ),
       ),
     );
   }

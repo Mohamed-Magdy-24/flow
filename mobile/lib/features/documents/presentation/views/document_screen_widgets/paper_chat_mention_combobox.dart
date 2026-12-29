@@ -84,17 +84,24 @@ class PaperChatMentionOption extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: option.active ? Palette.surfaceHover : Tk.transparent,
     borderRadius: BorderRadius.circular(Tk.rMd),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Tk.rMd),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Tk.s2, vertical: Tk.s2),
-        child: Row(
-          children: [
-            PaperChatMentionInitials(initials: option.initials),
-            const SizedBox(width: Tk.s2),
-            Expanded(child: Text(option.label, style: flowText(Tk.tSm))),
-          ],
+    child: Semantics(
+      button: true,
+      selected: option.active,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Tk.rMd),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Tk.s2,
+            vertical: Tk.s2,
+          ),
+          child: Row(
+            children: [
+              PaperChatMentionInitials(initials: option.initials),
+              const SizedBox(width: Tk.s2),
+              Expanded(child: Text(option.label, style: flowText(Tk.tSm))),
+            ],
+          ),
         ),
       ),
     ),
