@@ -57,6 +57,7 @@ export function DestinationRequestForm({
         label={t('destinations.purpose')}
         name="purpose"
         defaultValue={defaultPurpose}
+        required
       >
         {DESTINATION_PURPOSES.map((kind) => (
           <option key={kind} value={kind}>
@@ -69,6 +70,7 @@ export function DestinationRequestForm({
         name="note"
         defaultValue=""
         maxLength={500}
+        optional
       />
       <Button type="submit" loading={request.isPending}>
         {t('destinations.request')}

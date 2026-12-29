@@ -111,13 +111,13 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('capabilities.note')}</p>
-          <Select label={t('capabilities.scope')} value={scope} onChange={(e) => setScope(e.target.value)}>
+          <Select label={t('capabilities.scope')} required value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value={GLOBAL}>{t('topbar.allFactories')}</option>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>{siteName(s)}</option>
             ))}
           </Select>
-          <Select label={t('capabilities.expiry')} value={expiry} onChange={(e) => setExpiry(e.target.value as Expiry)}>
+          <Select label={t('capabilities.expiry')} optional value={expiry} onChange={(e) => setExpiry(e.target.value as Expiry)}>
             <option value="none">{t('capabilities.expiryNone')}</option>
             <option value="day">{t('capabilities.expiryDay')}</option>
             <option value="week">{t('capabilities.expiryWeek')}</option>
@@ -132,6 +132,7 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
                 <Select
                   key={c.key}
                   label={t(`capabilities.name.${c.key}`, { defaultValue: c.key })}
+                  optional
                   value={values[scope]?.[c.key] ?? 'default'}
                   onChange={(e) => setValues({ ...values, [scope]: { ...values[scope], [c.key]: e.target.value as Effect } })}
                 >
