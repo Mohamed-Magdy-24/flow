@@ -111,20 +111,24 @@ function QuietHoursWindowFields(props: {
       </label>
       <label className="field__label">
         {t('notifprefs.quiet.from')}
+        <span className="field__required" aria-hidden="true">*</span>
         <input
           type="time"
           className="quiet-hours__time"
           value={props.start}
           onChange={(e) => props.onStartChange(e.target.value)}
+          required
         />
       </label>
       <label className="field__label">
         {t('notifprefs.quiet.to')}
+        <span className="field__required" aria-hidden="true">*</span>
         <input
           type="time"
           className="quiet-hours__time"
           value={props.end}
           onChange={(e) => props.onEndChange(e.target.value)}
+          required
         />
       </label>
       <Button size="sm" loading={props.saving} onClick={props.onSave}>

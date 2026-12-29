@@ -85,8 +85,8 @@ export function PaperCard({ documentId }: { documentId: string }) { const { t } 
             </>
           }
         >
-          <Input label={t('tracking.paperHolder')} value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={120} />
-          <Input label={t('tracking.paperLocation')} value={location} onChange={(e) => setLocation(e.target.value)} maxLength={120} />
+          <Input label={t('tracking.paperHolder')} value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={120} optional />
+          <Input label={t('tracking.paperLocation')} value={location} onChange={(e) => setLocation(e.target.value)} maxLength={120} optional />
         </Dialog>
       )}
     </Card>

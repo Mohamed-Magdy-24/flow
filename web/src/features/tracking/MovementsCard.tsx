@@ -79,7 +79,7 @@ export function MovementsCard({ documentId, lang }: { documentId: string; lang: 
         >
           <p>{t('tracking.sendPaperBody')}</p>
           <p>{t('tracking.fromFactory', { code: from })}</p>
-          <Select label={t('tracking.toFactory')} value={target} onChange={(e) => setTarget(e.target.value)}>
+          <Select label={t('tracking.toFactory')} required value={target} onChange={(e) => setTarget(e.target.value)}>
             <option value="">{t('tracking.chooseFactory')}</option>
             {places.map((s) => <option key={s.id} value={s.id}>{s.code} · {lang === 'ar' ? s.nameAr : s.nameEn}</option>)}
           </Select>
