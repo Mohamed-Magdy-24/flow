@@ -14,7 +14,7 @@ export function CyclesSubflowFields({ node, board, types, i18n, active, labelOf,
         onSelect={(type) => nodeUpdate(node.id, { ownerKind: 'none', ownerUserId: null, ownerName: null, ownerRole: null, condition: null, config: { ...node.config, subflowTypeCode: type?.code ?? null }, ...(type ? { label: type.name } : {}) })} />
       <p className="cboard__hint">{t('canvas.subflowHint')}</p>
       {(['true', 'false'] as const).map((branch) => (
-        <Select key={branch} label={t(`canvas.subflowBranch.${branch}`)} value={board.edges.find((e: PayloadDto) => e.from === node.id && e.branch === branch)?.to ?? ''} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
+        <Select key={branch} optional label={t(`canvas.subflowBranch.${branch}`)} value={board.edges.find((e: PayloadDto) => e.from === node.id && e.branch === branch)?.to ?? ''} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
           <option value="">{t('canvas.branchNone')}</option>
           {board.nodes.filter((n: PayloadDto) => n.id !== node.id).map((n: PayloadDto) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
         </Select>
@@ -27,7 +27,7 @@ export function CyclesOwnerFields({ node, people, roles, roleName, resolverFor, 
   const { t } = useTranslation();
   return (
     <>
-      <Select label={t('canvas.ownerKind')} value={node.ownerKind === 'account' || node.ownerUserId ? 'person' : 'role'}
+      <Select label={t('canvas.ownerKind')} optional value={node.ownerKind === 'account' || node.ownerUserId ? 'person' : 'role'}
         onChange={(e) => nodeUpdate(node.id, e.target.value === 'person'
           ? { ownerKind: 'account', ownerUserId: null, ownerName: null, ownerRole: null, config: { ...node.config, resolver: 'fixed_role' } }
           : { ownerKind: 'role', ownerUserId: null, ownerName: null, ownerRole: roles[0] ?? null, config: { ...node.config, ...(roles[0] ? { resolver: resolverFor(roles[0]) } : {}) } })}>

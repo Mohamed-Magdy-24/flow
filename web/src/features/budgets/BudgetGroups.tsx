@@ -85,7 +85,7 @@ function BudgetLines({
               <span className="budgets__edit">
                 <Input label={t('budgets.setAllocated', { type: lang === 'ar' ? line.typeNameAr : line.typeNameEn })}
                   value={draft[key] ?? (line.allocated > 0 ? String(line.allocated) : '')}
-                  onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} inputMode="decimal" />
+                  onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} inputMode="decimal" optional />
                 <Button size="sm" onClick={() => save.mutate(line)} disabled={save.isPending}>
                   {t('common.save')}
                 </Button>

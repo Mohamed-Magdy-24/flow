@@ -8,12 +8,12 @@ export function DocTypeBasicsCard({ state, set, creating, roles, roleName }: Pay
   return (
     <Card>
       <div className="docedit__grid">
-        <Input label={t('docadmin.code')} hint={t('docadmin.codeHint')} value={state.code} onChange={(e) => set({ code: e.target.value.toUpperCase() })} disabled={!creating} maxLength={6} />
+        <Input label={t('docadmin.code')} hint={t('docadmin.codeHint')} value={state.code} onChange={(e) => set({ code: e.target.value.toUpperCase() })} disabled={!creating} maxLength={6} required />
         <Select label={t('common.status')} value={state.enabled ? '1' : '0'} onChange={(e) => set({ enabled: e.target.value === '1' })}><option value="1">{t('docadmin.enabled')}</option><option value="0">{t('docadmin.disabled')}</option></Select>
-        <Input label={t('docadmin.nameEn')} value={state.nameEn} onChange={(e) => set({ nameEn: e.target.value })} maxLength={80} />
-        <Input label={t('docadmin.nameAr')} value={state.nameAr} onChange={(e) => set({ nameAr: e.target.value })} maxLength={80} dir="rtl" />
+        <Input label={t('docadmin.nameEn')} value={state.nameEn} onChange={(e) => set({ nameEn: e.target.value })} maxLength={80} required />
+        <Input label={t('docadmin.nameAr')} value={state.nameAr} onChange={(e) => set({ nameAr: e.target.value })} maxLength={80} dir="rtl" required />
         <Select label={t('docadmin.amountRequired')} value={state.amountRequired ? '1' : '0'} onChange={(e) => set({ amountRequired: e.target.value === '1' })}><option value="0">{t('common.no')}</option><option value="1">{t('common.yes')}</option></Select>
-        <Input label={t('docadmin.minAttachments')} hint={t('docadmin.minAttachmentsHint')} type="number" min={0} max={20} value={state.minAttachments} onChange={(e) => set({ minAttachments: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} />
+        <Input label={t('docadmin.minAttachments')} hint={t('docadmin.minAttachmentsHint')} type="number" min={0} max={20} value={state.minAttachments} onChange={(e) => set({ minAttachments: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} optional />
         <Select label={t('docadmin.requiresSignature')} value={state.requiresSignature ? '1' : '0'} onChange={(e) => set({ requiresSignature: e.target.value === '1' })}><option value="0">{t('common.no')}</option><option value="1">{t('common.yes')}</option></Select>
         <Select label={t('docadmin.allowSelfPayment')} hint={t('docadmin.allowSelfPaymentHint')} value={state.allowSelfPayment ? '1' : '0'} onChange={(e) => set({ allowSelfPayment: e.target.value === '1' })}><option value="0">{t('common.no')}</option><option value="1">{t('common.yes')}</option></Select>
       </div>
