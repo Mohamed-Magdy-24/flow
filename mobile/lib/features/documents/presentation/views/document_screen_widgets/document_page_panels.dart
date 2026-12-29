@@ -51,16 +51,7 @@ class DocumentPagePanels extends StatelessWidget {
           t: t,
         ),
       DocumentStatusListPanel(dto: dto.statuses, t: t),
-      DocumentAttachmentsPanel(
-        items: dto.attachments,
-        slots: header.attachmentSlots,
-        t: t,
-        canUpload: dto.capabilities.upload,
-        onDownload: (attachment) =>
-            downloadDocumentAttachment(context, attachment),
-        onUpload: (slotKey) =>
-            uploadDocumentAttachment(context, slotKey: slotKey),
-      ),
+      DocumentAttachmentsCard(dto: dto, t: t),
       if (header.documentId != null && dto.actions.chat)
         PaperChatPanel(documentId: '${header.documentId}', t: t),
       DocumentTimelinePanel(
@@ -94,4 +85,24 @@ class DocumentPagePanels extends StatelessWidget {
       children: [for (final card in cards) PageIn(child: card)],
     );
   }
+}
+
+/// The paper's files, with the download and upload actions wired.
+class DocumentAttachmentsCard extends StatelessWidget {
+  const DocumentAttachmentsCard({super.key, required this.dto, required this.t});
+
+  final DocumentPageDto dto;
+  final Strings t;
+
+  @override
+  Widget build(BuildContext context) => DocumentAttachmentsPanel(
+    items: dto.attachments,
+    slots: dto.header.attachmentSlots,
+    t: t,
+    canUpload: dto.capabilities.upload,
+    onDownload: (attachment) =>
+        downloadDocumentAttachment(context, attachment),
+    onUpload: (slotKey) =>
+        uploadDocumentAttachment(context, slotKey: slotKey),
+  );
 }
