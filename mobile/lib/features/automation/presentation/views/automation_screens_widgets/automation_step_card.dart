@@ -45,17 +45,10 @@ class AutomationStepCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: Tk.s3),
-          Text(
-            t('automationRunsColumnsSent'),
-            style: flowText(Tk.tXs, color: Palette.muted),
-          ),
-          const SizedBox(height: Tk.s1),
-          Text(
-            step.didLabel,
-            textDirection: step.didIsCall ? TextDirection.ltr : null,
-            style: step.didIsCall
-                ? flowMono(Tk.tXs, height: 1.45)
-                : flowText(Tk.tXs, height: 1.45),
+          AutomationStepDidLine(
+            strings: t,
+            label: step.didLabel,
+            isCall: step.didIsCall,
           ),
           if (step.leftOutLabel.isNotEmpty)
             AutomationStepLeftOut(strings: t, label: step.leftOutLabel),
@@ -169,5 +162,38 @@ class AutomationStepReplay extends StatelessWidget {
         child: Text(label),
       ),
     ),
+  );
+}
+
+/// What the step actually did, in the mono face when it was a call.
+class AutomationStepDidLine extends StatelessWidget {
+  const AutomationStepDidLine({
+    super.key,
+    required this.strings,
+    required this.label,
+    required this.isCall,
+  });
+
+  final Strings strings;
+  final String label;
+  final bool isCall;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        strings('automationRunsColumnsSent'),
+        style: flowText(Tk.tXs, color: Palette.muted),
+      ),
+      const SizedBox(height: Tk.s1),
+      Text(
+        label,
+        textDirection: isCall ? TextDirection.ltr : null,
+        style: isCall
+            ? flowMono(Tk.tXs, height: 1.45)
+            : flowText(Tk.tXs, height: 1.45),
+      ),
+    ],
   );
 }
