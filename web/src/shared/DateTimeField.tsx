@@ -64,6 +64,8 @@ export function DateTimeField({
   hint,
   disabled,
   name,
+  required,
+  optional,
 }: {
   label: string;
   /** An ISO instant (`YYYY-MM-DDTHH:mm`), or an empty string when nothing is chosen yet. */
@@ -73,6 +75,10 @@ export function DateTimeField({
   hint?: string | undefined;
   disabled?: boolean | undefined;
   name?: string | undefined;
+  /** An instant the form cannot be saved without; marked and announced like any other field. */
+  required?: boolean | undefined;
+  /** An instant that may stay empty; labelled optional in words. */
+  optional?: boolean | undefined;
 }) {
   const { t } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
@@ -113,7 +119,18 @@ export function DateTimeField({
 
   return (
     <div className="field">
-      <span className="field__label">{label}</span>
+      <div className="field__head">
+        <div className="field__labelgroup">
+          <span className="field__label">{label}</span>
+          {required && (
+            <span className="field__required" aria-hidden="true">
+              *
+            </span>
+          )}
+          {required && <span className="field__sr-only">{t('common.required')}</span>}
+        </div>
+        {!required && optional && <span className="field__optional">{t('common.optional')}</span>}
+      </div>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <input
           className="field__control"
