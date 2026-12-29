@@ -17,45 +17,48 @@ class HomeCountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = this.value;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(Tk.s3),
-        decoration: BoxDecoration(
-          color: highlight ? Palette.accentSoft : Palette.surface,
-          borderRadius: BorderRadius.circular(Tk.rLg),
-          border: Border.all(
-            color: highlight ? Palette.accentLine : Palette.rule,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label.toUpperCase(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: flowText(
-                10,
-                w: FontWeight.w700,
-                color: Palette.subtle,
-                height: 1.3,
-                letter: Tk.trackLabel,
-              ),
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(Tk.s3),
+          decoration: BoxDecoration(
+            color: highlight ? Palette.accentSoft : Palette.surface,
+            borderRadius: BorderRadius.circular(Tk.rLg),
+            border: Border.all(
+              color: highlight ? Palette.accentLine : Palette.rule,
             ),
-            if (value != null) const SizedBox(height: Tk.s2),
-            if (value != null)
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                '$value',
-                textDirection: TextDirection.ltr,
+                label.toUpperCase(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: flowText(
-                  Tk.t2xl,
+                  10,
                   w: FontWeight.w700,
-                  color: Palette.text,
-                  letter: -0.03,
+                  color: Palette.subtle,
+                  height: 1.3,
+                  letter: Tk.trackLabel,
                 ),
               ),
-          ],
+              if (value != null) const SizedBox(height: Tk.s2),
+              if (value != null)
+                Text(
+                  '$value',
+                  textDirection: TextDirection.ltr,
+                  style: flowText(
+                    Tk.t2xl,
+                    w: FontWeight.w700,
+                    color: Palette.text,
+                    letter: -0.03,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
