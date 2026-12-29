@@ -40,12 +40,12 @@ export function AnnouncementDialog({
   return (
     <Dialog title={t('granular.announceTitle')} onClose={onClose} actions={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button disabled={value.title.trim().length < 2 || value.body.trim().length < 2} loading={pending} onClick={onSend}>{t('granular.send')}</Button></>}>
       <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-        <Select label={t('granular.audience')} value={value.siteId} onChange={(event) => onChange({ ...value, siteId: event.target.value })}>
+        <Select label={t('granular.audience')} optional value={value.siteId} onChange={(event) => onChange({ ...value, siteId: event.target.value })}>
           {canChooseAll && <option value="">{t('granular.allCompany')}</option>}
           {sites.map((site) => <option key={site.id} value={site.id}>{language === 'ar' ? site.nameAr : site.nameEn}</option>)}
         </Select>
-        <Input label={t('granular.announceSubject')} value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} maxLength={120} />
-        <Textarea label={t('granular.note')} value={value.body} onChange={(event) => onChange({ ...value, body: event.target.value })} maxLength={2000} />
+        <Input label={t('granular.announceSubject')} value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} maxLength={120} required />
+        <Textarea label={t('granular.note')} value={value.body} onChange={(event) => onChange({ ...value, body: event.target.value })} maxLength={2000} required />
       </div>
     </Dialog>
   );

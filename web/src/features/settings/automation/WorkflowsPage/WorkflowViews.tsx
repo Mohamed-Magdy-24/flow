@@ -67,17 +67,17 @@ export function WorkflowCreateForm({ form, sites, users, arabic, canCreate, pend
   const { t } = useTranslation();
   return <Card title={t('automation.workflows.new')}>
     <div className="automation__form">
-      <Input label={t('automation.workflows.nameEn')} value={form.nameEn} onChange={(e) => onChange('nameEn', e.target.value)} />
-      <Input label={t('automation.workflows.nameAr')} value={form.nameAr} onChange={(e) => onChange('nameAr', e.target.value)} />
-      <Select label={t('automation.workflows.factory')} value={form.siteId} onChange={(e) => onChange('siteId', e.target.value)}>
+      <Input label={t('automation.workflows.nameEn')} value={form.nameEn} onChange={(e) => onChange('nameEn', e.target.value)} required />
+      <Input label={t('automation.workflows.nameAr')} value={form.nameAr} onChange={(e) => onChange('nameAr', e.target.value)} required />
+      <Select label={t('automation.workflows.factory')} optional value={form.siteId} onChange={(e) => onChange('siteId', e.target.value)}>
         <option value="">{t('automation.workflows.allFactories')}</option>
         {sites.map((site) => <option key={site.id} value={site.id}>{arabic ? site.nameAr : site.nameEn}</option>)}
       </Select>
-      <Select label={t('automation.workflows.owner')} value={form.ownerUserId} onChange={(e) => onChange('ownerUserId', e.target.value)}>
+      <Select label={t('automation.workflows.owner')} required value={form.ownerUserId} onChange={(e) => onChange('ownerUserId', e.target.value)}>
         <option value="">—</option>
         {users.map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
       </Select>
-      <Select label={t('automation.workflows.actingAccount')} value={form.actingUserId} onChange={(e) => onChange('actingUserId', e.target.value)}>
+      <Select label={t('automation.workflows.actingAccount')} required value={form.actingUserId} onChange={(e) => onChange('actingUserId', e.target.value)}>
         <option value="">—</option>
         {users.map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
       </Select>

@@ -43,11 +43,11 @@ function DocumentAnswerFields({ type, fields, summary, setSummary, amount, setAm
   return <>
     <Input label={t('common.summary')} value={summary} onChange={(e) => setSummary(e.target.value)} minLength={3} maxLength={300} required error={errors.summary} />
     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--space-4)' }}>
-      <Input label={t('common.amount')} inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setErrors((previous) => ({ ...previous, amount: '' })); }} required={type.formSchema.amountRequired} hint={type.formSchema.amountRequired ? undefined : t('common.optional')} error={errors.amount} />
-      <Input label={t('common.currency')} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} error={errors.currency} />
+      <Input label={t('common.amount')} inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setErrors((previous) => ({ ...previous, amount: '' })); }} required={type.formSchema.amountRequired} optional={!type.formSchema.amountRequired} error={errors.amount} />
+      <Input label={t('common.currency')} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} optional error={errors.currency} />
     </div>
     {fields.map((field) => {
-      const common = { label: label(field), value: values[field.key] ?? '', required: field.required, error: errors[field.key] };
+      const common = { label: label(field), value: values[field.key] ?? '', required: field.required, optional: !field.required, error: errors[field.key] };
       if (field.type === 'longtext') return <Textarea key={field.key} {...common} onChange={(e) => setField(field.key, e.target.value)} />;
       if (field.type === 'select') return <Select key={field.key} {...common} onChange={(e) => setField(field.key, e.target.value)}>
         <option value="" disabled />{field.options?.map((option) => <option key={option} value={option}>{t(`forms.options.${option}`, { defaultValue: option })}</option>)}
