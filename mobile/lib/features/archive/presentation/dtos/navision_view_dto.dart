@@ -46,8 +46,9 @@ class NavisionSourceDto {
     final site = hasSite
         ? ' · ${t.isAr ? siteNameAr ?? siteNameEn ?? '' : siteNameEn ?? siteNameAr ?? ''}'
         : '';
-    final owner = mine ? t('archive.navMine') : ownerName ?? '';
-    return '$connection · $name$site ($owner)';
+    final owner = mine ? t('archive.navMine') : '${ownerName ?? ''}';
+    final ownerPart = owner.isEmpty ? '' : ' ($owner)';
+    return '$connection · $name$site$ownerPart';
   }
 }
 

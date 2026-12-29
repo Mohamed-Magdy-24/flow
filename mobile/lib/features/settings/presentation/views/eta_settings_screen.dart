@@ -64,7 +64,7 @@ class EtaFactoryPicker extends StatelessWidget {
                   value: site.id,
                   child: Text(
                     '${t.isAr ? site.nameAr ?? site.nameEn : site.nameEn ?? site.nameAr}'
-                    ' (${site.code ?? ''})',
+                    '${(site.code ?? '').isEmpty ? '' : ' (${site.code})'}',
                   ),
                 ),
             ],

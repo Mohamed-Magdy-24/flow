@@ -24,7 +24,10 @@ class PaperEtaSummary extends StatelessWidget {
           Text(t('etaNoDocumentBody'), style: flowText(Tk.tSm))
         else ...[
           Text(
-            '${receiver?.name} · ${receiver?.id ?? ''}',
+            [
+              receiver?.name,
+              receiver?.id,
+            ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
             style: flowText(Tk.tSm),
           ),
           for (final line in eta.lines)
