@@ -6,6 +6,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/cycle_board_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/cycle_board_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_board_add_menu.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_node_editor_sheet.dart';
 
 /// The board's editing bar: add a card of any kind the web toolbar
@@ -46,32 +47,12 @@ class CycleBoardSaveBar extends StatelessWidget {
                     style: flowText(Tk.tSm, w: FontWeight.w600),
                   ),
                 ),
-                PopupMenuButton<String>(
-                  tooltip: strings('canvas.add'),
-                  onSelected: (kind) {
+                CycleBoardAddMenu(
+                  strings: strings,
+                  onPicked: (kind) {
                     final id = cubit.addNode(kind);
                     if (id != null) showCycleNodeEditor(context, id);
                   },
-                  itemBuilder: (context) => [
-                    for (final kind in const [
-                      'trigger',
-                      'approval',
-                      'subflow',
-                      'action',
-                    ])
-                      PopupMenuItem(
-                        value: kind,
-                        child: Text(strings('canvas.kind.$kind')),
-                      ),
-                  ],
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(LucideIcons.plus, size: 16),
-                      const SizedBox(width: Tk.s1),
-                      Text(strings('canvas.add')),
-                    ],
-                  ),
                 ),
               ],
             ),

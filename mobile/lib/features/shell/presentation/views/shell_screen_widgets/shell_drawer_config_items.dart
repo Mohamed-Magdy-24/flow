@@ -77,22 +77,36 @@ class ShellDrawerConfigItems extends StatelessWidget {
               extra: BudgetsArgs(canEdit: can.budgets),
             ),
           ),
-        if (can.automations) ...[
-          ShellDrawerGroupLabel(label: t('automationTitle')),
-          ShellDrawerItem(
-            icon: LucideIcons.workflow,
-            label: t('automationTabsWorkflows'),
-            active: false,
-            onTap: () => context.pushNamed(FlowRoute.automationWorkflows.name),
-          ),
-          ShellDrawerItem(
-            icon: LucideIcons.playCircle,
-            label: t('automationTabsRuns'),
-            active: false,
-            onTap: () => context.pushNamed(FlowRoute.automation.name),
-          ),
-        ],
+        ShellDrawerAutomationItems(strings: t),
       ],
     );
   }
+}
+
+/// The automation group in the drawer: the workflow board and its run log.
+class ShellDrawerAutomationItems extends StatelessWidget {
+  const ShellDrawerAutomationItems({super.key, required this.strings});
+
+  final Strings strings;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ShellDrawerGroupLabel(label: strings('automationTitle')),
+      ShellDrawerItem(
+        icon: LucideIcons.workflow,
+        label: strings('automationTabsWorkflows'),
+        active: false,
+        onTap: () => context.pushNamed(FlowRoute.automationWorkflows.name),
+      ),
+      ShellDrawerItem(
+        icon: LucideIcons.playCircle,
+        label: strings('automationTabsRuns'),
+        active: false,
+        onTap: () => context.pushNamed(FlowRoute.automation.name),
+      ),
+    ],
+  );
 }

@@ -92,31 +92,13 @@ class AutomationTargetActionFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (action == 'set_field') ...[
-          target,
-          AutomationEditorPicker(
-            label: t('automationCanvasField'),
-            value: config.field,
-            options: [
-              for (final key in automationSetFieldKeys)
-                AutomationEditorOptionDto(value: key, label: key),
-              for (final option in node.fieldOptions)
-                if (option.value.startsWith('paper.field.'))
-                  AutomationEditorOptionDto(
-                    value: option.value.substring('paper.field.'.length),
-                    label: option.label,
-                  ),
-            ],
-            allowEmpty: true,
-            onChanged: (value) => onPatch(AutomationConfigPatch(field: value)),
+        if (action == 'set_field')
+          AutomationSetFieldFields(
+            strings: t,
+            node: node,
+            target: target,
+            onPatch: onPatch,
           ),
-          AutomationEditorTextField(
-            fieldKey: '${node.id}-value',
-            label: t('automationCanvasValue'),
-            value: config.value,
-            onChanged: (value) => onPatch(AutomationConfigPatch(value: value)),
-          ),
-        ],
         if (action == 'assign_stage') ...[
           target,
           AutomationEditorPicker(
@@ -156,6 +138,56 @@ class AutomationTargetActionFields extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The set_field action: which field, and the value written into it.
+class AutomationSetFieldFields extends StatelessWidget {
+  const AutomationSetFieldFields({
+    super.key,
+    required this.strings,
+    required this.node,
+    required this.target,
+    required this.onPatch,
+  });
+
+  final Strings strings;
+  final AutomationNodeEditorDto node;
+  final Widget target;
+  final ValueChanged<AutomationConfigPatch> onPatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strings;
+    final config = node.config;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        target,
+        AutomationEditorPicker(
+          label: t('automationCanvasField'),
+          value: config.field,
+          options: [
+            for (final key in automationSetFieldKeys)
+              AutomationEditorOptionDto(value: key, label: key),
+            for (final option in node.fieldOptions)
+              if (option.value.startsWith('paper.field.'))
+                AutomationEditorOptionDto(
+                  value: option.value.substring('paper.field.'.length),
+                  label: option.label,
+                ),
+          ],
+          allowEmpty: true,
+          onChanged: (value) => onPatch(AutomationConfigPatch(field: value)),
+        ),
+        AutomationEditorTextField(
+          fieldKey: '${node.id}-value',
+          label: t('automationCanvasValue'),
+          value: config.value,
+          onChanged: (value) => onPatch(AutomationConfigPatch(value: value)),
+        ),
       ],
     );
   }

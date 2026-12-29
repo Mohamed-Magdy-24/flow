@@ -6,7 +6,7 @@ import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/delegation_form_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/delegation_dto.dart';
-import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/delegation_person_picker.dart';
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/delegation_people_fields.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/delegation_window_actions.dart';
 
 /// Who approves for whom, and from when to when. The delegator picker
@@ -81,30 +81,13 @@ class DelegationForm extends StatelessWidget {
                   style: flowText(Tk.tLg, w: FontWeight.w600),
                 ),
                 const SizedBox(height: Tk.s3),
-                if (form.users.isNotEmpty) ...[
-                  DelegationPersonPicker<String?>(
-                    label: strings('delegation.delegator'),
-                    value: form.delegatorId,
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(
-                          strings('delegation.myself')
-                              .replaceAll('{name}', myName),
-                        ),
-                      ),
-                      ...delegationPersonItems(lists.delegators),
-                    ],
-                    onChanged: cubit.setDelegator,
-                  ),
-                  const SizedBox(height: Tk.s3),
-                ],
-                DelegationPersonPicker<String>(
-                  label: strings('delegation.delegate'),
-                  value: form.delegateId,
-                  hint: Text(strings('delegation.chooseDelegate')),
-                  items: delegationPersonItems(lists.people),
-                  onChanged: cubit.setDelegate,
+                DelegationPeopleFields(
+                  strings: strings,
+                  lists: lists,
+                  form: form,
+                  myName: myName,
+                  onDelegator: cubit.setDelegator,
+                  onDelegate: cubit.setDelegate,
                 ),
                 const SizedBox(height: Tk.s3),
                 DelegationWindowActions(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/integration_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/views/integrations_screen_widgets/integration_call_bodies.dart';
 
 /// What one call sent and what came back, with the replay action when
 /// it is my own failed outbound call.
@@ -44,43 +45,7 @@ class IntegrationCallDetailSheet extends StatelessWidget {
                 textDirection: TextDirection.ltr,
               ),
               const SizedBox(height: Tk.s3),
-              Text(
-                '${strings('integrations.sent')}:',
-                style: flowText(
-                  Tk.tXs,
-                  w: FontWeight.w600,
-                  color: Palette.muted,
-                ),
-              ),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: (MediaQuery.sizeOf(context).height * 0.3).clamp(
-                    96.0,
-                    320.0,
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  child: SelectableText(
-                    call.requestJson,
-                    style: flowText(12, height: 1.45),
-                    textDirection: TextDirection.ltr,
-                  ),
-                ),
-              ),
-              const SizedBox(height: Tk.s3),
-              Text(
-                '${strings('integrations.received')}:',
-                style: flowText(
-                  Tk.tXs,
-                  w: FontWeight.w600,
-                  color: Palette.muted,
-                ),
-              ),
-              Text(
-                call.receivedLabel(strings),
-                style: flowText(Tk.tSm, height: 1.5),
-                textDirection: call.error != null ? null : TextDirection.ltr,
-              ),
+              IntegrationCallBodies(strings: strings, call: call),
               if (call.canReplay)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s4),

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/automation/presentation/dtos/automation_run_detail_dto.dart';
 
@@ -56,19 +57,8 @@ class AutomationStepCard extends StatelessWidget {
                 ? flowMono(Tk.tXs, height: 1.45)
                 : flowText(Tk.tXs, height: 1.45),
           ),
-          if (step.leftOutLabel.isNotEmpty) ...[
-            const SizedBox(height: Tk.s2),
-            Text(
-              step.leftOutLabel,
-              textDirection: TextDirection.ltr,
-              style: flowMono(Tk.tXs, color: Palette.warning, height: 1.45),
-            ),
-            const SizedBox(height: Tk.s1),
-            Text(
-              t('automationRunsLeftOutHint'),
-              style: flowText(Tk.tXs, color: Palette.muted, height: 1.4),
-            ),
-          ],
+          if (step.leftOutLabel.isNotEmpty)
+            AutomationStepLeftOut(strings: t, label: step.leftOutLabel),
           const SizedBox(height: Tk.s3),
           Text(
             t('automationRunsColumnsBack'),
@@ -80,16 +70,12 @@ class AutomationStepCard extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: flowMono(Tk.tXs, height: 1.45),
           ),
-          if (step.canReplay) ...[
-            const SizedBox(height: Tk.s2),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton(
-                onPressed: step.replayBusy ? null : () => onReplay(step.stepId),
-                child: Text(step.replayLabel),
-              ),
+          if (step.canReplay)
+            AutomationStepReplay(
+              label: step.replayLabel,
+              busy: step.replayBusy,
+              onPressed: () => onReplay(step.stepId),
             ),
-          ],
         ],
       ),
     );
@@ -128,4 +114,60 @@ class AutomationSteps extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The line that says what the step left out, and the hint that explains why.
+class AutomationStepLeftOut extends StatelessWidget {
+  const AutomationStepLeftOut({
+    super.key,
+    required this.strings,
+    required this.label,
+  });
+
+  final Strings strings;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: Tk.s2),
+      Text(
+        label,
+        textDirection: TextDirection.ltr,
+        style: flowMono(Tk.tXs, color: Palette.warning, height: 1.45),
+      ),
+      const SizedBox(height: Tk.s1),
+      Text(
+        strings('automationRunsLeftOutHint'),
+        style: flowText(Tk.tXs, color: Palette.muted, height: 1.4),
+      ),
+    ],
+  );
+}
+
+/// The replay action for a dead or failed step.
+class AutomationStepReplay extends StatelessWidget {
+  const AutomationStepReplay({
+    super.key,
+    required this.label,
+    required this.busy,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Tk.s2),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton(
+        onPressed: busy ? null : onPressed,
+        child: Text(label),
+      ),
+    ),
+  );
 }

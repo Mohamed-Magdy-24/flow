@@ -119,24 +119,45 @@ class _FactorySheetState extends State<FactorySheet> {
                 onChanged: (v) => setState(() => _active = v),
               ),
             const SizedBox(height: Tk.s3),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: Tk.s2,
-              runSpacing: Tk.s2,
-              children: [
-                TextButton(
-                  onPressed: () => FlowPop.safePop<Object?>(context, false),
-                  child: Text(strings('cancel')),
-                ),
-                FilledButton(
-                  onPressed: !_draft.valid || _busy ? null : _save,
-                  child: Text(strings('save')),
-                ),
-              ],
+            FactorySheetActions(
+              strings: strings,
+              canSave: _draft.valid && !_busy,
+              onCancel: () => FlowPop.safePop<Object?>(context, false),
+              onSave: _save,
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The cancel and save row at the bottom of the factory sheet.
+class FactorySheetActions extends StatelessWidget {
+  const FactorySheetActions({
+    super.key,
+    required this.strings,
+    required this.canSave,
+    required this.onCancel,
+    required this.onSave,
+  });
+
+  final Strings strings;
+  final bool canSave;
+  final VoidCallback onCancel;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    spacing: Tk.s2,
+    runSpacing: Tk.s2,
+    children: [
+      TextButton(onPressed: onCancel, child: Text(strings('cancel'))),
+      FilledButton(
+        onPressed: canSave ? onSave : null,
+        child: Text(strings('save')),
+      ),
+    ],
+  );
 }

@@ -10,6 +10,7 @@ import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widge
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_list_actions.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_list_header.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_list_items.dart';
+import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_list_selectable_row.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,30 +131,21 @@ class _ShellListLoadedState extends State<ShellListLoaded> {
           else
             for (final row in rows)
               if (view == ShellView.approvals)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Checkbox(
-                      value: _picked.contains(row.id),
-                      onChanged: (checked) => setState(() {
-                        if (checked ?? false) {
-                          _picked.add(row.id);
-                        } else {
-                          _picked.remove(row.id);
-                        }
-                      }),
-                    ),
-                    Expanded(
-                      child: ShellListRow(
-                        strings: strings,
-                        view: view,
-                        row: row,
-                        onOpenDoc: onOpenDoc,
-                        onOpenNote: onOpenNote,
-                        onOpenConversation: onOpenConversation,
-                      ),
-                    ),
-                  ],
+                ShellListSelectableRow(
+                  strings: strings,
+                  view: view,
+                  row: row,
+                  picked: _picked.contains(row.id),
+                  onPicked: (checked) => setState(() {
+                    if (checked) {
+                      _picked.add(row.id);
+                    } else {
+                      _picked.remove(row.id);
+                    }
+                  }),
+                  onOpenDoc: onOpenDoc,
+                  onOpenNote: onOpenNote,
+                  onOpenConversation: onOpenConversation,
                 )
               else
                 ShellListRow(
