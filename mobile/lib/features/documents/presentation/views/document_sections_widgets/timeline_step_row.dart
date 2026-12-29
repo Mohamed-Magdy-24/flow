@@ -31,26 +31,13 @@ class TimelineStepRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (stepNo != null)
-                Text(
-                  Strings.ltr('$stepNo · '),
-                  style: flowText(Tk.tSm, w: FontWeight.w600),
-                ),
-              Expanded(
-                child: Text(
-                  stepNo == null ? '' : row.roleLabel,
-                  style: flowText(Tk.tSm, w: FontWeight.w600),
-                ),
-              ),
-              FlowBadge(
-                decision == null
-                    ? t('detailPendingDecision')
-                    : t('detailDecision.$decision'),
-                tone: decision == null ? Tone.neutral : Tone.success,
-              ),
-            ],
+          TimelineStepHeader(
+            stepNo: stepNo,
+            roleLabel: row.roleLabel,
+            decisionLabel: decision == null
+                ? t('detailPendingDecision')
+                : t('detailDecision.$decision'),
+            decided: decision != null,
           ),
           const SizedBox(height: Tk.s1),
           Text(
@@ -73,22 +60,87 @@ class TimelineStepRow extends StatelessWidget {
               child: Text(comment, style: flowText(Tk.tSm, height: 1.5)),
             ),
           if (row.signed)
-            Padding(
-              padding: const EdgeInsets.only(top: Tk.s2),
-              child: row.canLoadSignature
-                  ? TimelineSignatureImage(
-                      stepNo: stepNo!,
-                      revision: row.revision!,
-                      load: signature,
-                      signerName: row.signatureCaption,
-                    )
-                  : Text(
-                      row.signatureCaption ?? '',
-                      style: flowText(Tk.tXs, color: Palette.muted),
-                    ),
+            TimelineStepSignature(
+              stepNo: stepNo,
+              revision: row.revision,
+              caption: row.signatureCaption,
+              canLoad: row.canLoadSignature,
+              load: signature,
             ),
         ],
       ),
     );
   }
+}
+
+/// The step number, its role and the decision badge.
+class TimelineStepHeader extends StatelessWidget {
+  const TimelineStepHeader({
+    super.key,
+    required this.stepNo,
+    required this.roleLabel,
+    required this.decisionLabel,
+    required this.decided,
+  });
+
+  final int? stepNo;
+  final String roleLabel;
+  final String decisionLabel;
+  final bool decided;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      if (stepNo != null)
+        Text(
+          Strings.ltr('$stepNo · '),
+          style: flowText(Tk.tSm, w: FontWeight.w600),
+        ),
+      Expanded(
+        child: Text(
+          stepNo == null ? '' : roleLabel,
+          style: flowText(Tk.tSm, w: FontWeight.w600),
+        ),
+      ),
+      FlowBadge(
+        decisionLabel,
+        tone: decided ? Tone.success : Tone.neutral,
+      ),
+    ],
+  );
+}
+
+/// The signature under a decided step: the stored image, or its caption when
+/// the image cannot be loaded.
+class TimelineStepSignature extends StatelessWidget {
+  const TimelineStepSignature({
+    super.key,
+    required this.stepNo,
+    required this.revision,
+    required this.caption,
+    required this.canLoad,
+    required this.load,
+  });
+
+  final int? stepNo;
+  final int? revision;
+  final String? caption;
+  final bool canLoad;
+  final Future<List<int>?> Function(int stepNo, int revision) load;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Tk.s2),
+    child: canLoad
+        ? TimelineSignatureImage(
+            stepNo: stepNo!,
+            revision: revision!,
+            load: load,
+            signerName: caption,
+          )
+        : Text(
+            caption ?? '',
+            style: flowText(Tk.tXs, color: Palette.muted),
+          ),
+  );
 }

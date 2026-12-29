@@ -52,41 +52,13 @@ class AccountSecurityCard extends StatelessWidget {
             style: flowText(Tk.tXs, color: Palette.muted),
           ),
           const SizedBox(height: Tk.s3),
-          FlowField(
-            label: strings('account.currentPassword'),
-            initialValue: draft.current,
-            obscure: true,
-            showLabel: strings('showPassword'),
-            hideLabel: strings('hidePassword'),
-            onChanged: onCurrentChanged,
+          AccountPasswordFields(
+            strings: strings,
+            draft: draft,
+            onCurrentChanged: onCurrentChanged,
+            onNextChanged: onNextChanged,
+            onConfirmChanged: onConfirmChanged,
           ),
-          const SizedBox(height: Tk.s3),
-          FlowField(
-            label: strings('account.newPassword'),
-            initialValue: draft.next,
-            obscure: true,
-            showLabel: strings('showPassword'),
-            hideLabel: strings('hidePassword'),
-            hint: strings('account.passwordHint'),
-            onChanged: onNextChanged,
-          ),
-          const SizedBox(height: Tk.s3),
-          FlowField(
-            label: strings('account.confirmPassword'),
-            initialValue: draft.confirm,
-            obscure: true,
-            showLabel: strings('showPassword'),
-            hideLabel: strings('hidePassword'),
-            onChanged: onConfirmChanged,
-          ),
-          if (draft.mismatch)
-            Padding(
-              padding: const EdgeInsets.only(top: Tk.s2),
-              child: Text(
-                strings('account.passwordMismatch'),
-                style: flowText(Tk.tXs, color: Palette.danger),
-              ),
-            ),
           const SizedBox(height: Tk.s4),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -107,4 +79,64 @@ class AccountSecurityCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The three password boxes and the mismatch line under them.
+class AccountPasswordFields extends StatelessWidget {
+  const AccountPasswordFields({
+    super.key,
+    required this.strings,
+    required this.draft,
+    required this.onCurrentChanged,
+    required this.onNextChanged,
+    required this.onConfirmChanged,
+  });
+
+  final Strings strings;
+  final PasswordDraftDto draft;
+  final ValueChanged<String> onCurrentChanged;
+  final ValueChanged<String> onNextChanged;
+  final ValueChanged<String> onConfirmChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      FlowField(
+        label: strings('account.currentPassword'),
+        initialValue: draft.current,
+        obscure: true,
+        showLabel: strings('showPassword'),
+        hideLabel: strings('hidePassword'),
+        onChanged: onCurrentChanged,
+      ),
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('account.newPassword'),
+        initialValue: draft.next,
+        obscure: true,
+        showLabel: strings('showPassword'),
+        hideLabel: strings('hidePassword'),
+        hint: strings('account.passwordHint'),
+        onChanged: onNextChanged,
+      ),
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('account.confirmPassword'),
+        initialValue: draft.confirm,
+        obscure: true,
+        showLabel: strings('showPassword'),
+        hideLabel: strings('hidePassword'),
+        onChanged: onConfirmChanged,
+      ),
+      if (draft.mismatch)
+        Padding(
+          padding: const EdgeInsets.only(top: Tk.s2),
+          child: Text(
+            strings('account.passwordMismatch'),
+            style: flowText(Tk.tXs, color: Palette.danger),
+          ),
+        ),
+    ],
+  );
 }
