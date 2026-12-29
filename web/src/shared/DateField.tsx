@@ -80,6 +80,8 @@ export function DateField({
   hint,
   disabled,
   name,
+  required,
+  optional,
 }: {
   label: string;
   /** An ISO calendar day, or an empty string when nothing is chosen yet. */
@@ -89,6 +91,10 @@ export function DateField({
   hint?: string | undefined;
   disabled?: boolean | undefined;
   name?: string | undefined;
+  /** A day the form cannot be saved without; marked and announced like any other field. */
+  required?: boolean | undefined;
+  /** A day that may stay empty; labelled optional in words. */
+  optional?: boolean | undefined;
 }) {
   const { t } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
@@ -135,7 +141,18 @@ export function DateField({
 
   return (
     <div className="field">
-      <span className="field__label">{label}</span>
+      <div className="field__head">
+        <div className="field__labelgroup">
+          <span className="field__label">{label}</span>
+          {required && (
+            <span className="field__required" aria-hidden="true">
+              *
+            </span>
+          )}
+          {required && <span className="field__sr-only">{t('common.required')}</span>}
+        </div>
+        {!required && optional && <span className="field__optional">{t('common.optional')}</span>}
+      </div>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <input
           className="field__control"
