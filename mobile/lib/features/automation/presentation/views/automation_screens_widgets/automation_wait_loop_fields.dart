@@ -23,30 +23,7 @@ class AutomationWaitLoopFields extends StatelessWidget {
     final t = strings;
     final config = node.config;
     if (node.kind == 'loop') {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AutomationEditorTextField(
-            fieldKey: '${node.id}-loop-items',
-            label: t('automationCanvasLoopItems'),
-            value: config.items,
-            hint: t('automationCanvasLoopItemsHint'),
-            onChanged: (value) => onPatch(AutomationConfigPatch(items: value)),
-          ),
-          AutomationEditorTextField(
-            fieldKey: '${node.id}-loop-max',
-            label: t('automationCanvasLoopMax'),
-            value: '${config.maxIterations ?? 10}',
-            keyboard: TextInputType.number,
-            onChanged: (value) => onPatch(
-              AutomationConfigPatch(
-                maxIterations: int.tryParse(value.trim()) ?? 1,
-              ),
-            ),
-          ),
-          AutomationEditorHint(text: t('automationCanvasLoopHint')),
-        ],
-      );
+      return AutomationLoopFields(strings: t, node: node, onPatch: onPatch);
     }
     final waitKind = config.waitKind.isEmpty ? 'duration' : config.waitKind;
     return Column(
@@ -84,6 +61,48 @@ class AutomationWaitLoopFields extends StatelessWidget {
               AutomationConfigPatch(seconds: int.tryParse(value.trim()) ?? 0),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// A loop card's fields: what it walks and how many times at most.
+class AutomationLoopFields extends StatelessWidget {
+  const AutomationLoopFields({
+    super.key,
+    required this.strings,
+    required this.node,
+    required this.onPatch,
+  });
+
+  final Strings strings;
+  final AutomationNodeEditorDto node;
+  final ValueChanged<AutomationConfigPatch> onPatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strings;
+    final config = node.config;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AutomationEditorTextField(
+          fieldKey: '${node.id}-loop-items',
+          label: t('automationCanvasLoopItems'),
+          value: config.items,
+          hint: t('automationCanvasLoopItemsHint'),
+          onChanged: (value) => onPatch(AutomationConfigPatch(items: value)),
+        ),
+        AutomationEditorTextField(
+          fieldKey: '${node.id}-loop-max',
+          label: t('automationCanvasLoopMax'),
+          value: '${config.maxIterations ?? 10}',
+          keyboard: TextInputType.number,
+          onChanged: (value) => onPatch(
+            AutomationConfigPatch(maxIterations: int.tryParse(value.trim()) ?? 1),
+          ),
+        ),
+        AutomationEditorHint(text: t('automationCanvasLoopHint')),
       ],
     );
   }
