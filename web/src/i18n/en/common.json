@@ -45,6 +45,7 @@
     "add": "Add",
     "edit": "Edit",
     "back": "Back",
-    "notTranslated": "Not available"
+    "notTranslated": "Not available",
+    "missingRequired": "Fill in {{names}}"
   }
 }

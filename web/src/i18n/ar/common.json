@@ -45,6 +45,7 @@
     "add": "إضافة",
     "edit": "تعديل",
     "back": "رجوع",
-    "notTranslated": "غير متوفر"
+    "notTranslated": "غير متوفر",
+    "missingRequired": "أكمل {{names}}"
   }
 }

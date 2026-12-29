@@ -3,6 +3,7 @@ import { Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, LoadingMark } from './design-system/components';
 import { useTranslation } from 'react-i18next';
+import { useRequiredFieldReport } from './shared/forms/useRequiredFieldReport';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { TrackingPage } from './features/tracking/TrackingPage';
 import { ArchivePage } from './features/archive/ArchivePage';
@@ -122,6 +123,7 @@ const canApprove = (auth: AuthState) =>
   !!auth.profile && auth.can('documents.approve') && (auth.profile.sites.length > 0 || auth.can('allSites'));
 
 export function App() {
+  useRequiredFieldReport();
   return (
     <Suspense fallback={<LoadingMark variant="screen" />}>
     <Routes>
