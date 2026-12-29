@@ -106,23 +106,7 @@ class PaperEtaLineFields extends StatelessWidget {
         const SizedBox(height: Tk.s2),
         FlowField(label: t('etaUnitType'), controller: line.unitType),
         const SizedBox(height: Tk.s2),
-        FlowField(
-          label: t('etaQuantity'),
-          controller: line.quantity,
-          keyboard: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        const SizedBox(height: Tk.s2),
-        FlowField(
-          label: t('etaUnitPrice'),
-          controller: line.unitPrice,
-          keyboard: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        const SizedBox(height: Tk.s2),
-        FlowField(
-          label: t('etaDiscountRate'),
-          controller: line.discountRate,
-          keyboard: const TextInputType.numberWithOptions(decimal: true),
-        ),
+        EtaLineNumberFields(strings: t, line: line),
         const SizedBox(height: Tk.s2),
         DropdownButtonFormField<String>(
           initialValue: line.taxKey,
@@ -147,4 +131,37 @@ class PaperEtaLineFields extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The three typed figures on an invoice line: quantity, unit price and the
+/// discount rate, each opening the decimal keyboard.
+class EtaLineNumberFields extends StatelessWidget {
+  const EtaLineNumberFields({super.key, required this.strings, required this.line});
+
+  final Strings strings;
+  final EtaLineDraftControllers line;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      FlowField(
+        label: strings('etaQuantity'),
+        controller: line.quantity,
+        keyboard: const TextInputType.numberWithOptions(decimal: true),
+      ),
+      const SizedBox(height: Tk.s2),
+      FlowField(
+        label: strings('etaUnitPrice'),
+        controller: line.unitPrice,
+        keyboard: const TextInputType.numberWithOptions(decimal: true),
+      ),
+      const SizedBox(height: Tk.s2),
+      FlowField(
+        label: strings('etaDiscountRate'),
+        controller: line.discountRate,
+        keyboard: const TextInputType.numberWithOptions(decimal: true),
+      ),
+    ],
+  );
 }
