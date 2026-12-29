@@ -109,6 +109,7 @@ class RuleResourceDetailFields extends StatelessWidget {
           FlowField(
             key: const ValueKey('rule-resource-field'),
             label: t('rules.field.fieldName'),
+            required: true,
             initialValue: resource.name ?? '',
             onChanged: cubit.resourceField,
           ),
@@ -118,6 +119,7 @@ class RuleResourceDetailFields extends StatelessWidget {
           FlowField(
             key: const ValueKey('rule-resource-paper'),
             label: t('rules.field.paperId'),
+            required: true,
             initialValue: resource.paperId ?? '',
             onChanged: cubit.resourcePaper,
           ),

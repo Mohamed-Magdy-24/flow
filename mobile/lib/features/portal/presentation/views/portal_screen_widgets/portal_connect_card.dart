@@ -37,11 +37,13 @@ class PortalConnectCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: t('portal.username'),
+            required: true,
             controller: username,
             rtlAware: true,
           ),
           FlowField(
             label: t('portal.password'),
+            required: true,
             controller: password,
             obscure: true,
             hint: t('portal.passwordHint'),

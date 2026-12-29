@@ -25,6 +25,7 @@ class RuleNoteFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('rules.field.priority'),
+        optional: true,
         initialValue: '${draft.priority}',
         keyboard: const TextInputType.numberWithOptions(signed: true),
         onChanged: onPriority,
@@ -32,6 +33,7 @@ class RuleNoteFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('rules.field.note'),
+        optional: true,
         initialValue: draft.note,
         onChanged: onNote,
       ),

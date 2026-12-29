@@ -57,6 +57,7 @@ class DestinationRequestForm extends StatelessWidget {
         FlowField(
           label: t('destinations.url'),
           hint: t('destinations.urlHint'),
+          required: true,
           controller: url,
           keyboard: TextInputType.url,
         ),
@@ -75,7 +76,7 @@ class DestinationRequestForm extends StatelessWidget {
           onChanged: (wire) => onPurpose(DestinationPurpose.fromWire(wire)),
         ),
         const SizedBox(height: Tk.s3),
-        FlowField(label: t('destinations.note'), controller: note),
+        FlowField(label: t('destinations.note'), controller: note, optional: true),
         const SizedBox(height: Tk.s3),
         FilledButton(
           onPressed: busy ? null : onRequest,

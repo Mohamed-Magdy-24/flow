@@ -173,12 +173,14 @@ class AutomationWorkflowNameFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('automationWorkflowsNameEn'),
+        required: true,
         controller: nameEn,
         onChanged: (_) => onChanged(),
       ),
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('automationWorkflowsNameAr'),
+        required: true,
         controller: nameAr,
         rtlAware: true,
         onChanged: (_) => onChanged(),
