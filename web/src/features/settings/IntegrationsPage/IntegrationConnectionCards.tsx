@@ -36,13 +36,13 @@ export function IntegrationConnectionCards({
       <Card title={t('integrations.outbound')}>
         <form className="integrations__grid" onSubmit={(e) => { e.preventDefault(); connectionActions.addEndpoint.mutate(); }}>
           <Input label={t('integrations.url')} value={endpoint.url} onChange={(e) => setEndpoint({ ...endpoint, url: e.target.value })} dir="ltr" required />
-          <Select label={t('integrations.method')} value={endpoint.method} onChange={(e) => setEndpoint({ ...endpoint, method: e.target.value })}>
+          <Select label={t('integrations.method')} required value={endpoint.method} onChange={(e) => setEndpoint({ ...endpoint, method: e.target.value })}>
             {['POST', 'PUT', 'PATCH'].map((m) => <option key={m} value={m}>{m}</option>)}
           </Select>
-          <Input label={t('integrations.timeout')} value={endpoint.timeoutMs} onChange={(e) => setEndpoint({ ...endpoint, timeoutMs: e.target.value })} dir="ltr" />
-          <Input label={t('integrations.secret')} hint={profile?.integrations?.sealingAvailable === false ? t('integrations.noSealHint') : t('integrations.secretHint')} type="password" disabled={profile?.integrations?.sealingAvailable === false} value={endpoint.secret} onChange={(e) => setEndpoint({ ...endpoint, secret: e.target.value })} dir="ltr" />
-          <Input label={t('integrations.body')} value={endpoint.bodyTemplate} onChange={(e) => setEndpoint({ ...endpoint, bodyTemplate: e.target.value })} dir="ltr" />
-          <Select label={t('integrations.node')} hint={t('integrations.nodeHint')} value={endpoint.cycleNodeId} onChange={(e) => setEndpoint({ ...endpoint, cycleNodeId: e.target.value })}>
+          <Input label={t('integrations.timeout')} value={endpoint.timeoutMs} onChange={(e) => setEndpoint({ ...endpoint, timeoutMs: e.target.value })} dir="ltr" optional />
+          <Input label={t('integrations.secret')} hint={profile?.integrations?.sealingAvailable === false ? t('integrations.noSealHint') : t('integrations.secretHint')} type="password" disabled={profile?.integrations?.sealingAvailable === false} value={endpoint.secret} onChange={(e) => setEndpoint({ ...endpoint, secret: e.target.value })} dir="ltr" optional />
+          <Input label={t('integrations.body')} value={endpoint.bodyTemplate} onChange={(e) => setEndpoint({ ...endpoint, bodyTemplate: e.target.value })} dir="ltr" optional />
+          <Select label={t('integrations.node')} hint={t('integrations.nodeHint')} optional value={endpoint.cycleNodeId} onChange={(e) => setEndpoint({ ...endpoint, cycleNodeId: e.target.value })}>
             <option value="">{t('integrations.nodeAny')}</option>
             {cycles.flatMap((c) =>
               (c.nodes as { id: string; kind: string; stepNo: number | null }[])

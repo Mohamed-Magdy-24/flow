@@ -29,20 +29,20 @@ export function EtaIdentityCard({
         <Input label={t('eta.registeredName')} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} maxLength={200} required error={errors.name} />
         <Input label={t('eta.activityCode')} hint={t('eta.activityCodeHint')} value={form.activityCode} onChange={(event) => setForm({ ...form, activityCode: event.target.value })} inputMode="numeric" maxLength={4} required error={errors.activityCode} dir="ltr" />
         <Input label={t('eta.branchId')} hint={t('eta.branchIdHint')} value={form.branchId} onChange={(event) => setForm({ ...form, branchId: event.target.value })} maxLength={10} required error={errors.branchId} dir="ltr" />
-        <Input label={t('eta.serialPrefix')} hint={t('eta.serialPrefixHint')} value={form.serialPrefix} onChange={(event) => setForm({ ...form, serialPrefix: event.target.value })} maxLength={10} dir="ltr" />
+        <Input label={t('eta.serialPrefix')} hint={t('eta.serialPrefixHint')} value={form.serialPrefix} onChange={(event) => setForm({ ...form, serialPrefix: event.target.value })} maxLength={10} dir="ltr" optional />
         <Input label={t('eta.governate')} value={form.governate} onChange={(event) => setForm({ ...form, governate: event.target.value })} maxLength={100} required error={errors['address.governate']} />
         <Input label={t('eta.regionCity')} value={form.regionCity} onChange={(event) => setForm({ ...form, regionCity: event.target.value })} maxLength={100} required error={errors['address.regionCity']} />
         <Input label={t('eta.street')} value={form.street} onChange={(event) => setForm({ ...form, street: event.target.value })} maxLength={200} required error={errors['address.street']} />
         <Input label={t('eta.buildingNumber')} value={form.buildingNumber} onChange={(event) => setForm({ ...form, buildingNumber: event.target.value })} maxLength={50} required error={errors['address.buildingNumber']} />
-        <Input label={t('eta.postalCode')} value={form.postalCode} onChange={(event) => setForm({ ...form, postalCode: event.target.value })} maxLength={20} dir="ltr" />
-        <Input label={t('eta.landmark')} value={form.landmark} onChange={(event) => setForm({ ...form, landmark: event.target.value })} maxLength={200} />
-        <Select label={t('eta.environment')} hint={t('eta.environmentHint')} value={form.environment} onChange={(event) => setForm({ ...form, environment: event.target.value as EtaFormState['environment'] })}>
+        <Input label={t('eta.postalCode')} value={form.postalCode} onChange={(event) => setForm({ ...form, postalCode: event.target.value })} maxLength={20} dir="ltr" optional />
+        <Input label={t('eta.landmark')} value={form.landmark} onChange={(event) => setForm({ ...form, landmark: event.target.value })} maxLength={200} optional />
+        <Select label={t('eta.environment')} hint={t('eta.environmentHint')} required value={form.environment} onChange={(event) => setForm({ ...form, environment: event.target.value as EtaFormState['environment'] })}>
           <option value="preproduction">{t('eta.preproduction')}</option>
           <option value="production">{t('eta.production')}</option>
         </Select>
-        <Input label={t('eta.clientId')} hint={t('eta.clientIdHint')} value={form.clientId} onChange={(event) => setForm({ ...form, clientId: event.target.value })} maxLength={200} dir="ltr" />
-        <PasswordInput label={t('eta.clientSecret')} hint={hasClientSecret ? t('eta.clientSecretStored') : t('eta.clientSecretHint')} value={form.clientSecret} onChange={(event) => setForm({ ...form, clientSecret: event.target.value })} maxLength={4000} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="new-password" />
-        <Input label={t('eta.verificationUrl')} hint={t('eta.verificationUrlHint')} value={form.verificationUrlTemplate} onChange={(event) => setForm({ ...form, verificationUrlTemplate: event.target.value })} maxLength={500} dir="ltr" />
+        <Input label={t('eta.clientId')} hint={t('eta.clientIdHint')} value={form.clientId} onChange={(event) => setForm({ ...form, clientId: event.target.value })} maxLength={200} dir="ltr" optional />
+        <PasswordInput label={t('eta.clientSecret')} hint={hasClientSecret ? t('eta.clientSecretStored') : t('eta.clientSecretHint')} value={form.clientSecret} onChange={(event) => setForm({ ...form, clientSecret: event.target.value })} maxLength={4000} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="new-password" optional />
+        <Input label={t('eta.verificationUrl')} hint={t('eta.verificationUrlHint')} value={form.verificationUrlTemplate} onChange={(event) => setForm({ ...form, verificationUrlTemplate: event.target.value })} maxLength={500} dir="ltr" optional />
       </form>
       <div className="eta__actions">
         <Button loading={savePending} onClick={onSave}>{t('common.save')}</Button>
@@ -90,7 +90,7 @@ export function EtaRatesCard({
         <Select label={t('eta.code')} value={code.code} onChange={(event) => setCode({ ...code, code: event.target.value })}>
           {TAX_CODES.map((taxCode) => <option key={taxCode} value={taxCode}>{taxCode} · {t(`eta.tax.${taxCode}`, { defaultValue: taxCode })}</option>)}
         </Select>
-        <Input label={t('eta.subtype')} hint={t('eta.subtypeHint')} value={code.subtype} onChange={(event) => setCode({ ...code, subtype: event.target.value })} maxLength={10} dir="ltr" />
+        <Input label={t('eta.subtype')} hint={t('eta.subtypeHint')} value={code.subtype} onChange={(event) => setCode({ ...code, subtype: event.target.value })} maxLength={10} dir="ltr" optional />
         <Input label={t('eta.nameEn')} value={code.nameEn} onChange={(event) => setCode({ ...code, nameEn: event.target.value })} maxLength={120} required />
         <Input label={t('eta.nameAr')} value={code.nameAr} onChange={(event) => setCode({ ...code, nameAr: event.target.value })} maxLength={120} required />
         <Input label={t('eta.rate')} hint={t('eta.rateHint')} value={code.rate} onChange={(event) => setCode({ ...code, rate: event.target.value })} inputMode="decimal" dir="ltr" required />
