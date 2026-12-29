@@ -52,10 +52,10 @@ class CycleNodeEditorForm extends StatelessWidget {
           node: node,
           canWriteRules: data.options.canWriteRules,
         ),
-        FlowField(
-          label: strings('canvas.label'),
+        CycleNodeLabelField(
+          strings: strings,
           controller: labelController,
-          onChanged: (text) => onEdit((node) => node.label = text),
+          onRename: (text) => onEdit((node) => node.label = text),
         ),
         if (node.isSubflow)
           CycleSubflowFields(
@@ -148,5 +148,26 @@ class CycleApprovalEditorBlock extends StatelessWidget {
         onEdit: onEdit,
       ),
     ],
+  );
+}
+
+/// The card's name, the one field every node has.
+class CycleNodeLabelField extends StatelessWidget {
+  const CycleNodeLabelField({
+    super.key,
+    required this.strings,
+    required this.controller,
+    required this.onRename,
+  });
+
+  final Strings strings;
+  final TextEditingController controller;
+  final ValueChanged<String> onRename;
+
+  @override
+  Widget build(BuildContext context) => FlowField(
+    label: strings('canvas.label'),
+    controller: controller,
+    onChanged: onRename,
   );
 }

@@ -79,18 +79,7 @@ class _BudgetEditDialogState extends State<BudgetEditDialog> {
     final t = widget.strings;
     final edit = widget.edit;
     return AlertDialog(
-      title: Row(
-        children: [
-          const Icon(LucideIcons.wallet, size: 18),
-          const SizedBox(width: Tk.s2),
-          Expanded(
-            child: Text(
-              edit.title,
-              style: flowText(Tk.tLg, w: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
+      title: BudgetEditTitle(title: edit.title),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -138,4 +127,22 @@ class _BudgetEditDialogState extends State<BudgetEditDialog> {
       ],
     );
   }
+}
+
+/// The dialog's icon and title.
+class BudgetEditTitle extends StatelessWidget {
+  const BudgetEditTitle({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(LucideIcons.wallet, size: 18),
+      const SizedBox(width: Tk.s2),
+      Expanded(
+        child: Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)),
+      ),
+    ],
+  );
 }
