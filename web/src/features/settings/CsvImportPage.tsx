@@ -147,7 +147,7 @@ function SpreadsheetSourceFields(props: {
       />
       {props.fileName ? <p className="csvImport__text">{t('csvImport.chosen', { name: props.fileName })}</p> : null}
       <Textarea
-        label={t('csvImport.orPaste')} rows={8} value={props.csv} dir="ltr"
+        label={t('csvImport.orPaste')} optional rows={8} value={props.csv} dir="ltr"
         onChange={(e) => props.onPaste(e.target.value)}
       />
       <div className="csvImport__actions">

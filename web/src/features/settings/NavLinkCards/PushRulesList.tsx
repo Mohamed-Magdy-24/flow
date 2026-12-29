@@ -72,11 +72,11 @@ export function PushRuleForm({
           {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </Select>
         <Input label={t('link.recordSet')} hint={t('link.recordSetHint')} value={form.targetEntitySet} onChange={(e) => set('targetEntitySet', e.target.value)} dir="ltr" maxLength={120} required />
-        <Input label={t('link.codeField')} hint={t('link.codeFieldHint')} value={form.codeResponseField} onChange={(e) => set('codeResponseField', e.target.value)} dir="ltr" maxLength={200} />
-        <Select label={t('link.updateMethod')} hint={t('link.updateMethodHint')} value={form.updateMethod} onChange={(e) => set('updateMethod', e.target.value)}>
+        <Input label={t('link.codeField')} optional hint={t('link.codeFieldHint')} value={form.codeResponseField} onChange={(e) => set('codeResponseField', e.target.value)} dir="ltr" maxLength={200} />
+        <Select label={t('link.updateMethod')} optional hint={t('link.updateMethodHint')} value={form.updateMethod} onChange={(e) => set('updateMethod', e.target.value)}>
           {['MERGE', 'PATCH', 'PUT'].map((m) => <option key={m} value={m}>{m}</option>)}
         </Select>
-        <Textarea label={t('link.fieldMap')} hint={t('link.fieldMapHint')} value={form.fieldMap} onChange={(e) => set('fieldMap', e.target.value)} dir="ltr" rows={4} />
+        <Textarea label={t('link.fieldMap')} optional hint={t('link.fieldMapHint')} value={form.fieldMap} onChange={(e) => set('fieldMap', e.target.value)} dir="ltr" rows={4} />
         <Button type="submit" loading={addPending} disabled={!ready}>{t('link.addRule')}</Button>
       </form>
       <div className="integrations__row">

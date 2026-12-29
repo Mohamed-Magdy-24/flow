@@ -21,7 +21,7 @@ export function WorkflowInspector({ node, labels, setLabels, types, people, role
   return (
     <div className="automation__inspector">
       <Input label={t('automation.canvas.labelEn')} required value={label.en} onChange={(e) => setLabel({ en: e.target.value })} />
-      <Input label={t('automation.canvas.labelAr')} value={label.ar} onChange={(e) => setLabel({ ar: e.target.value })} />
+      <Input label={t('automation.canvas.labelAr')} optional value={label.ar} onChange={(e) => setLabel({ ar: e.target.value })} />
       <p className="automation__hint">{t(`automation.canvas.kindHint.${node.kind}`)}</p>
       {node.kind === 'trigger' && <WorkflowTriggerFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}
       {node.kind === 'condition' && conditionEditor(cfg.condition, (next) => setConfig(node, { condition: next }))}

@@ -125,6 +125,7 @@ function WaitingReasonEditor({ doc }: { doc: DocumentDetail }) {
     >
       <Input
         label={t('flow.waitingReasonLabel')}
+        optional
         placeholder={t('flow.waitingReasonPlaceholder')}
         value={state.reason}
         maxLength={500}

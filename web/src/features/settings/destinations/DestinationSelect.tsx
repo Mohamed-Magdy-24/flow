@@ -30,6 +30,7 @@ export function DestinationSelect({
     <Select
       label={t('destinations.selectLabel')}
       hint={t('destinations.selectHint')}
+      required
       value={picked}
       onChange={(event) => {
         if (event.target.value) onPick(event.target.value);

@@ -56,13 +56,13 @@ export function EtaLinesCard({ lines, setLines, codes, canEdit, amount }: {
       <div className="eta__lines">
         {lines.map((line, index) => (
           <div className="eta__line" key={index}>
-            <Input label={t('eta.lineDescription')} value={line.description}
+            <Input label={t('eta.lineDescription')} required value={line.description}
               onChange={(event) => setLines(lines.map((item, itemIndex) => itemIndex === index ? { ...item, description: event.target.value } : item))}
               maxLength={500} disabled={!canEdit} />
-            <Input label={t('eta.itemCode')} value={line.itemCode}
+            <Input label={t('eta.itemCode')} required value={line.itemCode}
               onChange={(event) => setLines(lines.map((item, itemIndex) => itemIndex === index ? { ...item, itemCode: event.target.value } : item))}
               maxLength={100} disabled={!canEdit} dir="ltr" />
-            <Select label={t('eta.itemType')} value={line.itemType}
+            <Select label={t('eta.itemType')} required value={line.itemType}
               onChange={(event) => setLines(lines.map((item, itemIndex) => itemIndex === index ? { ...item, itemType: event.target.value as 'EGS' | 'GS1' } : item))}
               disabled={!canEdit}>
               <option value="EGS">EGS</option><option value="GS1">GS1</option>
@@ -71,11 +71,12 @@ export function EtaLinesCard({ lines, setLines, codes, canEdit, amount }: {
               ['unitType', 'eta.unitType'], ['quantity', 'eta.quantity'], ['unitPrice', 'eta.unitPrice'], ['discountRate', 'eta.discountRate'],
             ] as const).map(([field, label]) => (
               <Input key={field} label={t(label)} value={line[field]}
+                required={field !== 'discountRate'} optional={field === 'discountRate'}
                 onChange={(event) => setLines(lines.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: event.target.value } : item))}
                 inputMode={field === 'quantity' || field === 'unitPrice' || field === 'discountRate' ? 'decimal' : undefined}
                 disabled={!canEdit} dir={field === 'unitType' ? 'ltr' : 'ltr'} />
             ))}
-            <Select label={t('eta.taxLabel')} value={line.taxKey}
+            <Select label={t('eta.taxLabel')} required value={line.taxKey}
               onChange={(event) => setLines(lines.map((item, itemIndex) => itemIndex === index ? { ...item, taxKey: event.target.value } : item))}
               disabled={!canEdit}>
               <option value="">{t('eta.chooseTax')}</option>
