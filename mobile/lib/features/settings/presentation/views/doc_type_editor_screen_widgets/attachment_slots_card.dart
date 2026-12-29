@@ -106,6 +106,7 @@ class AttachmentSlotEditor extends StatelessWidget {
               Expanded(
                 child: FlowField(
                   label: strings('docadmin.slotKey'),
+                  required: true,
                   controller: slot.key,
                 ),
               ),
@@ -119,11 +120,13 @@ class AttachmentSlotEditor extends StatelessWidget {
           const SizedBox(height: Tk.s2),
           FlowField(
             label: strings('docadmin.labelEn'),
+            required: true,
             controller: slot.nameEn,
           ),
           const SizedBox(height: Tk.s2),
           FlowField(
             label: strings('docadmin.labelAr'),
+            required: true,
             controller: slot.nameAr,
             rtlAware: true,
           ),

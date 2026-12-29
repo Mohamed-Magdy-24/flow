@@ -46,12 +46,14 @@ class FormFieldEditor extends StatelessWidget {
           const SizedBox(height: Tk.s2),
           FlowField(
             label: strings('docadmin.labelEn'),
+            optional: true,
             controller: field.labelEn,
             onChanged: (_) => onChanged(),
           ),
           const SizedBox(height: Tk.s2),
           FlowField(
             label: strings('docadmin.labelAr'),
+            optional: true,
             controller: field.labelAr,
             rtlAware: true,
             onChanged: (_) => onChanged(),
@@ -90,6 +92,7 @@ class FormFieldHeaderRow extends StatelessWidget {
       Expanded(
         child: FlowField(
           label: strings('docadmin.fieldKey'),
+          required: true,
           controller: field.key,
           onChanged: (_) => onChanged(),
         ),
@@ -153,6 +156,7 @@ class FormFieldKindControls extends StatelessWidget {
       if (field.kind == DocTypeFieldKind.select)
         FlowField(
           label: strings('docadmin.options'),
+          optional: true,
           controller: field.options,
           onChanged: (_) => onChanged(),
         ),

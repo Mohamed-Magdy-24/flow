@@ -83,18 +83,21 @@ class DocTypeNameFields extends StatelessWidget {
       if (creating)
         FlowField(
           label: strings('docadmin.code'),
+          required: true,
           controller: draft.code,
           hint: strings('docadmin.codeHint'),
           onChanged: (_) => onChanged(),
         ),
       FlowField(
         label: strings('docadmin.nameEn'),
+        required: true,
         controller: draft.nameEn,
         onChanged: (_) => onChanged(),
       ),
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('docadmin.nameAr'),
+        required: true,
         controller: draft.nameAr,
         rtlAware: true,
         onChanged: (_) => onChanged(),
@@ -125,6 +128,7 @@ class DocTypeMinAttachmentsField extends StatelessWidget {
       // unable to read what they had set.
       FlowField(
         label: strings('docadmin.minAttachments'),
+        optional: true,
         controller: draft.minAttachmentsText,
         keyboard: TextInputType.number,
         textAlign: strings.isAr ? TextAlign.right : TextAlign.left,
