@@ -14,19 +14,29 @@ interface DialogProps {
 
 export function Dialog({ title, onClose, children, actions, wide }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // Escape reads the newest onClose through a ref, so the listener can be registered once.
+  const onCloseRef = useRef(onClose);
   // The page behind a dialog never scrolls; the dialog scrolls inside itself.
   useScrollLock(true);
 
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Focus moves into the dialog once, when it opens, and back to the opener when it closes.
+  // It must not depend on the callbacks: a caller that rebuilds onClose on every render would
+  // otherwise steal the caret out of the field on every keystroke.
+  useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    return () => previous?.focus();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current();
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previous?.focus();
-    };
-  }, [onClose]);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   // Rendered at the top of the document: a card that carries a transform (the page transition does)
   // would otherwise become the containing block of this fixed overlay and the dialog would sit
