@@ -119,12 +119,14 @@ class ArchiveSheetTextFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('type'),
+        required: true,
         controller: type,
         onChanged: (_) => onChanged(),
       ),
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('archive.fieldTitle'),
+        required: true,
         controller: title,
         rtlAware: true,
         onChanged: (_) => onChanged(),
@@ -132,6 +134,7 @@ class ArchiveSheetTextFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('archive.reference'),
+        optional: true,
         controller: reference,
         onChanged: (_) => onChanged(),
       ),
@@ -140,6 +143,7 @@ class ArchiveSheetTextFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('archive.notes'),
+        optional: true,
         controller: notes,
         rtlAware: true,
       ),

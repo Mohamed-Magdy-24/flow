@@ -30,6 +30,7 @@ class RoleIdentityFields extends StatelessWidget {
           FlowField(
             label: t('common.code'),
             hint: t('rolesAdmin.codeHint'),
+            required: true,
             initialValue: draft.code,
             onChanged: (value) => cubit.update((d) => d.copyWith(code: value)),
           )
@@ -42,6 +43,7 @@ class RoleIdentityFields extends StatelessWidget {
         const SizedBox(height: Tk.s3),
         FlowField(
           label: t('settings.nameEn'),
+          required: true,
           initialValue: draft.nameEn,
           rtlAware: true,
           onChanged: (value) => cubit.update((d) => d.copyWith(nameEn: value)),
@@ -49,6 +51,7 @@ class RoleIdentityFields extends StatelessWidget {
         const SizedBox(height: Tk.s3),
         FlowField(
           label: t('settings.nameAr'),
+          required: true,
           initialValue: draft.nameAr,
           rtlAware: true,
           onChanged: (value) => cubit.update((d) => d.copyWith(nameAr: value)),

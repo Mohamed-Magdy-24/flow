@@ -27,6 +27,7 @@ class UserCreateFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('account.fullName'),
+        required: true,
         controller: name,
         rtlAware: true,
         onChanged: (_) => onChanged(),
@@ -34,6 +35,7 @@ class UserCreateFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('account.email'),
+        required: true,
         controller: email,
         keyboard: TextInputType.emailAddress,
         onChanged: (_) => onChanged(),
@@ -41,6 +43,7 @@ class UserCreateFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('settings.password'),
+        required: true,
         controller: password,
         obscure: true,
         showLabel: strings('showPassword'),
