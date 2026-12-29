@@ -76,23 +76,17 @@ class AutomationRunView extends StatelessWidget {
                   const SizedBox(height: Tk.s3),
                   if (dto.eventTitle case final String title)
                     AutomationEventCard(title: title, body: dto.eventBody!),
-                  if (dto.canCancel) ...[
-                    const SizedBox(height: Tk.s3),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FilledButton(
-                        onPressed: dto.cancelBusy
-                            ? null
-                            : () => _act(
-                                context,
-                                t,
-                                cubit.cancel,
-                                'automationRunsCancelled',
-                              ),
-                        child: Text(dto.cancelLabel),
+                  if (dto.canCancel)
+                    AutomationRunCancelAction(
+                      label: dto.cancelLabel,
+                      busy: dto.cancelBusy,
+                      onPressed: () => _act(
+                        context,
+                        t,
+                        cubit.cancel,
+                        'automationRunsCancelled',
                       ),
                     ),
-                  ],
                   const SizedBox(height: Tk.s3),
                   AutomationSteps(
                     steps: dto.steps,
@@ -109,4 +103,30 @@ class AutomationRunView extends StatelessWidget {
           ),
     );
   }
+}
+
+/// The cancel action for a run that is still going.
+class AutomationRunCancelAction extends StatelessWidget {
+  const AutomationRunCancelAction({
+    super.key,
+    required this.label,
+    required this.busy,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Tk.s3),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: FilledButton(
+        onPressed: busy ? null : onPressed,
+        child: Text(label),
+      ),
+    ),
+  );
 }

@@ -137,6 +137,32 @@ class AutomationNotifyFields extends StatelessWidget {
               AutomationConfigPatch(role: value.isEmpty ? null : value),
             ),
           ),
+        AutomationMessageBodies(strings: t, node: node, onPatch: onPatch),
+      ],
+    );
+  }
+}
+
+/// The four message boxes: subject and body, each in English and Arabic.
+class AutomationMessageBodies extends StatelessWidget {
+  const AutomationMessageBodies({
+    super.key,
+    required this.strings,
+    required this.node,
+    required this.onPatch,
+  });
+
+  final Strings strings;
+  final AutomationNodeEditorDto node;
+  final ValueChanged<AutomationConfigPatch> onPatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strings;
+    final config = node.config;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         AutomationEditorTextField(
           fieldKey: '${node.id}-subject-en',
           label: t('automationCanvasSubjectEn'),

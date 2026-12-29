@@ -59,24 +59,11 @@ class SignatureDraftActions extends StatelessWidget {
             ],
             if (replacing == null) ...[
               const SizedBox(height: Tk.s3),
-              FlowField(
-                label: strings('account.signatureLabel'),
-                hint: strings('account.signatureLabelPlaceholder'),
-                controller: label,
-                rtlAware: true,
-              ),
-              Material(
-                type: MaterialType.transparency,
-                child: CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(
-                    strings('account.signatureActivateOnAdd'),
-                    style: flowText(Tk.tSm),
-                  ),
-                  value: activateOnAdd,
-                  onChanged: (value) => onActivateChanged(value ?? false),
-                ),
+              SignatureDraftFields(
+                strings: strings,
+                label: label,
+                activateOnAdd: activateOnAdd,
+                onActivateChanged: onActivateChanged,
               ),
             ] else
               Padding(
@@ -153,4 +140,47 @@ class _SignatureSaveRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The name the signature is saved under, and whether it activates as soon as
+/// it is added.
+class SignatureDraftFields extends StatelessWidget {
+  const SignatureDraftFields({
+    super.key,
+    required this.strings,
+    required this.label,
+    required this.activateOnAdd,
+    required this.onActivateChanged,
+  });
+
+  final Strings strings;
+  final TextEditingController label;
+  final bool activateOnAdd;
+  final ValueChanged<bool> onActivateChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      FlowField(
+        label: strings('account.signatureLabel'),
+        hint: strings('account.signatureLabelPlaceholder'),
+        controller: label,
+        rtlAware: true,
+      ),
+      Material(
+        type: MaterialType.transparency,
+        child: CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(
+            strings('account.signatureActivateOnAdd'),
+            style: flowText(Tk.tSm),
+          ),
+          value: activateOnAdd,
+          onChanged: (value) => onActivateChanged(value ?? false),
+        ),
+      ),
+    ],
+  );
 }

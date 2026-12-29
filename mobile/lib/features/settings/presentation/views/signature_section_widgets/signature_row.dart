@@ -63,33 +63,7 @@ class SignatureRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Flexible(child: SignaturePicture(bytes: item.image)),
-              const SizedBox(width: Tk.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (item.active)
-                      FlowBadge(strings('active'), tone: Tone.success),
-                    Text(
-                      item.labelFor(strings),
-                      style: flowText(Tk.tSm, w: FontWeight.w600),
-                    ),
-                    Text(
-                      item.statusLabel(strings),
-                      style: flowText(
-                        Tk.tXs,
-                        color: Palette.muted,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          SignatureRowHeader(strings: strings, item: item),
           Wrap(
             spacing: Tk.s1,
             runSpacing: Tk.s1,
@@ -129,4 +103,36 @@ class SignatureRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The signature image beside its name, its active badge and its status.
+class SignatureRowHeader extends StatelessWidget {
+  const SignatureRowHeader({super.key, required this.strings, required this.item});
+
+  final Strings strings;
+  final SignatureItemDto item;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Flexible(child: SignaturePicture(bytes: item.image)),
+      const SizedBox(width: Tk.s3),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (item.active) FlowBadge(strings('active'), tone: Tone.success),
+            Text(
+              item.labelFor(strings),
+              style: flowText(Tk.tSm, w: FontWeight.w600),
+            ),
+            Text(
+              item.statusLabel(strings),
+              style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
