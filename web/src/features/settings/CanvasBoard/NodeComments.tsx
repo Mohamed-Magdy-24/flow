@@ -57,7 +57,7 @@ export function NodeComments({ node, readOnly, update }: {
       </ul>
       {!readOnly && (
         <>
-          <Textarea label={t('canvas.nodeComments')} value={draft} onChange={(e) => setDraft(e.target.value)}
+          <Textarea label={t('canvas.nodeComments')} required value={draft} onChange={(e) => setDraft(e.target.value)}
             placeholder={t('canvas.nodeCommentHint')} rows={2} maxLength={500} />
           <Button variant="secondary" size="sm" disabled={!draft.trim()} onClick={add}>
             <MessageSquarePlus size={14} />{t('canvas.nodeCommentAdd')}

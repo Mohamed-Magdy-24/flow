@@ -79,9 +79,9 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
         ))}
       </div>
       <div className="cycles__autobuildRow">
-        <Input label={t('canvas.autobuildThreshold')} type="number" min="0" value={threshold}
+        <Input label={t('canvas.autobuildThreshold')} required type="number" min="0" value={threshold}
           onChange={(e) => setThreshold(e.target.value)} />
-        <Select label={t('canvas.autobuildThresholdRole')} value={thresholdRole}
+        <Select label={t('canvas.autobuildThresholdRole')} optional value={thresholdRole}
           onChange={(e) => setThresholdRole(e.target.value)}>
           <option value="">{t('canvas.noCycle')}</option>
           {roles.map((role) => <option key={role} value={role}>{roleName(role)}</option>)}

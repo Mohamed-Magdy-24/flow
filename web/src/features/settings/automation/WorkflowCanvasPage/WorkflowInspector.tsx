@@ -10,17 +10,17 @@ export function WorkflowInspector({ node, labels, setLabels, types, people, role
   const conditionEditor = (value: unknown, onChange: (next: unknown) => void) => {
     const leaf = (value ?? { field: PAPER_COLUMNS[0], cmp: 'eq', value: '' }) as { field: string; cmp: string; value?: string };
     return <>
-      <Select label={t('canvas.conditionField')} value={leaf.field} onChange={(e) => onChange({ ...leaf, field: e.target.value })}>
+      <Select label={t('canvas.conditionField')} required value={leaf.field} onChange={(e) => onChange({ ...leaf, field: e.target.value })}>
         {PAPER_COLUMNS.map((column) => <option key={column} value={column}>{t(`automation.field.${column}`, { defaultValue: column })}</option>)}
         {fieldOptions.map((key: string) => <option key={key} value={`paper.field.${key}`}>{t('automation.field.ownField', { name: key })}</option>)}
       </Select>
-      <Select label={t('canvas.conditionOp')} value={leaf.cmp} onChange={(e) => onChange({ ...leaf, cmp: e.target.value })}>{COMPARISONS.map((cmp) => <option key={cmp} value={cmp}>{t(`automation.compare.${cmp}`)}</option>)}</Select>
-      {leaf.cmp !== 'empty' && leaf.cmp !== 'notEmpty' ? <Input label={t('canvas.conditionValue')} value={leaf.value ?? ''} onChange={(e) => onChange({ ...leaf, value: e.target.value })} /> : null}
+      <Select label={t('canvas.conditionOp')} required value={leaf.cmp} onChange={(e) => onChange({ ...leaf, cmp: e.target.value })}>{COMPARISONS.map((cmp) => <option key={cmp} value={cmp}>{t(`automation.compare.${cmp}`)}</option>)}</Select>
+      {leaf.cmp !== 'empty' && leaf.cmp !== 'notEmpty' ? <Input label={t('canvas.conditionValue')} required value={leaf.value ?? ''} onChange={(e) => onChange({ ...leaf, value: e.target.value })} /> : null}
     </>;
   };
   return (
     <div className="automation__inspector">
-      <Input label={t('automation.canvas.labelEn')} value={label.en} onChange={(e) => setLabel({ en: e.target.value })} />
+      <Input label={t('automation.canvas.labelEn')} required value={label.en} onChange={(e) => setLabel({ en: e.target.value })} />
       <Input label={t('automation.canvas.labelAr')} value={label.ar} onChange={(e) => setLabel({ ar: e.target.value })} />
       <p className="automation__hint">{t(`automation.canvas.kindHint.${node.kind}`)}</p>
       {node.kind === 'trigger' && <WorkflowTriggerFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}

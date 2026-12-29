@@ -27,12 +27,12 @@ export function FieldRow({
   const { t } = useTranslation();
   return (
     <div className="cycles__fieldRow">
-      <Input label={t('docadmin.fieldKey')} value={field.key} maxLength={24} onChange={(e) => onChange({ key: e.target.value })} />
-      <Select label={t('docadmin.fieldType')} value={field.type} onChange={(e) => onChange({ type: e.target.value as FormField['type'] })}>
+      <Input label={t('docadmin.fieldKey')} required value={field.key} maxLength={24} onChange={(e) => onChange({ key: e.target.value })} />
+      <Select label={t('docadmin.fieldType')} required value={field.type} onChange={(e) => onChange({ type: e.target.value as FormField['type'] })}>
         {FIELD_TYPES.map((ft) => <option key={ft} value={ft}>{t(`docadmin.type.${ft}`)}</option>)}
       </Select>
-      <Input label={t('docadmin.labelEn')} value={field.labelEn} maxLength={60} onChange={(e) => onChange({ labelEn: e.target.value })} />
-      <Input label={t('docadmin.labelAr')} value={field.labelAr} maxLength={60} dir="rtl" onChange={(e) => onChange({ labelAr: e.target.value })} />
+      <Input label={t('docadmin.labelEn')} required value={field.labelEn} maxLength={60} onChange={(e) => onChange({ labelEn: e.target.value })} />
+      <Input label={t('docadmin.labelAr')} required value={field.labelAr} maxLength={60} dir="rtl" onChange={(e) => onChange({ labelAr: e.target.value })} />
       <div className="cycles__fieldTools">
         <label className="cycles__check">
           <input type="checkbox" checked={field.required} onChange={(e) => onChange({ required: e.target.checked })} />
