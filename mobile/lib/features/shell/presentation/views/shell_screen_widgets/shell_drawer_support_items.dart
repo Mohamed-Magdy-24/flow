@@ -76,29 +76,56 @@ class ShellDrawerSupportItems extends StatelessWidget {
           active: false,
           onTap: () => context.pushNamed(FlowRoute.demoData.name),
         ),
-        ShellDrawerGroupLabel(label: t('navSettings')),
-        ShellDrawerItem(
-          icon: LucideIcons.bookOpen,
-          label: t('navGuide'),
-          badge: guideBadge,
-          active: false,
-          onTap: () => context
-              .pushNamed(FlowRoute.guide.name)
-              .then((_) => onGuideReturned()),
-        ),
-        ShellDrawerItem(
-          icon: LucideIcons.userCog,
-          label: t('navAccount'),
-          active: false,
-          onTap: () => context.pushNamed(FlowRoute.account.name),
-        ),
-        ShellDrawerItem(
-          icon: LucideIcons.bellRing,
-          label: t('navNotifPrefs'),
-          active: false,
-          onTap: () => context.pushNamed(FlowRoute.notificationPrefs.name),
+        ShellDrawerSettingsItems(
+          strings: t,
+          guideBadge: guideBadge,
+          onGuideReturned: onGuideReturned,
         ),
       ],
     );
   }
+}
+
+/// The settings group: the guide, the account and the notification choices.
+class ShellDrawerSettingsItems extends StatelessWidget {
+  const ShellDrawerSettingsItems({
+    super.key,
+    required this.strings,
+    required this.guideBadge,
+    required this.onGuideReturned,
+  });
+
+  final Strings strings;
+  final int guideBadge;
+  final VoidCallback onGuideReturned;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ShellDrawerGroupLabel(label: strings('navSettings')),
+      ShellDrawerItem(
+        icon: LucideIcons.bookOpen,
+        label: strings('navGuide'),
+        badge: guideBadge,
+        active: false,
+        onTap: () => context
+            .pushNamed(FlowRoute.guide.name)
+            .then((_) => onGuideReturned()),
+      ),
+      ShellDrawerItem(
+        icon: LucideIcons.userCog,
+        label: strings('navAccount'),
+        active: false,
+        onTap: () => context.pushNamed(FlowRoute.account.name),
+      ),
+      ShellDrawerItem(
+        icon: LucideIcons.bellRing,
+        label: strings('navNotifPrefs'),
+        active: false,
+        onTap: () => context.pushNamed(FlowRoute.notificationPrefs.name),
+      ),
+    ],
+  );
 }
