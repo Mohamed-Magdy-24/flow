@@ -14,9 +14,9 @@ export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName 
         {state.attachmentSlots.length === 0 && <p className="field__hint">{t('docadmin.noSlots')}</p>}
         <ol className="docedit__list">{state.attachmentSlots.map((slot: PayloadDto, i: number) => (
           <li key={i} className="docedit__row docedit__row--field">
-            <Input label={t('docadmin.slotKey')} value={slot.key} maxLength={40} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') } : x)) })} />
-            <Input label={t('docadmin.labelEn')} value={slot.nameEn} maxLength={80} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, nameEn: e.target.value } : x)) })} />
-            <Input label={t('docadmin.labelAr')} value={slot.nameAr} dir="rtl" maxLength={80} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, nameAr: e.target.value } : x)) })} />
+            <Input label={t('docadmin.slotKey')} required value={slot.key} maxLength={40} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') } : x)) })} />
+            <Input label={t('docadmin.labelEn')} required value={slot.nameEn} maxLength={80} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, nameEn: e.target.value } : x)) })} />
+            <Input label={t('docadmin.labelAr')} required value={slot.nameAr} dir="rtl" maxLength={80} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, nameAr: e.target.value } : x)) })} />
             <label className="docedit__check"><input type="checkbox" checked={slot.required} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, required: e.target.checked } : x)) })} />{t('docadmin.slotRequired')}</label>
             <span className="docedit__tools"><IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ attachmentSlots: state.attachmentSlots.filter((_: PayloadDto, k: number) => k !== i) })}><Trash2 size={15} /></IconButton></span>
           </li>
@@ -31,11 +31,11 @@ export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName 
           const setPl = (patch: Partial<SignaturePlacement>) => set({ signaturePlacements: state.signaturePlacements.map((x: SignaturePlacement, k: number) => (k === i ? { ...x, ...patch } : x)) });
           return (
             <li key={i} className="docedit__row docedit__row--field">
-              <Select label={t('docadmin.placementSubject')} value={pl.subjectKind} onChange={(e) => setPl(e.target.value === 'person' ? { subjectKind: 'person', roleCode: null, userId: people[0]?.id ?? null } : { subjectKind: 'role', userId: null, roleCode: roles[0] ?? 'cfo' })}>
+              <Select label={t('docadmin.placementSubject')} required value={pl.subjectKind} onChange={(e) => setPl(e.target.value === 'person' ? { subjectKind: 'person', roleCode: null, userId: people[0]?.id ?? null } : { subjectKind: 'role', userId: null, roleCode: roles[0] ?? 'cfo' })}>
                 <option value="role">{t('docadmin.placementRole')}</option><option value="person">{t('docadmin.placementPerson')}</option>
               </Select>
-              {pl.subjectKind === 'person' ? <Select label={t('docadmin.person')} value={pl.userId ?? ''} onChange={(e) => setPl({ userId: e.target.value || null })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
-                : <Select label={t('docadmin.role')} value={pl.roleCode ?? ''} onChange={(e) => setPl({ roleCode: e.target.value })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
+              {pl.subjectKind === 'person' ? <Select label={t('docadmin.person')} required value={pl.userId ?? ''} onChange={(e) => setPl({ userId: e.target.value || null })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
+                : <Select label={t('docadmin.role')} required value={pl.roleCode ?? ''} onChange={(e) => setPl({ roleCode: e.target.value })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
               <Select label={t('docadmin.placementAnchor')} value={pl.anchor} onChange={(e) => setPl({ anchor: e.target.value })}>
                 <option value="header">{t('docadmin.anchorHeader')}</option><option value="footer">{t('docadmin.anchorFooter')}</option><option value="approvals">{t('docadmin.anchorApprovals')}</option>
                 {state.fields.filter((f: PayloadDto) => f.key).map((f: PayloadDto) => <option key={f.key} value={f.key}>{(i18n.language === 'ar' ? f.labelAr : f.labelEn) || f.key}</option>)}
