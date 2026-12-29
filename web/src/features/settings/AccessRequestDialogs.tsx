@@ -51,7 +51,7 @@ export function EditAccessRequestDialog({ item, canRoles, pending, saveDisabled,
         <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.sites')}</div><Checks items={siteItems} value={siteIds} onChange={onSiteIds} /></div>
         {canRoles && item.capabilityKeys.length > 0 && <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.caps')}</div><Checks items={capabilityItems} value={capabilityKeys} onChange={onCapabilityKeys} /></div>}
         {saveDisabled && <div className="field__hint" role="status">{t('req.nothingChosen')}</div>}
-        <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} />
+        <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} optional />
       </div>
     </Dialog>
   );
@@ -67,7 +67,7 @@ export function RejectAccessRequestDialog({ pending, note, t, onNote, onClose, o
 }) {
   return (
     <Dialog title={t('req.rejectTitle')} onClose={onClose} actions={<><Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button><Button variant="danger" loading={pending} onClick={onReject}>{t('req.reject')}</Button></>}>
-      <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} />
+      <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} optional />
     </Dialog>
   );
 }

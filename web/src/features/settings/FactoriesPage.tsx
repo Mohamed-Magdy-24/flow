@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, Input, QueryError, SkeletonRows } from '../../design-system/components';
+import { Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { DepartmentTable, FactoryTables, UserSiteTable } from './FactoriesParts';
 import { useFactoriesPage } from './useFactoriesPage';
@@ -34,20 +34,16 @@ export function FactoriesPage() {
       <Card title={t('settings.newDepartment')}>
         <form onSubmit={(event) => { event.preventDefault(); state.createDept.mutate(); }}
           style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--space-4)', alignItems: 'end' }}>
-          <label><span className="field__label">{t('settings.factory')}</span>
-            <select className="input" value={state.dept.siteId} onChange={(event) => state.setDept({ ...state.dept, siteId: event.target.value })} required>
-              <option value="">{t('settings.chooseFactory')}</option>
-              {siteRows.filter((site) => site.active).map((site) => <option key={site.id} value={site.id}>{i18n.language === 'ar' ? site.nameAr : site.nameEn}</option>)}
-            </select>
-          </label>
+          <Select label={t('settings.factory')} required value={state.dept.siteId} onChange={(event) => state.setDept({ ...state.dept, siteId: event.target.value })}>
+            <option value="">{t('settings.chooseFactory')}</option>
+            {siteRows.filter((site) => site.active).map((site) => <option key={site.id} value={site.id}>{i18n.language === 'ar' ? site.nameAr : site.nameEn}</option>)}
+          </Select>
           <Input label={t('settings.nameEn')} value={state.dept.nameEn} onChange={(event) => state.setDept({ ...state.dept, nameEn: event.target.value })} maxLength={120} required />
           <Input label={t('settings.nameAr')} value={state.dept.nameAr} onChange={(event) => state.setDept({ ...state.dept, nameAr: event.target.value })} maxLength={120} required dir="rtl" />
-          <label><span className="field__label">{t('settings.departmentManager')}</span>
-            <select className="input" value={state.dept.managerUserId} onChange={(event) => state.setDept({ ...state.dept, managerUserId: event.target.value })}>
-              <option value="">{t('settings.noManagerYet')}</option>
-              {state.users.data!.items.map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
-            </select>
-          </label>
+          <Select label={t('settings.departmentManager')} optional value={state.dept.managerUserId} onChange={(event) => state.setDept({ ...state.dept, managerUserId: event.target.value })}>
+            <option value="">{t('settings.noManagerYet')}</option>
+            {state.users.data!.items.map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
+          </Select>
           <Button type="submit" loading={state.createDept.isPending}>{t('common.create')}</Button>
         </form>
       </Card>

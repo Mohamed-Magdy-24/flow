@@ -32,8 +32,8 @@ export function AccountProfile({
         <Input label={t('account.fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} minLength={2} maxLength={120} required />
         <Input label={t('account.email')} value={profile.email} readOnly disabled />
         <div className="account__row">
-          <Input label={t('account.jobTitle')} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} maxLength={80} />
-          <Input label={t('account.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} inputMode="tel" />
+          <Input label={t('account.jobTitle')} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} maxLength={80} optional />
+          <Input label={t('account.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} inputMode="tel" optional />
         </div>
         <div><Button type="submit" disabled={!valid || !dirty} loading={pending}>{t('account.saveProfile')}</Button></div>
       </form>
