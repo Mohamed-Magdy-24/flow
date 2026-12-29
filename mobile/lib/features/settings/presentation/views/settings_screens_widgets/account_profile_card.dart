@@ -64,6 +64,7 @@ class AccountProfileCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.fullName'),
+            required: true,
             initialValue: draft.name,
             rtlAware: true,
             onChanged: onNameChanged,
@@ -78,6 +79,7 @@ class AccountProfileCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.jobTitle'),
+            optional: true,
             initialValue: draft.job,
             rtlAware: true,
             onChanged: onJobChanged,
@@ -85,6 +87,7 @@ class AccountProfileCard extends StatelessWidget {
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.phone'),
+            optional: true,
             initialValue: draft.phone,
             keyboard: TextInputType.phone,
             onChanged: onPhoneChanged,

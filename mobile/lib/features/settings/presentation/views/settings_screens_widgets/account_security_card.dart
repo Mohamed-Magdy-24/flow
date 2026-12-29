@@ -104,6 +104,7 @@ class AccountPasswordFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('account.currentPassword'),
+        required: true,
         initialValue: draft.current,
         obscure: true,
         showLabel: strings('showPassword'),
@@ -113,6 +114,7 @@ class AccountPasswordFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('account.newPassword'),
+        required: true,
         initialValue: draft.next,
         obscure: true,
         showLabel: strings('showPassword'),
@@ -123,6 +125,7 @@ class AccountPasswordFields extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('account.confirmPassword'),
+        required: true,
         initialValue: draft.confirm,
         obscure: true,
         showLabel: strings('showPassword'),

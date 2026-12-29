@@ -31,6 +31,7 @@ class LoginFields extends StatelessWidget {
       if (dto.awaitingCode) ...[
         FlowField(
           label: strings('twoFactorCode'),
+          required: true,
           controller: controllers.code,
           keyboard: TextInputType.text,
           onSubmitted: (_) => onSubmit(),
@@ -40,6 +41,7 @@ class LoginFields extends StatelessWidget {
       if (dto.showServer) ...[
         FlowField(
           label: strings('server'),
+          required: true,
           controller: controllers.server,
           hint: strings('serverHint'),
           keyboard: TextInputType.url,
@@ -64,6 +66,7 @@ class LoginFields extends StatelessWidget {
         const SizedBox(height: Tk.s4),
         FlowField(
           label: strings('confirmPassword'),
+          required: true,
           controller: controllers.confirm,
           obscure: true,
           showLabel: strings('showPassword'),
