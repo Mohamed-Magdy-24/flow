@@ -83,26 +83,29 @@ class ArchiveLinkRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => onOpenDoc(link.documentId),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Tk.s2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  link.number,
-                  textDirection: TextDirection.ltr,
-                  style: flowText(Tk.tSm, w: FontWeight.w600),
-                ),
-                Text(
-                  link.summary,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: flowText(Tk.tXs, color: Palette.muted),
-                ),
-              ],
+        child: Semantics(
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onOpenDoc(link.documentId),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: Tk.s2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    link.number,
+                    textDirection: TextDirection.ltr,
+                    style: flowText(Tk.tSm, w: FontWeight.w600),
+                  ),
+                  Text(
+                    link.summary,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: flowText(Tk.tXs, color: Palette.muted),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

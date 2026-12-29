@@ -56,22 +56,29 @@ class SetupStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final opens = row.target != null && me != null;
-    return InkWell(
-      onTap: opens ? () => openGuideTarget(context, row.target, me!) : null,
-      child: Padding(
-        padding: const EdgeInsets.only(top: Tk.s3),
-        child: Row(
-          children: [
-            Icon(
-              row.done ? LucideIcons.circleCheck : LucideIcons.circle,
-              size: 18,
-              color: row.done ? Palette.success : Palette.muted,
-            ),
-            const SizedBox(width: Tk.s3),
-            Expanded(child: Text(row.title, style: flowText(Tk.tSm))),
-            Text(row.stateLabel, style: flowText(Tk.tXs, color: Palette.muted)),
-            if (opens) const Icon(LucideIcons.chevronRight, size: 16),
-          ],
+    return Semantics(
+      button: true,
+      enabled: opens,
+      child: InkWell(
+        onTap: opens ? () => openGuideTarget(context, row.target, me!) : null,
+        child: Padding(
+          padding: const EdgeInsets.only(top: Tk.s3),
+          child: Row(
+            children: [
+              Icon(
+                row.done ? LucideIcons.circleCheck : LucideIcons.circle,
+                size: 18,
+                color: row.done ? Palette.success : Palette.muted,
+              ),
+              const SizedBox(width: Tk.s3),
+              Expanded(child: Text(row.title, style: flowText(Tk.tSm))),
+              Text(
+                row.stateLabel,
+                style: flowText(Tk.tXs, color: Palette.muted),
+              ),
+              if (opens) const Icon(LucideIcons.chevronRight, size: 16),
+            ],
+          ),
         ),
       ),
     );

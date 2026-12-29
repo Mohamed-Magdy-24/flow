@@ -33,11 +33,14 @@ class HomeRecentCard extends StatelessWidget {
                   style: flowText(Tk.tMd, w: FontWeight.w600),
                 ),
               ),
-              GestureDetector(
-                onTap: () => onGo('mine'),
-                child: Text(
-                  strings('home.viewAll'),
-                  style: flowText(Tk.tSm, color: Palette.muted),
+              Semantics(
+                button: true,
+                child: GestureDetector(
+                  onTap: () => onGo('mine'),
+                  child: Text(
+                    strings('home.viewAll'),
+                    style: flowText(Tk.tSm, color: Palette.muted),
+                  ),
                 ),
               ),
             ],
