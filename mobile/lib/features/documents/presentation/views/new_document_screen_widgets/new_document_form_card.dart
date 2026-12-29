@@ -3,8 +3,8 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/new_document_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
-import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_amount_row.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_on_behalf_tile.dart';
+import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_summary_fields.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_type_fields.dart';
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen_widgets/new_document_type_site_pickers.dart';
 
@@ -91,24 +91,15 @@ class NewDocumentFormCard extends StatelessWidget {
               ),
               const SizedBox(height: Tk.s4),
             ],
-            FlowField(
-              key: keyFor('summary'),
-              label: t('summaryLabel'),
-              controller: summaryController,
-              rtlAware: true,
-              errorText: errorFor('summary'),
-              onChanged: (_) => onSummaryChanged(),
-            ),
-            const SizedBox(height: Tk.s4),
-            NewDocumentAmountRow(
-              amountRequired: type.amountRequired,
+            NewDocumentSummaryFields(
+              t: t,
+              type: type,
+              summaryController: summaryController,
               amountController: amountController,
               currencyController: currencyController,
-              amountKey: keyFor('amount'),
-              currencyKey: keyFor('currency'),
-              amountError: errorFor('amount'),
-              currencyError: errorFor('currency'),
-              t: t,
+              keyFor: keyFor,
+              errorFor: errorFor,
+              onSummaryChanged: onSummaryChanged,
               onAmountChanged: onAmountChanged,
               onCurrencyChanged: onCurrencyChanged,
             ),

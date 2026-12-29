@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/features/automation/presentation/views/automation_screens_widgets/automation_workflow_sheet_actions.dart';
 import 'package:flow_mobile/features/automation/presentation/views/automation_screens_widgets/automation_workflow_sheet_title.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
@@ -137,24 +138,12 @@ class _AutomationWorkflowFormSheetState
               onActingChanged: (value) => setState(() => _actingUserId = value),
             ),
             const SizedBox(height: Tk.s3),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: Tk.s2,
-              runSpacing: Tk.s2,
-              children: [
-                TextButton(
-                  onPressed: () => FlowPop.safePop<Object?>(context, false),
-                  child: Text(t('cancel')),
-                ),
-                FilledButton(
-                  onPressed: !_draft.valid || _busy ? null : _save,
-                  child: Text(
-                    widget.workflow == null
-                        ? t('automationWorkflowsCreate')
-                        : t('save'),
-                  ),
-                ),
-              ],
+            AutomationWorkflowSheetActions(
+              t: t,
+              isCreate: widget.workflow == null,
+              canSave: _draft.valid && !_busy,
+              onCancel: () => FlowPop.safePop<Object?>(context, false),
+              onSave: _save,
             ),
           ],
         ),
