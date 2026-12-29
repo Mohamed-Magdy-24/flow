@@ -65,35 +65,18 @@ class AddArchiveFormBody extends StatelessWidget {
               siteId: siteId,
               onChanged: onSiteChanged,
             ),
-            FlowField(
-              label: t('type'),
-              controller: typeController,
-              onChanged: (_) => onChanged(),
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('archive.fieldTitle'),
-              controller: titleController,
-              rtlAware: true,
-              onChanged: (_) => onChanged(),
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('archive.reference'),
-              controller: referenceController,
-              onChanged: (_) => onChanged(),
-            ),
-            const SizedBox(height: Tk.s3),
-            ArchiveSheetDateButton(
+            ArchiveSheetTextFields(
               strings: t,
-              date: date,
-              onPicked: onDatePicked,
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('archive.notes'),
-              controller: notesController,
-              rtlAware: true,
+              type: typeController,
+              title: titleController,
+              reference: referenceController,
+              notes: notesController,
+              onChanged: onChanged,
+              dateButton: ArchiveSheetDateButton(
+                strings: t,
+                date: date,
+                onPicked: onDatePicked,
+              ),
             ),
             const SizedBox(height: Tk.s4),
             ArchiveSheetButtons(
@@ -107,4 +90,59 @@ class AddArchiveFormBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The typed text of the add-archive sheet: type, title, reference and notes.
+class ArchiveSheetTextFields extends StatelessWidget {
+  const ArchiveSheetTextFields({
+    super.key,
+    required this.strings,
+    required this.type,
+    required this.title,
+    required this.reference,
+    required this.notes,
+    required this.onChanged,
+    required this.dateButton,
+  });
+
+  final Strings strings;
+  final Widget dateButton;
+  final TextEditingController type;
+  final TextEditingController title;
+  final TextEditingController reference;
+  final TextEditingController notes;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      FlowField(
+        label: strings('type'),
+        controller: type,
+        onChanged: (_) => onChanged(),
+      ),
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('archive.fieldTitle'),
+        controller: title,
+        rtlAware: true,
+        onChanged: (_) => onChanged(),
+      ),
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('archive.reference'),
+        controller: reference,
+        onChanged: (_) => onChanged(),
+      ),
+      const SizedBox(height: Tk.s3),
+      dateButton,
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('archive.notes'),
+        controller: notes,
+        rtlAware: true,
+      ),
+    ],
+  );
 }
