@@ -23,8 +23,6 @@ class HomeHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final submittedLabel = dashboard.thisMonthSubmittedLabel;
     final deltaLabel = dashboard.deltaLabel;
-    final returnedRateLabel = dashboard.returnedRateLabel;
-    final approvedLabel = dashboard.thisMonthApprovedLabel;
     return PageIn(
       child: Container(
         padding: const EdgeInsets.all(Tk.s5),
@@ -53,23 +51,7 @@ class HomeHeroCard extends StatelessWidget {
               strings: strings,
             ),
             const SizedBox(height: Tk.s4),
-            Row(
-              children: [
-                HomeKpi(
-                  dashboard.pendingNowLabel,
-                  strings('home.pendingNow'),
-                  count: dashboard.pendingNowCount,
-                ),
-                if (returnedRateLabel != null)
-                  HomeKpi(returnedRateLabel, strings('home.returnedRate')),
-                if (approvedLabel != null)
-                  HomeKpi(
-                    approvedLabel,
-                    strings('home.approvedMonth'),
-                    count: dashboard.thisMonthApprovedCount,
-                  ),
-              ],
-            ),
+            HomeHeroKpis(dashboard: dashboard, strings: strings),
             if (dashboard.showChart) ...[
               const SizedBox(height: Tk.s4),
               HomeThroughputChart(
@@ -82,4 +64,32 @@ class HomeHeroCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The three figures under the headline: pending now, returned rate and this
+/// month's approvals.
+class HomeHeroKpis extends StatelessWidget {
+  const HomeHeroKpis({super.key, required this.dashboard, required this.strings});
+
+  final HomeDashboardDto dashboard;
+  final Strings strings;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      HomeKpi(
+        dashboard.pendingNowLabel,
+        strings('home.pendingNow'),
+        count: dashboard.pendingNowCount,
+      ),
+      if (dashboard.returnedRateLabel != null)
+        HomeKpi(dashboard.returnedRateLabel!, strings('home.returnedRate')),
+      if (dashboard.thisMonthApprovedLabel != null)
+        HomeKpi(
+          dashboard.thisMonthApprovedLabel!,
+          strings('home.approvedMonth'),
+          count: dashboard.thisMonthApprovedCount,
+        ),
+    ],
+  );
 }
