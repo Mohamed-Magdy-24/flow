@@ -47,21 +47,7 @@ class AutomationNodeEditor extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  automationCanvasKindLabel(t, node.kind),
-                  style: flowText(Tk.tMd, w: FontWeight.w600),
-                ),
-              ),
-              IconButton(
-                tooltip: t('canvasDelete'),
-                icon: const Icon(LucideIcons.trash2, size: 18),
-                onPressed: onDelete,
-              ),
-            ],
-          ),
+          AutomationNodeHeader(strings: t, node: node, onDelete: onDelete),
           AutomationEditorHint(text: automationInspectorHint(t, node.kind)),
           AutomationEditorTextField(
             fieldKey: '${node.id}-label-en',
@@ -91,28 +77,80 @@ class AutomationNodeEditor extends StatelessWidget {
             onAdd: onAddComment,
           ),
           const SizedBox(height: Tk.s4),
-          Wrap(
-            spacing: Tk.s2,
-            runSpacing: Tk.s2,
-            children: [
-              if (node.sides.isEmpty)
-                OutlinedButton.icon(
-                  onPressed: () => onConnect(null),
-                  icon: const Icon(LucideIcons.cable, size: 16),
-                  label: Text(t('canvasConnect')),
-                ),
-              for (final side in node.sides)
-                OutlinedButton.icon(
-                  onPressed: () => onConnect(side.value),
-                  icon: const Icon(LucideIcons.cable, size: 16),
-                  label: Text(
-                    t('canvasConnectSide').replaceAll('{side}', side.label),
-                  ),
-                ),
-            ],
+          AutomationNodeConnectButtons(
+            strings: t,
+            node: node,
+            onConnect: onConnect,
           ),
         ],
       ),
     );
   }
+}
+
+/// The card's title and its delete action.
+class AutomationNodeHeader extends StatelessWidget {
+  const AutomationNodeHeader({
+    super.key,
+    required this.strings,
+    required this.node,
+    required this.onDelete,
+  });
+
+  final Strings strings;
+  final AutomationNodeEditorDto node;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          automationCanvasKindLabel(strings, node.kind),
+          style: flowText(Tk.tMd, w: FontWeight.w600),
+        ),
+      ),
+      IconButton(
+        tooltip: strings('canvasDelete'),
+        icon: const Icon(LucideIcons.trash2, size: 18),
+        onPressed: onDelete,
+      ),
+    ],
+  );
+}
+
+/// One connect button per open side, or a single one when the card has none.
+class AutomationNodeConnectButtons extends StatelessWidget {
+  const AutomationNodeConnectButtons({
+    super.key,
+    required this.strings,
+    required this.node,
+    required this.onConnect,
+  });
+
+  final Strings strings;
+  final AutomationNodeEditorDto node;
+  final void Function(String? side) onConnect;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Tk.s2,
+    runSpacing: Tk.s2,
+    children: [
+      if (node.sides.isEmpty)
+        OutlinedButton.icon(
+          onPressed: () => onConnect(null),
+          icon: const Icon(LucideIcons.cable, size: 16),
+          label: Text(strings('canvasConnect')),
+        ),
+      for (final side in node.sides)
+        OutlinedButton.icon(
+          onPressed: () => onConnect(side.value),
+          icon: const Icon(LucideIcons.cable, size: 16),
+          label: Text(
+            strings('canvasConnectSide').replaceAll('{side}', side.label),
+          ),
+        ),
+    ],
+  );
 }

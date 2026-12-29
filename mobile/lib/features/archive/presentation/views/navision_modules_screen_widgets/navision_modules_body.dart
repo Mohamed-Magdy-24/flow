@@ -4,6 +4,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/navision_record_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/dtos/navision_view_dto.dart';
 import 'package:flow_mobile/features/archive/presentation/views/navision_modules_screen_widgets/navision_modules_failure_banner.dart';
+import 'package:flow_mobile/features/archive/presentation/views/navision_modules_screen_widgets/navision_modules_intro.dart';
 import 'package:flow_mobile/features/archive/presentation/views/navision_modules_screen_widgets/navision_record_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,31 +48,14 @@ class NavisionModulesBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
-        Text(
-          t('archive.tabNavision'),
-          style: flowText(
-            Tk.tDisplay,
-            w: FontWeight.w600,
-            height: 1.15,
-            letter: -0.68,
-          ),
-        ),
-        const SizedBox(height: Tk.s2),
-        Text(
-          t('archive.navHint'),
-          style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-        ),
-        const SizedBox(height: Tk.s4),
-        if (modules.isEmpty && loaded)
-          FlowEmpty(t('archive.navNoSources'))
-        else if (modules.isEmpty && failure != null)
-          FlowErrorView(
-            message: failure.sentence(t),
+        NavisionModulesIntro(strings: t),
+        if (modules.isEmpty)
+          NavisionModulesEmptyFace(
+            strings: t,
+            loaded: loaded,
+            failure: failure,
             onRetry: onRetry,
-            retryLabel: t('retry'),
           )
-        else if (modules.isEmpty)
-          const FlowLoadingView(size: 64, inCard: true)
         else ...[
           if (failure != null)
             NavisionModulesFailureBanner(
