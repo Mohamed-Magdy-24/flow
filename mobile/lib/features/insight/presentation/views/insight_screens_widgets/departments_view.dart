@@ -101,19 +101,7 @@ class DepartmentsView extends StatelessWidget {
                 if (dto.showEmpty)
                   InsightMessageCard(message: t('dashboardEmpty')),
                 if (dto.kpis.isNotEmpty) ...[
-                  FlowCard(
-                    child: Wrap(
-                      spacing: Tk.s5,
-                      runSpacing: Tk.s4,
-                      children: [
-                        for (final kpi in dto.kpis)
-                          SizedBox(
-                            width: 140,
-                            child: DashboardKpiTile(kpi: kpi),
-                          ),
-                      ],
-                    ),
-                  ),
+                  DepartmentsKpiCard(kpis: dto.kpis),
                   const SizedBox(height: Tk.s3),
                 ],
                 if (dto.charts case final charts?)
@@ -131,4 +119,23 @@ class DepartmentsView extends StatelessWidget {
           ),
     );
   }
+}
+
+/// The department figures, laid out as wrapping tiles.
+class DepartmentsKpiCard extends StatelessWidget {
+  const DepartmentsKpiCard({super.key, required this.kpis});
+
+  final List<DashboardKpiDto> kpis;
+
+  @override
+  Widget build(BuildContext context) => FlowCard(
+    child: Wrap(
+      spacing: Tk.s5,
+      runSpacing: Tk.s4,
+      children: [
+        for (final kpi in kpis)
+          SizedBox(width: 140, child: DashboardKpiTile(kpi: kpi)),
+      ],
+    ),
+  );
 }

@@ -48,27 +48,11 @@ class BudgetsView extends StatelessWidget {
                       ? 'budgetsEditableHint'
                       : 'budgetsReadOnly',
                 ),
-                Row(
-                  children: [
-                    RoundIconButton(
-                      icon: LucideIcons.chevronRight,
-                      tooltip: t('budgetsPreviousYear'),
-                      onPressed: () =>
-                          context.read<BudgetsCubit>().moveYear(-1),
-                    ),
-                    Expanded(
-                      child: Text(
-                        dto.yearLabel,
-                        textAlign: TextAlign.center,
-                        style: flowText(Tk.tLg, w: FontWeight.w600),
-                      ),
-                    ),
-                    RoundIconButton(
-                      icon: LucideIcons.chevronLeft,
-                      tooltip: t('budgetsNextYear'),
-                      onPressed: () => context.read<BudgetsCubit>().moveYear(1),
-                    ),
-                  ],
+                BudgetYearSwitch(
+                  strings: t,
+                  yearLabel: dto.yearLabel,
+                  onPrevious: () => context.read<BudgetsCubit>().moveYear(-1),
+                  onNext: () => context.read<BudgetsCubit>().moveYear(1),
                 ),
                 const SizedBox(height: Tk.s4),
                 if (dto.failureLabel case final String message)
@@ -85,4 +69,43 @@ class BudgetsView extends StatelessWidget {
           ),
     );
   }
+}
+
+/// The year with the two arrows that move it.
+class BudgetYearSwitch extends StatelessWidget {
+  const BudgetYearSwitch({
+    super.key,
+    required this.strings,
+    required this.yearLabel,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final Strings strings;
+  final String yearLabel;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      RoundIconButton(
+        icon: LucideIcons.chevronRight,
+        tooltip: strings('budgetsPreviousYear'),
+        onPressed: onPrevious,
+      ),
+      Expanded(
+        child: Text(
+          yearLabel,
+          textAlign: TextAlign.center,
+          style: flowText(Tk.tLg, w: FontWeight.w600),
+        ),
+      ),
+      RoundIconButton(
+        icon: LucideIcons.chevronLeft,
+        tooltip: strings('budgetsNextYear'),
+        onPressed: onNext,
+      ),
+    ],
+  );
 }
