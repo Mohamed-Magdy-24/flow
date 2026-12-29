@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_profile_blocks.dart';
+
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/account_dto.dart';
@@ -58,16 +60,7 @@ class AccountProfileCard extends StatelessWidget {
             onUploadPhoto: onUploadPhoto,
             onRemovePhoto: onRemovePhoto,
           ),
-          AccountFieldLabel(strings('account.flowId')),
-          Text(
-            profile.publicId,
-            textDirection: TextDirection.ltr,
-            style: flowText(Tk.tMd, w: FontWeight.w600),
-          ),
-          Text(
-            strings('account.flowIdHint'),
-            style: flowText(Tk.tXs, color: Palette.muted),
-          ),
+          AccountFlowIdBlock(strings: strings, publicId: profile.publicId),
           const SizedBox(height: Tk.s3),
           FlowField(
             label: strings('account.fullName'),
@@ -97,12 +90,10 @@ class AccountProfileCard extends StatelessWidget {
             onChanged: onPhoneChanged,
           ),
           const SizedBox(height: Tk.s4),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton(
-              onPressed: canSave ? onSave : null,
-              child: Text(strings('account.saveProfile')),
-            ),
+          AccountProfileSave(
+            strings: strings,
+            canSave: canSave,
+            onSave: onSave,
           ),
         ],
       ),
