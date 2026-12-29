@@ -44,28 +44,7 @@ class EtaAddressFields extends StatelessWidget {
           rtlAware: true,
           onChanged: (v) => cubit.updateDraft((d) => d.copyWith(street: v)),
         ),
-        EtaTextField(
-          label: t('eta.buildingNumber'),
-          value: draft.buildingNumber,
-          onChanged: (v) =>
-              cubit.updateDraft((d) => d.copyWith(buildingNumber: v)),
-        ),
-        EtaTextField(
-          label: t('eta.postalCode'),
-          value: draft.postalCode,
-          keyboard: TextInputType.number,
-          onChanged: (v) => cubit.updateDraft((d) => d.copyWith(postalCode: v)),
-        ),
-        EtaTextField(
-          label: t('eta.floor'),
-          value: draft.floor,
-          onChanged: (v) => cubit.updateDraft((d) => d.copyWith(floor: v)),
-        ),
-        EtaTextField(
-          label: t('eta.room'),
-          value: draft.room,
-          onChanged: (v) => cubit.updateDraft((d) => d.copyWith(room: v)),
-        ),
+        EtaAddressDetailFields(strings: t, draft: draft, cubit: cubit),
         EtaTextField(
           label: t('eta.landmark'),
           value: draft.landmark,
@@ -155,6 +134,51 @@ class EtaCredentialFields extends StatelessWidget {
           keyboard: TextInputType.url,
           onChanged: (v) =>
               cubit.updateDraft((d) => d.copyWith(verificationUrlTemplate: v)),
+        ),
+      ],
+    );
+  }
+}
+
+/// The building-level part of the address: number, postal code, floor and room.
+class EtaAddressDetailFields extends StatelessWidget {
+  const EtaAddressDetailFields({
+    super.key,
+    required this.strings,
+    required this.draft,
+    required this.cubit,
+  });
+
+  final Strings strings;
+  final EtaProfileDraftDto draft;
+  final EtaSettingsCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = strings;
+    return Column(
+      children: [
+        EtaTextField(
+          label: t('eta.buildingNumber'),
+          value: draft.buildingNumber,
+          onChanged: (v) =>
+              cubit.updateDraft((d) => d.copyWith(buildingNumber: v)),
+        ),
+        EtaTextField(
+          label: t('eta.postalCode'),
+          value: draft.postalCode,
+          keyboard: TextInputType.number,
+          onChanged: (v) => cubit.updateDraft((d) => d.copyWith(postalCode: v)),
+        ),
+        EtaTextField(
+          label: t('eta.floor'),
+          value: draft.floor,
+          onChanged: (v) => cubit.updateDraft((d) => d.copyWith(floor: v)),
+        ),
+        EtaTextField(
+          label: t('eta.room'),
+          value: draft.room,
+          onChanged: (v) => cubit.updateDraft((d) => d.copyWith(room: v)),
         ),
       ],
     );
