@@ -56,20 +56,20 @@ function TextActionDialogs({ dialog, close, text, setText, refText, setRefText, 
       <Button variant="secondary" disabled={!commentOk} loading={runPending} onClick={() => run('return', { comment: text.trim(), to: 'creator' })}>{t('actions.returnToWriter')}</Button>
       <Button variant="secondary" disabled={!commentOk} loading={runPending} onClick={() => run('return', { comment: text.trim(), to: 'accounts_admin' })}>{t('actions.sendToAdmin')}</Button>
     </>}>
-      <p>{t('actions.returnBody')}</p><Textarea label={t('actions.returnComment')} hint={t('actions.returnHint')} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
+      <p>{t('actions.returnBody')}</p><Textarea label={t('actions.returnComment')} hint={t('actions.returnHint')} required value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
     </Dialog>}
     {dialog === 'purchase' && <Dialog title={t('actions.purchaseTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={runPending} onClick={() => run('purchase', text.trim() ? { note: text.trim() } : {})}>{t('actions.purchase')}</Button></>}>
-      <p>{t('actions.purchaseBody')}</p><Textarea label={t('actions.purchaseNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+      <p>{t('actions.purchaseBody')}</p><Textarea label={t('actions.purchaseNote')} optional value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
     </Dialog>}
     {dialog === 'pay' && <Dialog title={t('actions.payTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button disabled={refText.trim().length < 2 || refText.trim().length > 120} loading={runPending} onClick={() => run('pay', { reference: refText.trim(), ...(text.trim() ? { note: text.trim() } : {}) })}>{t('actions.pay')}</Button></>}>
-      <p>{t('actions.payBody')}</p><Textarea label={t('actions.payReference')} value={refText} onChange={(e) => setRefText(e.target.value)} maxLength={120} />
-      <Textarea label={t('actions.payNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+      <p>{t('actions.payBody')}</p><Textarea label={t('actions.payReference')} required value={refText} onChange={(e) => setRefText(e.target.value)} maxLength={120} />
+      <Textarea label={t('actions.payNote')} optional value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
     </Dialog>}
     {dialog === 'cancel' && <Dialog title={t('actions.cancelTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" disabled={!commentOk} loading={runPending} onClick={() => run('cancel', { reason: text.trim() })}>{t('actions.cancel')}</Button></>}>
-      <p>{t('actions.cancelBody')}</p><Textarea label={t('actions.cancelReason')} hint={t('actions.returnHint')} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
+      <p>{t('actions.cancelBody')}</p><Textarea label={t('actions.cancelReason')} hint={t('actions.returnHint')} required value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
     </Dialog>}
     {dialog === 'relay' && <Dialog title={t('actions.relayTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={runPending} onClick={() => run('relay', text.trim() ? { note: text.trim() } : {})}>{t('actions.relay')}</Button></>}>
-      <Textarea label={t('actions.relayNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+      <Textarea label={t('actions.relayNote')} optional value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
     </Dialog>}
   </>;
 }

@@ -9,7 +9,7 @@ function BreakGlassCard({ reason, pending, onReason, onOpen }: {
   return <Card>
     <h3 className="card__title">{t('granular.glassTitle')}</h3>
     <p style={{ color: 'var(--color-text-muted)' }}>{t('granular.glassBody')}</p>
-    <Textarea label={t('granular.reason')} hint={t('granular.reasonHint')} value={reason} onChange={(e) => onReason(e.target.value)} maxLength={1000} />
+    <Textarea label={t('granular.reason')} required hint={t('granular.reasonHint')} value={reason} onChange={(e) => onReason(e.target.value)} maxLength={1000} />
     <div style={{ marginBlockStart: 'var(--space-3)' }}>
       <Button variant="danger" disabled={reason.trim().length < 10} loading={pending} onClick={onOpen}>{t('granular.glassOpen')}</Button>
     </div>

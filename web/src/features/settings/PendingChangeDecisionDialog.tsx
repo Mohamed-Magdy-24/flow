@@ -52,6 +52,7 @@ export function PendingChangeDecisionDialog({
           <Textarea
             label={t('pendingChanges.reason')}
             hint={t('pendingChanges.reasonHint')}
+            optional
             defaultValue=""
             maxLength={500}
             onChange={(event) => { note.current = event.target.value; }}

@@ -27,7 +27,7 @@ export function NotificationActDialog(props: {
       {approving ? (
         <p>{t('actions.approveBody')}</p>
       ) : (
-        <Textarea label={t('actions.returnComment')} value={props.comment} onChange={(e) => props.onCommentChange(e.target.value)} maxLength={1000} />
+        <Textarea label={t('actions.returnComment')} required value={props.comment} onChange={(e) => props.onCommentChange(e.target.value)} maxLength={1000} />
       )}
     </Dialog>
   );

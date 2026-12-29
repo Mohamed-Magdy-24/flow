@@ -62,7 +62,7 @@ export function DelegationDialogs({ asking, creating, askNote, form, reasons, va
     <>
       {asking && <Dialog title={t('granular.requestDelegation')} onClose={onCloseAsk} actions={<><Button variant="ghost" onClick={onCloseAsk}>{t('common.cancel')}</Button><Button disabled={askNote.trim().length < 2} loading={pendingAsk} onClick={onSendAsk}>{t('granular.send')}</Button></>}>
         <p>{t('granular.requestDelegationBody')}</p>
-        <Textarea label={t('granular.note')} value={askNote} onChange={(event) => onAskNote(event.target.value)} maxLength={1000} />
+        <Textarea label={t('granular.note')} required value={askNote} onChange={(event) => onAskNote(event.target.value)} maxLength={1000} />
       </Dialog>}
       {creating && <Dialog title={t('delegation.new')} onClose={onCloseCreate} actions={<><Button variant="ghost" onClick={onCloseCreate}>{t('common.cancel')}</Button><Button disabled={!valid} loading={pendingCreate} onClick={onCreate}>{t('delegation.create')}</Button></>}>
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
