@@ -57,4 +57,14 @@ describe('UsersDialogs create-user form', () => {
     }
     expect(name.value).toBe('Mohamed');
   });
+
+  it('marks the create-user fields the way the backend validates them', () => {
+    render(<CreateUserHarness />);
+    expect(screen.getByLabelText('common.name')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText('settings.email')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText('settings.password')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText('settings.department')).not.toHaveAttribute('aria-required');
+    // The department select and the sites group are the two optional things on this form.
+    expect(screen.getAllByText('common.optional')).toHaveLength(2);
+  });
 });

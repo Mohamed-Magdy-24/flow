@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, Input, PasswordInput, Select, Table, type Column } from '../../../design-system/components';
+import { Badge, Button, Card, Dialog, FieldGroupLabel, Input, PasswordInput, Select, Table, type Column } from '../../../design-system/components';
 import { UserAccountStatus, type Department, type Site, type UserWithSites } from '../../../shared/api/types';
 import { CapabilitiesDialog } from '.././CapabilitiesDialog';
 import { RoleChecks } from './RoleChecks';
@@ -74,13 +74,13 @@ export function UsersDialogs(props: {
             <Input label={t('common.name')} value={c.form.fullName} onChange={(e) => c.setForm({ ...c.form, fullName: e.target.value })} maxLength={200} required error={c.errors.fullName} />
             <Input label={t('settings.email')} type="email" value={c.form.email} onChange={(e) => c.setForm({ ...c.form, email: e.target.value })} maxLength={254} required error={c.errors.email} />
             <PasswordInput label={t('settings.password')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} hint={t('settings.passwordHint')} value={c.form.password} onChange={(e) => c.setForm({ ...c.form, password: e.target.value })} maxLength={128} required error={c.errors.password} />
-            <Select label={t('settings.department')} value={c.form.departmentId} onChange={(e) => c.setForm({ ...c.form, departmentId: e.target.value })}>
+            <Select label={t('settings.department')} optional value={c.form.departmentId} onChange={(e) => c.setForm({ ...c.form, departmentId: e.target.value })}>
               <option value="">{t('common.none')}</option>
               {props.deptRows.map((d) => <option key={d.id} value={d.id}>{props.siteCode(d.siteId)} · {props.deptName(d)}</option>)}
             </Select>
-            <div><div style={{ marginBottom: 'var(--space-2)', fontSize: 'var(--text-sm)' }}>{t('settings.roles')}</div><RoleChecks value={c.roles} onChange={c.setRoles} /></div>
+            <div><div style={{ marginBottom: 'var(--space-2)' }}><FieldGroupLabel label={t('settings.roles')} required /></div><RoleChecks value={c.roles} onChange={c.setRoles} /></div>
             {!createValid && <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>{t('settings.createUserNeeds')}</p>}
-            <div><div style={{ marginBottom: 'var(--space-2)', fontSize: 'var(--text-sm)' }}>{t('settings.sites')}</div>
+            <div><div style={{ marginBottom: 'var(--space-2)' }}><FieldGroupLabel label={t('settings.sites')} optional /></div>
               <div style={{ display: 'flex', gap: 'var(--space-3)' }}>{props.siteRows.map((s) => (
                 <label key={s.id} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
                   <input type="checkbox" checked={c.siteIds.includes(s.id)} onChange={(e) => c.setSiteIds(e.target.checked ? [...c.siteIds, s.id] : c.siteIds.filter((x) => x !== s.id))} />{s.code}
