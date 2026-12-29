@@ -101,6 +101,7 @@ class LoginRegisterFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('fullName'),
+        required: true,
         controller: controllers.name,
         keyboard: TextInputType.name,
         rtlAware: true,
@@ -147,6 +148,7 @@ class LoginRegisterFields extends StatelessWidget {
       const SizedBox(height: Tk.s4),
       FlowField(
         label: strings('position'),
+        required: true,
         controller: controllers.position,
         rtlAware: true,
       ),
@@ -176,12 +178,14 @@ class LoginCredentialFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('email'),
+        required: true,
         controller: controllers.email,
         keyboard: TextInputType.emailAddress,
       ),
       const SizedBox(height: Tk.s4),
       FlowField(
         label: strings('password'),
+        required: true,
         controller: controllers.password,
         obscure: true,
         showLabel: strings('showPassword'),

@@ -110,6 +110,7 @@ class ThreadComposer extends StatelessWidget {
           Expanded(
             child: FlowField(
               label: strings('composer'),
+        required: true,
               initialValue: draft,
               onChanged: onDraftChanged,
               rtlAware: true,

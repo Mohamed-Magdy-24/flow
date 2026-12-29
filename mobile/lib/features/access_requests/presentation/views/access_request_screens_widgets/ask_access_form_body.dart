@@ -54,6 +54,7 @@ class AskAccessFormBody extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('req.reason'),
+        required: true,
         controller: reasonController,
         hint: strings('req.reasonHint'),
         rtlAware: true,

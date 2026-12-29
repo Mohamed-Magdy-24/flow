@@ -25,18 +25,25 @@ class FactorySheetNameFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('settings.nameEn'),
+        required: true,
         controller: nameEn,
         onChanged: (_) => onNameChanged(),
       ),
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('settings.nameAr'),
+        required: true,
         controller: nameAr,
         rtlAware: true,
         onChanged: (_) => onNameChanged(),
       ),
       const SizedBox(height: Tk.s3),
-      FlowField(label: strings('address'), controller: address, rtlAware: true),
+      FlowField(
+        label: strings('address'),
+        optional: true,
+        controller: address,
+        rtlAware: true,
+      ),
     ],
   );
 }

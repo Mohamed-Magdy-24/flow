@@ -79,6 +79,7 @@ class RejectRequestDialogBody extends StatelessWidget {
     content: SingleChildScrollView(
       child: FlowField(
         label: strings('req.note'),
+        optional: true,
         initialValue: '',
         onChanged: context.read<TextEntryCubit>().changed,
         rtlAware: true,

@@ -65,6 +65,7 @@ class CycleApprovalFields extends StatelessWidget {
       ),
       FlowField(
         label: strings('canvas.quorum'),
+        optional: true,
         controller: quorumController,
         hint: node.ownerIsPerson
             ? strings('canvas.quorumPerson')

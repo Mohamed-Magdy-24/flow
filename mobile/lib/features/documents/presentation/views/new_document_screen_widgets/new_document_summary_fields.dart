@@ -38,6 +38,7 @@ class NewDocumentSummaryFields extends StatelessWidget {
       FlowField(
         key: keyFor('summary'),
         label: t('summaryLabel'),
+        required: true,
         controller: summaryController,
         rtlAware: true,
         errorText: errorFor('summary'),

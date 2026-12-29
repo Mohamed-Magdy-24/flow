@@ -156,6 +156,7 @@ class SignatureDraftFields extends StatelessWidget {
     children: [
       FlowField(
         label: strings('account.signatureLabel'),
+        optional: true,
         hint: strings('account.signatureLabelPlaceholder'),
         controller: label,
         rtlAware: true,

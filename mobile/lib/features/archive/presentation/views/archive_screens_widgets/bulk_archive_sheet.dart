@@ -168,6 +168,7 @@ class BulkArchiveFormBody extends StatelessWidget {
             ),
             FlowField(
               label: t('type'),
+              required: true,
               controller: typeController,
               onChanged: (_) => onChanged(),
             ),

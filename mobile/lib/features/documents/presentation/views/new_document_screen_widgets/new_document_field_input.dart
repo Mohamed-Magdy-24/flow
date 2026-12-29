@@ -101,6 +101,8 @@ class NewDocumentFieldControl extends StatelessWidget {
     ),
     _ => FlowField(
       label: label,
+      required: field.required,
+      optional: !field.required,
       controller: controller,
       rtlAware: field.type != NewDocumentFieldType.number,
       maxLines: field.type == NewDocumentFieldType.longtext ? 4 : 1,

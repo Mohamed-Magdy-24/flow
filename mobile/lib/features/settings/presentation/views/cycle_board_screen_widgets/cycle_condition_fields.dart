@@ -48,6 +48,7 @@ class CycleConditionFields extends StatelessWidget {
         ),
         FlowField(
           label: strings('canvas.conditionField'),
+          required: true,
           controller: conditionFieldController,
           hint: strings('canvas.conditionFieldHint'),
           onChanged: (text) => onEdit(
@@ -69,6 +70,7 @@ class CycleConditionFields extends StatelessWidget {
         ),
         FlowField(
           label: strings('canvas.conditionValue'),
+          required: true,
           controller: conditionValueController,
           onChanged: (text) => onEdit(
             (node) => node.condition = node.condition?.edited(value: text),

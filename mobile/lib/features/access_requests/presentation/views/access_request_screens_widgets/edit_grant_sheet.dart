@@ -143,6 +143,7 @@ class EditGrantBody extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('req.note'),
+        optional: true,
         controller: noteController,
         rtlAware: true,
       ),

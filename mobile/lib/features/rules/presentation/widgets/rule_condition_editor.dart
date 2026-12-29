@@ -106,6 +106,7 @@ class RuleConditionTermFields extends StatelessWidget {
           FlowField(
             key: ValueKey('rule-term-${term.id}'),
             label: t('rules.condition.value'),
+          required: true,
             hint: term.isList ? t('rules.condition.listHint') : null,
             initialValue: term.value,
             keyboard: term.isNumeric

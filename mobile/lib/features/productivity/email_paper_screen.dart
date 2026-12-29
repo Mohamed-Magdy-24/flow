@@ -85,6 +85,7 @@ class _EmailPaperScreenState extends State<EmailPaperScreen> {
               children: [
                 FlowField(
                   label: t('emailPaperRaw'),
+          required: true,
                   controller: _rawEmail,
                   maxLines: 10,
                 ),

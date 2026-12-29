@@ -139,6 +139,7 @@ class _PaperChatComposerState extends State<PaperChatComposer> {
         children: [
           Expanded(
             child: FlowField(
+              required: true,
               label: widget.t('chatPlaceholder'),
               controller: _controller,
               focusNode: _focusNode,

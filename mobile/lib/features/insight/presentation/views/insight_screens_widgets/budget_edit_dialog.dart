@@ -92,6 +92,7 @@ class _BudgetEditDialogState extends State<BudgetEditDialog> {
             const SizedBox(height: Tk.s3),
             FlowField(
               label: '${t('budgetsAllocated')} (${edit.currency})',
+              required: true,
               controller: _amount,
               keyboard: const TextInputType.numberWithOptions(decimal: true),
               errorText: _invalid ? t('budgetsInvalidAmount') : null,

@@ -116,6 +116,7 @@ class CsvImportView extends StatelessWidget {
               const SizedBox(height: Tk.s3),
               FlowField(
                 label: t('csvImport.orPaste'),
+        optional: true,
                 initialValue: state.pasteText,
                 maxLines: 8,
                 textAlign: TextAlign.left,

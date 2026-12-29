@@ -70,6 +70,7 @@ class DocumentReturnDialogBody extends StatelessWidget {
                 const SizedBox(height: Tk.s3),
                 FlowField(
                   label: t('actionsReturnComment'),
+                  required: true,
                   hint: t('actionsReturnHint'),
                   initialValue: comment,
                   maxLines: 4,

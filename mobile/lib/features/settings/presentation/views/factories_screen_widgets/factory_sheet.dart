@@ -88,6 +88,7 @@ class _FactorySheetState extends State<FactorySheet> {
             if (widget.site == null) ...[
               FlowField(
                 label: strings('common.code'),
+                required: true,
                 controller: _code,
                 hint: strings('settings.codeHint'),
                 onChanged: (_) => setState(() {}),

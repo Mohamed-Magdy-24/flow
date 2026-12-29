@@ -90,6 +90,7 @@ class ArchiveLinkDialog extends StatelessWidget {
     content: SingleChildScrollView(
       child: FlowField(
         label: strings('archive.linkPlaceholder'),
+        required: true,
         controller: controller,
         hint: 'CDV-F1-2026-00001',
       ),

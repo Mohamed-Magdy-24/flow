@@ -146,18 +146,21 @@ class _WhatsAppScreenBodyState extends State<WhatsAppScreenBody> {
               children: [
                 FlowField(
                   label: t('whatsappPhone'),
+          required: true,
                   controller: _phone,
                   keyboard: TextInputType.phone,
                 ),
                 const SizedBox(height: Tk.s3),
                 FlowField(
                   label: t('whatsappMessage'),
+          required: true,
                   controller: _message,
                   maxLines: 4,
                 ),
                 const SizedBox(height: Tk.s3),
                 FlowField(
                   label: t('whatsappTemplateParameters'),
+          optional: true,
                   controller: _templateParameters,
                   maxLines: 3,
                 ),

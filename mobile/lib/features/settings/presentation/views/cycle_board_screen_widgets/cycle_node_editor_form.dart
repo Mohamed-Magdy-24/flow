@@ -160,6 +160,7 @@ class CycleNodeLabelField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FlowField(
     label: strings('canvas.label'),
+    required: true,
     controller: controller,
     onChanged: onRename,
   );

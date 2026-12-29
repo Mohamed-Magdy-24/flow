@@ -37,6 +37,7 @@ class PortalReasonDialogBody extends StatelessWidget {
       title: Text(t(action.labelKey)),
       content: FlowField(
         label: t('portal.reason'),
+        optional: true,
         initialValue: '',
         onChanged: context.read<TextEntryCubit>().changed,
         hint: t('portal.reasonHint'),

@@ -25,6 +25,7 @@ class ArchivePolicyDialog extends StatelessWidget {
     content: SingleChildScrollView(
       child: FlowField(
         label: strings('archive.ruleLabel'),
+        required: true,
         controller: controller,
         hint: strings('archive.ruleHint'),
         keyboard: TextInputType.number,

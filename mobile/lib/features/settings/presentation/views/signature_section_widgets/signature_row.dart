@@ -35,6 +35,7 @@ class SignatureRow extends StatelessWidget {
         content: SingleChildScrollView(
           child: FlowField(
             label: strings('account.signatureLabel'),
+      optional: true,
             controller: controller,
             rtlAware: true,
           ),
