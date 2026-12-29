@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_node_scope_fields.dart';
+
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/cycle_board_cubit.dart';
@@ -9,7 +11,6 @@ import 'package:flow_mobile/features/settings/presentation/views/cycle_board_scr
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_branch_fields.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_held_by_line.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_node_comments.dart';
-import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_owner_fields.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_stage_permissions_fields.dart';
 
 /// The form inside the sheet, in the web inspector's order.
@@ -57,21 +58,13 @@ class CycleNodeEditorForm extends StatelessWidget {
           controller: labelController,
           onRename: (text) => onEdit((node) => node.label = text),
         ),
-        if (node.isSubflow)
-          CycleSubflowFields(
-            strings: strings,
-            board: board,
-            node: node,
-            options: data.options,
-            onEdit: onEdit,
-          )
-        else if (!node.isTrigger)
-          CycleOwnerFields(
-            strings: strings,
-            node: node,
-            options: data.options,
-            onEdit: onEdit,
-          ),
+        CycleNodeScopeFields(
+          strings: strings,
+          board: board,
+          node: node,
+          options: data.options,
+          onEdit: onEdit,
+        ),
         if (node.isApproval)
           CycleApprovalEditorBlock(
             strings: strings,

@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/l10n/strings.dart';
+
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -76,11 +78,7 @@ class DelegationForm extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  strings('delegation.new'),
-                  style: flowText(Tk.tLg, w: FontWeight.w600),
-                ),
-                const SizedBox(height: Tk.s3),
+                DelegationFormTitle(strings: strings),
                 DelegationPeopleFields(
                   strings: strings,
                   lists: lists,
@@ -111,4 +109,20 @@ class DelegationForm extends StatelessWidget {
       },
     );
   }
+}
+
+/// The sheet's title.
+class DelegationFormTitle extends StatelessWidget {
+  const DelegationFormTitle({super.key, required this.strings});
+
+  final Strings strings;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Tk.s3),
+    child: Text(
+      strings('delegation.new'),
+      style: flowText(Tk.tLg, w: FontWeight.w600),
+    ),
+  );
 }

@@ -68,15 +68,7 @@ class ShellDrawerConfigItems extends StatelessWidget {
             onTap: () => context.pushNamed(FlowRoute.monitoring.name),
           ),
         if (can.canOpenBudgets)
-          ShellDrawerItem(
-            icon: LucideIcons.wallet,
-            label: t('budgetsTitle'),
-            active: false,
-            onTap: () => context.pushNamed(
-              FlowRoute.budgets.name,
-              extra: BudgetsArgs(canEdit: can.budgets),
-            ),
-          ),
+          ShellDrawerBudgetsItem(strings: t, canEdit: can.budgets),
         ShellDrawerAutomationItems(strings: t),
       ],
     );
@@ -108,5 +100,28 @@ class ShellDrawerAutomationItems extends StatelessWidget {
         onTap: () => context.pushNamed(FlowRoute.automation.name),
       ),
     ],
+  );
+}
+
+/// The budgets entry, which carries whether this account may edit them.
+class ShellDrawerBudgetsItem extends StatelessWidget {
+  const ShellDrawerBudgetsItem({
+    super.key,
+    required this.strings,
+    required this.canEdit,
+  });
+
+  final Strings strings;
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context) => ShellDrawerItem(
+    icon: LucideIcons.wallet,
+    label: strings('budgetsTitle'),
+    active: false,
+    onTap: () => context.pushNamed(
+      FlowRoute.budgets.name,
+      extra: BudgetsArgs(canEdit: canEdit),
+    ),
   );
 }
