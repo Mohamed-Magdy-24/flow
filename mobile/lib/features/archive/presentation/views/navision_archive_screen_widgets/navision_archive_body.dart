@@ -43,25 +43,9 @@ class NavisionArchiveBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
-        Text(
-          t('archive.tabNavision'),
-          style: flowText(
-            Tk.tDisplay,
-            w: FontWeight.w600,
-            height: 1.15,
-            letter: -0.68,
-          ),
-        ),
-        const SizedBox(height: Tk.s2),
-        Text(
-          t('archive.navHint'),
-          style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-        ),
-        const SizedBox(height: Tk.s4),
-        if (sources.isEmpty && loaded)
-          FlowEmpty(t('archive.navNoSources'))
-        else if (sources.isEmpty)
-          const FlowLoadingView(size: 64, inCard: true)
+        NavisionArchiveIntro(strings: t),
+        if (sources.isEmpty)
+          NavisionArchiveEmptyFace(strings: t, loaded: loaded)
         else ...[
           NavisionSourcePicker(
             strings: t,
@@ -104,4 +88,51 @@ class NavisionArchiveBody extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The page title and its one-line hint.
+class NavisionArchiveIntro extends StatelessWidget {
+  const NavisionArchiveIntro({super.key, required this.strings});
+
+  final Strings strings;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        strings('archive.tabNavision'),
+        style: flowText(
+          Tk.tDisplay,
+          w: FontWeight.w600,
+          height: 1.15,
+          letter: -0.68,
+        ),
+      ),
+      const SizedBox(height: Tk.s2),
+      Text(
+        strings('archive.navHint'),
+        style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+      ),
+      const SizedBox(height: Tk.s4),
+    ],
+  );
+}
+
+/// What the page shows before there is a source to read: nothing yet, or the
+/// loader while the list is still on its way.
+class NavisionArchiveEmptyFace extends StatelessWidget {
+  const NavisionArchiveEmptyFace({
+    super.key,
+    required this.strings,
+    required this.loaded,
+  });
+
+  final Strings strings;
+  final bool loaded;
+
+  @override
+  Widget build(BuildContext context) => loaded
+      ? FlowEmpty(strings('archive.navNoSources'))
+      : const FlowLoadingView(size: 64, inCard: true);
 }

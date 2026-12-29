@@ -98,12 +98,9 @@ class AutomationWorkflowsView extends StatelessWidget {
                   titleKey: 'automationTitle',
                   subtitleKey: 'automationWorkflowsSubtitle',
                 ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FilledButton(
-                    onPressed: () => _openForm(context),
-                    child: Text(dto.newLabel),
-                  ),
+                AutomationWorkflowsNewAction(
+                  label: dto.newLabel,
+                  onPressed: () => _openForm(context),
                 ),
                 const SizedBox(height: Tk.s4),
                 if (dto.failureLabel case final String message)
@@ -139,4 +136,22 @@ class AutomationWorkflowsView extends StatelessWidget {
           ),
     );
   }
+}
+
+/// The button that opens a blank workflow form.
+class AutomationWorkflowsNewAction extends StatelessWidget {
+  const AutomationWorkflowsNewAction({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: FilledButton(onPressed: onPressed, child: Text(label)),
+  );
 }
