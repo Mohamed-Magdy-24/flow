@@ -35,7 +35,7 @@ class AttachmentSlotRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  slot.name(isAr: t.isAr) ?? '',
+                  slot.name(isAr: t.isAr) ?? slot.name(isAr: !t.isAr) ?? '',
                   style: flowText(Tk.tSm, w: FontWeight.w500),
                 ),
                 Text(

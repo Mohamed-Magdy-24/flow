@@ -23,7 +23,11 @@ class DocumentFactsCard extends StatelessWidget {
           if (header.currentStep != null)
             DocumentFactRow(
               t('stage'),
-              Strings.ltr('${header.currentStep} / ${header.totalSteps ?? ''}'),
+              Strings.ltr(
+                header.totalSteps == null
+                    ? '${header.currentStep}'
+                    : '${header.currentStep} / ${header.totalSteps}',
+              ),
             ),
         ],
       ),

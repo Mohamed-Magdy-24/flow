@@ -50,7 +50,8 @@ class SettingsDepartmentDto {
   final String? nameAr;
   final String? nameEn;
 
-  String nameFor(bool isAr) => (isAr ? nameAr : nameEn) ?? '';
+  String nameFor(bool isAr) =>
+      isAr ? (nameAr ?? nameEn ?? '') : (nameEn ?? nameAr ?? '');
 }
 
 /// A document type a person can be granted, as the access sheet prints it.
