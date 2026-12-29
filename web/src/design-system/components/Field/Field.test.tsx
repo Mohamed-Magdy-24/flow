@@ -13,15 +13,21 @@ describe('required and optional marking', () => {
   it('marks a required field with an asterisk and announces it', () => {
     render(<Input label="Full name" required value="" onChange={() => undefined} />);
     expect(screen.getByText('*')).toBeInTheDocument();
-    expect(screen.getByText('Required')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Full name/)).toHaveAttribute('aria-required', 'true');
+    const field = screen.getByLabelText('Full name');
+    expect(field).toHaveAttribute('aria-required', 'true');
   });
 
   it('labels an optional field in words and leaves it unannounced as required', () => {
     render(<Input label="Job title" optional value="" onChange={() => undefined} />);
-    expect(screen.getByText('Optional')).toBeInTheDocument();
-    expect(screen.queryByText('*')).toBeNull();
-    expect(screen.getByLabelText(/Job title/)).not.toHaveAttribute('aria-required');
+    const optional = screen.getByText('Optional');
+    const field = screen.getByLabelText('Job title');
+    expect(field).not.toHaveAttribute('aria-required');
+    expect(field).toHaveAttribute('aria-describedby', expect.stringContaining(optional.id));
+  });
+
+  it('keeps the accessible name of the field exactly its label', () => {
+    render(<Input label="Department" optional value="" onChange={() => undefined} />);
+    expect(screen.getByLabelText('Department')).toBeInTheDocument();
   });
 
   it('carries the same marking on a select and a textarea', () => {
@@ -33,8 +39,8 @@ describe('required and optional marking', () => {
         <Textarea label="Note" optional value="" onChange={() => undefined} />
       </>,
     );
-    expect(screen.getByLabelText(/Department/)).toHaveAttribute('aria-required', 'true');
-    expect(screen.getByLabelText(/Note/)).not.toHaveAttribute('aria-required');
+    expect(screen.getByLabelText('Department')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText('Note')).not.toHaveAttribute('aria-required');
     expect(screen.getByText('Optional')).toBeInTheDocument();
   });
 

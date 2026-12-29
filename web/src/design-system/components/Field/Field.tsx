@@ -26,25 +26,37 @@ function FieldShell({ label, error, hint, required, optional, children }: FieldS
   const { t } = useTranslation();
   const id = useId();
   const noteId = `${id}-note`;
+  const optionalId = `${id}-optional`;
+  // The label keeps its own words so its accessible name stays exactly the label; the asterisk is
+  // decoration (aria-required says it in words) and "Optional" is a description the control points
+  // at, so neither changes what a screen reader calls the field.
+  const described = [error || hint ? noteId : null, !required && optional ? optionalId : null]
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="field">
-      <label className="field__label" htmlFor={id}>
-        {label}
-        {required && (
-          <>
+      <div className="field__head">
+        <div className="field__labelgroup">
+          <label className="field__label" htmlFor={id}>
+            {label}
+          </label>
+          {required && (
             <span className="field__required" aria-hidden="true">
               *
             </span>
-            <span className="field__sr-only">{t('common.required')}</span>
-          </>
+          )}
+        </div>
+        {!required && optional && (
+          <span className="field__optional" id={optionalId}>
+            {t('common.optional')}
+          </span>
         )}
-        {!required && optional && <span className="field__optional">{t('common.optional')}</span>}
-      </label>
+      </div>
       {children({
         id,
         'aria-invalid': Boolean(error),
         ...(required ? { 'aria-required': true } : {}),
-        ...(error || hint ? { 'aria-describedby': noteId } : {}),
+        ...(described ? { 'aria-describedby': described } : {}),
       })}
       {error ? (
         <span id={noteId} className="field__error" role="alert">

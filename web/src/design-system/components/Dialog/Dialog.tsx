@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useFocusTrap } from '../../../shared/hooks/useFocusTrap';
 import { useScrollLock } from '../../../shared/hooks/useScrollLock';
 import './Dialog.css';
 
@@ -32,6 +33,10 @@ export function Dialog({ title, onClose, children, actions, wide }: DialogProps)
     return () => previous?.focus();
   }, []);
 
+  // Tab cycles inside the dialog instead of walking out to the page behind it.
+  useFocusTrap(ref);
+
+  // Escape closes, always through the newest callback.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current();
     document.addEventListener('keydown', onKey);

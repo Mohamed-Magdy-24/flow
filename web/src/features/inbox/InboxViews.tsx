@@ -1,15 +1,19 @@
+import { useFocusTrap } from '../../shared/hooks/useFocusTrap';
 import type { useInboxPage } from './useInboxPage';
 
 type InboxState = ReturnType<typeof useInboxPage>;
+import { useRef } from 'react';
 import { FileText, Search, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
 export function InboxPicker({ state }: { state: InboxState }) {
   const { t } = useTranslation();
+  const overlay = useRef<HTMLDivElement>(null);
+  useFocusTrap(overlay);
   if (!state.pickerOpen) return null;
   return (
-    <div className="inbox__overlay" role="dialog" aria-modal="true" aria-label={t('inbox.new')}>
+    <div className="inbox__overlay" role="dialog" aria-modal="true" aria-label={t('inbox.new')} ref={overlay}>
       <div className="inbox__picker">
         <div className="inbox__pickerhead">
           <span className="inbox__pickertitle">{t('inbox.new')}</span>

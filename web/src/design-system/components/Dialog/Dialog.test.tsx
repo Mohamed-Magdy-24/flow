@@ -55,4 +55,44 @@ describe('Dialog', () => {
     }
     expect(input.value).toBe('Mohamed');
   });
+
+  it('keeps Tab inside the dialog: the last control wraps to the first', () => {
+    render(
+      <Dialog
+        title="Create user"
+        onClose={vi.fn()}
+        actions={
+          <>
+            <button type="button">Cancel</button>
+            <button type="button">Save</button>
+          </>
+        }
+      >
+        <input aria-label="first field" />
+        <input aria-label="second field" />
+      </Dialog>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    save.focus();
+    const notPrevented = fireEvent.keyDown(save, { key: 'Tab' });
+    expect(notPrevented).toBe(false);
+    expect(document.activeElement).toBe(screen.getByLabelText('first field'));
+  });
+
+  it('keeps Shift+Tab inside the dialog: the first control wraps to the last', () => {
+    render(
+      <Dialog
+        title="Create user"
+        onClose={vi.fn()}
+        actions={<button type="button">Save</button>}
+      >
+        <input aria-label="first field" />
+      </Dialog>,
+    );
+    const first = screen.getByLabelText('first field');
+    first.focus();
+    const notPrevented = fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(notPrevented).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }));
+  });
 });

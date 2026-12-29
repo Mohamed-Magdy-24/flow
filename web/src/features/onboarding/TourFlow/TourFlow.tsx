@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '../../../design-system/components';
 import '.././TourFlow.css';
+import { useFocusTrap } from '../../../shared/hooks/useFocusTrap';
 import { useTourNavigation, type TourFlowProps } from './useTourNavigation';
 import { TourStage } from './TourStage';
 import { TourProgress } from './TourProgress';
@@ -13,9 +15,11 @@ export function TourFlow(props: TourFlowProps) {
   const { index, setIndex, heading, step, last } = useTourNavigation({ ...props, rtl });
   const BackIcon = rtl ? ArrowRight : ArrowLeft;
   const NextIcon = rtl ? ArrowLeft : ArrowRight;
+  const overlay = useRef<HTMLDivElement>(null);
+  useFocusTrap(overlay);
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-label={step.title}>
+    <div className="tour" role="dialog" aria-modal="true" aria-label={step.title} ref={overlay}>
       <div className="tour__aurora" aria-hidden="true">
         <span className="tour__blob tour__blob--accent" />
         <span className="tour__blob tour__blob--info" />
