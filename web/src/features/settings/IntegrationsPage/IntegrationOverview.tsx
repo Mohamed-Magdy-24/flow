@@ -51,7 +51,7 @@ export function IntegrationOverview({
             <Input label={t('common.code')} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} maxLength={24} required />
             <Input label={t('settings.nameEn')} value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} maxLength={120} required />
             <Input label={t('settings.nameAr')} value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} maxLength={120} dir="rtl" required />
-            <Select label={t('integrations.factory')} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required={!isAdmin}>
+            <Select label={t('integrations.factory')} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required={!isAdmin} optional={isAdmin}>
               {isAdmin && <option value="">{t('integrations.companyConnection')}</option>}
               {sites.map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
             </Select>

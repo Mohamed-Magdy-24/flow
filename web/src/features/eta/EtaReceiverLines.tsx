@@ -15,30 +15,30 @@ export function EtaReceiverCard({ receiver, setReceiver, errors, canEdit }: {
   return (
     <Card title={t('eta.receiverTitle')}>
       <div className="eta__grid">
-        <Select label={t('eta.receiverType')} value={receiver.type}
+        <Select label={t('eta.receiverType')} required value={receiver.type}
           onChange={(event) => setReceiver({ ...receiver, type: event.target.value as 'B' | 'P' | 'F' })}
           disabled={!canEdit}>
           <option value="B">{t('eta.receiverB')}</option>
           <option value="P">{t('eta.receiverP')}</option>
           <option value="F">{t('eta.receiverF')}</option>
         </Select>
-        <Input label={t('eta.receiverId')} hint={t('eta.receiverIdHint')} value={receiver.id}
+        <Input label={t('eta.receiverId')} required hint={t('eta.receiverIdHint')} value={receiver.id}
           onChange={(event) => setReceiver({ ...receiver, id: event.target.value })} maxLength={30}
           disabled={!canEdit} dir="ltr" error={errors['receiver.id']} />
-        <Input label={t('eta.receiverName')} value={receiver.name}
+        <Input label={t('eta.receiverName')} required value={receiver.name}
           onChange={(event) => setReceiver({ ...receiver, name: event.target.value })} maxLength={200}
           disabled={!canEdit} error={errors['receiver.name']} />
-        <DateField label={t('eta.invoiceDate')} value={receiver.invoiceDate}
+        <DateField label={t('eta.invoiceDate')} required value={receiver.invoiceDate}
           onChange={(value) => setReceiver({ ...receiver, invoiceDate: value })} disabled={!canEdit}
           error={errors.invoiceDate} />
         {['governate', 'regionCity', 'street', 'buildingNumber', 'postalCode'].map((field) => (
-          <Input key={field} label={t(`eta.${field}`)} value={receiver.address[field] ?? ''}
+          <Input key={field} label={t(`eta.${field}`)} optional={field === 'postalCode'} required={field !== 'postalCode'} value={receiver.address[field] ?? ''}
             onChange={(event) => setReceiver({ ...receiver, address: { ...receiver.address, [field]: event.target.value } })}
             maxLength={field === 'street' ? 200 : 100} disabled={!canEdit}
             dir={field === 'postalCode' ? 'ltr' : undefined} />
         ))}
       </div>
-      <Textarea label={t('eta.paymentTerms')} value={receiver.paymentTerms}
+      <Textarea label={t('eta.paymentTerms')} optional value={receiver.paymentTerms}
         onChange={(event) => setReceiver({ ...receiver, paymentTerms: event.target.value })}
         maxLength={500} disabled={!canEdit} rows={2} />
     </Card>
