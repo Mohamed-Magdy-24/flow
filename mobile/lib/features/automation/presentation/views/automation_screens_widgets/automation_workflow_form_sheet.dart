@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/features/automation/presentation/views/automation_screens_widgets/automation_workflow_sheet_title.dart';
+
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
@@ -112,11 +114,9 @@ class _AutomationWorkflowFormSheetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              widget.workflow == null
-                  ? t('automationWorkflowsNew')
-                  : widget.workflow!.name,
-              style: flowText(Tk.tLg, w: FontWeight.w600),
+            AutomationWorkflowSheetTitle(
+              strings: t,
+              name: widget.workflow?.name,
             ),
             const SizedBox(height: Tk.s3),
             AutomationWorkflowNameFields(
