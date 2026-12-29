@@ -3,6 +3,7 @@ export { Badge, type Tone } from './Badge/Badge';
 export { Button, IconButton } from './Button/Button';
 export { Card, Stat } from './Card/Card';
 export { Dialog } from './Dialog/Dialog';
+export { Disclosure } from './Disclosure/Disclosure';
 export { EmptyState } from './EmptyState/EmptyState';
 export { QueryError } from './EmptyState/QueryError';
 export { Input, PasswordInput, Select, Textarea } from './Field/Field';

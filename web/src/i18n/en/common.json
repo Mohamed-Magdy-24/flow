@@ -26,6 +26,7 @@
     "pageSummary": "{{from}} to {{to}} of {{total}}",
     "draftNumber": "Draft",
     "required": "Required",
+    "advanced": "Advanced",
     "optional": "Optional",
     "showPassword": "Show password",
     "hidePassword": "Hide password",

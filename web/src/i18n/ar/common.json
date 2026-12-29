@@ -26,6 +26,7 @@
     "pageSummary": "{{from}} إلى {{to}} من {{total}}",
     "draftNumber": "مسودة",
     "required": "مطلوب",
+    "advanced": "متقدم",
     "optional": "اختياري",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
