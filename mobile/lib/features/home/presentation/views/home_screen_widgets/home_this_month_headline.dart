@@ -32,30 +32,10 @@ class HomeThisMonthHeadline extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (submittedCount case final count?)
-              HomeCountUp(
-                count,
-                textDirection: TextDirection.ltr,
-                style: flowText(
-                  Tk.tHero,
-                  w: FontWeight.w700,
-                  color: Palette.heroText,
-                  height: 1.0,
-                  letter: -0.03,
-                ),
-              )
-            else if (submittedLabel != null)
-              Text(
-                submittedLabel,
-                textDirection: TextDirection.ltr,
-                style: flowText(
-                  Tk.tHero,
-                  w: FontWeight.w700,
-                  color: Palette.heroText,
-                  height: 1.0,
-                  letter: -0.03,
-                ),
-              ),
+            HomeHeadlineCount(
+              count: submittedCount,
+              label: submittedLabel,
+            ),
             const SizedBox(width: Tk.s2),
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
@@ -88,5 +68,34 @@ class HomeThisMonthHeadline extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// The month's number, counted up when it is a real figure and printed as it
+/// came when it is not.
+class HomeHeadlineCount extends StatelessWidget {
+  const HomeHeadlineCount({super.key, required this.count, required this.label});
+
+  final int? count;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = flowText(
+      Tk.tHero,
+      w: FontWeight.w700,
+      color: Palette.heroText,
+      height: 1.0,
+      letter: -0.03,
+    );
+    if (count case final value?) {
+      return HomeCountUp(
+        value,
+        textDirection: TextDirection.ltr,
+        style: style,
+      );
+    }
+    if (label == null) return const SizedBox.shrink();
+    return Text(label!, textDirection: TextDirection.ltr, style: style);
   }
 }

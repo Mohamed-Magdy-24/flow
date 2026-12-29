@@ -35,43 +35,7 @@ class HomeStageMixCard extends StatelessWidget {
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
             for (final stage in dashboard.stages)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Tk.s3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            stage.label,
-                            style: flowText(Tk.tSm, color: Palette.muted),
-                          ),
-                        ),
-                        Text(
-                          stage.countLabel,
-                          textDirection: TextDirection.ltr,
-                          style: flowText(
-                            Tk.tSm,
-                            w: FontWeight.w700,
-                            color: Palette.text,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(Tk.rXs),
-                      child: LinearProgressIndicator(
-                        value: stage.fraction,
-                        minHeight: 4,
-                        backgroundColor: Palette.surfaceMuted,
-                        color: Palette.accent,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              HomeStageMixRow(stage: stage),
             if (cleanRateLabel != null)
               Text(
                 cleanRateLabel,
@@ -82,4 +46,46 @@ class HomeStageMixCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One stage's label, its count and its bar.
+class HomeStageMixRow extends StatelessWidget {
+  const HomeStageMixRow({super.key, required this.stage});
+
+  final HomeStageDto stage;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Tk.s3),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                stage.label,
+                style: flowText(Tk.tSm, color: Palette.muted),
+              ),
+            ),
+            Text(
+              stage.countLabel,
+              textDirection: TextDirection.ltr,
+              style: flowText(Tk.tSm, w: FontWeight.w700, color: Palette.text),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Tk.rXs),
+          child: LinearProgressIndicator(
+            value: stage.fraction,
+            minHeight: 4,
+            backgroundColor: Palette.surfaceMuted,
+            color: Palette.accent,
+          ),
+        ),
+      ],
+    ),
+  );
 }
