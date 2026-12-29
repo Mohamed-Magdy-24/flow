@@ -2,6 +2,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_routes.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
+import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_admin_access_items.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen_widgets/shell_drawer_item.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -38,42 +39,7 @@ class ShellDrawerAdminItems extends StatelessWidget {
             active: false,
             onTap: () => context.pushNamed(FlowRoute.adminHub.name),
           ),
-        if (can.canOpenDelegations)
-          ShellDrawerItem(
-            icon: LucideIcons.userCheck,
-            label: t('navDelegations'),
-            active: false,
-            onTap: () => context.pushNamed(
-              FlowRoute.delegations.name,
-              extra: DelegationsArgs(
-                myId: account.id,
-                myName: account.fullName,
-                canManage: can.manageDelegations,
-              ),
-            ),
-          ),
-        if (can.ownAudit)
-          ShellDrawerItem(
-            icon: LucideIcons.history,
-            label: t('g.navActivity'),
-            active: false,
-            onTap: () => context.pushNamed(FlowRoute.myActivity.name),
-          ),
-        if (can.manageAccess)
-          ShellDrawerItem(
-            icon: LucideIcons.shieldCheck,
-            label: t('navAccess'),
-            active: false,
-            onTap: () => context.pushNamed(FlowRoute.access.name),
-          ),
-        if (can.canManageRequests)
-          ShellDrawerItem(
-            icon: LucideIcons.userPlus,
-            label: t('navAccessRequests'),
-            badge: counts.requests,
-            active: false,
-            onTap: () => context.pushNamed(FlowRoute.accessRequests.name),
-          ),
+        ShellDrawerAdminAccessItems(strings: t, account: account, counts: counts),
         if (can.canOpenRules)
           ShellDrawerItem(
             icon: LucideIcons.shieldCheck,
