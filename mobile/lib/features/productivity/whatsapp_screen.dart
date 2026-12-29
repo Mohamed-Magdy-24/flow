@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/features/productivity/whatsapp_intro.dart';
+
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/features/productivity/domain/repositories/productivity_repository.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -136,19 +138,7 @@ class _WhatsAppScreenBodyState extends State<WhatsAppScreenBody> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
         children: [
-          Text(t('whatsappTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)),
-          const SizedBox(height: Tk.s2),
-          Text(
-            t('whatsappHint'),
-            style: flowText(Tk.tSm, color: Palette.muted),
-          ),
-          if (_configured != null) ...[
-            const SizedBox(height: Tk.s2),
-            Text(
-              _configured! ? t('whatsappReady') : t('whatsappMissing'),
-              style: flowText(Tk.tXs, color: Palette.muted),
-            ),
-          ],
+          WhatsAppIntro(strings: t, configured: _configured),
           const SizedBox(height: Tk.s4),
           FlowCard(
             child: Column(
