@@ -56,28 +56,12 @@ class AutomationCanvasToolbar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Tk.s3),
-        Wrap(
-          spacing: Tk.s2,
-          runSpacing: Tk.s2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              onPressed: dto.canUndo && !dto.busy ? onUndo : null,
-              icon: const Icon(LucideIcons.undo2, size: 14),
-              label: Text(t('canvasUndo')),
-            ),
-            OutlinedButton.icon(
-              onPressed: dto.canRedo && !dto.busy ? onRedo : null,
-              icon: const Icon(LucideIcons.redo2, size: 14),
-              label: Text(t('canvasRedo')),
-            ),
-            OutlinedButton(
-              onPressed: dto.busy ? null : onTidy,
-              child: Text(t('canvasTidy')),
-            ),
-            if (dto.dirty)
-              FlowBadge(t('automationCanvasUnsaved'), tone: Tone.warning),
-          ],
+        AutomationCanvasHistoryRow(
+          strings: t,
+          dto: dto,
+          onUndo: onUndo,
+          onRedo: onRedo,
+          onTidy: onTidy,
         ),
         const SizedBox(height: Tk.s3),
         Wrap(
@@ -135,5 +119,48 @@ class AutomationCanvasPendingWire extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// Undo, redo and tidy, with the unsaved badge beside them.
+class AutomationCanvasHistoryRow extends StatelessWidget {
+  const AutomationCanvasHistoryRow({
+    super.key,
+    required this.strings,
+    required this.dto,
+    required this.onUndo,
+    required this.onRedo,
+    required this.onTidy,
+  });
+
+  final Strings strings;
+  final AutomationCanvasEditorDto dto;
+  final VoidCallback onUndo;
+  final VoidCallback onRedo;
+  final VoidCallback onTidy;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Tk.s2,
+    runSpacing: Tk.s2,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      OutlinedButton.icon(
+        onPressed: dto.canUndo && !dto.busy ? onUndo : null,
+        icon: const Icon(LucideIcons.undo2, size: 14),
+        label: Text(strings('canvasUndo')),
+      ),
+      OutlinedButton.icon(
+        onPressed: dto.canRedo && !dto.busy ? onRedo : null,
+        icon: const Icon(LucideIcons.redo2, size: 14),
+        label: Text(strings('canvasRedo')),
+      ),
+      OutlinedButton(
+        onPressed: dto.busy ? null : onTidy,
+        child: Text(strings('canvasTidy')),
+      ),
+      if (dto.dirty)
+        FlowBadge(strings('automationCanvasUnsaved'), tone: Tone.warning),
+    ],
   );
 }
