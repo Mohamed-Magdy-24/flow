@@ -82,6 +82,7 @@ class TwoFactorPasswordCodeForm extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('account.currentPassword'),
+        required: true,
         initialValue: state.password,
         obscure: true,
         showLabel: strings('showPassword'),
@@ -91,6 +92,7 @@ class TwoFactorPasswordCodeForm extends StatelessWidget {
       const SizedBox(height: Tk.s3),
       FlowField(
         label: strings('account.twoFactorCode'),
+        required: true,
         initialValue: state.code,
         maxLength: 32,
         onChanged: onCode,
