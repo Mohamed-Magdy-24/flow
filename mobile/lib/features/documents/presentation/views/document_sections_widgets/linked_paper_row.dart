@@ -18,42 +18,45 @@ class LinkedPaperRow extends StatelessWidget {
   final ValueChanged<String> onOpen;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: () => onOpen(paper.id),
-    child: Padding(
-      padding: const EdgeInsets.only(bottom: Tk.s2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  paper.numberLabel(t),
-                  style: flowText(Tk.tSm, w: FontWeight.w600),
-                ),
-                if (paper.navCodeLabel != null)
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: () => onOpen(paper.id),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: Tk.s2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    paper.navCodeLabel!,
-                    style: flowText(Tk.tSm, color: Palette.muted),
+                    paper.numberLabel(t),
+                    style: flowText(Tk.tSm, w: FontWeight.w600),
                   ),
-                Text(
-                  paper.summary,
-                  style: flowText(Tk.tSm, color: Palette.muted),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                  if (paper.navCodeLabel != null)
+                    Text(
+                      paper.navCodeLabel!,
+                      style: flowText(Tk.tSm, color: Palette.muted),
+                    ),
+                  Text(
+                    paper.summary,
+                    style: flowText(Tk.tSm, color: Palette.muted),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: Tk.s2),
-          FlowBadge(t(paper.statusKey), tone: Tone.neutral),
-          const SizedBox(width: Tk.s1),
-          FlowBadge(
-            paper.required ? t('linksRequired') : t('linksInformational'),
-            tone: paper.required ? Tone.warning : Tone.success,
-          ),
-        ],
+            const SizedBox(width: Tk.s2),
+            FlowBadge(t(paper.statusKey), tone: Tone.neutral),
+            const SizedBox(width: Tk.s1),
+            FlowBadge(
+              paper.required ? t('linksRequired') : t('linksInformational'),
+              tone: paper.required ? Tone.warning : Tone.success,
+            ),
+          ],
+        ),
       ),
     ),
   );

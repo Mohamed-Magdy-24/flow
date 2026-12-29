@@ -16,21 +16,24 @@ class GlobalSearchHitCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s3),
       child: FlowCard(
-        child: InkWell(
-          onTap: () => context.pushNamed(
-            FlowRoute.document.name,
-            pathParameters: {FlowRoute.idParameter: hit.id},
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(hit.summary, style: flowText(Tk.tMd, w: FontWeight.w600)),
-              const SizedBox(height: Tk.s1),
-              Text(
-                hit.metaLine,
-                style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
-              ),
-            ],
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: () => context.pushNamed(
+              FlowRoute.document.name,
+              pathParameters: {FlowRoute.idParameter: hit.id},
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(hit.summary, style: flowText(Tk.tMd, w: FontWeight.w600)),
+                const SizedBox(height: Tk.s1),
+                Text(
+                  hit.metaLine,
+                  style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
+                ),
+              ],
+            ),
           ),
         ),
       ),
