@@ -56,26 +56,10 @@ class GlobalSearchView extends StatelessWidget {
             builder: (context, state) => ListView(
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
-                Text(
-                  strings('globalSearchTitle'),
-                  style: flowText(
-                    Tk.tDisplay,
-                    w: FontWeight.w600,
-                    height: 1.15,
-                    letter: -0.68,
-                  ),
+                GlobalSearchBox(
+                  strings: strings,
+                  onQueryChanged: context.read<GlobalSearchCubit>().queryChanged,
                 ),
-                const SizedBox(height: Tk.s4),
-                TextField(
-                  autofocus: true,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: strings('globalSearchHint'),
-                    prefixIcon: const Icon(LucideIcons.search),
-                  ),
-                  onChanged: context.read<GlobalSearchCubit>().queryChanged,
-                ),
-                const SizedBox(height: Tk.s4),
                 GlobalSearchStatusCards(
                   strings: strings,
                   state: state,
@@ -134,4 +118,43 @@ class GlobalSearchStatusCards extends StatelessWidget {
     }
     return const SizedBox.shrink();
   }
+}
+
+/// The page title and the search box under it.
+class GlobalSearchBox extends StatelessWidget {
+  const GlobalSearchBox({
+    super.key,
+    required this.strings,
+    required this.onQueryChanged,
+  });
+
+  final Strings strings;
+  final ValueChanged<String> onQueryChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        strings('globalSearchTitle'),
+        style: flowText(
+          Tk.tDisplay,
+          w: FontWeight.w600,
+          height: 1.15,
+          letter: -0.68,
+        ),
+      ),
+      const SizedBox(height: Tk.s4),
+      TextField(
+        autofocus: true,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: strings('globalSearchHint'),
+          prefixIcon: const Icon(LucideIcons.search),
+        ),
+        onChanged: onQueryChanged,
+      ),
+      const SizedBox(height: Tk.s4),
+    ],
+  );
 }

@@ -74,16 +74,7 @@ class _ShareFilterSheetState extends State<ShareFilterSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                t('documents.shareFilterTitle'),
-                style: flowText(Tk.tLg, w: FontWeight.w600),
-              ),
-              const SizedBox(height: Tk.s2),
-              Text(
-                t('documents.shareHint'),
-                style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-              ),
-              const SizedBox(height: Tk.s4),
+              ShareFilterIntro(strings: t),
               ShareKindPicker(
                 strings: t,
                 kind: _kind,
@@ -128,4 +119,28 @@ class _ShareFilterSheetState extends State<ShareFilterSheet> {
       ),
     );
   }
+}
+
+/// The sheet's title and its one-line hint.
+class ShareFilterIntro extends StatelessWidget {
+  const ShareFilterIntro({super.key, required this.strings});
+
+  final Strings strings;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        strings('documents.shareFilterTitle'),
+        style: flowText(Tk.tLg, w: FontWeight.w600),
+      ),
+      const SizedBox(height: Tk.s2),
+      Text(
+        strings('documents.shareHint'),
+        style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+      ),
+      const SizedBox(height: Tk.s4),
+    ],
+  );
 }
