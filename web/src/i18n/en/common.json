@@ -25,6 +25,7 @@
     "step": "Stage {{step}}",
     "pageSummary": "{{from}} to {{to}} of {{total}}",
     "draftNumber": "Draft",
+    "required": "Required",
     "optional": "Optional",
     "showPassword": "Show password",
     "hidePassword": "Hide password",

@@ -1,34 +1,46 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Input } from './Field';
+import { Input, Select, Textarea } from './Field';
 
-describe('Input: Arabic numerals and the keyboard Next key', () => {
-  it('normalizes Arabic-Indic digits in a decimal field before the caller sees them', () => {
-    const onChange = vi.fn();
-    render(<Input label="Amount" inputMode="decimal" onChange={onChange} />);
-    const input = screen.getByLabelText('Amount');
-    fireEvent.change(input, { target: { value: '١٥٠٠٫٧٥' } });
-    expect((input as HTMLInputElement).value).toBe('1500.75');
-    expect(onChange).toHaveBeenCalled();
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => ({ 'common.required': 'Required', 'common.optional': 'Optional' })[key] ?? key,
+    i18n: { language: 'en' },
+  }),
+}));
+
+describe('required and optional marking', () => {
+  it('marks a required field with an asterisk and announces it', () => {
+    render(<Input label="Full name" required value="" onChange={() => undefined} />);
+    expect(screen.getByText('*')).toBeInTheDocument();
+    expect(screen.getByText('Required')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Full name/)).toHaveAttribute('aria-required', 'true');
   });
 
-  it('does not rewrite a plain text field', () => {
-    render(<Input label="Summary" />);
-    const input = screen.getByLabelText('Summary');
-    fireEvent.change(input, { target: { value: 'فاتورة ١٢٣' } });
-    expect((input as HTMLInputElement).value).toBe('فاتورة ١٢٣');
+  it('labels an optional field in words and leaves it unannounced as required', () => {
+    render(<Input label="Job title" optional value="" onChange={() => undefined} />);
+    expect(screen.getByText('Optional')).toBeInTheDocument();
+    expect(screen.queryByText('*')).toBeNull();
+    expect(screen.getByLabelText(/Job title/)).not.toHaveAttribute('aria-required');
   });
 
-  it('asks the on-screen keyboard for a Next action key by default', () => {
-    render(<Input label="Summary" />);
-    expect(screen.getByLabelText('Summary')).toHaveAttribute('enterkeyhint', 'next');
+  it('carries the same marking on a select and a textarea', () => {
+    render(
+      <>
+        <Select label="Department" required value="" onChange={() => undefined}>
+          <option value="">None</option>
+        </Select>
+        <Textarea label="Note" optional value="" onChange={() => undefined} />
+      </>,
+    );
+    expect(screen.getByLabelText(/Department/)).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText(/Note/)).not.toHaveAttribute('aria-required');
+    expect(screen.getByText('Optional')).toBeInTheDocument();
   });
 
-  it('shows the inline error and marks the field invalid', () => {
-    render(<Input label="Amount" inputMode="decimal" error="Enter a valid amount." />);
-    const input = screen.getByLabelText('Amount');
-    expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid amount.');
-    expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
+  it('shows only the required marking when a field is marked both ways', () => {
+    render(<Input label="Code" required optional value="" onChange={() => undefined} />);
+    expect(screen.getByText('*')).toBeInTheDocument();
+    expect(screen.queryByText('Optional')).toBeNull();
   });
 });

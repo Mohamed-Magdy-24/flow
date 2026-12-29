@@ -25,6 +25,7 @@
     "step": "المرحلة {{step}}",
     "pageSummary": "{{from}} إلى {{to}} من {{total}}",
     "draftNumber": "مسودة",
+    "required": "مطلوب",
     "optional": "اختياري",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",

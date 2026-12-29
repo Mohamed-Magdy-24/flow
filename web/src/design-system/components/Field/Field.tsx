@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { Eye, EyeOff } from 'lucide-react';
 import { normalizeNumerals } from '../../../shared/numerals';
@@ -9,18 +10,42 @@ interface FieldShellProps {
   label: string;
   error?: string | undefined;
   hint?: string | undefined;
-  children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode;
+  /** The field must be filled. Marked with an asterisk and read out as required. */
+  required?: boolean | undefined;
+  /** The field may stay empty. Labelled optional in words, not by colour alone. */
+  optional?: boolean | undefined;
+  children: (props: {
+    id: string;
+    'aria-invalid': boolean;
+    'aria-required'?: boolean;
+    'aria-describedby'?: string;
+  }) => ReactNode;
 }
 
-function FieldShell({ label, error, hint, children }: FieldShellProps) {
+function FieldShell({ label, error, hint, required, optional, children }: FieldShellProps) {
+  const { t } = useTranslation();
   const id = useId();
   const noteId = `${id}-note`;
   return (
     <div className="field">
       <label className="field__label" htmlFor={id}>
         {label}
+        {required && (
+          <>
+            <span className="field__required" aria-hidden="true">
+              *
+            </span>
+            <span className="field__sr-only">{t('common.required')}</span>
+          </>
+        )}
+        {!required && optional && <span className="field__optional">{t('common.optional')}</span>}
       </label>
-      {children({ id, 'aria-invalid': Boolean(error), ...(error || hint ? { 'aria-describedby': noteId } : {}) })}
+      {children({
+        id,
+        'aria-invalid': Boolean(error),
+        ...(required ? { 'aria-required': true } : {}),
+        ...(error || hint ? { 'aria-describedby': noteId } : {}),
+      })}
       {error ? (
         <span id={noteId} className="field__error" role="alert">
           {error}
@@ -34,9 +59,17 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
   );
 }
 
-type Common = { label: string; error?: string | undefined; hint?: string | undefined };
+type Common = {
+  label: string;
+  error?: string | undefined;
+  hint?: string | undefined;
+  /** Marked with an asterisk and announced as required. */
+  required?: boolean | undefined;
+  /** Labelled optional in words; ignored when the field is required. */
+  optional?: boolean | undefined;
+};
 
-export function Input({ label, error, hint, onChange, onFocus, inputMode, enterKeyHint, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ label, error, hint, required, optional, onChange, onFocus, inputMode, enterKeyHint, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
   // A figure field accepts Arabic-Indic digits (١٢٣٫٤٥) and stores the Latin
   // form, so the keyboard's numeral system never makes a valid amount look
   // invalid. The keyboard's action key says Next (the bar above the keyboard
@@ -44,7 +77,7 @@ export function Input({ label, error, hint, onChange, onFocus, inputMode, enterK
   // small screen instead of hiding behind it.
   const numeric = inputMode === 'decimal' || inputMode === 'numeric';
   return (
-    <FieldShell label={label} error={error} hint={hint}>
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional}>
       {(a) => (
         <input
           className="field__control"
@@ -74,11 +107,11 @@ interface PasswordInputProps extends Common, Omit<InputHTMLAttributes<HTMLInputE
 }
 
 /** Password input with a show/hide button at the logical end. Starts hidden; the labels come from the caller's translations. */
-export function PasswordInput({ label, error, hint, showLabel, hideLabel, ...rest }: PasswordInputProps) {
+export function PasswordInput({ label, error, hint, required, optional, showLabel, hideLabel, ...rest }: PasswordInputProps) {
   const { state, setter } = useViewModelState({ visible: false });
   const { visible } = state; const setVisible = setter('visible');
   return (
-    <FieldShell label={label} error={error} hint={hint}>
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional}>
       {(a) => (
         <div className="field__affix">
           <input className="field__control field__control--affix" {...a} {...rest} type={visible ? 'text' : 'password'} />
@@ -91,13 +124,17 @@ export function PasswordInput({ label, error, hint, showLabel, hideLabel, ...res
   );
 }
 
-export function Textarea({ label, error, hint, ...rest }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <FieldShell label={label} error={error} hint={hint}>{(a) => <textarea className="field__control" {...a} {...rest} />}</FieldShell>;
+export function Textarea({ label, error, hint, required, optional, ...rest }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional}>
+      {(a) => <textarea className="field__control" {...a} {...rest} />}
+    </FieldShell>
+  );
 }
 
-export function Select({ label, error, hint, children, ...rest }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ label, error, hint, required, optional, children, ...rest }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <FieldShell label={label} error={error} hint={hint}>
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional}>
       {(a) => (
         <select className="field__control" {...a} {...rest}>
           {children}
