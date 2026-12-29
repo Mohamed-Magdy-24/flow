@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/entities/staff_directory.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -64,24 +65,11 @@ class _PersonSheetState extends State<PersonSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(LucideIcons.users, size: 18),
-                const SizedBox(width: Tk.s2),
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: flowText(Tk.tLg, w: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Tk.s3),
-            FlowField(
-              label: t('search'),
-              controller: _q,
-              rtlAware: true,
-              onChanged: (_) => setState(() {}),
+            PersonPickerHead(
+              title: widget.title,
+              query: _q,
+              strings: t,
+              onQueryChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: Tk.s3),
             Expanded(
@@ -142,5 +130,45 @@ class PersonRow extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// The sheet's icon, title and search box.
+class PersonPickerHead extends StatelessWidget {
+  const PersonPickerHead({
+    super.key,
+    required this.title,
+    required this.query,
+    required this.strings,
+    required this.onQueryChanged,
+  });
+
+  final String title;
+  final TextEditingController query;
+  final Strings strings;
+  final ValueChanged<String> onQueryChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          const Icon(LucideIcons.users, size: 18),
+          const SizedBox(width: Tk.s2),
+          Expanded(
+            child: Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)),
+          ),
+        ],
+      ),
+      const SizedBox(height: Tk.s3),
+      FlowField(
+        label: strings('search'),
+        controller: query,
+        rtlAware: true,
+        onChanged: onQueryChanged,
+      ),
+      const SizedBox(height: Tk.s3),
+    ],
   );
 }
