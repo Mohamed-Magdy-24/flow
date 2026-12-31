@@ -97,6 +97,9 @@
       "paper_submit_refused": "The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it.",
       "field_not_writable_in_state": "The paper is in a state this workflow may not change a field in.",
       "field_refused_by_rule": "A rule forbids this workflow from writing that field."
-    }
+    },
+    "bad_request": "The request could not be read. Nothing was saved; check the values and try again.",
+    "password_change_required": "Change your password before you continue.",
+    "too_busy": "The system is busy with another operation. Wait a moment and try again."
   }
 }

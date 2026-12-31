@@ -1,0 +1,15 @@
+{
+  "_comment": "Every error code the server can answer with (backend/src/shared/errors.ts and the AppError sites), one list for the three surfaces. web/src/i18n/errors-codes.test.ts proves each one has a sentence in both languages, backend/test/unit/error-codes-contract.test.ts proves the server emits nothing outside this list, and the mobile suite reads the same file. Add the code here and the sentence with it, in the same change.",
+  "codes": [
+    "bad_request",
+    "conflict",
+    "forbidden",
+    "internal",
+    "not_found",
+    "password_change_required",
+    "rate_limited",
+    "too_busy",
+    "unauthorized",
+    "validation_failed"
+  ]
+}

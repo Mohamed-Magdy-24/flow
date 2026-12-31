@@ -5814,6 +5814,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameField => 'Name';
 
   @override
+  String get errorsBadRequest =>
+      'The request could not be read. Nothing was saved; check the values and try again.';
+
+  @override
+  String get errorsPasswordChangeRequired =>
+      'Change your password before you continue.';
+
+  @override
+  String get errorsTooBusy =>
+      'The system is busy with another operation. Wait a moment and try again.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'version $version open as a draft';
   }

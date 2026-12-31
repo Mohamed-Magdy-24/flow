@@ -10411,6 +10411,24 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get nameField;
 
+  /// No description provided for @errorsBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be read. Nothing was saved; check the values and try again.'**
+  String get errorsBadRequest;
+
+  /// No description provided for @errorsPasswordChangeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your password before you continue.'**
+  String get errorsPasswordChangeRequired;
+
+  /// No description provided for @errorsTooBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The system is busy with another operation. Wait a moment and try again.'**
+  String get errorsTooBusy;
+
   /// No description provided for @automationCanvasDraftOpen.
   ///
   /// In en, this message translates to:

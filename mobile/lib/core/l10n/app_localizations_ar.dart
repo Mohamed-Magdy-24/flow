@@ -5769,6 +5769,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nameField => 'الاسم';
 
   @override
+  String get errorsBadRequest =>
+      'تعذّرت قراءة الطلب. لم يُحفظ شيء؛ راجع القيم وحاول مرة أخرى.';
+
+  @override
+  String get errorsPasswordChangeRequired => 'غيّر كلمة المرور قبل أن تكمل.';
+
+  @override
+  String get errorsTooBusy =>
+      'النظام مشغول بعملية أخرى. انتظر قليلًا وحاول مرة أخرى.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'الإصدار $version مفتوح كمسودة';
   }

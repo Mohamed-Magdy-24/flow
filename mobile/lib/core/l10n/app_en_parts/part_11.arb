@@ -191,5 +191,8 @@
   "regSubmit": "Create the administrator",
   "regNote": "Accounts are created by the administrator from inside Flow. This form exists once, for the account that makes the first administrator.",
   "newHere": "Set up this installation",
-  "nameField": "Name"
+  "nameField": "Name",
+  "errorsBadRequest": "The request could not be read. Nothing was saved; check the values and try again.",
+  "errorsPasswordChangeRequired": "Change your password before you continue.",
+  "errorsTooBusy": "The system is busy with another operation. Wait a moment and try again."
 }
