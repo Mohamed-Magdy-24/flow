@@ -4,7 +4,7 @@ import { renderHook } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '../../i18n';
 import { ApiError } from '../api/client';
-import { useApiError } from './useApiError';
+import { useApiError, useFieldErrors } from './useApiError';
 import { formatFigure } from '../format';
 
 /**
@@ -148,5 +148,30 @@ describe('a stage refusal says which case it is', () => {
     const arabic = result.current(new ApiError(422, 'validation_failed', { step: 'no_holder', stage: '2', reason: 'manager_unset' }));
     expect(arabic).toBe(i18n.t('errors.detail.manager_unset', { stage: '2' }));
     expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
+  });
+});
+
+describe('a field refusal names the field rule that refused it', () => {
+  it('says a name carries no digits, in both languages', async () => {
+    await i18n.changeLanguage('en');
+    const en = renderHook(() => useFieldErrors(), { wrapper: wrap() });
+    const english = en.result.current(new ApiError(422, 'validation_failed', { fullName: 'name_digits', email: 'email_domain' }));
+    expect(english.fullName).toBe(i18n.t('errors.field.noDigits'));
+    expect(english.fullName!.toLowerCase()).toContain('no digits');
+    expect(english.email).toBe(i18n.t('errors.field.emailDomain'));
+    expect(english.email!).toContain('@flow');
+    await i18n.changeLanguage('ar');
+    const ar = renderHook(() => useFieldErrors(), { wrapper: wrap() });
+    const arabic = ar.result.current(new ApiError(422, 'validation_failed', { fullName: 'name_digits' }));
+    expect(arabic.fullName).toBe(i18n.t('errors.field.noDigits'));
+    expect(/[\u0600-\u06FF]/.test(arabic.fullName!)).toBe(true);
+  });
+
+  it('says a number carries no letters, and keeps a general reason for an unknown one', async () => {
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useFieldErrors(), { wrapper: wrap() });
+    const fields = result.current(new ApiError(422, 'validation_failed', { amount: 'number_letters', other: 'something_new' }));
+    expect(fields.amount).toBe(i18n.t('errors.field.noLetters'));
+    expect(fields.other).toBe(i18n.t('errors.field.invalid'));
   });
 });

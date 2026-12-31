@@ -20,13 +20,37 @@ export function useApiError() {
   };
 }
 
+/**
+ * The reason a field was refused, in the reader's words. The server sends a code, never a sentence:
+ * a name with a digit says so, an address off the company domain says so, and only a reason this
+ * app does not know falls back to the general one.
+ */
+const FIELD_REASONS: { readonly [code: string]: string } = {
+  required: 'errors.field.required',
+  invalid_type: 'errors.field.required',
+  length: 'errors.field.length',
+  too_small: 'errors.field.length',
+  too_big: 'errors.field.length',
+  name_empty: 'errors.field.required',
+  name_digits: 'errors.field.noDigits',
+  name_too_long: 'errors.field.length',
+  name_control: 'errors.field.noControl',
+  email_shape: 'errors.field.emailShape',
+  email_domain: 'errors.field.emailDomain',
+  number_empty: 'errors.field.required',
+  number_letters: 'errors.field.noLetters',
+  number_format: 'errors.field.numberFormat',
+  invalid_string: 'errors.field.invalid',
+  invalid_format: 'errors.field.invalid',
+};
+
 export function useFieldErrors() {
   const { t } = useTranslation();
   return (err: unknown): {[key: string]: string} => {
     if (!(err instanceof ApiError) || !err.fields) return {};
     const out: {[key: string]: string} = {};
     for (const [field, code] of Object.entries(err.fields)) {
-      out[field] = code === 'invalid_type' || code === 'required' ? t('errors.field.required') : code === 'length' ? t('errors.field.length') : t('errors.field.invalid');
+      out[field] = t(FIELD_REASONS[code] ?? 'errors.field.invalid');
     }
     return out;
   };

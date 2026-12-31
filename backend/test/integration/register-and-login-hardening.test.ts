@@ -18,8 +18,8 @@ const signup = (email: string) =>
 
 describe('registration does not reveal which emails exist', () => {
   it('answers a new email and an existing email with the same status and shape', async () => {
-    const fresh = await signup('nour.new@test.flow.demo');
-    const again = await signup('nour.new@test.flow.demo');
+    const fresh = await signup('nour.new@flow.demo');
+    const again = await signup('nour.new@flow.demo');
     expect(fresh.status).toBe(201);
     expect(again.status).toBe(201);
     expect(typeof (fresh.body as { accessToken: unknown }).accessToken).toBe('string');
@@ -29,8 +29,8 @@ describe('registration does not reveal which emails exist', () => {
   });
 
   it('sets the same kind of cookie for the existing email, which is not a working session, and records the attempt in the audit trail', async () => {
-    const fresh = await signup('nour.fresh2@test.flow.demo');
-    const again = await signup('nour.new@test.flow.demo');
+    const fresh = await signup('nour.fresh2@flow.demo');
+    const again = await signup('nour.new@flow.demo');
     const cookieName = (r: { headers?: Record<string, unknown> }) => (String(r.headers?.['set-cookie']).split(';')[0] ?? '').split('=')[0];
     expect(cookieName(again)).not.toBe('');
     expect(cookieName(again)).toBe(cookieName(fresh));
@@ -44,8 +44,8 @@ describe('registration does not reveal which emails exist', () => {
 
 describe('sign-in does not reveal which emails exist', () => {
   it('gives the same answer for an unknown email and a wrong password', async () => {
-    const unknown = await h.call('POST', '/auth/login', { body: { email: 'nobody@test.flow.demo', password: 'Wrong-Password-1' } });
-    const wrong = await h.call('POST', '/auth/login', { body: { email: 'employee@test.flow.demo', password: 'Wrong-Password-1' } });
+    const unknown = await h.call('POST', '/auth/login', { body: { email: 'nobody@flow.demo', password: 'Wrong-Password-1' } });
+    const wrong = await h.call('POST', '/auth/login', { body: { email: 'employee@flow.demo', password: 'Wrong-Password-1' } });
     expect(unknown.status).toBe(401);
     expect(wrong.status).toBe(401);
     expect((unknown.body as { error: unknown }).error).toEqual((wrong.body as { error: unknown }).error);

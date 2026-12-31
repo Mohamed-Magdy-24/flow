@@ -51,7 +51,7 @@ describe('scope and access control', () => {
   });
 
   it('lets only the CFO manage factories, while the GM shares user admin', async () => {
-    const body = { code: 'F3', nameEn: 'Factory 3', nameAr: 'المصنع الثالث' };
+    const body = { code: 'F3', nameEn: 'Factory North', nameAr: 'المصنع الثالث' };
     expect((await h.value.call('POST', '/sites', { token: tokens.gm!, body })).status).toBe(403);
     expect((await h.value.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(201);
     expect((await h.value.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(409);

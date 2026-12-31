@@ -39,7 +39,7 @@ describe('role claims at sign-up', () => {
 
   it('two simultaneous sign-ups for one critical role: exactly one wins', async () => {
     // A fresh factory, so its Factory Manager claim is free.
-    const site = await h.call('POST', '/sites', { token: tokens.cfo!, body: { code: 'F3', nameEn: 'Factory 3', nameAr: 'المصنع الثالث' } });
+    const site = await h.call('POST', '/sites', { token: tokens.cfo!, body: { code: 'F3', nameEn: 'Factory North', nameAr: 'المصنع الثالث' } });
     expect(site.status).toBe(201);
     const siteId = site.body.id as string;
     const [a, b] = await Promise.all([
@@ -51,7 +51,7 @@ describe('role claims at sign-up', () => {
     const opts = await h.call('GET', '/auth/registration-options');
     expect(opts.body.takenSiteIds).toContain(siteId);
     // Another factory's claim is still free.
-    const site4 = await h.call('POST', '/sites', { token: tokens.cfo!, body: { code: 'F4', nameEn: 'Factory 4', nameAr: 'المصنع الرابع' } });
+    const site4 = await h.call('POST', '/sites', { token: tokens.cfo!, body: { code: 'F4', nameEn: 'Factory South', nameAr: 'المصنع الرابع' } });
     expect((await signup({ ...base, email: 'fm3@flow.test', roleCode: 'factory_manager', siteId: site4.body.id })).status).toBe(201);
   });
 

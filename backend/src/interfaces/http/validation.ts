@@ -1,6 +1,14 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import { invalid } from '../../shared/errors.js';
 import type { AppConfig } from '../../config/env.js';
+
+/**
+ * The reason a field was refused, as a code the client translates. A rule of our own reports its own
+ * token (name_digits, email_domain); anything else reports the validator's code.
+ */
+const reasonOf = (issue: z.core.$ZodIssue): string => (issue.code === 'custom' ? issue.message : issue.code);
+
+export { companyEmailField, nameField, numberTextField, signInEmailField } from '../../domain/field-rules.js';
 
 export function parse<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer<S> {
   const result = schema.safeParse(data);
@@ -18,7 +26,7 @@ export function parse<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer
       }
       continue;
     }
-    fields[issue.path.join('.') || '_'] = issue.code;
+    fields[issue.path.join('.') || '_'] = reasonOf(issue);
   }
   if (unknown.length > 0) {
     throw invalid(`Unknown field${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}. ${unknown.length > 1 ? 'They are' : 'It is'} not part of this request.`, fields);

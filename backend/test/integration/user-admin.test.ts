@@ -24,15 +24,15 @@ describe('user admin', () => {
 
     const r = await h.call('POST', '/users', {
       token: tokens.cfo!,
-      body: { email: 'newaccountant@test.flow.demo', fullName: 'Nadia New', password: 'Passw0rd!x', roleCodes: ['standard_user', 'accountant'], departmentId: dept.id, siteIds: [h.sites.F1] },
+      body: { email: 'newaccountant@flow.demo', fullName: 'Nadia New', password: 'Passw0rd!x', roleCodes: ['standard_user', 'accountant'], departmentId: dept.id, siteIds: [h.sites.F1] },
     });
     // Maker-checker: the account waits bare and disabled until the GM approves its grant.
     expect(r.status).toBe(202);
     const { id } = r.body as { id: string };
-    expect((await h.call('POST', '/auth/login', { body: { email: 'newaccountant@test.flow.demo', password: 'Passw0rd!x' } })).status).not.toBe(200);
+    expect((await h.call('POST', '/auth/login', { body: { email: 'newaccountant@flow.demo', password: 'Passw0rd!x' } })).status).not.toBe(200);
     expect((await h.call('POST', `/privilege-changes/${(r.body as { privilegeChangeRequestId: string }).privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
 
-    const login = await h.call('POST', '/auth/login', { body: { email: 'newaccountant@test.flow.demo', password: 'Passw0rd!x' } });
+    const login = await h.call('POST', '/auth/login', { body: { email: 'newaccountant@flow.demo', password: 'Passw0rd!x' } });
     expect(login.status).toBe(200);
 
     const users = await h.call('GET', '/users', { token: tokens.cfo! });
@@ -51,13 +51,13 @@ describe('user admin', () => {
 
   it('rejects non-CFO callers, duplicate emails and unknown roles', async () => {
     expect(
-      (await h.call('POST', '/users', { token: tokens.employee!, body: { email: 'x@test.flow.demo', fullName: 'X Y', password: 'Passw0rd!x', roleCodes: ['standard_user'] } })).status,
+      (await h.call('POST', '/users', { token: tokens.employee!, body: { email: 'x@flow.demo', fullName: 'X Y', password: 'Passw0rd!x', roleCodes: ['standard_user'] } })).status,
     ).toBe(403);
     expect(
       (await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'employee@flow.test', fullName: 'Dup E', password: 'Passw0rd!x', roleCodes: ['standard_user'] } })).status,
     ).toBe(409);
     expect(
-      (await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'y@test.flow.demo', fullName: 'Y Z', password: 'Passw0rd!x', roleCodes: ['wizard'] } })).status,
+      (await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'y@flow.demo', fullName: 'Y Z', password: 'Passw0rd!x', roleCodes: ['wizard'] } })).status,
     ).toBe(422);
   });
 });

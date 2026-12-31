@@ -1,6 +1,7 @@
 import { approvalFieldsSchema, invalidApprovalField } from '../../domain/approval-fields.js';
 import { attachmentSlotsSchema, signaturePlacementsSchema, type AttachmentSlot, type SignaturePlacement } from '../../domain/paper-form.js';
 import { z } from 'zod';
+import { nameField } from '../../domain/field-rules.js';
 import { invalid, notFound } from '../../shared/errors.js';
 import { type Principal } from '../../domain/authorization.js';
 import { fieldSchema, type FormSchema } from '../../domain/form-schema.js';
@@ -91,8 +92,8 @@ export const statusInput = z
 
 export const typeInput = z
   .object({
-    nameEn: z.string().trim().min(2).max(80),
-    nameAr: z.string().trim().min(2).max(80),
+    nameEn: nameField(80, 2),
+    nameAr: nameField(80, 2),
     creatorRoles: z.array(roleCode).min(1),
     amountRequired: z.boolean(),
     minAttachments: z.number().int().min(0).max(20),

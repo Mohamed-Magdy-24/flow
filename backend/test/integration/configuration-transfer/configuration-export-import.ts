@@ -195,7 +195,7 @@ it('carries role definitions, so grants and cycle stages naming a custom role la
 
     const next: ConfigFile = structuredClone(file);
     next.roles = [...(next.roles ?? []), {
-      code: 'cfg59_reviewer', nameEn: 'CFG59 Reviewer', nameAr: 'مراجع', active: true,
+      code: 'cfg59_reviewer', nameEn: 'Config Reviewer', nameAr: 'مراجع', active: true,
       allSites: false, siteWideView: false, topApprover: false, adminGrantOnly: false,
       signupOffered: false, isDefault: false, claimScope: 'none', sortOrder: 900,
       capabilities: ['documents.approve', 'nope.not_a_capability'],
@@ -238,7 +238,7 @@ it('carries role definitions, so grants and cycle stages naming a custom role la
     // file lands clamped, with the warning naming what was not applied.
     const raising: ConfigFile = structuredClone(await exportConfiguration());
     raising.roles = [...(raising.roles ?? []), {
-      code: 'cfg59_top', nameEn: 'CFG59 Top', nameAr: 'قمة', active: true,
+      code: 'cfg59_top', nameEn: 'Config Top', nameAr: 'قمة', active: true,
       allSites: true, siteWideView: true, topApprover: true, adminGrantOnly: true,
       signupOffered: false, isDefault: false, claimScope: 'global', sortOrder: 910,
       capabilities: ['documents.approve'],

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { nameField } from '../../domain/field-rules.js';
 import { conflict, invalid } from '../../shared/errors.js';
 import { type Principal } from '../../domain/authorization.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
@@ -106,8 +107,8 @@ export const taxCodeInput = z
   .object({
     code: z.string().trim().regex(/^T([1-9]|1[0-9]|20)$/),
     subtype: z.string().trim().max(10).default(''),
-    nameEn: z.string().trim().min(1).max(120),
-    nameAr: z.string().trim().min(1).max(120),
+    nameEn: nameField(),
+    nameAr: nameField(),
     rate: z.number().min(0).max(999),
     active: z.boolean().default(true),
   })

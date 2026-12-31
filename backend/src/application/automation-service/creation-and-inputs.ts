@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { nameField } from '../../domain/field-rules.js';
 import type { Principal } from '../../domain/authorization.js';
 import { type AutomationReason } from '../../domain/automation-policy.js';
 import { templatePaths, triggerOf } from '../../domain/automation-definition.js';
@@ -22,8 +23,8 @@ export const __AutomationService_create: AutomationService['create'] = async fun
 
 export const workflowInput = z
   .object({
-    nameEn: z.string().trim().min(1).max(120),
-    nameAr: z.string().trim().min(1).max(120),
+    nameEn: nameField(),
+    nameAr: nameField(),
     siteId: z.string().uuid().nullable().optional(),
     ownerUserId: z.string().uuid(),
     actingUserId: z.string().uuid(),

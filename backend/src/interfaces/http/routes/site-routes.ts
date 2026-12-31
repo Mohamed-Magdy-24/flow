@@ -3,19 +3,19 @@ import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
-import { parse } from '../validation.js';
+import { companyEmailField, nameField, parse } from '../validation.js';
 
 const id = z.object({ id: z.string().uuid() });
 const createBody = z.object({
   code: z.string().regex(/^[A-Z0-9]{1,8}$/),
-  nameEn: z.string().min(1).max(120),
-  nameAr: z.string().min(1).max(120),
+  nameEn: nameField(),
+  nameAr: nameField(),
   address: z.string().max(300).optional(),
 });
 const updateBody = z
   .object({
-    nameEn: z.string().min(1).max(120),
-    nameAr: z.string().min(1).max(120),
+    nameEn: nameField(),
+    nameAr: nameField(),
     address: z.string().max(300),
     active: z.boolean(),
   })
@@ -24,8 +24,8 @@ const updateBody = z
 const assignBody = z.object({ siteIds: z.array(z.string().uuid()).max(50) });
 const createUserBody = z
   .object({
-    email: z.string().email().max(254),
-    fullName: z.string().min(2).max(200),
+    email: companyEmailField(),
+    fullName: nameField(200, 2),
     password: z.string().min(8).max(128),
     roleCodes: z.array(z.string().min(1).max(60)).max(20),
     departmentId: z.string().uuid().optional(),
@@ -35,16 +35,16 @@ const createUserBody = z
 const departmentBody = z
   .object({
     siteId: z.string().uuid(),
-    nameEn: z.string().trim().min(1).max(120),
-    nameAr: z.string().trim().min(1).max(120),
+    nameEn: nameField(),
+    nameAr: nameField(),
     managerUserId: z.string().uuid().nullable().optional(),
   })
   .strict();
 const departmentUpdateBody = z
   .object({
     siteId: z.string().uuid(),
-    nameEn: z.string().trim().min(1).max(120),
-    nameAr: z.string().trim().min(1).max(120),
+    nameEn: nameField(),
+    nameAr: nameField(),
     managerUserId: z.string().uuid().nullable(),
   })
   .partial()

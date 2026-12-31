@@ -1,9 +1,10 @@
 import { checkFilterRanges, documentFilterShape } from '../../../../domain/document-filters.js';
 import { z } from 'zod';
+import { numberTextField } from '../../validation.js';
 
 export const idParam = z.object({ id: z.string().uuid() });
 
-export const amount = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
+export const amount = numberTextField(/^\d{1,16}(\.\d{1,2})?$/, 'number_format');
 
 export const currency = z.string().regex(/^[A-Z]{3}$/);
 

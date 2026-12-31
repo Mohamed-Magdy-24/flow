@@ -109,7 +109,7 @@ describe('approver signature', () => {
   it('serves a signature only to accounts that can open the document', async () => {
     const id = await submitted('SIGA');
     await act(id, 'deptmanager', 'approve', { signature: SIGNATURE });
-    const outsider = await h.call('POST', '/auth/register', { body: { fullName: 'Sara Stranger', email: 'sara.stranger@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Clerk', departmentId } });
+    const outsider = await h.call('POST', '/auth/register', { body: { fullName: 'Sara Stranger', email: 'sara.stranger@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Clerk', departmentId } });
     expect(outsider.status).toBe(201);
     const r = await h.call('GET', `/documents/${id}/signatures/1`, { token: outsider.body.accessToken as string });
     expect(r.status).toBe(404);

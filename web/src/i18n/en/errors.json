@@ -16,7 +16,13 @@
       "required": "This field is required.",
       "invalid": "This value is not valid.",
       "length": "The length is out of range.",
-      "number": "Enter a number, for example 1250.50."
+      "number": "Enter a number, for example 1250.50.",
+      "noDigits": "A name carries no digits. Write the name in letters only.",
+      "noControl": "This name contains a character that cannot be saved.",
+      "emailShape": "Enter an email address like name@flow.",
+      "emailDomain": "The email must be on the company domain: name@flow.",
+      "noLetters": "A number carries no letters. Write digits only.",
+      "numberFormat": "Enter a number, for example 1250.50."
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",

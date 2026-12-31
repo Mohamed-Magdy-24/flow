@@ -2,18 +2,19 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { AppError } from '../../../../shared/errors.js';
 import type { TokenPair } from '../../../../application/auth-service.js';
+import { companyEmailField, nameField, signInEmailField } from '../../validation.js';
 
 export const decoyPair = (accessTtlSeconds: number): TokenPair => {
   const part = (bytes: number) => randomBytes(bytes).toString('base64url');
   return { accessToken: `${part(24)}.${part(72)}.${part(32)}`, refreshToken: part(32), expiresIn: accessTtlSeconds };
 };
 
-export const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256), rememberMe: z.boolean().optional() });
+export const loginBody = z.object({ email: signInEmailField(), password: z.string().min(1).max(256), rememberMe: z.boolean().optional() });
 
 export const registerBody = z
   .object({
-    fullName: z.string().trim().min(2).max(120),
-    email: z.string().email().max(254),
+    fullName: nameField(120, 2),
+    email: companyEmailField(),
     password: z.string().min(8).max(128),
     departmentId: z.string().uuid().optional(),
     jobTitle: z.string().trim().min(2).max(80),

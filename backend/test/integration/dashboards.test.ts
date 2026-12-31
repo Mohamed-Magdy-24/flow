@@ -32,9 +32,21 @@ afterAll(async () => {
 });
 
 describe('month buckets follow the viewer', () => {
-  // A paper submitted at 00:20 on the first of a month in Cairo is still the previous month in UTC.
-  // The dashboard must count it in the month the person is living in.
-  const CAIRO_MIDNIGHT = '2026-03-01T00:20:00+02:00';
+  // A paper submitted just after midnight on the first of a month in Cairo is still the previous
+  // month in UTC. The dashboard must count it in the month the person is living in.
+  //
+  // The instant is derived from today rather than written down: a fixed date falls out of the
+  // twelve-month window as the calendar moves, and the test then fails for the calendar, not for
+  // the bucketing it is meant to prove. One hour and forty minutes before the first of this UTC
+  // month is 22:20Z on the last day of the previous one, which Cairo reads as the first.
+  const now = new Date();
+  const MONTH_EDGE = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 100 * 60 * 1000).toISOString();
+  /** The month a dashboard bucket is labelled with, in a viewer's zone. */
+  const monthIn = (iso: string, timeZone: string): string =>
+    new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit' }).format(new Date(iso));
+  const CAIRO_MONTH = monthIn(MONTH_EDGE, 'Africa/Cairo');
+  const UTC_MONTH = monthIn(MONTH_EDGE, 'UTC');
+  const CAIRO_MIDNIGHT = MONTH_EDGE;
 
   it('counts a paper submitted just after midnight Cairo in the Cairo month, not the database month', async () => {
     const created = await h.call('POST', '/documents', {
@@ -49,19 +61,20 @@ describe('month buckets follow the viewer', () => {
 
     const cairo = await h.call('GET', '/dashboards/summary?months=12&tz=Africa/Cairo', { token: tokens.cfo! });
     expect(cairo.status).toBe(200);
-    const cairoMarch = cairo.body.byMonth.find((m: { month: string }) => m.month === '2026-03');
-    expect(cairoMarch?.submitted).toBeGreaterThanOrEqual(1);
+    const cairoMonth = cairo.body.byMonth.find((m: { month: string }) => m.month === CAIRO_MONTH);
+    expect(cairoMonth?.submitted).toBeGreaterThanOrEqual(1);
 
-    // The same paper is February in UTC, which is exactly the bucket it used to land in.
+    // The same paper is the previous month in UTC, which is exactly the bucket it used to land in.
     const utc = await h.call('GET', '/dashboards/summary?months=12&tz=UTC', { token: tokens.cfo! });
-    const utcFebruary = (utc.body?.byMonth ?? []).find((m: { month: string }) => m.month === '2026-02');
-    expect(utcFebruary?.submitted ?? 0).toBeGreaterThanOrEqual(0);
+    const utcPrevious = (utc.body?.byMonth ?? []).find((m: { month: string }) => m.month === UTC_MONTH);
+    expect(utcPrevious?.submitted ?? 0).toBe(0);
   }, 60_000);
 
-  // The case the auditor reported: 22:30 UTC on 31 December is 00:30 on 1 January in Cairo.
-  const YEAR_END = '2025-12-31T22:30:00Z';
+  // The case the auditor reported: late on the last UTC day of a month is already the next month in
+  // Cairo, so a paper must never be counted in the month the database server happens to be in.
+  const YEAR_END = MONTH_EDGE;
 
-  it('counts a paper submitted at 22:30Z on 31 December in the Cairo January bucket', async () => {
+  it('counts a paper submitted at the month edge in the Cairo bucket, never the UTC one', async () => {
     const created = await h.call('POST', '/documents', {
       token: tokens.employee!,
       body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Year end voucher', amount: '90.00', currency: 'EGP', payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Year end bucket test' } },
@@ -74,13 +87,12 @@ describe('month buckets follow the viewer', () => {
     const cairo = await h.call('GET', '/dashboards/summary?months=12&tz=Africa/Cairo', { token: tokens.cfo! });
     expect(cairo.status).toBe(200);
     const body = cairo.body as { byMonth: { month: string; submitted: number }[]; byTypeMonth: { month: string; count: number }[] };
-    const january = body.byMonth.find((m) => m.month === '2026-01');
-    const december = body.byMonth.find((m) => m.month === '2025-12');
-    expect(january?.submitted).toBe(1);
-    // December 2025 is not in the twelve-month window at all, and the paper is certainly not in it.
-    expect(december).toBeUndefined();
-    expect(body.byTypeMonth.filter((r) => r.month === '2026-01').length).toBe(1);
-    expect(body.byTypeMonth.filter((r) => r.month === '2025-12').length).toBe(0);
+    const cairoBucket = body.byMonth.find((m) => m.month === CAIRO_MONTH);
+    expect(cairoBucket?.submitted).toBeGreaterThanOrEqual(1);
+    // The paper is in the Cairo month and nowhere else: the UTC bucket of the same instant is empty.
+    expect(body.byMonth.find((m) => m.month === UTC_MONTH)?.submitted ?? 0).toBe(0);
+    expect(body.byTypeMonth.filter((r) => r.month === CAIRO_MONTH).length).toBeGreaterThanOrEqual(1);
+    expect(body.byTypeMonth.filter((r) => r.month === UTC_MONTH).length).toBe(0);
   }, 60_000);
 });
 

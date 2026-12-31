@@ -29,7 +29,7 @@ export async function register(email: string) {
 
 describe('registration and access grants', () => {
   it('a new registration has only the normal user role, no sites or creatable types', async () => {
-    const t = await register('rana@test.flow.demo');
+    const t = await register('rana@flow.demo');
     const me = await h.value.call('GET', '/me', { token: t });
     expect(me.body.roles).toEqual(['standard_user']);
     expect(me.body.sites).toEqual([]);
@@ -41,58 +41,58 @@ describe('registration and access grants', () => {
   });
 
   it('keeps the language chosen on the registration form', async () => {
-    const ar = await h.value.call('POST', '/auth/register', { body: { fullName: 'Layla Arabic', email: 'layla@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value, locale: 'ar' } });
+    const ar = await h.value.call('POST', '/auth/register', { body: { fullName: 'Layla Arabic', email: 'layla@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value, locale: 'ar' } });
     expect(ar.status).toBe(201);
     expect((await h.value.call('GET', '/me', { token: ar.body.accessToken })).body.locale).toBe('ar');
-    const dflt = await h.value.call('POST', '/auth/register', { body: { fullName: 'Eli English', email: 'eli@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value } });
+    const dflt = await h.value.call('POST', '/auth/register', { body: { fullName: 'Eli English', email: 'eli@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value } });
     expect((await h.value.call('GET', '/me', { token: dflt.body.accessToken })).body.locale).toBe('en');
-    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'Bad Lang', email: 'badlang@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value, locale: 'fr' } })).status).toBe(422);
+    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'Bad Lang', email: 'badlang@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value, locale: 'fr' } })).status).toBe(422);
   });
 
   it('rejects duplicate email and weak password', async () => {
     // An existing email gets the same 201 and a same-shaped session as a new one, but the token opens nothing (no enumeration).
-    const dup = await h.value.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value } });
+    const dup = await h.value.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value } });
     expect(dup.status).toBe(201);
     const decoy = (dup.body as { accessToken: string }).accessToken;
     expect(typeof decoy).toBe('string');
     expect((await h.value.call('GET', '/me', { token: decoy })).status).toBe(401);
-    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'Weak', email: 'weak@test.flow.demo', password: 'short', jobTitle: 'Accountant', departmentId: departmentId.value } })).status).toBe(422);
+    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'Weak', email: 'weak@flow.demo', password: 'short', jobTitle: 'Accountant', departmentId: departmentId.value } })).status).toBe(422);
     // registration cannot smuggle roles
-    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'Evil', email: 'evil@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value, roleCodes: ['cfo'] } })).status).toBe(422);
+    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'Evil', email: 'evil@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: departmentId.value, roleCodes: ['cfo'] } })).status).toBe(422);
   });
 
   it('registration requires a position, stores it, and rejects an empty or oversized one', async () => {
     const base = { fullName: 'Pos Person', password: 'Passw0rd!xyz', departmentId: departmentId.value };
-    expect((await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos1@test.flow.demo' } })).status).toBe(422);
-    expect((await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos2@test.flow.demo', jobTitle: ' ' } })).status).toBe(422);
-    expect((await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos3@test.flow.demo', jobTitle: 'x'.repeat(81) } })).status).toBe(422);
-    const ok = await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos4@test.flow.demo', jobTitle: '  Senior Accountant ' } });
+    expect((await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos1@flow.demo' } })).status).toBe(422);
+    expect((await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos2@flow.demo', jobTitle: ' ' } })).status).toBe(422);
+    expect((await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos3@flow.demo', jobTitle: 'x'.repeat(81) } })).status).toBe(422);
+    const ok = await h.value.call('POST', '/auth/register', { body: { ...base, email: 'pos4@flow.demo', jobTitle: '  Senior Accountant ' } });
     expect(ok.status).toBe(201);
     const me = await h.value.call('GET', '/me', { token: ok.body.accessToken });
     expect(me.body.jobTitle ?? me.body.profile?.jobTitle).toBe('Senior Accountant');
   });
 
   it('registration requires a real department and carries it from signup', async () => {
-    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'No Dept', email: 'nodept@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant' } })).status).toBe(422);
+    expect((await h.value.call('POST', '/auth/register', { body: { fullName: 'No Dept', email: 'nodept@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant' } })).status).toBe(422);
     expect(
-      (await h.value.call('POST', '/auth/register', { body: { fullName: 'Bad Dept', email: 'baddept@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: '00000000-0000-0000-0000-000000000000' } })).status,
+      (await h.value.call('POST', '/auth/register', { body: { fullName: 'Bad Dept', email: 'baddept@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId: '00000000-0000-0000-0000-000000000000' } })).status,
     ).toBe(422);
     const options = await h.value.call('GET', '/auth/registration-options');
     expect(options.status).toBe(200);
     expect((options.body.departments as { id: string; siteCode: string }[]).some((d) => d.id === departmentId.value && d.siteCode === 'BNF')).toBe(true);
-    const t = await register('dept@test.flow.demo');
+    const t = await register('dept@flow.demo');
     const me = await h.value.call('GET', '/me', { token: t });
     expect(me.body.departmentId).toBe(departmentId.value);
   });
 
   it('neither the access screen nor user admin can grant the CFO or GM role, and the GM has the CFO\'s user-admin powers', async () => {
-    const t = await register('noroles@test.flow.demo');
+    const t = await register('noroles@flow.demo');
     const me = await h.value.call('GET', '/me', { token: t });
     const viaAccess = await h.value.call('PUT', `/access/users/${me.body.id}`, { token: tokens.cfo!, body: { typeCodes: [], siteIds: [h.value.sites.F1], roleCodes: ['standard_user', 'cfo'] } });
     expect(viaAccess.status).toBe(422);
     const viaUsers = await h.value.call('PUT', `/users/${me.body.id}/roles`, { token: tokens.cfo!, body: { roleCodes: ['standard_user', 'gm'] } });
     expect(viaUsers.status).toBe(422);
-    const createTop = await h.value.call('POST', '/users', { token: tokens.cfo!, body: { email: 'top@test.flow.demo', fullName: 'Top Role', password: 'Passw0rd!x', roleCodes: ['standard_user', 'cfo'] } });
+    const createTop = await h.value.call('POST', '/users', { token: tokens.cfo!, body: { email: 'top@flow.demo', fullName: 'Top Role', password: 'Passw0rd!x', roleCodes: ['standard_user', 'cfo'] } });
     expect(createTop.status).toBe(422);
     // The GM can do the same user-admin work the CFO can.
     const gmList = await h.value.call('GET', '/users', { token: tokens.gm! });
@@ -105,7 +105,7 @@ describe('registration and access grants', () => {
   });
 
   it('finance manager grants CDV creation and a factory; the account can then create only CDV', async () => {
-    const t = await register('sara@test.flow.demo');
+    const t = await register('sara@flow.demo');
     const me = await h.value.call('GET', '/me', { token: t });
     const list = await h.value.call('GET', '/access/users', { token: tokens.finance! });
     expect(list.status).toBe(200);
@@ -126,7 +126,7 @@ describe('registration and access grants', () => {
     const me = await h.value.call('GET', '/me', { token: tokens.deptmanager! });
     expect((await h.value.call('GET', '/access/users', { token: tokens.employee! })).status).toBe(403);
     expect((await h.value.call('PUT', `/access/users/${me.body.id}`, { token: tokens.finance!, body: { typeCodes: [], siteIds: [h.value.sites.F1] } })).status).toBe(403);
-    const t = await register('omar@test.flow.demo');
+    const t = await register('omar@flow.demo');
     const omar = (await h.value.call('GET', '/me', { token: t })).body.id;
     expect((await h.value.call('PUT', `/access/users/${omar}`, { token: tokens.finance!, body: { typeCodes: [], siteIds: [], roleCodes: ['cfo'] } })).status).toBe(403);
     const omarGrant = await h.value.call('PUT', `/access/users/${omar}`, { token: tokens.cfo!, body: { typeCodes: ['PR'], siteIds: [h.value.sites.F1], roleCodes: ['standard_user'] } });

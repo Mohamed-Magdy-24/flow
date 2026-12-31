@@ -3,12 +3,12 @@ import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticateWith } from '../auth-hooks.js';
-import { parse } from '../validation.js';
+import { nameField, parse } from '../validation.js';
 
 /** The role catalogue (migration 091): list, create and edit roles as data. */
 const flags = {
-  nameEn: z.string().trim().min(1).max(120),
-  nameAr: z.string().trim().min(1).max(120),
+  nameEn: nameField(),
+  nameAr: nameField(),
   allSites: z.boolean(),
   siteWideView: z.boolean(),
   topApprover: z.boolean(),
