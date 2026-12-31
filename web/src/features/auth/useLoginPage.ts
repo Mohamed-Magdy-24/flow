@@ -1,10 +1,10 @@
 import { useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ApiError } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useFieldErrors } from '../../shared/hooks/useApiError';
+import { submitLogin } from './loginSubmit';
 
 /** What the sign-up form may offer: only whether the administrator account still has to be made. */
 interface RegistrationOptions {
@@ -80,39 +80,14 @@ export function useLoginPage() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      if (mode === 'register') {
-        if (password.length < 8) { setError(t('register.weak')); return; }
-        if (password !== confirm) { setError(t('register.mismatch')); return; }
-        if (!activationCode.trim()) { setError(t('register.codeRequired')); return; }
-        await register(fullName.trim(), email.trim(), password, i18n.language === 'ar' ? 'ar' : 'en', activationCode.trim());
-      } else if (challenge) {
-        await verifyTwoFactor(challenge, code.trim(), rememberMe);
-      } else {
-        const pending = await signIn(email.trim(), password, rememberMe);
-        if (pending) { setChallenge(pending); setPassword(''); }
-      }
-    } catch (err) {
-      if (mode === 'register') {
-        // The two refusals of the administrator door are named, and any other field refusal is
-        // read out in the reader's words instead of "something went wrong".
-        const reason = err instanceof ApiError ? err.fields?.activationCode : undefined;
-        if (reason === 'administrator_taken') setError(t('register.adminExists'));
-        else if (reason === 'setup_code_wrong') setError(t('register.codeWrong'));
-        else {
-          const reasons = Object.values(fieldErrors(err));
-          setError(reasons[0] ?? t('errors.unknown'));
-        }
-        return;
-      }
-      setError(
-        err instanceof ApiError && err.code === 'locked' ? t('auth.locked') : challenge ? t('auth.twoFactorInvalid') : t('auth.invalid'),
-      );
-    } finally {
-      setBusy(false);
-    }
+    await submitLogin({
+      mode, fullName, email, password, confirm, activationCode, rememberMe, challenge, code,
+      locale: i18n.language === 'ar' ? 'ar' : 'en',
+      say: (key) => t(key),
+      fieldReasons: fieldErrors,
+      register, signIn, verifyTwoFactor,
+      setError, setChallenge, setPassword, setBusy,
+    });
   };
   return {
     t, i18n, profile, mode, fullName, confirm, email, password, error, rememberMe, busy,
