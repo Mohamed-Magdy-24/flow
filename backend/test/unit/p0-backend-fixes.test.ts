@@ -9,37 +9,10 @@ import { assertRuntimeDbRole, runtimeRoleProblem } from '../../src/infrastructur
 // compose, no-context transactions defaulting to system, and the four
 // post-102 tables without RLS. Each test pins one of those shut.
 
-function cataloguePool(role: { code: string; adminGrantOnly: boolean; signupOffered: boolean }) {
-  const calls: string[] = [];
-  const query = async (sql: string) => {
-    calls.push(sql);
-    if (sql.includes('FROM roles r WHERE r.code')) {
-      return {
-        rows: [{
-          id: 'r1', code: role.code, name_en: role.code, name_ar: role.code,
-          is_system: true, active: true, all_sites: true, site_wide_view: true,
-          top_approver: true, admin_grant_only: role.adminGrantOnly,
-          signup_offered: role.signupOffered, is_default: false,
-          claim_scope: 'global', sort_order: 110, capabilities: [], holder_count: 0,
-        }],
-      };
-    }
-    return { rows: [] };
-  };
-  const client = { query, release: () => undefined };
-  return { pool: { connect: async () => client, query } as never, calls };
-}
-
 const hasher = { hash: async (p: string) => `h:${p}`, verify: async () => false };
 const roleClaims = { claim: async () => undefined, release: async () => undefined, availability: async () => ({ takenGlobal: [], takenSiteIds: [], takenDepartmentIds: [] }), isClaimed: async () => true };
 const setupCodes = { ensure: async () => null, matches: async () => false, consume: async () => undefined };
 const audit = { append: async () => undefined };
-const base = { fullName: 'Nour Newcomer', email: 'nour.new@flow.test', password: 'Passw0rd!xyz-long', jobTitle: 'Clerk' };
-
-function service(pool: never) {
-  return new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
-}
-
 describe('sign-up creates the administrator and nothing else', () => {
   // Sign-up used to create an ordinary account that then needed every grant before it could work.
   // It now creates only the first administrator, with the one-time setup code, and refuses
