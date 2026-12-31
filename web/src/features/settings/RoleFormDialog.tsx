@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, Input, Select } from '../../design-system/components';
+import { Button, Dialog, Input, SingleNameInput, Select } from '../../design-system/components';
 import type { RoleRecord } from '../../shared/api/types';
 
 export interface RoleForm {
@@ -50,8 +50,7 @@ export function RoleFormDialog({
           <Input label={t('common.code')} hint={t('rolesAdmin.codeHint')} value={form.code}
             onChange={(e) => setForm({ ...form, code: e.target.value })} maxLength={60}
             pattern="[a-z][a-z0-9_]{1,59}" required disabled={editing !== 'new'} error={errors.code} />
-          <Input label={t('settings.nameEn')} value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} maxLength={120} required error={errors.nameEn} />
-          <Input label={t('settings.nameAr')} value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} maxLength={120} required error={errors.nameAr} />
+          <SingleNameInput label={t('common.name')} value={form} onChange={(next) => setForm({ ...form, ...next })} required error={errors.nameEn ?? errors.nameAr} />
         </div>
         <fieldset style={{ border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)', display: 'grid', gap: 'var(--space-2)' }}>
           <legend style={{ fontSize: 'var(--text-sm)' }}>{t('rolesAdmin.flags')}</legend>

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Input, Select, Table, type Column } from '../../../../design-system/components';
+import { Badge, Button, Card, EmptyState, Input, SingleNameInput, Select, Table, type Column } from '../../../../design-system/components';
 import { PageHeader } from '../../../../layout/PageHeader';
 import { queries } from '../../../../shared/api/queries';
 import { WorkflowStatus, type AutomationWorkflow } from '../../../../shared/api/types';
@@ -67,8 +67,7 @@ export function WorkflowCreateForm({ form, sites, users, arabic, canCreate, pend
   const { t } = useTranslation();
   return <Card title={t('automation.workflows.new')}>
     <div className="automation__form">
-      <Input label={t('automation.workflows.nameEn')} value={form.nameEn} onChange={(e) => onChange('nameEn', e.target.value)} required />
-      <Input label={t('automation.workflows.nameAr')} value={form.nameAr} onChange={(e) => onChange('nameAr', e.target.value)} required />
+      <SingleNameInput label={t('common.name')} value={form} required onChange={(next) => { onChange('nameEn', next.nameEn); onChange('nameAr', next.nameAr); }} />
       <Select label={t('automation.workflows.factory')} optional value={form.siteId} onChange={(e) => onChange('siteId', e.target.value)}>
         <option value="">{t('automation.workflows.allFactories')}</option>
         {sites.map((site) => <option key={site.id} value={site.id}>{arabic ? site.nameAr : site.nameEn}</option>)}

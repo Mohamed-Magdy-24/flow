@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Badge, Button, Card, EmptyState, Input, PasswordInput, Select, Table, type Column } from '../../design-system/components';
+import { Badge, Button, Card, EmptyState, Input, SingleNameInput, PasswordInput, Select, Table, type Column } from '../../design-system/components';
 import type { EtaTaxCode } from '../../shared/api/types';
 import type { EtaFormState } from './EtaSettingsModel';
 
@@ -91,8 +91,7 @@ export function EtaRatesCard({
           {TAX_CODES.map((taxCode) => <option key={taxCode} value={taxCode}>{taxCode} · {t(`eta.tax.${taxCode}`, { defaultValue: taxCode })}</option>)}
         </Select>
         <Input label={t('eta.subtype')} hint={t('eta.subtypeHint')} value={code.subtype} onChange={(event) => setCode({ ...code, subtype: event.target.value })} maxLength={10} dir="ltr" optional />
-        <Input label={t('eta.nameEn')} value={code.nameEn} onChange={(event) => setCode({ ...code, nameEn: event.target.value })} maxLength={120} required />
-        <Input label={t('eta.nameAr')} value={code.nameAr} onChange={(event) => setCode({ ...code, nameAr: event.target.value })} maxLength={120} required />
+        <SingleNameInput label={t('common.name')} value={code} onChange={(next) => setCode({ ...code, ...next })} maxLength={120} required />
         <Input label={t('eta.rate')} hint={t('eta.rateHint')} value={code.rate} onChange={(event) => setCode({ ...code, rate: event.target.value })} inputMode="decimal" dir="ltr" required />
         <div className="eta__actions"><Button type="submit" loading={savePending}>{t('eta.addRate')}</Button></div>
       </form>

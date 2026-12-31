@@ -1,7 +1,7 @@
 import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
-import { Button, Card, IconButton, Input, Select } from '../../../design-system/components';
+import { Button, Card, IconButton, Input, SingleNameInput, Select } from '../../../design-system/components';
 import type { SignaturePlacement } from '../../../shared/api/types';
 
 export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName }: PayloadDto) {
@@ -15,8 +15,7 @@ export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName 
         <ol className="docedit__list">{state.attachmentSlots.map((slot: PayloadDto, i: number) => (
           <li key={i} className="docedit__row docedit__row--field">
             <Input label={t('docadmin.slotKey')} required value={slot.key} maxLength={40} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') } : x)) })} />
-            <Input label={t('docadmin.labelEn')} required value={slot.nameEn} maxLength={80} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, nameEn: e.target.value } : x)) })} />
-            <Input label={t('docadmin.labelAr')} required value={slot.nameAr} dir="rtl" maxLength={80} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, nameAr: e.target.value } : x)) })} />
+            <SingleNameInput label={t('common.name')} required value={{ nameEn: slot.nameEn, nameAr: slot.nameAr }} maxLength={80} onChange={(next) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, ...next } : x)) })} />
             <label className="docedit__check"><input type="checkbox" checked={slot.required} onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x: PayloadDto, k: number) => (k === i ? { ...x, required: e.target.checked } : x)) })} />{t('docadmin.slotRequired')}</label>
             <span className="docedit__tools"><IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ attachmentSlots: state.attachmentSlots.filter((_: PayloadDto, k: number) => k !== i) })}><Trash2 size={15} /></IconButton></span>
           </li>

@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Input, Select } from '../../design-system/components';
+import { Button, IconButton, Input, SingleNameInput, Select } from '../../design-system/components';
 import type { CanvasNode, FormField } from '../../shared/api/types';
 
 export interface FieldDraft {
@@ -31,8 +31,7 @@ export function FieldRow({
       <Select label={t('docadmin.fieldType')} required value={field.type} onChange={(e) => onChange({ type: e.target.value as FormField['type'] })}>
         {FIELD_TYPES.map((ft) => <option key={ft} value={ft}>{t(`docadmin.type.${ft}`)}</option>)}
       </Select>
-      <Input label={t('docadmin.labelEn')} required value={field.labelEn} maxLength={60} onChange={(e) => onChange({ labelEn: e.target.value })} />
-      <Input label={t('docadmin.labelAr')} required value={field.labelAr} maxLength={60} dir="rtl" onChange={(e) => onChange({ labelAr: e.target.value })} />
+      <SingleNameInput label={t('common.name')} required value={{ nameEn: field.labelEn, nameAr: field.labelAr }} maxLength={60} onChange={(next) => onChange({ labelEn: next.nameEn, labelAr: next.nameAr })} />
       <div className="cycles__fieldTools">
         <label className="cycles__check">
           <input type="checkbox" checked={field.required} onChange={(e) => onChange({ required: e.target.checked })} />

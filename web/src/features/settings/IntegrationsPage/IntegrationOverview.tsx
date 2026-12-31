@@ -1,7 +1,7 @@
 import type { PayloadDto } from '../../../shared/payload';
 import { IntegrationHealthBadge } from './IntegrationHealthBadge';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Input, Select } from '../../../design-system/components';
+import { Button, Card, EmptyState, Input, SingleNameInput, Select } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
 import type { Integration, Profile } from '../../../shared/api/types';
 import { IntegrationConnectionCards } from './IntegrationConnectionCards';
@@ -49,8 +49,7 @@ export function IntegrationOverview({
           <p className="integrations__hint">{t('integrations.connectOwnHint')}</p>
           <form className="integrations__grid" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
             <Input label={t('common.code')} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} maxLength={24} required />
-            <Input label={t('settings.nameEn')} value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} maxLength={120} required />
-            <Input label={t('settings.nameAr')} value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} maxLength={120} dir="rtl" required />
+            <SingleNameInput label={t('common.name')} value={form} onChange={(next) => setForm({ ...form, ...next })} maxLength={120} required />
             <Select label={t('integrations.factory')} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required={!isAdmin} optional={isAdmin}>
               {isAdmin && <option value="">{t('integrations.companyConnection')}</option>}
               {sites.map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
