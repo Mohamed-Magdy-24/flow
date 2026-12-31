@@ -25,20 +25,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'Every document, from request to approval';
 
   @override
-  String get newHere => 'New here? Create an account';
-
-  @override
   String get haveAccount => 'Already have an account? Sign in';
-
-  @override
-  String get regTitle => 'Create your Flow account';
-
-  @override
-  String get regNote =>
-      'A new account has no permissions. The finance manager gives you access afterwards.';
-
-  @override
-  String get regSubmit => 'Create account';
 
   @override
   String get fullName => 'Full name';
@@ -5792,6 +5779,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationCanvasDocumentType => 'Document type';
+
+  @override
+  String get setupCode => 'Setup code';
+
+  @override
+  String get setupCodeHint => 'The code the server printed on its first start.';
+
+  @override
+  String get codeRequired => 'Enter the setup code.';
+
+  @override
+  String get adminDoorNote =>
+      'This form creates the administrator once. After that, every account is created by the administrator from inside Flow.';
+
+  @override
+  String get adminExists =>
+      'The administrator account already exists. Ask the administrator to create an account for you.';
+
+  @override
+  String get regTitle => 'Create the administrator account';
+
+  @override
+  String get regSubmit => 'Create the administrator';
+
+  @override
+  String get regNote =>
+      'Accounts are created by the administrator from inside Flow. This form exists once, for the account that makes the first administrator.';
+
+  @override
+  String get newHere => 'Set up this installation';
 
   @override
   String automationCanvasDraftOpen(Object version) {

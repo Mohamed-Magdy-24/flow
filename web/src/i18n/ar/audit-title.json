@@ -134,7 +134,8 @@
       "disable_single_session": "أوقف تسجيل الدخول بجلسة واحدة",
       "enable": "فعّل",
       "disable": "أوقف",
-      "send": "أرسل رسالة"
+      "send": "أرسل رسالة",
+      "register_administrator": "أنشأ حساب المدير"
     },
     "entity": {
       "archive_item": "سجل أرشيف",

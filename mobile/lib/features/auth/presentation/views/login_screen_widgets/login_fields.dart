@@ -1,4 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
@@ -51,7 +50,6 @@ class LoginFields extends StatelessWidget {
       if (dto.showRegisterFields)
         LoginRegisterFields(
           strings: strings,
-          cubit: cubit,
           dto: dto,
           controllers: controllers,
         ),
@@ -78,20 +76,17 @@ class LoginFields extends StatelessWidget {
   );
 }
 
-/// Name, location, department and position, only while registering. The
-/// picker options select straight from the cubit so a list loaded when the
-/// picker opens is the list it shows.
+/// The administrator's door: the person's name, and the one-time setup code that makes the account.
+/// No role, department, location or position: accounts after this one are created from inside.
 class LoginRegisterFields extends StatelessWidget {
   const LoginRegisterFields({
     super.key,
     required this.strings,
-    required this.cubit,
     required this.dto,
     required this.controllers,
   });
 
   final Strings strings;
-  final LoginCubit cubit;
   final LoginViewDto dto;
   final LoginControllers controllers;
 
@@ -106,53 +101,23 @@ class LoginRegisterFields extends StatelessWidget {
         keyboard: TextInputType.name,
         rtlAware: true,
       ),
-      const SizedBox(height: Tk.s4),
-      BlocSelector<LoginCubit, LoginState, List<FlowPickerOptionDto>>(
-        selector: (state) => LoginViewDto.fromState(
-          state,
-          strings: strings,
-          serverIsCompiled: true,
-        ).factoryOptions,
-        builder: (context, _) => FlowPicker(
-          label: strings('factory'),
-          placeholder: strings('factoryPick'),
-          value: dto.factory,
-          options: () => LoginViewDto.fromState(
-            cubit.state,
-            strings: strings,
-            serverIsCompiled: true,
-          ).factoryOptions,
-          onBeforeOpen: () => cubit.loadDepartments(controllers.server.text),
-          onChanged: cubit.pickFactory,
+      if (dto.administratorAvailable) ...[
+        const SizedBox(height: Tk.s4),
+        FlowField(
+          label: strings('setupCode'),
+          required: true,
+          controller: controllers.activationCode,
+          hint: strings('setupCodeHint'),
+          keyboard: TextInputType.text,
         ),
+      ],
+      const SizedBox(height: Tk.s2),
+      Text(
+        dto.administratorAvailable
+            ? strings('adminDoorNote')
+            : strings('adminExists'),
+        style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
       ),
-      const SizedBox(height: Tk.s4),
-      BlocSelector<LoginCubit, LoginState, List<FlowPickerOptionDto>>(
-        selector: (state) => LoginViewDto.fromState(
-          state,
-          strings: strings,
-          serverIsCompiled: true,
-        ).departmentOptions,
-        builder: (context, _) => FlowPicker(
-          label: strings('department'),
-          placeholder: strings('departmentPick'),
-          value: dto.departmentId,
-          options: () => LoginViewDto.fromState(
-            cubit.state,
-            strings: strings,
-            serverIsCompiled: true,
-          ).departmentOptions,
-          onChanged: cubit.pickDepartment,
-        ),
-      ),
-      const SizedBox(height: Tk.s4),
-      FlowField(
-        label: strings('position'),
-        required: true,
-        controller: controllers.position,
-        rtlAware: true,
-      ),
-      const SizedBox(height: Tk.s4),
     ],
   );
 }

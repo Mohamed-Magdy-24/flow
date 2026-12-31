@@ -12,14 +12,14 @@ import 'package:flow_mobile/features/auth/presentation/views/login_screen_widget
 class LoginControllers {
   final server = TextEditingController();
   final name = TextEditingController();
-  final position = TextEditingController();
+  final activationCode = TextEditingController();
   final email = TextEditingController();
   final password = TextEditingController();
   final confirm = TextEditingController();
   final code = TextEditingController();
 
   void dispose() {
-    for (final c in [server, name, position, email, password, confirm, code]) {
+    for (final c in [server, name, activationCode, email, password, confirm, code]) {
       c.dispose();
     }
   }
@@ -70,7 +70,7 @@ class _LoginViewState extends State<LoginView> {
             password: _controllers.password.text,
             confirm: _controllers.confirm.text,
             name: _controllers.name.text,
-            position: _controllers.position.text,
+            activationCode: _controllers.activationCode.text,
           ),
         );
 

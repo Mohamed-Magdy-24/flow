@@ -5,11 +5,7 @@
   "hidePassword": "إخفاء كلمة المرور",
   "title": "تسجيل الدخول إلى Flow",
   "tagline": "كل مستند، من الطلب إلى الاعتماد",
-  "newHere": "مستخدم جديد؟ أنشئ حسابًا",
   "haveAccount": "لديك حساب؟ سجّل الدخول",
-  "regTitle": "أنشئ حسابك في Flow",
-  "regNote": "الحساب الجديد بلا صلاحيات. المدير المالي التنفيذي يمنحك الصلاحيات بعد ذلك.",
-  "regSubmit": "إنشاء الحساب",
   "fullName": "الاسم الكامل",
   "factory": "المصنع",
   "factoryPick": "اختر مصنعك",
@@ -54,8 +50,23 @@
   "heldBy": "لدى",
   "quorumApprovers": "{approved} من {required} موافقين",
   "quorumNeeded": "يحتاج {required} موافقين",
-  "@quorumNeeded": {"placeholders": {"required": {"type": "String"}}},
-  "@quorumApprovers": {"placeholders": {"approved": {"type": "String"}, "required": {"type": "String"}}},
+  "@quorumNeeded": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "@quorumApprovers": {
+    "placeholders": {
+      "approved": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
   "noHolder": "لا يوجد من يملك الإجراء",
   "onBehalf": "نيابة عن",
   "paperHolder": "لدى",

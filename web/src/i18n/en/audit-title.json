@@ -134,7 +134,8 @@
       "disable_single_session": "Turned off single-session sign-in",
       "enable": "Turned on",
       "disable": "Turned off",
-      "send": "Sent a message"
+      "send": "Sent a message",
+      "register_administrator": "Created the administrator account"
     },
     "entity": {
       "archive_item": "Archive record",

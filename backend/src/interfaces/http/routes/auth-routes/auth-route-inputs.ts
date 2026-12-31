@@ -11,17 +11,17 @@ export const decoyPair = (accessTtlSeconds: number): TokenPair => {
 
 export const loginBody = z.object({ email: signInEmailField(), password: z.string().min(1).max(256), rememberMe: z.boolean().optional() });
 
+/**
+ * Sign-up creates the administrator and nothing else, so the form carries nothing else: no role, no
+ * department, no position and no location. The setup code is what makes the account possible.
+ */
 export const registerBody = z
   .object({
     fullName: nameField(120, 2),
     email: companyEmailField(),
     password: z.string().min(8).max(128),
-    departmentId: z.string().uuid().optional(),
-    jobTitle: z.string().trim().min(2).max(80),
     locale: z.enum(['en', 'ar']).optional(),
-    roleCode: z.string().max(40).optional(),
-    siteId: z.string().uuid().optional(),
-    activationCode: z.string().trim().max(40).optional(),
+    activationCode: z.string().trim().min(1).max(40),
     /** Sign-up is session-only unless the client asks for "remember me" explicitly. */
     rememberMe: z.boolean().optional(),
   })

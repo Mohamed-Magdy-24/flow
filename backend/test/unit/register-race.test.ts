@@ -32,10 +32,10 @@ function fakePool(insertError: { code: string } | null) {
 }
 
 const hasher = { hash: async (p: string) => `h:${p}`, verify: async () => false };
-const roleClaims = { claim: async () => undefined, release: async () => undefined, availability: async () => ({ taken: new Set<string>(), takenSiteIds: new Set<string>(), takenDepartmentIds: new Set<string>() }), isClaimed: async () => true };
-const setupCodes = { ensure: async () => null, matches: async () => false, consume: async () => undefined };
+const roleClaims = { claim: async () => undefined, release: async () => undefined, availability: async () => ({ taken: new Set<string>(), takenSiteIds: new Set<string>(), takenDepartmentIds: new Set<string>() }), isClaimed: async () => false };
+const setupCodes = { ensure: async () => null, matches: async () => true, consume: async () => undefined };
 const audit = { append: async () => undefined };
-const input = { fullName: 'Nour Newcomer', email: 'Nour.New@flow.test', password: 'Passw0rd!xyz-long', departmentId: '00000000-0000-4000-8000-000000000001', jobTitle: 'Clerk' };
+const input = { fullName: 'Nour Newcomer', email: 'Nour.New@flow.test', password: 'Passw0rd!xyz-long', activationCode: 'ABCDEFGHJK' };
 
 describe('registration race on the same email', () => {
   it('answers like an existing account when the unique index rejects the insert', async () => {

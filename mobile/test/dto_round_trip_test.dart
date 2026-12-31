@@ -8,6 +8,8 @@ import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _FakeApi extends ApiClient {
   @override
+  Future<bool> administratorAvailable(String server) async => true;
+
   Future<List<PayloadDto>> registrationDepartments(String server) async => [
     const PayloadDto({
       'id': 'department-1',
@@ -33,13 +35,11 @@ class _FakeApi extends ApiClient {
 }
 
 void main() {
-  test('registration departments parse at the repository boundary', () async {
-    final departments = await AuthRepositoryImpl(_FakeApi())
-        .departments('server');
-    expect(departments.single.id, 'department-1');
-    expect(departments.single.siteCode, 'Cairo');
-    expect(departments.single.nameEn, 'Engineering');
-    expect(departments.single.nameAr, 'الهندسة');
+  test('the administrator door reads as open while nobody holds it', () async {
+    expect(
+      await AuthRepositoryImpl(_FakeApi()).administratorAvailable('server'),
+      isTrue,
+    );
   });
 
   test('access options parse at the repository boundary', () async {

@@ -17,10 +17,7 @@ class LoginViewDto {
     required this.submitKey,
     required this.toggleKey,
     required this.errorKey,
-    required this.factory,
-    required this.departmentId,
-    required this.factoryOptions,
-    required this.departmentOptions,
+    required this.administratorAvailable,
     required this.showSso,
     required this.ssoLabel,
   });
@@ -52,18 +49,7 @@ class LoginViewDto {
         : 'signIn',
     toggleKey: state.registering ? 'haveAccount' : 'newHere',
     errorKey: state.errorKey,
-    factory: state.factory,
-    departmentId: state.departmentId,
-    factoryOptions: [
-      for (final f in state.factories) FlowPickerOptionDto(value: f, label: f),
-    ],
-    departmentOptions: [
-      for (final d in state.factoryDepartments)
-        FlowPickerOptionDto(
-          value: d.id,
-          label: d.name(arabic: strings.isAr),
-        ),
-    ],
+    administratorAvailable: state.administratorAvailable,
     showSso: state.ssoEnabled && !state.awaitingCode && !state.registering,
     ssoLabel: state.ssoLabel ?? strings('ssoSubmit'),
   );
@@ -78,10 +64,7 @@ class LoginViewDto {
   final String submitKey;
   final String toggleKey;
   final String? errorKey;
-  final String? factory;
-  final String? departmentId;
-  final List<FlowPickerOptionDto> factoryOptions;
-  final List<FlowPickerOptionDto> departmentOptions;
+  final bool administratorAvailable;
   final bool showSso;
   final String ssoLabel;
 
@@ -103,10 +86,7 @@ class LoginViewDto {
       other.submitKey == submitKey &&
       other.toggleKey == toggleKey &&
       other.errorKey == errorKey &&
-      other.factory == factory &&
-      other.departmentId == departmentId &&
-      _optionsEqual(other.factoryOptions, factoryOptions) &&
-      _optionsEqual(other.departmentOptions, departmentOptions) &&
+      other.administratorAvailable == administratorAvailable &&
       other.showSso == showSso &&
       other.ssoLabel == ssoLabel;
 
@@ -122,20 +102,11 @@ class LoginViewDto {
     submitKey,
     toggleKey,
     errorKey,
-    factory,
-    departmentId,
-    Object.hashAll(factoryOptions),
-    Object.hashAll(departmentOptions),
+    administratorAvailable,
     showSso,
     ssoLabel,
   );
 
-  static bool _optionsEqual(
-    List<FlowPickerOptionDto> a,
-    List<FlowPickerOptionDto> b,
-  ) =>
-      a.length == b.length &&
-      [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((same) => same);
 }
 
 /// Card padding and logo size follow the available width: tight on a small

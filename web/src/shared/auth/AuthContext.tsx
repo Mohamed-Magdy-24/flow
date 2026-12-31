@@ -19,7 +19,7 @@ interface AuthValue {
   /** Resolves with a challenge token when the account still owes a second-factor code, else null. */
   signIn: (email: string, password: string, rememberMe: boolean) => Promise<string | null>;
   verifyTwoFactor: (challengeToken: string, code: string, rememberMe: boolean) => Promise<void>;
-  register: (fullName: string, email: string, password: string, departmentId: string, jobTitle: string, locale: 'en' | 'ar', extras?: { roleCode?: string; siteId?: string; activationCode?: string }) => Promise<void>;
+  register: (fullName: string, email: string, password: string, locale: 'en' | 'ar', activationCode: string) => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: string) => boolean;
   /** True when the user holds a role the API maps to this site action. */

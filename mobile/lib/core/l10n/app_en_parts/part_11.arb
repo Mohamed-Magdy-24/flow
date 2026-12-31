@@ -181,5 +181,14 @@
   "automationCanvasDailyAt": "Every day at",
   "automationCanvasDecideHint": "It goes through the same path a person uses: the account this workflow acts as needs the right, the decision is recorded, and the audit says it acted as the automation.",
   "automationCanvasDecision": "Decision",
-  "automationCanvasDocumentType": "Document type"
+  "automationCanvasDocumentType": "Document type",
+  "setupCode": "Setup code",
+  "setupCodeHint": "The code the server printed on its first start.",
+  "codeRequired": "Enter the setup code.",
+  "adminDoorNote": "This form creates the administrator once. After that, every account is created by the administrator from inside Flow.",
+  "adminExists": "The administrator account already exists. Ask the administrator to create an account for you.",
+  "regTitle": "Create the administrator account",
+  "regSubmit": "Create the administrator",
+  "regNote": "Accounts are created by the administrator from inside Flow. This form exists once, for the account that makes the first administrator.",
+  "newHere": "Set up this installation"
 }

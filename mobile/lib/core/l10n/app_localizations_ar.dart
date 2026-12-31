@@ -25,20 +25,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagline => 'كل مستند، من الطلب إلى الاعتماد';
 
   @override
-  String get newHere => 'مستخدم جديد؟ أنشئ حسابًا';
-
-  @override
   String get haveAccount => 'لديك حساب؟ سجّل الدخول';
-
-  @override
-  String get regTitle => 'أنشئ حسابك في Flow';
-
-  @override
-  String get regNote =>
-      'الحساب الجديد بلا صلاحيات. المدير المالي التنفيذي يمنحك الصلاحيات بعد ذلك.';
-
-  @override
-  String get regSubmit => 'إنشاء الحساب';
 
   @override
   String get fullName => 'الاسم الكامل';
@@ -5747,6 +5734,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationCanvasDocumentType => 'نوع المستند';
+
+  @override
+  String get setupCode => 'رمز التهيئة';
+
+  @override
+  String get setupCodeHint => 'الرمز الذي طبعه الخادم عند أول تشغيل.';
+
+  @override
+  String get codeRequired => 'أدخل رمز التهيئة.';
+
+  @override
+  String get adminDoorNote =>
+      'هذه الشاشة تنشئ المدير مرة واحدة. بعد ذلك ينشئ المدير كل حساب من داخل النظام.';
+
+  @override
+  String get adminExists =>
+      'حساب المدير موجود بالفعل. اطلب من المدير أن ينشئ لك حسابًا.';
+
+  @override
+  String get regTitle => 'إنشاء حساب المدير';
+
+  @override
+  String get regSubmit => 'أنشئ حساب المدير';
+
+  @override
+  String get regNote =>
+      'الحسابات ينشئها المدير من داخل النظام. هذه الشاشة مرة واحدة، للحساب الذي يصبح أول مدير.';
+
+  @override
+  String get newHere => 'تهيئة النظام';
 
   @override
   String automationCanvasDraftOpen(Object version) {

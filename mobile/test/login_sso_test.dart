@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:flow_mobile/features/auth/presentation/dtos/login_view_dto.dart';
@@ -33,7 +32,7 @@ class FakeAuthRepository implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 
   @override
-  Future<List<Department>> departments(String server) async => const [];
+  Future<bool> administratorAvailable(String server) async => true;
 }
 
 void main() {

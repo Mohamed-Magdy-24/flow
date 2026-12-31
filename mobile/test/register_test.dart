@@ -26,7 +26,7 @@ class _Store implements TokenStore {
 void main() {
   for (final lang in ['en', 'ar']) {
     testWidgets(
-      '$lang: registering sends name, department (from factory) and email, and the position in one call',
+      '$lang: the administrator door sends the name, the company address, the password and the setup code in one call',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(800, 2600);
@@ -39,22 +39,7 @@ void main() {
           if (p == '/auth/registration-options') {
             return http.Response.bytes(
               utf8.encode(
-                jsonEncode({
-                  'departments': [
-                    {
-                      'id': 'd-f1',
-                      'siteCode': 'F1',
-                      'nameEn': 'Finance',
-                      'nameAr': 'المالية',
-                    },
-                    {
-                      'id': 'd-f2',
-                      'siteCode': 'F2',
-                      'nameEn': 'Production',
-                      'nameAr': 'الإنتاج',
-                    },
-                  ],
-                }),
+                jsonEncode({'administratorAvailable': true}),
               ),
               200,
             );
@@ -87,24 +72,9 @@ void main() {
         final fields = find.byType(TextField);
         await tester.enterText(fields.at(0), 'https://flow.test');
         await tester.pumpAndSettle();
-        await tester.tap(find.text(s('factoryPick')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('F2').last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(s('departmentPick')));
-        await tester.pumpAndSettle();
-        expect(
-          find.text(lang == 'ar' ? 'المالية' : 'Finance'),
-          findsNothing,
-          reason: 'only the picked factory departments are offered',
-        );
-        await tester.tap(
-          find.text(lang == 'ar' ? 'الإنتاج' : 'Production').last,
-        );
-        await tester.pumpAndSettle();
         await tester.enterText(fields.at(1), 'Sara Ali');
-        await tester.enterText(fields.at(2), 'Accountant');
-        await tester.enterText(fields.at(3), 'sara@flow.test');
+        await tester.enterText(fields.at(2), 'ABCDEFGHJK');
+        await tester.enterText(fields.at(3), 'sara@flow');
         await tester.enterText(fields.at(4), 'Password1!');
         await tester.enterText(fields.at(5), 'Password1!');
         await tester.tap(find.text(s('regSubmit')));
@@ -113,11 +83,10 @@ void main() {
           registered,
           PayloadDto({
             'fullName': 'Sara Ali',
-            'email': 'sara@flow.test',
+            'email': 'sara@flow',
             'password': 'Password1!',
-            'departmentId': 'd-f2',
-            'jobTitle': 'Accountant',
             'locale': lang,
+            'activationCode': 'ABCDEFGHJK',
           }),
         );
         expect(signedIn, isTrue);
@@ -126,7 +95,7 @@ void main() {
   }
 
   testWidgets(
-    'register refuses a short password and a mismatch before calling the server',
+    'the door refuses a short password and a mismatch before calling the server',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(800, 2600);
@@ -136,16 +105,7 @@ void main() {
         if (req.url.path.endsWith('/auth/register')) registerCalls++;
         return http.Response.bytes(
           utf8.encode(
-            jsonEncode({
-              'departments': [
-                {
-                  'id': 'd1',
-                  'siteCode': 'F1',
-                  'nameEn': 'Finance',
-                  'nameAr': 'المالية',
-                },
-              ],
-            }),
+            jsonEncode({'administratorAvailable': true}),
           ),
           200,
         );
@@ -164,17 +124,9 @@ void main() {
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'https://flow.test');
       await tester.pumpAndSettle();
-      await tester.tap(find.text(s('factoryPick')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('F1').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(s('departmentPick')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Finance').last);
-      await tester.pumpAndSettle();
       await tester.enterText(fields.at(1), 'Sara Ali');
-      await tester.enterText(fields.at(2), 'Accountant');
-      await tester.enterText(fields.at(3), 'sara@flow.test');
+      await tester.enterText(fields.at(2), 'ABCDEFGHJK');
+      await tester.enterText(fields.at(3), 'sara@flow');
       await tester.enterText(fields.at(4), 'short');
       await tester.enterText(fields.at(5), 'short');
       await tester.tap(find.text(s('regSubmit')));

@@ -5,11 +5,7 @@
   "hidePassword": "Hide password",
   "title": "Sign in to Flow",
   "tagline": "Every document, from request to approval",
-  "newHere": "New here? Create an account",
   "haveAccount": "Already have an account? Sign in",
-  "regTitle": "Create your Flow account",
-  "regNote": "A new account has no permissions. The finance manager gives you access afterwards.",
-  "regSubmit": "Create account",
   "fullName": "Full name",
   "factory": "Factory",
   "factoryPick": "Pick your factory",
@@ -54,8 +50,23 @@
   "heldBy": "Held by",
   "quorumApprovers": "{approved} of {required} approvers",
   "quorumNeeded": "{required} approvers needed",
-  "@quorumNeeded": {"placeholders": {"required": {"type": "String"}}},
-  "@quorumApprovers": {"placeholders": {"approved": {"type": "String"}, "required": {"type": "String"}}},
+  "@quorumNeeded": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "@quorumApprovers": {
+    "placeholders": {
+      "approved": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
   "noHolder": "Nobody holds it",
   "onBehalf": "on behalf of",
   "paperHolder": "Held by",
