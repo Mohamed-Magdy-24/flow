@@ -24,24 +24,18 @@ class LoginCubit extends Cubit<LoginState> {
 
   void toggleMode(String server) {
     emit(state.copyWith(registering: !state.registering, errorKey: () => null));
-    if (state.registering &&
-        state.departments.isEmpty &&
-        (AppConfig.serverIsCompiled || server.trim().isNotEmpty)) {
-      loadDepartments(server);
+    if (state.registering && (AppConfig.serverIsCompiled || server.trim().isNotEmpty)) {
+      loadAdministratorDoor(server);
     }
   }
 
   void setRememberMe(bool value) => emit(state.copyWith(rememberMe: value));
-  void pickFactory(String? factory) =>
-      emit(state.copyWith(factory: () => factory, departmentId: () => null));
-  void pickDepartment(String? id) =>
-      emit(state.copyWith(departmentId: () => id));
-
-  Future<void> loadDepartments(String server) async {
+  /// Asks the server whether there is still an administrator to create; the form says so either way.
+  Future<void> loadAdministratorDoor(String server) async {
     try {
-      final departments = await _auth.departments(server);
+      final open = await _auth.administratorAvailable(server);
       if (isClosed) return;
-      emit(state.copyWith(departments: departments));
+      emit(state.copyWith(administratorAvailable: open));
     } catch (e) {
       if (isClosed) return;
       emit(state.copyWith(errorKey: () => Failure.from(e).messageKey));
@@ -61,12 +55,10 @@ class LoginCubit extends Cubit<LoginState> {
 
   String? _validate(LoginForm f) {
     if (!state.registering) return null;
-    if (f.name.trim().length < 2 ||
-        f.email.trim().isEmpty ||
-        state.departmentId == null ||
-        f.position.trim().isEmpty) {
+    if (f.name.trim().length < 2 || f.email.trim().isEmpty) {
       return 'fieldsRequired';
     }
+    if (f.activationCode.trim().isEmpty) return 'codeRequired';
     if (f.password.length < 8) return 'weak';
     if (f.password != f.confirm) return 'mismatch';
     return null;
@@ -83,8 +75,7 @@ class LoginCubit extends Cubit<LoginState> {
           fullName: f.name.trim(),
           email: f.email.trim(),
           password: f.password,
-          departmentId: state.departmentId!,
-          jobTitle: f.position,
+          activationCode: f.activationCode.trim(),
           locale: languageCode,
         );
       } else {

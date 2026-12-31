@@ -1,4 +1,3 @@
-import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 
 /// Signing in and out. Implementations throw [ApiException] or a transport error; cubits turn those into a Failure.
 abstract interface class AuthRepository {
@@ -35,12 +34,12 @@ abstract interface class AuthRepository {
     required String fullName,
     required String email,
     required String password,
-    required String departmentId,
-    required String jobTitle,
+    required String activationCode,
     required String locale,
   });
 
-  Future<List<Department>> departments(String server);
+  /// Whether the installation still has an administrator to create.
+  Future<bool> administratorAvailable(String server);
 
   Future<void> signOut();
 

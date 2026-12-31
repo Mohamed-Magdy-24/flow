@@ -1,7 +1,5 @@
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/flow_picker.dart';
-import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/login_state.dart';
 import 'package:flow_mobile/features/auth/presentation/dtos/login_view_dto.dart';
 import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
@@ -16,18 +14,7 @@ const _t = Strings('en');
 void main() {
   group('LoginViewDto', () {
     test('registering resolves keys, visibility and picker options', () {
-      const state = LoginState(
-        registering: true,
-        departments: [
-          Department(
-            id: 'd1',
-            siteCode: 'BNF',
-            nameEn: 'Finance',
-            nameAr: 'المالية',
-          ),
-        ],
-        factory: 'BNF',
-      );
+      const state = LoginState(registering: true);
       final dto = LoginViewDto.fromState(
         state,
         strings: _t,
@@ -38,12 +25,7 @@ void main() {
       expect(dto.showServer, isTrue);
       expect(dto.showRegisterFields, isTrue);
       expect(dto.showRememberMe, isFalse);
-      expect(dto.factoryOptions, [
-        const FlowPickerOptionDto(value: 'BNF', label: 'BNF'),
-      ]);
-      expect(dto.departmentOptions, [
-        const FlowPickerOptionDto(value: 'd1', label: 'Finance'),
-      ]);
+      expect(dto.administratorAvailable, isTrue);
     });
 
     test('awaiting code hides credentials and server', () {

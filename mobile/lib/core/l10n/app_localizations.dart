@@ -125,35 +125,11 @@ abstract class AppLocalizations {
   /// **'Every document, from request to approval'**
   String get tagline;
 
-  /// No description provided for @newHere.
-  ///
-  /// In en, this message translates to:
-  /// **'New here? Create an account'**
-  String get newHere;
-
   /// No description provided for @haveAccount.
   ///
   /// In en, this message translates to:
   /// **'Already have an account? Sign in'**
   String get haveAccount;
-
-  /// No description provided for @regTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create your Flow account'**
-  String get regTitle;
-
-  /// No description provided for @regNote.
-  ///
-  /// In en, this message translates to:
-  /// **'A new account has no permissions. The finance manager gives you access afterwards.'**
-  String get regNote;
-
-  /// No description provided for @regSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Create account'**
-  String get regSubmit;
 
   /// No description provided for @fullName.
   ///
@@ -10374,6 +10350,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Document type'**
   String get automationCanvasDocumentType;
+
+  /// No description provided for @setupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup code'**
+  String get setupCode;
+
+  /// No description provided for @setupCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The code the server printed on its first start.'**
+  String get setupCodeHint;
+
+  /// No description provided for @codeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the setup code.'**
+  String get codeRequired;
+
+  /// No description provided for @adminDoorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This form creates the administrator once. After that, every account is created by the administrator from inside Flow.'**
+  String get adminDoorNote;
+
+  /// No description provided for @adminExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The administrator account already exists. Ask the administrator to create an account for you.'**
+  String get adminExists;
+
+  /// No description provided for @regTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the administrator account'**
+  String get regTitle;
+
+  /// No description provided for @regSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the administrator'**
+  String get regSubmit;
+
+  /// No description provided for @regNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are created by the administrator from inside Flow. This form exists once, for the account that makes the first administrator.'**
+  String get regNote;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up this installation'**
+  String get newHere;
 
   /// No description provided for @automationCanvasDraftOpen.
   ///

@@ -1,4 +1,3 @@
-import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 
@@ -42,31 +41,21 @@ class AuthRepositoryImpl implements AuthRepository {
     required String fullName,
     required String email,
     required String password,
-    required String departmentId,
-    required String jobTitle,
+    required String activationCode,
     required String locale,
   }) => _api.register(
     server,
     fullName: fullName,
     email: email,
     password: password,
-    departmentId: departmentId,
-    jobTitle: jobTitle,
+    activationCode: activationCode,
     locale: locale,
   );
 
-  /// Registration departments, parsed once here at the data boundary
-  /// into the typed [Department]s the form reads.
+
   @override
-  Future<List<Department>> departments(String server) async => [
-    for (final d in await _api.registrationDepartments(server))
-      Department(
-        id: d.string('id')!,
-        siteCode: d.string('siteCode')!,
-        nameEn: d.string('nameEn')!,
-        nameAr: d.string('nameAr')!,
-      ),
-  ];
+  Future<bool> administratorAvailable(String server) =>
+      _api.administratorAvailable(server);
 
   @override
   Future<void> signOut() => _api.logout();

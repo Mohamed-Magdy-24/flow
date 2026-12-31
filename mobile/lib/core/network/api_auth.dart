@@ -53,8 +53,7 @@ class ApiAuth {
     required String fullName,
     required String email,
     required String password,
-    required String departmentId,
-    required String jobTitle,
+    required String activationCode,
     String? locale,
   }) async {
     await useServer(server);
@@ -66,8 +65,7 @@ class ApiAuth {
             'fullName': fullName,
             'email': email,
             'password': password,
-            'departmentId': departmentId,
-            'jobTitle': jobTitle.trim(),
+            'activationCode': activationCode,
             'locale': ?locale,
           }),
         )
@@ -75,10 +73,12 @@ class ApiAuth {
     await _transport.takeSession(response, persist: false);
   }
 
-  Future<List<PayloadDto>> registrationDepartments(String server) async {
+  /// Whether the installation still has an administrator to create. Sign-up makes that account and
+  /// nothing else, so this is the only thing the form has to ask the server.
+  Future<bool> administratorAvailable(String server) async {
     await useServer(server);
     return (await _requests.getDto(ApiPaths.registrationOptions))
-        .list('departments');
+        .boolean('administratorAvailable');
   }
 
   Future<String?> login(

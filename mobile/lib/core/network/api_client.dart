@@ -58,21 +58,19 @@ class ApiClient {
     required String fullName,
     required String email,
     required String password,
-    required String departmentId,
-    required String jobTitle,
+    required String activationCode,
     String? locale,
   }) => _auth.register(
     server,
     fullName: fullName,
     email: email,
     password: password,
-    departmentId: departmentId,
-    jobTitle: jobTitle,
+    activationCode: activationCode,
     locale: locale,
   );
 
-  Future<List<PayloadDto>> registrationDepartments(String server) =>
-      _auth.registrationDepartments(server);
+  Future<bool> administratorAvailable(String server) =>
+      _auth.administratorAvailable(server);
 
   Future<String?> login(
     String server,
