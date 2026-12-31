@@ -1,12 +1,16 @@
+import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
 
 let h: Harness;
-let departmentId = '';
+const SETUP_CODE = 'TESTCODE01';
 
 beforeAll(async () => {
   h = await startHarness();
-  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'BNF' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
+  // The one-time code the server issues at boot while no administrator exists.
+  await h.pool.query('INSERT INTO setup_code (id, code_hash) VALUES (true, $1) ON CONFLICT (id) DO UPDATE SET code_hash = $1, consumed_at = NULL', [
+    createHash('sha256').update(SETUP_CODE).digest('hex'),
+  ]);
 }, 180_000);
 
 afterAll(async () => {
@@ -14,9 +18,9 @@ afterAll(async () => {
 });
 
 const signup = (email: string) =>
-  h.call('POST', '/auth/register', { body: { fullName: 'Nour Newcomer', email, password: 'Passw0rd!xyz', jobTitle: 'Clerk', departmentId } });
+  h.call('POST', '/auth/register', { body: { fullName: 'Nour Newcomer', email, password: 'Passw0rd!xyz', activationCode: SETUP_CODE } });
 
-describe('registration does not reveal which emails exist', () => {
+describe('the administrator door does not reveal which emails exist', () => {
   it('answers a new email and an existing email with the same status and shape', async () => {
     const fresh = await signup('nour.new@flow.demo');
     const again = await signup('nour.new@flow.demo');
@@ -29,11 +33,9 @@ describe('registration does not reveal which emails exist', () => {
   });
 
   it('sets the same kind of cookie for the existing email, which is not a working session, and records the attempt in the audit trail', async () => {
-    const fresh = await signup('nour.fresh2@flow.demo');
     const again = await signup('nour.new@flow.demo');
     const cookieName = (r: { headers?: Record<string, unknown> }) => (String(r.headers?.['set-cookie']).split(';')[0] ?? '').split('=')[0];
     expect(cookieName(again)).not.toBe('');
-    expect(cookieName(again)).toBe(cookieName(fresh));
     const decoyToken = (again.body as { accessToken: string }).accessToken;
     const me = await h.call('GET', '/me', { token: decoyToken });
     expect(me.status).toBe(401);

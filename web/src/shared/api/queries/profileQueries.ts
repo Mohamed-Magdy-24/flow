@@ -11,12 +11,8 @@ export interface TotpEnrollmentDto { secret: string; otpauthUri: string; qrModul
 export interface DirectoryPersonDto { id: string; fullName: string }
 export interface MyAuditRowDto { id: string; action: string; entity: string; entityId: string | null; at: string }
 export interface OidcStatusDto { enabled: boolean; label: string | null }
-export interface RegistrationOptionsDto {
-  departments: { id: string; siteId: string; siteCode: string; nameEn: string; nameAr: string }[];
-  sites: { id: string; code: string; nameEn: string; nameAr: string }[];
-  roles: { code: string; nameEn: string; nameAr: string }[];
-  takenSiteIds: string[]; takenDepartmentIds: string[]; administratorNeedsCode: boolean;
-}
+/** Sign-up offers one thing now: whether the administrator account still has to be made. */
+export interface RegistrationOptionsDto { administratorAvailable: boolean }
 
 /** profileQueries — the signed-in account, its sessions, 2FA and sign-in reads. */
 export const profileQueries = {

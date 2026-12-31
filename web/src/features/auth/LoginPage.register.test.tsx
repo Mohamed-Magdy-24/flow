@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,105 +42,85 @@ function renderLogin() {
   );
 }
 
-const registrationOptions = {
-  departments: [{ id: 'dep1', siteId: 'site1', siteCode: 'FAC1', nameEn: 'Finance', nameAr: 'المالية' }],
-  sites: [{ id: 'site1', code: 'FAC1', nameEn: 'Factory One', nameAr: 'المصنع الأول' }],
-  roles: [{ code: 'standard_user', nameEn: 'Standard User', nameAr: 'مستخدم' }],
-  takenSiteIds: [],
-  takenDepartmentIds: [],
-  administratorNeedsCode: false,
-};
-
 beforeEach(() => {
   vi.clearAllMocks();
   auth.value.profile = null;
   auth.value.signIn.mockResolvedValue(null);
-  auth.value.verifyTwoFactor.mockResolvedValue(undefined);
   auth.value.register.mockResolvedValue(undefined);
-  apiMock.mockResolvedValue(registrationOptions);
+  apiMock.mockResolvedValue({ administratorAvailable: true });
 });
 
-describe('LoginPage (register)', () => {
+/**
+ * The public form is the administrator's door and nothing else: no role, no department, no position,
+ * only the person, their company address, a password and the one-time setup code.
+ */
+describe('LoginPage (the administrator door)', () => {
   async function openRegister(user: ReturnType<typeof userEvent.setup>) {
     renderLogin();
-    await user.click(screen.getByRole('button', { name: 'New here? Create an account' }));
-    expect(await screen.findByRole('heading', { name: 'Create your Flow account' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Set up this installation' }));
+    expect(await screen.findByRole('heading', { name: 'Create the administrator account' })).toBeInTheDocument();
   }
 
-  it('rejects a password shorter than 8 characters without calling register', async () => {
+  it('asks for a name, an address, a password and the setup code, and offers no role, department or position', async () => {
     const user = userEvent.setup();
     await openRegister(user);
-    await user.type(screen.getByLabelText('Full name'), 'Mona Ali');
-    await user.type(screen.getByLabelText('Email'), 'mona@example.com');
-    await user.type(screen.getByLabelText('Password'), 'short');
-    await user.type(screen.getByLabelText('Confirm password'), 'short');
-    await user.selectOptions(await screen.findByLabelText('Department'), 'dep1');
-    await user.type(screen.getByLabelText('Position'), 'Accountant');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Use at least 8 characters.');
+    expect(screen.getByLabelText('Full name')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+    expect(screen.getByLabelText('Confirm password')).toBeInTheDocument();
+    expect(screen.getByLabelText('Setup code')).toBeInTheDocument();
+    for (const gone of ['Role', 'Department', 'Factory', 'Position', 'Job title']) {
+      expect(screen.queryByLabelText(gone)).toBeNull();
+    }
+  });
+
+  it('refuses to submit without the setup code, without calling the server', async () => {
+    const user = userEvent.setup();
+    await openRegister(user);
+    await user.type(screen.getByLabelText('Full name'), 'Mona Adel');
+    await user.type(screen.getByLabelText('Email'), 'mona@flow');
+    await user.type(screen.getByLabelText('Password'), 'Passw0rd!xyz');
+    await user.type(screen.getByLabelText('Confirm password'), 'Passw0rd!xyz');
+    await user.click(screen.getByRole('button', { name: 'Create the administrator' }));
+    expect(await screen.findByText('Enter the setup code.')).toBeInTheDocument();
     expect(auth.value.register).not.toHaveBeenCalled();
   });
 
-  it('rejects mismatched passwords without calling register', async () => {
+  it('sends the name, the company address, the password, the language and the code, and nothing else', async () => {
     const user = userEvent.setup();
     await openRegister(user);
-    await user.type(screen.getByLabelText('Full name'), 'Mona Ali');
-    await user.type(screen.getByLabelText('Email'), 'mona@example.com');
-    await user.type(screen.getByLabelText('Password'), 'secret-123');
-    await user.type(screen.getByLabelText('Confirm password'), 'secret-999');
-    await user.selectOptions(await screen.findByLabelText('Department'), 'dep1');
-    await user.type(screen.getByLabelText('Position'), 'Accountant');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match.');
-    expect(auth.value.register).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Full name'), 'Mona Adel');
+    await user.type(screen.getByLabelText('Email'), 'mona@flow');
+    await user.type(screen.getByLabelText('Password'), 'Passw0rd!xyz');
+    await user.type(screen.getByLabelText('Confirm password'), 'Passw0rd!xyz');
+    await user.type(screen.getByLabelText('Setup code'), 'ABCDEFGHJK');
+    await user.click(screen.getByRole('button', { name: 'Create the administrator' }));
+    await waitFor(() => expect(auth.value.register).toHaveBeenCalledWith('Mona Adel', 'mona@flow', 'Passw0rd!xyz', 'en', 'ABCDEFGHJK'));
   });
 
-  it('requires a department for a standard user before registering', async () => {
+  it('names a wrong setup code, and says the door is closed once the administrator exists', async () => {
     const user = userEvent.setup();
     await openRegister(user);
-    await user.type(screen.getByLabelText('Full name'), 'Mona Ali');
-    await user.type(screen.getByLabelText('Email'), 'mona@example.com');
-    await user.type(screen.getByLabelText('Password'), 'secret-123');
-    await user.type(screen.getByLabelText('Confirm password'), 'secret-123');
-    await user.type(screen.getByLabelText('Position'), 'Accountant');
-    // the department <select> is natively required, so a browser would block
-    // the submit before React sees it; submit directly to exercise the
-    // component's own department validation branch.
-    fireEvent.submit(document.querySelector('form')!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Pick your department');
-    expect(auth.value.register).not.toHaveBeenCalled();
+    auth.value.register.mockRejectedValueOnce(new ApiError(403, 'forbidden', { activationCode: 'setup_code_wrong' }));
+    await user.type(screen.getByLabelText('Full name'), 'Mona Adel');
+    await user.type(screen.getByLabelText('Email'), 'mona@flow');
+    await user.type(screen.getByLabelText('Password'), 'Passw0rd!xyz');
+    await user.type(screen.getByLabelText('Confirm password'), 'Passw0rd!xyz');
+    await user.type(screen.getByLabelText('Setup code'), 'WRONGCODE1');
+    await user.click(screen.getByRole('button', { name: 'Create the administrator' }));
+    expect(await screen.findByText('The setup code is missing or wrong.')).toBeInTheDocument();
+
+    auth.value.register.mockRejectedValueOnce(new ApiError(403, 'forbidden', { activationCode: 'administrator_taken' }));
+    await user.click(screen.getByRole('button', { name: 'Create the administrator' }));
+    expect(await screen.findByText(/The administrator account already exists/)).toBeInTheDocument();
   });
 
-  it('registers with the chosen department and position', async () => {
+  it('says the administrator exists instead of offering the form when there is nobody left to create', async () => {
     const user = userEvent.setup();
-    await openRegister(user);
-    await user.type(screen.getByLabelText('Full name'), 'Mona Ali');
-    await user.type(screen.getByLabelText('Email'), 'mona@example.com');
-    await user.type(screen.getByLabelText('Password'), 'secret-123');
-    await user.type(screen.getByLabelText('Confirm password'), 'secret-123');
-    await user.selectOptions(await screen.findByLabelText('Department'), 'dep1');
-    await user.type(screen.getByLabelText('Position'), 'Accountant');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    await waitFor(() =>
-      expect(auth.value.register).toHaveBeenCalledWith('Mona Ali', 'mona@example.com', 'secret-123', 'dep1', 'Accountant', 'en', {
-        roleCode: 'standard_user',
-        siteId: undefined,
-        activationCode: undefined,
-      }),
-    );
-  });
-
-  it('maps a 409 conflict to the role-taken message', async () => {
-    const user = userEvent.setup();
-    auth.value.register.mockRejectedValue(new ApiError(409, 'conflict'));
-    await openRegister(user);
-    await user.type(screen.getByLabelText('Full name'), 'Mona Ali');
-    await user.type(screen.getByLabelText('Email'), 'mona@example.com');
-    await user.type(screen.getByLabelText('Password'), 'secret-123');
-    await user.type(screen.getByLabelText('Confirm password'), 'secret-123');
-    await user.selectOptions(await screen.findByLabelText('Department'), 'dep1');
-    await user.type(screen.getByLabelText('Position'), 'Accountant');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This role was just claimed. Pick another one.');
+    apiMock.mockResolvedValue({ administratorAvailable: false });
+    renderLogin();
+    await user.click(screen.getByRole('button', { name: 'Set up this installation' }));
+    expect(await screen.findByText(/Ask the administrator to create an account for you/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Setup code')).toBeDisabled();
   });
 });

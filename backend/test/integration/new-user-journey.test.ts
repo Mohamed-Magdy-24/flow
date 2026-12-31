@@ -6,22 +6,29 @@ beforeAll(async () => { h = await startHarness(); }, 180_000);
 afterAll(async () => { await h?.stop(); });
 
 describe('new account journey (the one the mobile app walks)', () => {
-  it('register, see nothing, get access, see documents without custody data, get tracking.view, see custody data', async () => {
+  it('an administrator creates the account, it sees nothing, gets access, sees documents without custody data, gets tracking.view and sees custody data', async () => {
     const cfo = await h.login('cfo');
     const gm = await h.login('gm');
     const employee = await h.login('employee');
     const doc = await h.call('POST', '/documents', { token: employee, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Journey doc', amount: '10.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
     await h.call('POST', `/documents/${doc.body.id}/submit`, { token: employee, body: { version: doc.body.version } });
-    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'BNF');
-    const reg = await h.call('POST', '/auth/register', { body: { fullName: 'Sara Newuser', email: 'sara@flow.test', password: 'Correct-Horse-9', departmentId: dep.id, jobTitle: 'Accountant' } });
-    expect(reg.status).toBe(201);
+    const dep = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'BNF' ORDER BY d.name_en LIMIT 1`)).rows[0].id as string;
+    // Every account is created by an administrator from inside now; the person never signs up.
+    const made = await h.call('POST', '/users', {
+      token: cfo,
+      body: { email: 'sara@flow.test', fullName: 'Sara Newuser', password: 'Correct-Horse-9', roleCodes: ['standard_user'], departmentId: dep, siteIds: [h.sites.F1] },
+    });
+    expect(made.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${made.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} })).status).toBe(200);
+    const reg = await h.call('POST', '/auth/login', { body: { email: 'sara@flow.test', password: 'Correct-Horse-9' } });
+    expect(reg.status).toBe(200);
     const t = reg.body.accessToken as string;
     const me0 = await h.call('GET', '/me', { token: t });
     const userId = me0.body.id ?? me0.body.user?.id;
     const l0 = await h.call('GET', '/documents', { token: t });
     expect(l0.body.items).toHaveLength(0);
     expect(me0.body.roles).toEqual(['standard_user']);
-    expect(me0.body.sites).toEqual([]);
+    expect(me0.body.sites).toHaveLength(1);
     // an admin grants factory 1 and the voucher type; the account may now file its own document
     const accessGrant = await h.call('PUT', `/access/users/${userId}`, { token: cfo, body: { typeCodes: ['CDV'], siteIds: [h.sites.F1] } });
     expect(accessGrant.status).toBe(202);
