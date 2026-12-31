@@ -107,9 +107,11 @@ describe('maker-checker on rules', () => {
     expect(self.body.selfBenefit).toBe(true);
     expect((await approveChange(gm, self.body.privilegeChangeRequestId)).status).toBe(200);
 
+    // The administrator tier holds every catalogue capability by default, so the widening here is an
+    // action the catalogue does not own: a rule the GM gains from, which the GM may not then check.
     const forGm = await h.call('POST', '/rules', {
       token: cfo,
-      body: { subject: { kind: 'role', roleCode: 'gm' }, action: 'documents.pay', resource: { kind: 'global' }, effect: 'allow' },
+      body: { subject: { kind: 'role', roleCode: 'gm' }, action: 'documents.viewAmount', resource: { kind: 'global' }, effect: 'allow' },
     });
     expect(forGm.status).toBe(202);
     // GM gains from it, so GM cannot be its checker; CFO made it. It can only be cancelled.

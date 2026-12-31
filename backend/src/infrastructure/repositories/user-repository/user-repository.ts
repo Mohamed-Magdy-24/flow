@@ -129,6 +129,7 @@ export const __UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow
          EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.all_sites) AS flag_all_sites,
          EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.site_wide_view) AS flag_site_wide_view,
          EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.top_approver) AS flag_top_approver,
+         EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.skips_approval) AS flag_skips_approval,
          COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
          COALESCE((SELECT array_agg(d.id) FROM departments d WHERE d.manager_user_id = u.id), '{}') AS managed,
          ($2::text IS NOT NULL AND EXISTS (SELECT 1 FROM revoked_access_tokens WHERE jti = $2 AND expires_at > $3)) AS token_revoked
@@ -146,7 +147,12 @@ export const __UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow
     return { tokenRevoked: false, principal: {
       id: row.id,
       roles: row.roles,
-      roleFlags: { allSites: row.flag_all_sites === true, siteWideView: row.flag_site_wide_view === true, topApprover: row.flag_top_approver === true },
+      roleFlags: {
+        allSites: row.flag_all_sites === true,
+        siteWideView: row.flag_site_wide_view === true,
+        topApprover: row.flag_top_approver === true,
+        skipsApproval: row.flag_skips_approval === true,
+      },
       siteIds: row.site_ids,
       departmentId: row.department_id,
       managedDepartmentIds: row.managed,

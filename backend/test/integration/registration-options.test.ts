@@ -3,8 +3,9 @@ import { startHarness, type Harness } from './harness.js';
 
 /**
  * GET /auth/registration-options is public (the sign-up screen needs it before an account exists).
- * It must stay minimal: department ids/names and factory codes only. It is not in the sign-in budget, so many sign-up
- * screens on one address keep working; the global per-client limit still applies.
+ * The screen is the administrator's door, so the answer is one flag: whether the administrator seat is
+ * still unclaimed. It carries no department, factory, role or user data. It is not in the sign-in
+ * budget, so many sign-up screens on one address keep working; the global per-client limit still applies.
  */
 let h: Harness;
 
@@ -17,23 +18,14 @@ afterAll(async () => {
 });
 
 describe('registration options', () => {
-  it('returns the signup form data - departments, factories, free roles - with no user data', async () => {
+  it('answers with the one flag the administrator door needs, and no directory data at all', async () => {
     const r = await h.call('GET', '/auth/registration-options');
     expect(r.status).toBe(200);
-    expect(Object.keys(r.body as object).sort()).toEqual(['administratorNeedsCode', 'departments', 'roles', 'sites', 'takenDepartmentIds', 'takenSiteIds']);
-    const rows = (r.body as { departments: Record<string, unknown>[] }).departments;
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      expect(Object.keys(row).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId']);
-      expect(typeof row.nameEn).toBe('string');
-      expect(['BNF', 'RNF']).toContain(row.siteCode);
-    }
-    const roles = (r.body as { roles: { code: string }[] }).roles.map((x) => x.code);
-    expect(roles).toContain('standard_user');
-    expect(roles).not.toContain('cfo');
-    expect(roles).not.toContain('gm');
+    expect(Object.keys(r.body as object).sort()).toEqual(['administratorAvailable']);
+    expect(typeof (r.body as { administratorAvailable: unknown }).administratorAvailable).toBe('boolean');
+    // No department, factory, role or account detail travels on the public answer.
     const text = JSON.stringify(r.body);
-    expect(text).not.toMatch(/@flow\.test|password|token|employee/i);
+    expect(text).not.toMatch(/department|site|role|@flow\.test|password|token|employee|BNF|RNF/i);
   });
 
   it('is not limited by the sign-in budget (many sign-up screens on one address keep working)', async () => {

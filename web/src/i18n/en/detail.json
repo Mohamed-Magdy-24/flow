@@ -40,7 +40,8 @@
       "cancel": "Cancelled",
       "subflow_start": "Linked paper raised",
       "subflow_true": "Linked paper completed",
-      "subflow_false": "Linked paper did not complete"
+      "subflow_false": "Linked paper did not complete",
+      "self_approve": "Approved at submission (no approval chain)"
     },
     "columns": {
       "stage": "Stage",

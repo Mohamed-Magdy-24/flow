@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPABILITIES, can, defaultRolesOf } from '../../src/domain/capabilities.js';
+import { CAPABILITIES, TOP_TIER, can, defaultRolesOf } from '../../src/domain/capabilities.js';
 import { ACTION_ROLES } from '../../src/domain/permissions.js';
 import { ROLE } from '../../src/domain/roles.js';
 import type { Principal } from '../../src/domain/authorization.js';
@@ -43,14 +43,25 @@ describe('capability catalog', () => {
       ['admin.delegations', ACTION_ROLES.manageDelegations],
       ['admin.audit', ACTION_ROLES.viewAudit],
     ];
-    for (const [key, roles] of pairs) expect([...defaultRolesOf(key as never)].sort()).toEqual([...roles].sort());
+    // The catalogue is the UI's role map plus the top level: the administrator, the CFO and the GM
+    // hold every capability, so the drift this pins is still the base map, not a free-for-all.
+    for (const [key, roles] of pairs) {
+      const held = new Set<string>([...roles, ...TOP_TIER]);
+      expect([...defaultRolesOf(key as never)].sort()).toEqual([...held].sort());
+    }
   });
 
-  it('can() follows position roles', () => {
+  it('can() follows position roles, and the top level holds everything', () => {
     expect(can(who(ROLE.CFO), 'admin.factories')).toBe(true);
-    expect(can(who(ROLE.GM), 'admin.factories')).toBe(false);
+    expect(can(who(ROLE.GM), 'admin.factories')).toBe(true);
+    expect(can(who(ROLE.ADMINISTRATOR), 'admin.factories')).toBe(true);
+    expect(can(who(ROLE.ACCOUNTANT), 'admin.factories')).toBe(false);
     expect(can(who(ROLE.GM), 'admin.userRoles')).toBe(true);
     expect(can(who(ROLE.STANDARD_USER), 'admin.audit')).toBe(false);
+    // The one act the tier does not carry: removing an account stays the Administrator's alone.
+    expect(can(who(ROLE.ADMINISTRATOR), 'users.delete')).toBe(true);
+    expect(can(who(ROLE.GM), 'users.delete')).toBe(false);
+    expect(can(who(ROLE.CFO), 'users.delete')).toBe(false);
   });
 
   it('a factory-scoped rule wins over the global one in that factory only', () => {

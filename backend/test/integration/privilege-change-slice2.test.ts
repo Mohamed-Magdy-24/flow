@@ -60,20 +60,26 @@ describe('maker-checker on role bundle', () => {
   });
 
   it('a holder of the role cannot check its widening', async () => {
-    const widen = await h.call('PUT', '/roles/cfo', {
+    // The administrator tier already carries every capability, so a widening has to be proven on a
+    // role whose holder is an ordinary account: standard_user, held by the employee.
+    const held = (await roles()).find((r) => r.code === 'standard_user')!;
+    const before = held.capabilities as string[];
+    expect(before).not.toContain('users.delete');
+    const widen = await h.call('PUT', '/roles/standard_user', {
       token: gm,
       body: {
-        nameEn: 'Chief Financial Officer', nameAr: 'المدير المالي', allSites: true, siteWideView: true,
-        topApprover: true, adminGrantOnly: true, signupOffered: false, claimScope: 'global',
-        capabilities: [...((await roles()).find((r) => r.code === 'cfo')!.capabilities as string[]), 'documents.relay'],
+        nameEn: held.nameEn, nameAr: held.nameAr, allSites: held.allSites, siteWideView: held.siteWideView,
+        topApprover: held.topApprover, adminGrantOnly: held.adminGrantOnly, signupOffered: false, claimScope: held.claimScope,
+        capabilities: [...before, 'users.delete'],
         active: true,
       },
     });
     expect(widen.status).toBe(202);
-    // CFO holds the role that gains, so CFO is barred; GM made it. Cancel instead.
-    expect((await approve(cfo, widen.body.privilegeChangeRequestId)).status).toBe(403);
+    // The employee holds the role that gains, so the employee is barred; GM made it. Cancel instead.
+    expect((await approve(employee, widen.body.privilegeChangeRequestId)).status).toBe(403);
     const cancelled = await h.call('POST', `/privilege-changes/${widen.body.privilegeChangeRequestId}/cancel`, { token: gm, body: {} });
     expect(cancelled.body.status).toBe('cancelled');
+    expect((await roles()).find((r) => r.code === 'standard_user')!.capabilities).toEqual(before);
   });
 });
 

@@ -23,6 +23,7 @@ const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal 
       allSites: over.roles.some((r) => ['cfo', 'gm', 'administrator'].includes(r)),
       siteWideView: over.roles.some((r) => SITE_WIDE.has(r)),
       topApprover: over.roles.some((r) => ['cfo', 'gm'].includes(r)),
+      skipsApproval: over.roles.some((r) => ['cfo', 'gm', 'administrator'].includes(r)),
     },
     ...over, rules,
   };

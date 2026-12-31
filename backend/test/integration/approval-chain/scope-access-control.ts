@@ -50,9 +50,11 @@ describe('scope and access control', () => {
     expect((await h.value.call('GET', '/inbox', { token: tokens.cfo!, site: 'ALL' })).status).toBe(200);
   });
 
-  it('lets only the CFO manage factories, while the GM shares user admin', async () => {
+  it('lets the administrator tier manage factories, while everyone else cannot', async () => {
     const body = { code: 'F3', nameEn: 'Factory North', nameAr: 'المصنع الثالث' };
-    expect((await h.value.call('POST', '/sites', { token: tokens.gm!, body })).status).toBe(403);
+    // The administrator tier (CEO/GM/CFO) carries full access, so the GM manages factories too.
+    expect((await h.value.call('POST', '/sites', { token: tokens.gm!, body: { ...body, code: 'F4', nameEn: 'Factory GM' } })).status).toBe(201);
+    expect((await h.value.call('POST', '/sites', { token: tokens.employee!, body: { ...body, code: 'F5', nameEn: 'Factory Employee' } })).status).toBe(403);
     expect((await h.value.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(201);
     expect((await h.value.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(409);
     const unknown = await h.value.call('PUT', `/users/${h.value.ids.employee}/sites`, { token: tokens.cfo!, body: { siteIds: ['00000000-0000-4000-8000-000000000000'] } });

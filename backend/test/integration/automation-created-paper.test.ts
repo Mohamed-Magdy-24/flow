@@ -17,10 +17,10 @@ afterAll(async () => {
 const node = (id: string, kind: string, config: Record<string, unknown>) => ({ id, kind, labelEn: id, labelAr: id, x: 0, y: 0, config });
 const edge = (from: string, to: string, when: string | null = null) => ({ from, to, when });
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-async function newWorkflow(name: string): Promise<string> {
+async function newWorkflow(name: string, acting = 'cfo'): Promise<string> {
   const created = await h.call('POST', '/automation/workflows', {
     token,
-    body: { nameEn: name, nameAr: name, ownerUserId: h.ids['cfo'], actingUserId: h.ids['cfo'] },
+    body: { nameEn: name, nameAr: name, ownerUserId: h.ids['cfo'], actingUserId: h.ids[acting] },
   });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   return created.body.id as string;
@@ -80,7 +80,9 @@ const paper = (summary: string, submit: boolean) => ({
 
 describe('sending a raised paper on when the installation cannot route it', () => {
   it('refuses the send, names the cause, and keeps the paper it raised', async () => {
-    const id = await newWorkflow('submit with nobody to route to');
+    // The paper is raised for an account with no department and no top-level role, so the cycle has
+    // nobody to route it to: a top-level account's own paper passes without a chain, by design.
+    const id = await newWorkflow('submit with nobody to route to', 'accountsadmin');
     const saved = await save(
       id,
       [node('t', 'trigger', { type: 'webhook' }), node('c', 'action', paper('refused submit {{event.name}}', true)), node('e', 'end', {})],

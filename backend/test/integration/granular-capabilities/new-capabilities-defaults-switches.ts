@@ -129,7 +129,7 @@ it('documents.forward shares a document read-only with a colleague', async () =>
     expect((await h.value.call('GET', `/documents/${d.body.id}`, { token: outTok })).status).toBe(200);
     expect((await setOv('employee', [])).status).toBe(204);
   });
-it('approvals.bulkApprove is on by default and deniable; security.breakGlass is CFO only with a reason and is logged', async () => {
+it('approvals.bulkApprove is on by default and deniable; security.breakGlass is administrator-tier only with a reason and is logged', async () => {
     expect((await setOv('deptmanager', [{ key: 'approvals.bulkApprove', effect: 'deny' }])).status).toBe(204);
     expect((await h.value.call('POST', '/documents/bulk-approve', { token: tokens.deptmanager!, body: { items: [{ id: h.value.ids.cfo, version: 1 }] } })).status).toBe(403);
     expect((await setOv('deptmanager', [])).status).toBe(204);
@@ -143,11 +143,15 @@ it('approvals.bulkApprove is on by default and deniable; security.breakGlass is 
     expect((await setOv('deptmanager', [])).status).toBe(204);
 
     const other = await draft('employee2', { siteId: h.value.sites.F2 });
-    expect((await h.value.call('POST', `/documents/${other.body.id}/break-glass`, { token: tokens.gm!, body: { reason: 'Urgent audit request' } })).status).toBe(403);
+    // The administrator tier (CEO/GM/CFO) carries full access, so the GM breaks glass too; anyone
+    // outside that tier still cannot, and the reason is still required and still logged.
+    expect((await h.value.call('POST', `/documents/${other.body.id}/break-glass`, { token: tokens.employee!, body: { reason: 'Urgent audit request' } })).status).toBe(403);
     expect((await h.value.call('POST', `/documents/${other.body.id}/break-glass`, { token: tokens.cfo!, body: { reason: 'short' } })).status).toBe(422);
     const bg = await h.value.call('POST', `/documents/${other.body.id}/break-glass`, { token: tokens.cfo!, body: { reason: 'Urgent audit request' } });
     expect(bg.status).toBe(200);
     expect(bg.body.id).toBe(other.body.id);
+    const otherGm = await draft('employee2', { siteId: h.value.sites.F2 });
+    expect((await h.value.call('POST', `/documents/${otherGm.body.id}/break-glass`, { token: tokens.gm!, body: { reason: 'Urgent audit request' } })).status).toBe(200);
   });
 it('tracking.transfer and tracking.reminders; crossSite keeps CFO/GM reach by default', async () => {
     const d = await draft();

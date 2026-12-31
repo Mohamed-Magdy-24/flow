@@ -130,11 +130,10 @@ describe('mobile app paths: every seeded role', () => {
     expect(noCsrf.status).toBe(403);
   });
 
-  it('registration options for the app: public, names and factory codes only', async () => {
+  it('registration options for the app: public, and only the administrator flag', async () => {
     const r = await h.call('GET', '/auth/registration-options');
     expect(r.status).toBe(200);
-    const deps = (r.body as { departments: Record<string, unknown>[] }).departments;
-    expect(deps.length).toBeGreaterThan(0);
-    for (const d of deps) expect(Object.keys(d).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId'].sort());
+    expect(Object.keys(r.body as object).sort()).toEqual(['administratorAvailable']);
+    expect(typeof (r.body as { administratorAvailable: unknown }).administratorAvailable).toBe('boolean');
   });
 });

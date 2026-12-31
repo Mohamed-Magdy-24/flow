@@ -20,7 +20,26 @@ export interface Capability {
 
 export const FINANCE_LEADERSHIP = [ROLE.CFO, ROLE.GM] as const;
 
-export const CAPABILITIES: readonly Capability[] = [
+/**
+ * The top level of the company: the Administrator seat, the CFO and the GM. He set it plainly - the
+ * administrator is the CEO, the GM and the CFO in level, and he can do anything inside - so the tier
+ * holds every capability the catalogue knows rather than a list that has to be kept in step by hand.
+ * The one act kept from the CFO and the GM is deleting an account: it removes a person and their
+ * trail from every screen, and the security tests pin it to the Administrator.
+ */
+export const TOP_TIER: readonly RoleCode[] = [ROLE.ADMINISTRATOR, ROLE.CFO, ROLE.GM];
+
+const TOP_TIER_KEPT_BY_ADMINISTRATOR: ReadonlySet<string> = new Set(['users.delete']);
+
+// A capability held by nobody on purpose - edit after submit is one - stays that way: it is an
+// exception granted to one person, not a default any bundle carries. One held by everyone needs no
+// role rule either, so the tier is added only where a position role's bundle is what grants it.
+const withTopTier = (c: Capability): Capability =>
+  c.everyone || c.roles.length === 0
+    ? c
+    : { ...c, roles: [...new Set<RoleCode>([...c.roles, ...(TOP_TIER_KEPT_BY_ADMINISTRATOR.has(c.key) ? [ROLE.ADMINISTRATOR] : TOP_TIER)])] };
+
+const CATALOGUE = [
   // Document work
   { key: 'documents.create', area: 'documents', roles: [], description: 'Create documents of the types granted on the access screen, in the factories granted there.', enforced: true, everyone: true },
   { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).', enforced: true, everyone: true },
@@ -117,7 +136,14 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },
 ] as const;
 
-export type CapabilityKey = (typeof CAPABILITIES)[number]['key'];
+/**
+ * A catalogue key, or an action a rule names that the catalogue does not own (a hard rule's own
+ * action, such as documents.viewAmount). The catalogue list is the default bundle; the rule engine
+ * answers for any action it is asked about.
+ */
+export type CapabilityKey = (typeof CATALOGUE)[number]['key'] | string;
+
+export const CAPABILITIES: readonly Capability[] = CATALOGUE.map(withTopTier);
 
 export const capabilityMap: ReadonlyMap<string, Capability> = new Map(CAPABILITIES.map((c) => [c.key, c]));
 

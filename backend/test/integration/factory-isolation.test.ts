@@ -36,7 +36,7 @@ const refused = (s: number, what = '') => expect([403, 404], what).toContain(s);
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const k of ['cfo', 'accountsadmin', 'employee', 'employee2', 'deptmanager', 'deptmanager2', 'factorymanager', 'factorymanager2']) tok[k] = await h.login(k);
+  for (const k of ['cfo', 'gm', 'accountsadmin', 'employee', 'employee2', 'deptmanager', 'deptmanager2', 'factorymanager', 'factorymanager2']) tok[k] = await h.login(k);
   const mk = async (who: string, site: string, summary: string) =>
     h.call('POST', '/documents', { token: tok[who]!, body: { typeCode: 'CDV', siteId: site, summary, amount: '77.00', currency: 'EGP', payload: { payee: `${MARK} payee`, paymentMethod: 'cash', purpose: `${MARK} purpose` } } });
   const b = await mk('employee2', h.sites.F2, `${MARK} summary`);
@@ -173,18 +173,25 @@ describe('public and cross-cutting endpoints', () => {
     const r = await h.app.inject({ method: 'GET', url: '/api/v1/ws' });
     expect([400, 401, 403, 404, 426]).toContain(r.statusCode);
   });
-  it('registration-options is public by design: it lists departments (names only) of every active factory, no users or documents', async () => {
+  it('registration-options is public by design and carries nothing but the administrator flag', async () => {
     const r = await h.call('GET', '/auth/registration-options');
     expect(r.status).toBe(200);
+    expect(Object.keys(r.body as object).sort()).toEqual(['administratorAvailable']);
+    // Not one factory, department, person or document travels on the public answer.
     const text = JSON.stringify(r.body);
     expect(text).not.toContain(MARK);
     expect(text).not.toContain('Omar Employee');
-    expect(Object.keys(r.body.departments[0]).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId']);
+    expect(text).not.toMatch(/BNF|RNF|department|site/i);
   });
-  it('a newly registered account has no factory access and sees no documents from either factory', async () => {
-    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'RNF');
-    const reg = await h.call('POST', '/auth/register', { body: { fullName: 'New Person', email: 'new.person@flow.test', password: 'Correct-Horse-9', departmentId: dep.id, jobTitle: 'Clerk' } });
-    expect(reg.status).toBe(201);
+  it('an account with no factory assignment sees no documents from either factory', async () => {
+    // Accounts are made from inside: an administrator creates one, a second administrator approves it.
+    const made = await h.call('POST', '/users', {
+      token: tok.cfo!, body: { email: 'new.person@flow.test', fullName: 'New Person', password: 'Correct-Horse-9', roleCodes: ['standard_user'] },
+    });
+    expect(made.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${made.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} })).status).toBe(200);
+    const reg = await h.call('POST', '/auth/login', { body: { email: 'new.person@flow.test', password: 'Correct-Horse-9' } });
+    expect(reg.status).toBe(200);
     const token = reg.body.accessToken as string;
     const list = await h.call('GET', '/documents', { token });
     if (list.status === 200) { noLeak(list); expect(JSON.stringify(list.body)).not.toContain(docB); } else refused(list.status);

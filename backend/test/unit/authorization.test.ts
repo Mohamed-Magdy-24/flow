@@ -11,6 +11,7 @@ const flagsOf = (roles: readonly string[]) => ({
   allSites: roles.some((r) => ALL_SITES.has(r)),
   siteWideView: roles.some((r) => SITE_WIDE.has(r)),
   topApprover: roles.some((r) => TOP.has(r)),
+  skipsApproval: roles.some((r) => ['cfo', 'gm', 'administrator'].includes(r)),
 });
 
 const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => {

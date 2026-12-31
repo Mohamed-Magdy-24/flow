@@ -17,6 +17,7 @@ interface RoleRow {
   all_sites: boolean;
   site_wide_view: boolean;
   top_approver: boolean;
+  skips_approval: boolean;
   admin_grant_only: boolean;
   signup_offered: boolean;
   is_default: boolean;
@@ -27,7 +28,7 @@ interface RoleRow {
 }
 
 const ROLE_COLUMNS = `r.id, r.code, r.name_en, r.name_ar, r.is_system, r.active, r.all_sites,
-  r.site_wide_view, r.top_approver, r.admin_grant_only, r.signup_offered, r.is_default,
+  r.site_wide_view, r.top_approver, r.skips_approval, r.admin_grant_only, r.signup_offered, r.is_default,
   r.claim_scope, r.sort_order,
   COALESCE((SELECT array_agg(rc.capability ORDER BY rc.capability) FROM role_capabilities rc WHERE rc.role_code = r.code), '{}') AS capabilities,
   (SELECT count(*)::int FROM user_roles ur WHERE ur.role_id = r.id) AS holder_count`;
@@ -43,6 +44,7 @@ function toRecord(row: RoleRow): RoleRecord {
     allSites: row.all_sites,
     siteWideView: row.site_wide_view,
     topApprover: row.top_approver,
+    skipsApproval: row.skips_approval,
     adminGrantOnly: row.admin_grant_only,
     signupOffered: row.signup_offered,
     isDefault: row.is_default,

@@ -135,7 +135,8 @@
       "enable": "Turned on",
       "disable": "Turned off",
       "send": "Sent a message",
-      "register_administrator": "Created the administrator account"
+      "register_administrator": "Created the administrator account",
+      "submit_self_approved": "Approved at submission"
     },
     "entity": {
       "archive_item": "Archive record",

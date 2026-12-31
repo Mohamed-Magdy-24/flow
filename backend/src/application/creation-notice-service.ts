@@ -9,8 +9,11 @@ export interface NewPaper {
   doc: DocumentRow;
   wf: WorkflowDefinition;
   typeCode: string;
-  /** The stage the paper starts at: its holders are already asked to act, so they are not told again. */
-  firstStepNo: number;
+  /**
+   * The stage the paper starts at: its holders are already asked to act, so they are not told again.
+   * Null when the paper passed its chain at submission, so nobody is waiting on a stage.
+   */
+  firstStepNo: number | null;
 }
 
 /**
@@ -43,7 +46,7 @@ export class CreationNoticeService {
           ? departmentManagerId ? [departmentManagerId] : []
           : step.roleCode ? await this.users.listByRoleAtSite(tx, step.roleCode, doc.siteId) : [];
       for (const id of holders) {
-        if (step.stepNo === paper.firstStepNo) waitingOn.add(id);
+        if (paper.firstStepNo !== null && step.stepNo === paper.firstStepNo) waitingOn.add(id);
         else concerned.add(id);
       }
     }

@@ -42,12 +42,15 @@ export const __DocumentLifecycleService_submit: DocumentLifecycleService['submit
       // of its line for the period is refused here, before anything is written, and the refusal says
       // which line, what it had left and what the paper asks for.
       await this.budgets.assertAffordable(tx, doc);
-      const t = state.submit(toState(doc), wf, p.id);
+      // A top role's own paper passes the chain: the flag is the catalogue's, read once with the
+      // principal, so no role name is written here.
+      const skipApproval = p.roleFlags?.skipsApproval === true;
+      const t = state.submit(toState(doc), wf, p.id, { skipApproval });
       // The whole route the paper will take is checked here, branch by branch, against the values the
       // paper carries now: a stage that reaches nobody can never be decided, so a paper is not
       // accepted into a route it cannot finish. A resubmission is checked again, because an edit can
       // change the side of a branch the paper takes.
-      await this.assertRouteCanBeHeld(tx, { ...doc, revision: t.revision }, wf, t.currentStep!);
+      if (!skipApproval) await this.assertRouteCanBeHeld(tx, { ...doc, revision: t.revision }, wf, t.currentStep!);
       const firstSubmit = doc.number === null;
       let number = doc.number;
       if (!number) {
@@ -56,16 +59,30 @@ export const __DocumentLifecycleService_submit: DocumentLifecycleService['submit
         await this.docs.setNumber(tx, id, number);
       }
       await this.docs.applyTransition(tx, id, t, { submittedAt: true });
-      await this.docs.openStepInstance(tx, id, t.currentStep!, t.revision);
       // Sending a returned paper back ends the clock that return started; the new cycle opens its own.
       if (doc.status === state.DocumentStatus.Returned) await this.deadlines.closeReturn(tx, { documentId: id, revision: doc.revision, outcome: 'met' });
-      const stepDueAt = await this.openStepDeadline(tx, { documentId: id, revision: t.revision, workflowId: doc.workflowId }, t.currentStep!);
-      await this.docs.logHandover(tx, { documentId: id, stepNo: t.currentStep, kind: 'submit', actorId: p.id });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'submit', before: { status: doc.status }, after: { status: t.status, step: t.currentStep, dueAt: stepDueAt?.toISOString() ?? null } });
-      await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
-      await this.enterSubflow(tx, { ...doc, status: t.status, currentStep: t.currentStep, revision: t.revision, number }, wf, p.id);
+      let stepDueAt: Date | null = null;
+      if (!skipApproval) {
+        await this.docs.openStepInstance(tx, id, t.currentStep!, t.revision);
+        stepDueAt = await this.openStepDeadline(tx, { documentId: id, revision: t.revision, workflowId: doc.workflowId }, t.currentStep!);
+        await this.docs.logHandover(tx, { documentId: id, stepNo: t.currentStep, kind: 'submit', actorId: p.id });
+      } else {
+        await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'self_approve', actorId: p.id });
+      }
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'document',
+        entityId: id,
+        action: skipApproval ? 'submit_self_approved' : 'submit',
+        before: { status: doc.status },
+        after: { status: t.status, step: t.currentStep, dueAt: stepDueAt?.toISOString() ?? null, skippedApproval: skipApproval },
+      });
+      if (!skipApproval) {
+        await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
+        await this.enterSubflow(tx, { ...doc, status: t.status, currentStep: t.currentStep, revision: t.revision, number }, wf, p.id);
+      }
       // A paper enters the world once, when it first leaves the writer's hands.
-      if (firstSubmit) await this.notices.paperCreated(tx, { doc: { ...doc, number }, wf, typeCode: type.code, firstStepNo: t.currentStep! });
+      if (firstSubmit) await this.notices.paperCreated(tx, { doc: { ...doc, number }, wf, typeCode: type.code, firstStepNo: t.currentStep });
       const after = { ...doc, number, status: t.status, currentStep: t.currentStep };
       await this.emitAutomation(tx, {
         type: 'paper_submitted',

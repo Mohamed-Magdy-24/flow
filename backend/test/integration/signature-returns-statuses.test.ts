@@ -2,14 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
 
 let h: Harness;
-let departmentId = '';
 const tokens: Record<string, string> = {};
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEElEQVR4nGNgYGD4j4ZRBQB7pgf5fzpslgAAAABJRU5ErkJggg==', 'base64');
 const SIGNATURE = { mime: 'image/png', data: PNG.toString('base64') };
 
 beforeAll(async () => {
   h = await startHarness();
-  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'BNF' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
   for (const key of ['cfo', 'gm', 'employee', 'deptmanager', 'factorymanager', 'accountant', 'supervisor', 'accountsmanager']) tokens[key] = await h.login(key);
 }, 180_000);
 
@@ -109,9 +107,9 @@ describe('approver signature', () => {
   it('serves a signature only to accounts that can open the document', async () => {
     const id = await submitted('SIGA');
     await act(id, 'deptmanager', 'approve', { signature: SIGNATURE });
-    const outsider = await h.call('POST', '/auth/register', { body: { fullName: 'Sara Stranger', email: 'sara.stranger@flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Clerk', departmentId } });
-    expect(outsider.status).toBe(201);
-    const r = await h.call('GET', `/documents/${id}/signatures/1`, { token: outsider.body.accessToken as string });
+    // An ordinary account in the other factory: it holds no part in this paper, so it cannot open it.
+    const outsiderToken = await h.login('employee2');
+    const r = await h.call('GET', `/documents/${id}/signatures/1`, { token: outsiderToken });
     expect(r.status).toBe(404);
   });
 });

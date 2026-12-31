@@ -26,7 +26,7 @@ export interface Transition {
   readonly status: DocumentStatus;
   readonly currentStep: number | null;
   readonly revision: number;
-  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase' | 'cancel' | 'pay';
+  readonly handoverKind: 'submit' | 'self_approve' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase' | 'cancel' | 'pay';
   readonly fromStep: number | null;
 }
 
@@ -45,15 +45,31 @@ export function canEdit(state: DocumentState, userId: string): boolean {
   return state.creatorId === userId && EDITABLE.includes(state.status);
 }
 
-export function submit(state: DocumentState, workflow: WorkflowDefinition, userId: string): Transition {
+export interface SubmitOptions {
+  /**
+   * True when the writer holds a role whose own papers pass the chain (the administrator, the CEO,
+   * the GM, the CFO). The paper still enters the cycle, takes its number and is written by its
+   * author; it simply arrives approved, and the handover says so instead of naming a stage nobody
+   * decided.
+   */
+  readonly skipApproval?: boolean;
+}
+
+export function submit(state: DocumentState, workflow: WorkflowDefinition, userId: string, options: SubmitOptions = {}): Transition {
   if (state.creatorId !== userId) throw forbidden('Only the creator can submit');
   if (!EDITABLE.includes(state.status)) throw conflict('Document cannot be submitted in its current state');
+  const revision = state.status === DocumentStatus.Returned ? state.revision + 1 : state.revision;
+  if (options.skipApproval === true) {
+    // No stage is opened, so a cycle with no stages is not a refusal here: the paper's route is the
+    // one step from the writer to the terminal state.
+    return { status: workflow.terminalState, currentStep: null, revision, handoverKind: 'self_approve', fromStep: null };
+  }
   const first = workflow.steps[0];
   if (!first) throw conflict('Workflow has no steps');
   return {
     status: DocumentStatus.InReview,
     currentStep: first.stepNo,
-    revision: state.status === DocumentStatus.Returned ? state.revision + 1 : state.revision,
+    revision,
     handoverKind: 'submit',
     fromStep: null,
   };

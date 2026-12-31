@@ -20,7 +20,7 @@ const principal = (roles: string[], siteIds: string[]): Principal => ({
   siteIds,
   departmentId: null,
   managedDepartmentIds: [],
-  roleFlags: { allSites: roles.includes('cfo'), siteWideView: false, topApprover: false },
+  roleFlags: { allSites: roles.includes('cfo'), siteWideView: false, topApprover: false , skipsApproval: false },
   rules: [
     ...rulesForRoles(roles),
     ...siteIds.map((siteId) => personRule('p', { action: 'factory.access', kind: 'factory', siteId })),

@@ -135,7 +135,8 @@
       "enable": "فعّل",
       "disable": "أوقف",
       "send": "أرسل رسالة",
-      "register_administrator": "أنشأ حساب المدير"
+      "register_administrator": "أنشأ حساب المدير",
+      "submit_self_approved": "اعتُمد عند الإرسال"
     },
     "entity": {
       "archive_item": "سجل أرشيف",

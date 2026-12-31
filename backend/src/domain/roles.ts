@@ -47,6 +47,8 @@ export interface RoleFlags {
   readonly siteWideView: boolean;
   /** Holders approve at the top of any factory's chain. */
   readonly topApprover: boolean;
+  /** Holders' own papers pass their cycle without an approval chain, and the pass is on the record. */
+  readonly skipsApproval: boolean;
   /** Only an administrator (users.delete) may grant this role; lower admins cannot. */
   readonly adminGrantOnly: boolean;
   /** Offered on the sign-up form while its claim is free. */
@@ -72,6 +74,8 @@ export interface PrincipalRoleFlags {
   readonly allSites: boolean;
   readonly siteWideView: boolean;
   readonly topApprover: boolean;
+  /** True when any role the account holds makes its own papers skip the approval chain. */
+  readonly skipsApproval: boolean;
 }
 
-export const NO_ROLE_FLAGS: PrincipalRoleFlags = { allSites: false, siteWideView: false, topApprover: false };
+export const NO_ROLE_FLAGS: PrincipalRoleFlags = { allSites: false, siteWideView: false, topApprover: false, skipsApproval: false };
