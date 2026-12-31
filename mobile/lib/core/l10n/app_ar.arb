@@ -2228,6 +2228,7 @@
   "regSubmit": "أنشئ حساب المدير",
   "regNote": "الحسابات ينشئها المدير من داخل النظام. هذه الشاشة مرة واحدة، للحساب الذي يصبح أول مدير.",
   "newHere": "تهيئة النظام",
+  "nameField": "الاسم",
   "automationCanvasDraftOpen": "الإصدار {version} مفتوح كمسودة",
   "automationCanvasEveryMinutes": "كل عدد من الدقائق",
   "automationCanvasField": "الحقل",

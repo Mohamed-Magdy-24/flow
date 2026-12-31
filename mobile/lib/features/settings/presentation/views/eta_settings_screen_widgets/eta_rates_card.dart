@@ -176,16 +176,10 @@ class EtaRateFields extends StatelessWidget {
           onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(subtype: v)),
         ),
         EtaTextField(
-          label: t('eta.nameEn'),
-          value: draft.nameEn,
+          label: t('nameField'),
+          value: draft.nameAr.isEmpty ? draft.nameEn : draft.nameAr,
           rtlAware: true,
-          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameEn: v)),
-        ),
-        EtaTextField(
-          label: t('eta.nameAr'),
-          value: draft.nameAr,
-          rtlAware: true,
-          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameAr: v)),
+          onChanged: (v) => cubit.updateTaxDraft((d) => d.copyWith(nameEn: v, nameAr: v)),
         ),
         EtaTextField(
           label: t('eta.rate'),

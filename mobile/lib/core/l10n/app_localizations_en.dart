@@ -5811,6 +5811,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newHere => 'Set up this installation';
 
   @override
+  String get nameField => 'Name';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'version $version open as a draft';
   }

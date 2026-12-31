@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/widgets/single_name_field.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_draft.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_dto.dart';
@@ -44,19 +45,12 @@ class FormFieldEditor extends StatelessWidget {
             onChanged: onChanged,
           ),
           const SizedBox(height: Tk.s2),
-          FlowField(
-            label: strings('docadmin.labelEn'),
-            optional: true,
-            controller: field.labelEn,
-            onChanged: (_) => onChanged(),
-          ),
-          const SizedBox(height: Tk.s2),
-          FlowField(
-            label: strings('docadmin.labelAr'),
-            optional: true,
-            controller: field.labelAr,
-            rtlAware: true,
-            onChanged: (_) => onChanged(),
+          SingleNameField(
+            strings: strings,
+            required: false,
+            nameAr: field.labelAr,
+            nameEn: field.labelEn,
+            onChanged: onChanged,
           ),
           FormFieldKindControls(
             strings: strings,

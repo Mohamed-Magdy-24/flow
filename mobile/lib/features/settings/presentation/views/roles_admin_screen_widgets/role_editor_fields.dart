@@ -42,19 +42,11 @@ class RoleIdentityFields extends StatelessWidget {
           ),
         const SizedBox(height: Tk.s3),
         FlowField(
-          label: t('settings.nameEn'),
+          label: t('nameField'),
           required: true,
-          initialValue: draft.nameEn,
+          initialValue: draft.nameAr.isEmpty ? draft.nameEn : draft.nameAr,
           rtlAware: true,
-          onChanged: (value) => cubit.update((d) => d.copyWith(nameEn: value)),
-        ),
-        const SizedBox(height: Tk.s3),
-        FlowField(
-          label: t('settings.nameAr'),
-          required: true,
-          initialValue: draft.nameAr,
-          rtlAware: true,
-          onChanged: (value) => cubit.update((d) => d.copyWith(nameAr: value)),
+          onChanged: (value) => cubit.update((d) => d.copyWith(nameEn: value, nameAr: value)),
         ),
       ],
     );

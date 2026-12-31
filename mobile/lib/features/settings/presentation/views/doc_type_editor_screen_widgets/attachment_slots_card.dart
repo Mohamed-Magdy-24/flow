@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/widgets/single_name_field.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_draft.dart';
 import 'package:flow_mobile/features/settings/presentation/views/doc_type_editor_screen_widgets/doc_type_editor_controls.dart';
@@ -118,17 +119,11 @@ class AttachmentSlotEditor extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Tk.s2),
-          FlowField(
-            label: strings('docadmin.labelEn'),
-            required: true,
-            controller: slot.nameEn,
-          ),
-          const SizedBox(height: Tk.s2),
-          FlowField(
-            label: strings('docadmin.labelAr'),
-            required: true,
-            controller: slot.nameAr,
-            rtlAware: true,
+          SingleNameField(
+            strings: strings,
+            nameAr: slot.nameAr,
+            nameEn: slot.nameEn,
+            onChanged: () {},
           ),
           DocTypeSwitchTile(
             label: strings('docadmin.slotRequired'),

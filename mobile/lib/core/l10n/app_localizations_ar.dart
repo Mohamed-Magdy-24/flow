@@ -5766,6 +5766,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newHere => 'تهيئة النظام';
 
   @override
+  String get nameField => 'الاسم';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'الإصدار $version مفتوح كمسودة';
   }

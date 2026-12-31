@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/widgets/single_name_field.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 
 /// The location's two names and its address.
@@ -23,19 +24,11 @@ class FactorySheetNameFields extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      FlowField(
-        label: strings('settings.nameEn'),
-        required: true,
-        controller: nameEn,
-        onChanged: (_) => onNameChanged(),
-      ),
-      const SizedBox(height: Tk.s3),
-      FlowField(
-        label: strings('settings.nameAr'),
-        required: true,
-        controller: nameAr,
-        rtlAware: true,
-        onChanged: (_) => onNameChanged(),
+      SingleNameField(
+        strings: strings,
+        nameAr: nameAr,
+        nameEn: nameEn,
+        onChanged: onNameChanged,
       ),
       const SizedBox(height: Tk.s3),
       FlowField(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/widgets/single_name_field.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_draft.dart';
 import 'package:flow_mobile/features/settings/presentation/views/doc_type_editor_screen_widgets/creator_roles_grid.dart';
@@ -88,19 +89,11 @@ class DocTypeNameFields extends StatelessWidget {
           hint: strings('docadmin.codeHint'),
           onChanged: (_) => onChanged(),
         ),
-      FlowField(
-        label: strings('docadmin.nameEn'),
-        required: true,
-        controller: draft.nameEn,
-        onChanged: (_) => onChanged(),
-      ),
-      const SizedBox(height: Tk.s3),
-      FlowField(
-        label: strings('docadmin.nameAr'),
-        required: true,
-        controller: draft.nameAr,
-        rtlAware: true,
-        onChanged: (_) => onChanged(),
+      SingleNameField(
+        strings: strings,
+        nameAr: draft.nameAr,
+        nameEn: draft.nameEn,
+        onChanged: onChanged,
       ),
     ],
   );

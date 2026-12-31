@@ -10405,6 +10405,12 @@ abstract class AppLocalizations {
   /// **'Set up this installation'**
   String get newHere;
 
+  /// No description provided for @nameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameField;
+
   /// No description provided for @automationCanvasDraftOpen.
   ///
   /// In en, this message translates to:
