@@ -235,18 +235,26 @@ jobs:
       - name: Wait for the test jobs on this commit, and refuse a red one
         run: |
           REQUIRED="backend web mobile boot soak"
-          deadline=$(( $(date +%s) + 2100 ))
+          # A slow CI is a wait, not a failure. This workflow starts with the push, so on a busy
+          # queue it reaches this step before ci.yml has created any check run at all; refusing at
+          # the first look turned every slow push into a red check with no code behind it
+          # (2027-01-01, cd165ff2). A check run that does not exist yet is therefore waited for,
+          # exactly like one that has not finished, and only a check run that is still absent when
+          # the deadline passes is refused. A red one is still refused the moment it is seen.
+          deadline=$(( $(date +%s) + 2700 ))
           while :; do
             runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100")"
             pending=0
             failed=""
+            absent=""
             for name in $REQUIRED; do
               line="$(printf '%s' "$runs" | jq -r --arg n "$name" '[.check_runs[] | select(.name == $n)] | sort_by(.started_at) | last | "\(.status) \(.conclusion // "none")"')"
               status="${line%% *}"
               conclusion="${line##* }"
               if [[ "$status" == "null" || -z "$status" ]]; then
-                echo "::error::no check run named $name exists on $GITHUB_SHA, so this build has no test behind it"
-                exit 1
+                absent="$absent $name"
+                pending=1
+                continue
               fi
               if [[ "$status" != "completed" ]]; then
                 pending=1
@@ -265,6 +273,10 @@ jobs:
               exit 0
             fi
             if [[ $(date +%s) -ge $deadline ]]; then
+              if [[ -n "$absent" ]]; then
+                echo "::error::no check run named$absent ever appeared on $GITHUB_SHA within the 45-minute deadline, so this build has no test behind it"
+                exit 1
+              fi
               echo "::error::timed out waiting for the test jobs on $GITHUB_SHA: $REQUIRED"
               exit 1
             fi
