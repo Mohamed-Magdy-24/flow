@@ -57,18 +57,11 @@ export class AccountService {
     this.communication = new AccountCommunicationService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
   }
 
-  register(input: { fullName: string; email: string; password: string; departmentId?: string | undefined; jobTitle: string; locale?: 'en' | 'ar' | undefined; roleCode?: string | undefined; siteId?: string | undefined; activationCode?: string | undefined }): Promise<{ id: string; publicId: string } | null> {
+  register(input: { fullName: string; email: string; password: string; locale?: 'en' | 'ar' | undefined; activationCode: string }): Promise<{ id: string; publicId: string } | null> {
     return this.registration.register(input);
   }
 
-  registrationOptions(): Promise<{
-    departments: { id: string; siteId: string; siteCode: string; nameEn: string; nameAr: string }[];
-    sites: { id: string; code: string; nameEn: string; nameAr: string }[];
-    roles: { code: string; nameEn: string; nameAr: string }[];
-    takenSiteIds: string[];
-    takenDepartmentIds: string[];
-    administratorNeedsCode: boolean;
-  }> {
+  registrationOptions(): Promise<{ administratorAvailable: boolean }> {
     return this.registration.registrationOptions();
   }
 

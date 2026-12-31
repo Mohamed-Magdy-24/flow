@@ -40,23 +40,43 @@ function service(pool: never) {
   return new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
 }
 
-describe('admin-grant-only roles cannot be claimed at sign-up', () => {
-  it.each(['cfo', 'gm'])('refuses a vacant %s even when the catalogue offers it', async (code) => {
-    const { pool, calls } = cataloguePool({ code, adminGrantOnly: true, signupOffered: true });
-    await expect(service(pool).register({ ...base, roleCode: code })).rejects.toMatchObject({ code: 'validation_failed' });
+describe('sign-up creates the administrator and nothing else', () => {
+  // Sign-up used to create an ordinary account that then needed every grant before it could work.
+  // It now creates only the first administrator, with the one-time setup code, and refuses
+  // everything else: no role can be named at sign-up at all.
+  const codePool = (claimed: boolean, codeMatches: boolean) => {
+    const calls: string[] = [];
+    const query = async (sql: string) => {
+      calls.push(sql);
+      if (sql.startsWith('SELECT id FROM users')) return { rows: [] };
+      if (sql.startsWith('INSERT INTO users')) return { rows: [{ id: 'u1', public_id: 'FL-1' }] };
+      return { rows: [] };
+    };
+    const client = { query, release: () => undefined };
+    const claims = { ...roleClaims, isClaimed: async () => claimed };
+    const codes = { ...setupCodes, matches: async () => codeMatches };
+    return { pool: { connect: async () => client, query } as never, calls, claims, codes };
+  };
+  const serviceWith = (pool: never, claims: never, codes: never) =>
+    new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, claims, codes, {} as never, {} as never);
+  const signup = { fullName: 'Nour Newcomer', email: 'nour.new@flow.test', password: 'Passw0rd!xyz-long', activationCode: 'ABCDEFGHJK' };
+
+  it('refuses once the administrator exists, and says so on the code', async () => {
+    const { pool, claims, codes, calls } = codePool(true, true);
+    await expect(serviceWith(pool, claims as never, codes as never).register(signup))
+      .rejects.toMatchObject({ code: 'forbidden', fields: { activationCode: 'administrator_taken' } });
     expect(calls.some((sql) => sql.includes('INSERT INTO users'))).toBe(false);
   });
 
-  it('refuses any other admin-grant-only catalogue role the same way', async () => {
-    const { pool } = cataloguePool({ code: 'chief_auditor', adminGrantOnly: true, signupOffered: true });
-    await expect(service(pool).register({ ...base, roleCode: 'chief_auditor' })).rejects.toMatchObject({ code: 'validation_failed' });
+  it('refuses a missing or wrong setup code', async () => {
+    const { pool, claims, codes } = codePool(false, false);
+    await expect(serviceWith(pool, claims as never, codes as never).register(signup))
+      .rejects.toMatchObject({ code: 'forbidden', fields: { activationCode: 'setup_code_wrong' } });
   });
 
-  it('still routes the Administrator through the setup code, not the grant gate', async () => {
-    const { pool } = cataloguePool({ code: 'administrator', adminGrantOnly: true, signupOffered: true });
-    // No/wrong setup code: forbidden by the setup-code check, proving the
-    // admin-grant gate did not brick first-run Administrator registration.
-    await expect(service(pool).register({ ...base, roleCode: 'administrator' })).rejects.toMatchObject({ code: 'forbidden' });
+  it('creates the administrator with the right code', async () => {
+    const { pool, claims, codes } = codePool(false, true);
+    await expect(serviceWith(pool, claims as never, codes as never).register(signup)).resolves.toEqual({ id: 'u1', publicId: 'FL-1' });
   });
 });
 
