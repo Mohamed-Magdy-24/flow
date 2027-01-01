@@ -59,16 +59,18 @@ type WorkflowCreateFormProps = {
   arabic: boolean;
   canCreate: boolean;
   pending: boolean;
+  /** The refusal's reasons, under the field each one belongs to. */
+  createFields: {[key: string]: string};
   onChange: (field: keyof WorkflowForm, value: string) => void;
   onCreate: () => void;
 };
 
-export function WorkflowCreateForm({ form, sites, users, arabic, canCreate, pending, onChange, onCreate }: WorkflowCreateFormProps) {
+export function WorkflowCreateForm({ form, sites, users, arabic, canCreate, pending, createFields, onChange, onCreate }: WorkflowCreateFormProps) {
   const { t } = useTranslation();
   return <Card title={t('automation.workflows.new')}>
     <div className="automation__form">
-      <SingleNameInput label={t('common.name')} value={form} required onChange={(next) => { onChange('nameEn', next.nameEn); onChange('nameAr', next.nameAr); }} />
-      <Select label={t('automation.workflows.factory')} optional value={form.siteId} onChange={(e) => onChange('siteId', e.target.value)}>
+      <SingleNameInput label={t('common.name')} value={form} required error={createFields.nameEn ?? createFields.nameAr} onChange={(next) => { onChange('nameEn', next.nameEn); onChange('nameAr', next.nameAr); }} />
+      <Select label={t('automation.workflows.factory')} optional value={form.siteId} error={createFields.siteId} onChange={(e) => onChange('siteId', e.target.value)}>
         <option value="">{t('automation.workflows.allFactories')}</option>
         {sites.map((site) => <option key={site.id} value={site.id}>{arabic ? site.nameAr : site.nameEn}</option>)}
       </Select>
@@ -91,11 +93,12 @@ type WorkflowPageContentProps = WorkflowTableProps & {
   form: WorkflowForm;
   canCreate: boolean;
   createPending: boolean;
+  createFields: {[key: string]: string};
   onFormChange: (field: keyof WorkflowForm, value: string) => void;
   onCreate: () => void;
 };
 
-export function WorkflowPageContent({ rows, sites, users, arabic, pending, onPublish, onPause, onResume, onArchive, overview, form, canCreate, createPending, onFormChange, onCreate }: WorkflowPageContentProps) {
+export function WorkflowPageContent({ rows, sites, users, arabic, pending, onPublish, onPause, onResume, onArchive, overview, form, canCreate, createPending, createFields, onFormChange, onCreate }: WorkflowPageContentProps) {
   const { t } = useTranslation();
   return <>
     <PageHeader title={t('automation.workflows.title')} subtitle={t('automation.workflows.subtitle')} />
@@ -109,6 +112,6 @@ export function WorkflowPageContent({ rows, sites, users, arabic, pending, onPub
       </div>
       <WorkflowTable rows={rows} sites={sites} users={users} arabic={arabic} pending={pending} onPublish={onPublish} onPause={onPause} onResume={onResume} onArchive={onArchive} />
     </>}
-    <WorkflowCreateForm form={form} sites={sites} users={users} arabic={arabic} canCreate={canCreate} pending={createPending} onChange={onFormChange} onCreate={onCreate} />
+    <WorkflowCreateForm form={form} sites={sites} users={users} arabic={arabic} canCreate={canCreate} pending={createPending} createFields={createFields} onChange={onFormChange} onCreate={onCreate} />
   </>;
 }

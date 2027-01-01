@@ -27,6 +27,7 @@ export function WorkflowsPage() {
     form={form}
     canCreate={form.nameEn.trim().length > 0 && form.nameAr.trim().length > 0 && Boolean(form.ownerUserId && form.actingUserId)}
     createPending={actions.create.isPending}
+    createFields={actions.createFields}
     pending={{ publish: actions.publish.isPending, pause: actions.pause.isPending, resume: actions.resume.isPending, archive: actions.archive.isPending }}
     onFormChange={changeForm}
     onCreate={() => actions.create.mutate()}

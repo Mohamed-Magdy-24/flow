@@ -4,7 +4,7 @@ import { type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../design-system/components';
 import { queries } from '../../../../shared/api/queries';
-import { useApiError } from '../../../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../../../shared/hooks/useApiError';
 import type { WorkflowForm } from './WorkflowViews';
 
 const EMPTY_FORM: WorkflowForm = { nameEn: '', nameAr: '', siteId: '', ownerUserId: '', actingUserId: '' };
@@ -21,6 +21,7 @@ export function useWorkflowActions(form: WorkflowForm, setForm: Dispatch<SetStat
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['automation-workflows'] });
@@ -46,7 +47,7 @@ export function useWorkflowActions(form: WorkflowForm, setForm: Dispatch<SetStat
   const pause = useMutation({ mutationFn: (id: string) => queries.pauseAutomationWorkflow(id), ...actionOptions('automation.workflows.paused') });
   const resume = useMutation({ mutationFn: (id: string) => queries.resumeAutomationWorkflow(id), ...actionOptions('automation.workflows.resumed') });
   const archive = useMutation({ mutationFn: (id: string) => queries.archiveAutomationWorkflow(id), ...actionOptions('automation.workflows.archived') });
-  return { create, publish, pause, resume, archive };
+  return { create, createFields: fieldErrors(create.error), publish, pause, resume, archive };
 }
 
 export function useWorkflowForm() {
