@@ -194,6 +194,6 @@
     "noPapersAction": "Make one",
     "paperUnusedSide": "This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn.",
     "paperRolesOwn": "These are the roles of the paper: they apply to every stage of it.",
-    "paperRolesMixed": "The stages of this board carry different roles, so each stage keeps its own; this card does not replace them."
+    "paperRolesMixed": "Each stage here keeps its own roles: this card covers the board only when it carries exactly the roles the stages carry. Change a stage's roles on the stage itself."
   }
 }

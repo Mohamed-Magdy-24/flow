@@ -25,7 +25,7 @@ describe('the paper card owning the stage roles', () => {
   it('says so plainly when the stages differ, instead of showing one list', () => {
     expect(stagesAgree({ nodes: [stage('a'), stage('b', { ...matrix, viewRoleCodes: ['cfo'] })] }, paper(matrix))).toBe(false);
     show([stage('a'), stage('b', { ...matrix, viewRoleCodes: ['cfo'] })]);
-    expect(screen.getByText(/each stage keeps its own/)).toBeTruthy();
+    expect(screen.getByText(/keeps its own roles/)).toBeTruthy();
     expect(screen.queryByText(/These are the roles of the paper/)).toBeNull();
   });
 
