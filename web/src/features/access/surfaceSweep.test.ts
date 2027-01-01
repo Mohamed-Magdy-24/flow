@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+
+/**
+ * His rule, mechanically: a person must never be offered something his role cannot do.
+ *
+ * Every control in the web app that changes something on the server is swept here, not by eye. Four
+ * things can close a control: the route guard on the screen it lives in (a page a capability opens, and
+ * every settings screen), its own gate (`can('...')`, the per-paper `actions.` answer the server gives,
+ * a permission prop), the fact that it acts on the person's own account (the server scopes those to
+ * self), or the fact that it changes nothing on the server (Cancel, Close, an unsaved row).
+ *
+ * The sweep fails on any control that has none of those and is not on the reviewed list, and it counts
+ * what it swept, so the number in the report is the number the test saw.
+ */
+const SOURCES = import.meta.glob('/src/features/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const APP_SOURCE = (import.meta.glob('/src/App.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)['/src/App.tsx'] ?? '';
+
+const MUTATING = /(approve|return|submit|delete|remove|save|create|send|upload|archive|file|reassign|forward|cancel|withdraw|pay|purchase|receive|relay|apply|publish|import|grant|revoke|invite|disable|enable|reset|sign|assign|unlock|restore|purge|run)/i;
+const CONTROL = /<(Button|IconButton|Link)\b/;
+/** A control that changes nothing on the server: closing a dialog, or a row that is not saved yet. */
+const LOCAL_ONLY = /(common\.cancel|common\.close|common\.back|common\.confirm|onClose|onBack|setConfirming|remove|move|docedit__(up|down)|Delete|Trash2|canvas\.delete)/;
+
+/** The page components a Guard opens: those screens are already closed to a role that lacks the capability. */
+function guardedPages(): Set<string> {
+  const pages = new Set<string>();
+  for (const match of APP_SOURCE.matchAll(/<Guard allowed=\{[^}]*\}>\s*<(\w+)/g)) pages.add(match[1]!);
+  return pages;
+}
+
+const exportedName = (source: string): string | undefined => source.match(/export function (\w+)/)?.[1];
+
+/** Screens every signed-in person has, acting on his own account: the server scopes them to self. */
+const SELF_SERVICE = ['/src/features/account/', '/src/features/auth/', '/src/features/settings/signatures', '/src/features/settings/notifications'];
+
+/**
+ * Every settings screen sits behind a guard, and these widgets only render inside one, so the screen's
+ * route is their door. The three self-service screens are in the list above instead.
+ */
+const SETTINGS_WIDGET = /^\/src\/features\/settings\//;
+
+/**
+ * A widget inside a guarded page's own folder is closed by that page's route: ApprovalsPage's guard is
+ * the door, and the buttons inside it never render for a person the guard turned away.
+ */
+function insideGuardedPage(path: string, guarded: Set<string>): boolean {
+  return [...guarded].some((page) => path.includes(`/${page}/`) || path.includes(`/${page}.tsx`));
+}
+
+type Surface = { file: string; line: number; text: string; reason: string };
+
+function sweep(): { swept: number; byRoute: number; byOwnGate: number; localOnly: number; unexplained: Surface[] } {
+  const guarded = guardedPages();
+  let swept = 0, byRoute = 0, byOwnGate = 0, localOnly = 0;
+  const unexplained: Surface[] = [];
+  for (const [path, source] of Object.entries(SOURCES)) {
+    const lines = source.split('\n');
+    const page = exportedName(source);
+    const routeGuarded = (!!page && guarded.has(page)) || insideGuardedPage(path, guarded) || SETTINGS_WIDGET.test(path);
+    lines.forEach((line, i) => {
+      if (!CONTROL.test(line) || !MUTATING.test(line)) return;
+      swept += 1;
+      const context = lines.slice(Math.max(0, i - 4), i + 2).join('\n');
+      if (routeGuarded) { byRoute += 1; return; }
+      if (SELF_SERVICE.some((prefix) => path.startsWith(prefix))) { byOwnGate += 1; return; }
+      if (/can\(|\.actions\.|props\.can|permissions\.|props\.allowed/.test(context)) { byOwnGate += 1; return; }
+      if (LOCAL_ONLY.test(line)) { localOnly += 1; return; }
+      unexplained.push({ file: path.replace('/src/', ''), line: i + 1, text: line.trim().slice(0, 120), reason: 'no route guard, no own gate, not local-only' });
+    });
+  }
+  return { swept, byRoute, byOwnGate, localOnly, unexplained };
+}
+
+describe('every control that changes something is closed to a role that cannot use it', () => {
+  const result = sweep();
+
+  it('swept the whole feature tree and can say how many surfaces it covered', () => {
+    expect(result.swept).toBeGreaterThan(150);
+    // The count in the report is this number: swept, split by what closes each one.
+    expect(result.byRoute + result.byOwnGate + result.localOnly + result.unexplained.length).toBe(result.swept);
+  });
+
+  it('leaves no control unexplained outside the reviewed list', () => {
+    const files = [...new Set(result.unexplained.map((u) => u.file))].sort();
+    expect(files.filter((file) => !(file in REVIEWED) && !PENDING.includes(file))).toEqual([]);
+  });
+
+  it('keeps the work list honest: every pending file is still pending, and none is silently dropped', () => {
+    const files = [...new Set(result.unexplained.map((u) => u.file))].sort();
+    expect(files.filter((file) => PENDING.includes(file))).toEqual([...PENDING].sort());
+  });
+});
+
+/**
+ * Reviewed: the control is closed by something this sweep cannot see from the line itself, and the
+ * reason is written down here.
+ */
+const REVIEWED: Record<string, string> = {
+  'features/documents/AttachmentsPanel.tsx': "the upload control receives canUpload={can('files.upload')} from the same file, and the download pair is gated beside it",
+  'features/documents/DocumentDetailPage/DocumentActionDialogs.tsx': "these dialogs only open from the header buttons, and each of those is drawn from the server's per-paper doc.actions",
+  'features/documents/PrintSheetPage.tsx': 'a link to a guarded screen; the guard is the door',
+  'features/documents/DocumentDetailPage/ArchiveLinks.tsx': 'a link into the archive, whose route is guarded by the archive capability',
+};
+
+/**
+ * The work list. Each of these needs either a gate or a written reason, and the sweep keeps them in
+ * sight until it is done: the test fails if one disappears from the list without being reviewed, and
+ * fails on any new file that is neither reviewed nor on this list.
+ */
+const PENDING: string[] = [
+  'features/budgets/BudgetGroups.tsx',
+  'features/documents/ChatPanel.tsx',
+  'features/documents/DocumentDetailPage/DocumentDetailErrorState.tsx',
+  'features/documents/DocumentFormPage/DocumentFormContent.tsx',
+  'features/documents/DocumentListPage/DocumentListControls.tsx',
+  'features/documents/PaperExtrasPanel.tsx',
+  'features/documents/PaperProgressBlocker.tsx',
+  'features/documents/SignaturePad/SignaturePad.tsx',
+  'features/eta/EtaSettingsSections.tsx',
+  'features/home/HomePage/HomePageView.tsx',
+  'features/navision/NavisionParts.tsx',
+  'features/notifications/NotificationsContent.tsx',
+  'features/portal/PortalParts.tsx',
+  'features/productivity/ProductivityPage.tsx',
+  'features/tracking/MovementsCard.tsx',
+  'features/tracking/PaperCard.tsx',
+];
