@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/features/documents/domain/field_reason_key.dart';
 import 'package:flow_mobile/core/utils/numerals.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
@@ -70,8 +71,5 @@ String? newDocumentErrorLabel(
   if (local != null) return t(local);
   final reason = serverFieldErrors[key];
   if (reason == null) return null;
-  final sentence = t('errors.field.$reason');
-  return sentence == 'errors.field.$reason'
-      ? t('errors.field.invalid')
-      : sentence;
+  return t(fieldReasonSentence(reason));
 }

@@ -5780,6 +5780,32 @@ class AppLocalizationsAr extends AppLocalizations {
       'النظام مشغول بعملية أخرى. انتظر قليلًا وحاول مرة أخرى.';
 
   @override
+  String get errorsFieldNoDigits => 'الاسم لا يحتوي أرقامًا.';
+
+  @override
+  String get errorsFieldNoControl => 'احذف محارف التحكم المخفية.';
+
+  @override
+  String get errorsFieldEmailShape => 'اكتب العنوان بالشكل name@domain.';
+
+  @override
+  String get errorsFieldEmailDomain =>
+      'العنوان يجب أن يكون عنوان الشركة وينتهي بـ @flow.';
+
+  @override
+  String get errorsFieldNoLetters => 'هذا الحقل أرقام فقط.';
+
+  @override
+  String get errorsFieldNumberFormat =>
+      'اكتب الرقم بأرقام فقط، بدون حروف أو رموز.';
+
+  @override
+  String get errorsFieldInvalidChoice => 'اختر إحدى القيم المدرجة.';
+
+  @override
+  String get errorsFieldUnknownField => 'هذا الحقل ليس جزءًا من هذا الطلب.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'الإصدار $version مفتوح كمسودة';
   }

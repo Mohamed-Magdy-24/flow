@@ -10429,6 +10429,54 @@ abstract class AppLocalizations {
   /// **'The system is busy with another operation. Wait a moment and try again.'**
   String get errorsTooBusy;
 
+  /// No description provided for @errorsFieldNoDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'A name cannot contain numbers.'**
+  String get errorsFieldNoDigits;
+
+  /// No description provided for @errorsFieldNoControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the hidden control characters.'**
+  String get errorsFieldNoControl;
+
+  /// No description provided for @errorsFieldEmailShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the address as name@domain.'**
+  String get errorsFieldEmailShape;
+
+  /// No description provided for @errorsFieldEmailDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'The address must be a company address ending in @flow.'**
+  String get errorsFieldEmailDomain;
+
+  /// No description provided for @errorsFieldNoLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'This field takes numbers only.'**
+  String get errorsFieldNoLetters;
+
+  /// No description provided for @errorsFieldNumberFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the number with digits only, no letters or symbols.'**
+  String get errorsFieldNumberFormat;
+
+  /// No description provided for @errorsFieldInvalidChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one of the listed values.'**
+  String get errorsFieldInvalidChoice;
+
+  /// No description provided for @errorsFieldUnknownField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is not part of this request.'**
+  String get errorsFieldUnknownField;
+
   /// No description provided for @automationCanvasDraftOpen.
   ///
   /// In en, this message translates to:

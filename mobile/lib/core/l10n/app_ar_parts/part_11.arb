@@ -194,5 +194,13 @@
   "nameField": "الاسم",
   "errorsBadRequest": "تعذّرت قراءة الطلب. لم يُحفظ شيء؛ راجع القيم وحاول مرة أخرى.",
   "errorsPasswordChangeRequired": "غيّر كلمة المرور قبل أن تكمل.",
-  "errorsTooBusy": "النظام مشغول بعملية أخرى. انتظر قليلًا وحاول مرة أخرى."
+  "errorsTooBusy": "النظام مشغول بعملية أخرى. انتظر قليلًا وحاول مرة أخرى.",
+  "errorsFieldNoDigits": "الاسم لا يحتوي أرقامًا.",
+  "errorsFieldNoControl": "احذف محارف التحكم المخفية.",
+  "errorsFieldEmailShape": "اكتب العنوان بالشكل name@domain.",
+  "errorsFieldEmailDomain": "العنوان يجب أن يكون عنوان الشركة وينتهي بـ @flow.",
+  "errorsFieldNoLetters": "هذا الحقل أرقام فقط.",
+  "errorsFieldNumberFormat": "اكتب الرقم بأرقام فقط، بدون حروف أو رموز.",
+  "errorsFieldInvalidChoice": "اختر إحدى القيم المدرجة.",
+  "errorsFieldUnknownField": "هذا الحقل ليس جزءًا من هذا الطلب."
 }

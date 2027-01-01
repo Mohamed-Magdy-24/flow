@@ -194,5 +194,13 @@
   "nameField": "Name",
   "errorsBadRequest": "The request could not be read. Nothing was saved; check the values and try again.",
   "errorsPasswordChangeRequired": "Change your password before you continue.",
-  "errorsTooBusy": "The system is busy with another operation. Wait a moment and try again."
+  "errorsTooBusy": "The system is busy with another operation. Wait a moment and try again.",
+  "errorsFieldNoDigits": "A name cannot contain numbers.",
+  "errorsFieldNoControl": "Remove the hidden control characters.",
+  "errorsFieldEmailShape": "Write the address as name@domain.",
+  "errorsFieldEmailDomain": "The address must be a company address ending in @flow.",
+  "errorsFieldNoLetters": "This field takes numbers only.",
+  "errorsFieldNumberFormat": "Write the number with digits only, no letters or symbols.",
+  "errorsFieldInvalidChoice": "Choose one of the listed values.",
+  "errorsFieldUnknownField": "This field is not part of this request."
 }

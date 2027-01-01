@@ -25,7 +25,7 @@ export function useApiError() {
  * a name with a digit says so, an address off the company domain says so, and only a reason this
  * app does not know falls back to the general one.
  */
-const FIELD_REASONS: { readonly [code: string]: string } = {
+export const FIELD_REASONS: { readonly [code: string]: string } = {
   required: 'errors.field.required',
   invalid_type: 'errors.field.required',
   length: 'errors.field.length',
@@ -42,6 +42,12 @@ const FIELD_REASONS: { readonly [code: string]: string } = {
   number_format: 'errors.field.numberFormat',
   invalid_string: 'errors.field.invalid',
   invalid_format: 'errors.field.invalid',
+  // zod's own names for "not one of the listed values", "not one of these shapes" and "this key is
+  // not part of the request": each says what is wrong instead of "this value is not valid".
+  invalid_value: 'errors.field.invalidChoice',
+  invalid_union: 'errors.field.invalidChoice',
+  unrecognized_key: 'errors.field.unknownField',
+  unrecognized_keys: 'errors.field.unknownField',
 };
 
 export function useFieldErrors() {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Every error code the server can answer with (backend/src/shared/errors.ts and the AppError sites), one list for the three surfaces. web/src/i18n/errors-codes.test.ts proves each one has a sentence in both languages, backend/test/unit/error-codes-contract.test.ts proves the server emits nothing outside this list, and the mobile suite reads the same file. Add the code here and the sentence with it, in the same change.",
+  "_comment": "Every error code the server can answer with (backend/src/shared/errors.ts and the AppError sites), one list for the three surfaces. web/src/i18n/errors-codes.test.ts proves each one has a sentence in both languages, backend/test/unit/error-codes-contract.test.ts proves the server emits nothing outside this list, and the mobile suite reads the same file. Add the code here and the sentence with it, in the same change. fieldReasons lists the per-field reason codes the server names (zod's own plus the ones our own rules report); each surface maps a reason to a sentence of its own, and both tables are kept in step with this list.",
   "codes": [
     "bad_request",
     "conflict",
@@ -11,5 +11,27 @@
     "too_busy",
     "unauthorized",
     "validation_failed"
+  ],
+  "fieldReasons": [
+    "required",
+    "invalid_type",
+    "length",
+    "too_small",
+    "too_big",
+    "name_empty",
+    "name_digits",
+    "name_too_long",
+    "name_control",
+    "email_shape",
+    "email_domain",
+    "number_empty",
+    "number_letters",
+    "number_format",
+    "invalid_string",
+    "invalid_format",
+    "invalid_value",
+    "invalid_union",
+    "unrecognized_key",
+    "unrecognized_keys"
   ]
 }

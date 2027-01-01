@@ -5826,6 +5826,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'The system is busy with another operation. Wait a moment and try again.';
 
   @override
+  String get errorsFieldNoDigits => 'A name cannot contain numbers.';
+
+  @override
+  String get errorsFieldNoControl => 'Remove the hidden control characters.';
+
+  @override
+  String get errorsFieldEmailShape => 'Write the address as name@domain.';
+
+  @override
+  String get errorsFieldEmailDomain =>
+      'The address must be a company address ending in @flow.';
+
+  @override
+  String get errorsFieldNoLetters => 'This field takes numbers only.';
+
+  @override
+  String get errorsFieldNumberFormat =>
+      'Write the number with digits only, no letters or symbols.';
+
+  @override
+  String get errorsFieldInvalidChoice => 'Choose one of the listed values.';
+
+  @override
+  String get errorsFieldUnknownField =>
+      'This field is not part of this request.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'version $version open as a draft';
   }
