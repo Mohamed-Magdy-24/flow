@@ -3447,6 +3447,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get canvasNoPapers => 'لسه ماعملتش نوع ورقة، فمفيش حاجة تطلعها.';
 
   @override
+  String get canvasKindPaper => 'ورقة';
+
+  @override
+  String get canvasPaperUnusedSide =>
+      'الكارت ده كان كارت استدعاء ورقة: بيتستخدم جانب الموافقة بس، والخط التاني سايبه زي ما اترسم.';
+
+  @override
   String get configTransferExported => 'تم تصدير الإعدادات';
 
   @override

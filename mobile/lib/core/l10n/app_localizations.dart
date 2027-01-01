@@ -6335,6 +6335,18 @@ abstract class AppLocalizations {
   /// **'You have not made a paper type yet, so there is nothing to raise.'**
   String get canvasNoPapers;
 
+  /// No description provided for @canvasKindPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get canvasKindPaper;
+
+  /// No description provided for @canvasPaperUnusedSide.
+  ///
+  /// In en, this message translates to:
+  /// **'This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn.'**
+  String get canvasPaperUnusedSide;
+
   /// No description provided for @configTransferExported.
   ///
   /// In en, this message translates to:

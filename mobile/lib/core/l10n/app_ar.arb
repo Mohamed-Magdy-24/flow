@@ -1491,6 +1491,8 @@
   "canvasPaper": "الورقة اللي الكارت ده بيطلعها",
   "canvasChoosePaper": "اختار ورقة",
   "canvasNoPapers": "لسه ماعملتش نوع ورقة، فمفيش حاجة تطلعها.",
+  "canvasKindPaper": "ورقة",
+  "canvasPaperUnusedSide": "الكارت ده كان كارت استدعاء ورقة: بيتستخدم جانب الموافقة بس، والخط التاني سايبه زي ما اترسم.",
   "configTransferExported": "تم تصدير الإعدادات",
   "configTransferExporting": "جارٍ التصدير…",
   "configTransferHistoryEmpty": "لم يُنقل ملف إعدادات بعد.",

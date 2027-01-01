@@ -3474,6 +3474,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have not made a paper type yet, so there is nothing to raise.';
 
   @override
+  String get canvasKindPaper => 'Paper';
+
+  @override
+  String get canvasPaperUnusedSide =>
+      'This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn.';
+
+  @override
   String get configTransferExported => 'Configuration exported';
 
   @override

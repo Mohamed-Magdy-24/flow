@@ -1491,6 +1491,8 @@
   "canvasPaper": "The paper this card raises",
   "canvasChoosePaper": "Choose a paper",
   "canvasNoPapers": "You have not made a paper type yet, so there is nothing to raise.",
+  "canvasKindPaper": "Paper",
+  "canvasPaperUnusedSide": "This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn.",
   "configTransferExported": "Configuration exported",
   "configTransferExporting": "Exporting…",
   "configTransferHistoryEmpty": "No configuration file has been moved yet.",

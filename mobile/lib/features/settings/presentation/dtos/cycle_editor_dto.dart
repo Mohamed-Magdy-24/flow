@@ -161,15 +161,14 @@ class CycleEditorNodeDto {
   bool get isApproval => cycleStageKinds.contains(kind); // a card a paper stops at
   bool get isSubflow => kind == 'subflow';
   bool get isTrigger => kind == 'trigger';
-  bool get isStage => isApproval || isSubflow; // a card a paper waits at
+  bool get isPaper => kind == 'paper'; // names the paper raised here; nothing waits on it
+  String? get unusedSide => preservedConfig.string('unusedSide'); // the side a paper card skips
+  bool get isStage => isApproval || isSubflow;
   bool get ownerIsPerson => ownerKind == 'account' || ownerUserId != null;
-  bool get hasHolder =>
-      (ownerRole?.isNotEmpty ?? false) ||
-      ownerUserId != null ||
-      grantPersonNames.isNotEmpty;
+  bool get hasHolder => (ownerRole?.isNotEmpty ?? false) || ownerUserId != null || grantPersonNames.isNotEmpty;
 
-  /// Department/factory managers resolve against the creator; every
-  /// other role, and a named person, is fixed, as the web derives it.
+  /// Department/factory managers resolve against the creator; every other role, and a named person,
+  /// is fixed, as the web derives it.
   static String resolverFor(String role) => switch (role) {
     'dept_manager' => 'creator_department_manager',
     'factory_manager' => 'creator_factory_manager',
