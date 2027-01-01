@@ -145,7 +145,7 @@ export function tutorialEntries(
   for (const cap of catalogCapabilities) {
     if (cap.roles.some((role) => grant.roles.includes(role))) granted.add(cap.key);
   }
-  const entries = GUIDE_ENTRIES.filter((e) => e.anyOf.some((action) => granted.has(action)));
-  if (entries.length > 0) return entries;
-  return GUIDE_ENTRIES.filter((e) => e.id === 'guide');
+  // No fallback entry any more: the Guide used to point at itself, which he named as wrong. A grant that
+  // unlocks no screen still gets the tutorial's own intro, and the Guide is one click away in the sidebar.
+  return GUIDE_ENTRIES.filter((e) => e.anyOf.some((action) => granted.has(action)));
 }

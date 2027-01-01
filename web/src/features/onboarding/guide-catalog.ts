@@ -59,7 +59,6 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('documentTypes', '/settings/document-types', ['manageDocuments']),
   entry('eInvoicing', '/settings/e-invoicing', ['etaSettings']),
   entry('emailPaper', '/reports'),
-  entry('guide', '/settings/guide'),
   entry('home', '/'),
   entry('inbox', '/inbox', ['communication.dm']),
   entry('integrations', '/settings/integrations', ['admin.integrations', 'integrations.ownAccount'], true),

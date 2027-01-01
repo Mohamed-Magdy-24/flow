@@ -14,7 +14,8 @@ describe('guide catalogue', () => {
     const ids = visibleGuideEntries(nobody).map((e) => e.id);
     expect(ids).toContain('home');
     expect(ids).toContain('signatures');
-    expect(ids).toContain('guide');
+    // His words: "there is an option for the Guide page inside the Guide page itself, and that is wrong".
+    expect(ids).not.toContain('guide');
     expect(ids).toContain('startHere');
     expect(ids).toContain('dependentPapers');
     expect(ids).toContain('transferPaper');

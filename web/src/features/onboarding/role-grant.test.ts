@@ -91,7 +91,10 @@ describe('grant tutorial', () => {
     expect(entries.find((e) => e.id === 'locations')?.route).toBe('/settings/locations');
   });
 
-  it('a role-only grant still gets the guide', () => {
-    expect(tutorialEntries({ roles: ['cfo'], capabilities: [] }).map((e) => e.id)).toEqual(['guide']);
+  it('a role-only grant unlocks no screen, and no longer sends the tour to the Guide about itself', () => {
+    // His words: "there is an option for the Guide page inside the Guide page itself, and that is wrong".
+    // The grant still gets the tour's intro; what it no longer gets is an entry that opens the Guide from
+    // inside the Guide.
+    expect(tutorialEntries({ roles: ['cfo'], capabilities: [] })).toEqual([]);
   });
 });
