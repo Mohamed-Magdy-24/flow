@@ -31,6 +31,11 @@
     "remark": "Remark on the paper",
     "remarkPlaceholder": "What do you want to say about this paper?",
     "remarkSend": "Add the remark",
-    "remarkDone": "Your remark is on the paper."
+    "remarkDone": "Your remark is on the paper.",
+    "sendToArchive": "Send to the archive",
+    "archiveFiled": "Filed in the archive.",
+    "archiveAlready": "This paper is already in the archive.",
+    "archiveRefused": "The archive did not take this paper. Only an approved or paid paper is filed.",
+    "openArchive": "Open the archive"
   }
 }
