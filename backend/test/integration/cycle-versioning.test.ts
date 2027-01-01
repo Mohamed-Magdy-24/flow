@@ -19,7 +19,7 @@ const stepOf = (roleCode: string) => ({
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'gm', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'deptmanager', 'factorymanager']) tokens[key] = await h.login(key);
   const made = await h.call('POST', '/admin/document-types', {
     token: tokens.cfo!,
     body: {
@@ -104,6 +104,64 @@ describe('editing a cycle that has papers on it', () => {
     expect(oldSteps.rows.map((r) => r.role_code)).toEqual(['dept_manager', 'factory_manager']);
     const newSteps = await h.pool.query('SELECT role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [newWorkflowId]);
     expect(newSteps.rows.map((r) => r.role_code)).toEqual(['cfo']);
+  }, 60_000);
+
+  it('raises a paper after the edit on the new route, while the paper in flight advances on its own', async () => {
+    // A paper raised after the edit: the type has moved, so this one starts on the new route.
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: { typeCode: 'CVX', siteId: h.sites.F1, summary: 'Raised after the edit', amount: '12.00', currency: 'EGP', payload: {} },
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const fresh = await h.pool.query('SELECT workflow_id FROM documents WHERE id = $1', [created.body.id]);
+    expect(fresh.rows[0].workflow_id).not.toBe(workflowId);
+
+    // The paper already in flight still walks its own route: its first stage is the department manager's,
+    // which the new route does not even have.
+    const before = await h.call('GET', `/documents/${paperId}`, { token: tokens.deptmanager! });
+    expect(before.body.currentStep).toBe(1);
+    const acted = await h.call('POST', `/documents/${paperId}/approve`, { token: tokens.deptmanager!, body: { version: before.body.version } });
+    expect(acted.status, JSON.stringify(acted.body)).toBe(204);
+    const after = await h.call('GET', `/documents/${paperId}`, { token: tokens.deptmanager! });
+    expect(after.body.status).toBe('IN_REVIEW');
+    expect(after.body.currentStep).toBe(2);
+    const stillOld = await h.pool.query('SELECT workflow_id FROM documents WHERE id = $1', [paperId]);
+    expect(stillOld.rows[0].workflow_id).toBe(workflowId);
+  }, 60_000);
+
+  it('lets an edit to the type apply to new papers while the paper in flight finishes as it started', async () => {
+    const beforeEdit = await h.call('GET', `/documents/${paperId}`, { token: tokens.deptmanager! });
+    const edited = await h.call('PUT', `/admin/document-types/${typeId}`, {
+      token: tokens.cfo!,
+      body: {
+        nameEn: 'Versioning paper',
+        nameAr: 'ورقة النسخ',
+        creatorRoles: ['standard_user'],
+        amountRequired: false,
+        minAttachments: 0,
+        enabled: true,
+        terminalState: 'APPROVED',
+        fields: [
+          { key: 'note', type: 'text', required: false, labelKey: 'custom.note', labelEn: 'Note', labelAr: 'ملاحظة' },
+          { key: 'addedLater', type: 'text', required: false, labelKey: 'custom.addedLater', labelEn: 'Added later', labelAr: 'أضيف لاحقًا' },
+        ],
+        steps: [stepOf('cfo')],
+      },
+    });
+    expect(edited.status, JSON.stringify(edited.body)).toBe(200);
+
+    // The paper in flight did not change shape: same revision, no field it never had, same route.
+    const afterEdit = await h.call('GET', `/documents/${paperId}`, { token: tokens.deptmanager! });
+    expect(afterEdit.body.revision).toBe(beforeEdit.body.revision);
+    expect(afterEdit.body.payload.addedLater).toBeUndefined();
+    const route = await h.pool.query('SELECT workflow_id FROM documents WHERE id = $1', [paperId]);
+    expect(route.rows[0].workflow_id).toBe(workflowId);
+
+    // And it finishes on the route it started on: the second stage of the old route approves it.
+    const finished = await h.call('POST', `/documents/${paperId}/approve`, { token: tokens.factorymanager!, body: { version: afterEdit.body.version } });
+    expect(finished.status, JSON.stringify(finished.body)).toBe(204);
+    const done = await h.call('GET', `/documents/${paperId}`, { token: tokens.employee! });
+    expect(done.body.status).toBe('APPROVED');
   }, 60_000);
 
   it('saves a board that only moved cards without making a version', async () => {
