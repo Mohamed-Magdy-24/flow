@@ -55,6 +55,9 @@
       "paid": "Paid",
       "purchasing": "Purchasing"
     },
-    "exportRows": "Export this table (Excel)"
+    "exportRows": "Export this table (Excel)",
+    "fromMonth": "From month",
+    "toMonth": "To month",
+    "anyMonth": "Any month"
   }
 }

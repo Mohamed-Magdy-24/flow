@@ -61,6 +61,33 @@ describe('who may see whom in per-person monitoring', () => {
     expect((await h.call('GET', `/monitoring/papers?year=${new Date().getFullYear()}&measure=everyone`, { token: tokens.employee! })).status).toBe(422);
   });
 
+  it('narrows the year to a month range, and refuses a range that crosses', async () => {
+    const year = new Date().getFullYear();
+    // A paper raised in a month this test picks, placed there so the filter has something to find.
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Raised in March', amount: '20.00', currency: 'EGP', payload: { payee: 'Acme', paymentMethod: 'cash', purpose: 'Month filter' } },
+    });
+    const id = (created.body as { id: string }).id;
+    // Submitted, because the report counts papers that were sent, not drafts, and placed in March.
+    await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: (created.body as { version: number }).version } });
+    await h.pool.query(`UPDATE documents SET created_at = make_timestamptz($2::int, 3, 10, 9, 0, 0) WHERE id = $1`, [id, year]);
+
+    const march = await h.call('GET', `/monitoring/papers?year=${year}&measure=raised&fromMonth=3&toMonth=3`, { token: tokens.employee! });
+    expect(march.status).toBe(200);
+    expect((march.body as { items: { id: string }[] }).items.map((paper) => paper.id)).toContain(id);
+
+    const june = await h.call('GET', `/monitoring/papers?year=${year}&measure=raised&fromMonth=6&toMonth=6`, { token: tokens.employee! });
+    expect((june.body as { items: { id: string }[] }).items.map((paper) => paper.id)).not.toContain(id);
+
+    const people = await h.call('GET', `/monitoring/people?year=${year}&fromMonth=6&toMonth=6`, { token: tokens.employee! });
+    expect(people.status).toBe(200);
+    expect((people.body as { scope: string }).scope).toBe('department');
+
+    expect((await h.call('GET', `/monitoring/people?year=${year}&fromMonth=7&toMonth=2`, { token: tokens.employee! })).status).toBe(422);
+    expect((await h.call('GET', `/monitoring/papers?year=${year}&measure=raised&fromMonth=0`, { token: tokens.employee! })).status).toBe(422);
+  });
+
   it('gives the finance team every person it may see, in the same year', async () => {
     const r = await h.call('GET', '/monitoring/people?year=' + new Date().getFullYear(), { token: tokens.finance! });
     expect(r.status).toBe(200);

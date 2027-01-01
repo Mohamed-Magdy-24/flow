@@ -3,6 +3,14 @@ import type { BudgetLine, MeasurePaper, PersonMonitoring } from '.././types';
 
 type WriteBody = { [key: string]: unknown };
 
+/** The year and, when the reader asks for them, the two months that narrow it. */
+function monthParams(year: number, fromMonth?: string, toMonth?: string): string {
+  const q = new URLSearchParams({ year: String(year) });
+  if (fromMonth) q.set('fromMonth', fromMonth);
+  if (toMonth) q.set('toMonth', toMonth);
+  return q.toString();
+}
+
 export interface SetupStateDto {
   steps: {
     key: string; titleEn: string; titleAr: string; path: string;
@@ -38,10 +46,11 @@ export const operationsActionQueries = {
     departmentId: string; docTypeId: string; fiscalYear: number; allocated: number; currency: string;
   }) => api('/budgets', { method: 'PUT', body }),
   dashboardDownloadProbe: () => api('/dashboards/summary?months=1&download=1'),
-  monitoringPeople: (year: number, siteId: string) =>
-    api<{ year: number; scope: 'all' | 'department'; items: PersonMonitoring[] }>(`/monitoring/people?year=${year}`, { siteId }),
-  monitoringPapers: (year: number, measure: string, siteId: string, userId?: string) =>
-    api<{ items: MeasurePaper[] }>(`/monitoring/papers?year=${year}&measure=${measure}${userId ? `&userId=${userId}` : ''}`, { siteId }),
+  monitoringPeople: (year: number, siteId: string, fromMonth?: string, toMonth?: string) =>
+    api<{ year: number; scope: 'all' | 'department'; items: PersonMonitoring[] }>(
+      `/monitoring/people?${monthParams(year, fromMonth, toMonth)}`, { siteId }),
+  monitoringPapers: (year: number, measure: string, siteId: string, fromMonth?: string, toMonth?: string) =>
+    api<{ items: MeasurePaper[] }>(`/monitoring/papers?${monthParams(year, fromMonth, toMonth)}&measure=${measure}`, { siteId }),
   announce: (body: WriteBody) => api<{ sent: number }>('/announce', { method: 'POST', body }),
   notificationsReadAll: () => api('/notifications/read-all', { method: 'POST' }),
   notificationRead: (id: string) => api(`/notifications/${id}/read`, { method: 'POST' }),

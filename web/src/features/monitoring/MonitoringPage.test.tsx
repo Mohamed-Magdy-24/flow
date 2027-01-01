@@ -91,7 +91,7 @@ describe('the narrow monitoring view', () => {
     await screen.findAllByText('Hana Employee');
     fireEvent.click(screen.getByRole('button', { name: /Withdrawal/ }));
     expect(await screen.findByText('CDV-14')).toBeInTheDocument();
-    expect(queriesMock.monitoringPapers).toHaveBeenCalledWith(2027, 'withdrawn', 'ALL');
+    expect(queriesMock.monitoringPapers).toHaveBeenCalledWith(2027, 'withdrawn', 'ALL', '', '');
   });
 
   it('gives each person a card of his own with his photo, name, ID and his types', async () => {
@@ -120,6 +120,19 @@ describe('the narrow monitoring view', () => {
     const text = await created[0]!.text();
     expect(text).toContain('Hana Employee');
     expect(text).toContain('FL-001');
+  });
+
+  it('narrows the year to a month range and asks the server for it', async () => {
+    auth.can.mockImplementation((action: string) => action === 'monitoring');
+    queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'all', items: [person] });
+    renderPage();
+    await screen.findAllByText('Hana Employee');
+    fireEvent.change(screen.getByLabelText('From month'), { target: { value: '3' } });
+    // The screen shows its skeleton while the narrowed request is in flight, then the rows again.
+    await screen.findAllByText('Hana Employee');
+    fireEvent.change(screen.getByLabelText('To month'), { target: { value: '6' } });
+    await screen.findAllByText('Hana Employee');
+    expect(queriesMock.monitoringPeople).toHaveBeenLastCalledWith(2027, 'ALL', '3', '6');
   });
 
   it('refuses the screen to a person who holds neither capability', () => {

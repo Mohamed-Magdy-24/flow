@@ -9,7 +9,7 @@ import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { appLocale } from '../../shared/format';
 import './MonitoringPage.css';
-import { MonitoringDefinitions, MonitoringYearPicker, monitoringColumns } from './MonitoringViews';
+import { MonitoringDefinitions, MonitoringMonthRange, MonitoringYearPicker, monitoringColumns } from './MonitoringViews';
 import { MonitoringModules, type ModuleId } from './MonitoringModules';
 import { MonitoringMatrix } from './MonitoringMatrix';
 import { monitoringExportRows } from './monitoringExport';
@@ -23,15 +23,20 @@ export function MonitoringPage() {
   const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
   const lang = appLocale(i18n.language);
-  const { state, setter } = useViewModelState(() => ({ year: new Date().getFullYear(), open: null as ModuleId | null }));
-  const { year, open } = state; const setYear = setter('year'); const setOpen = setter('open');
+  // His words: "filters beyond year only". The year is the window; the two months narrow it.
+  const { state, setter } = useViewModelState(() => ({
+    year: new Date().getFullYear(), open: null as ModuleId | null, fromMonth: '', toMonth: '',
+  }));
+  const { year, open, fromMonth, toMonth } = state;
+  const setYear = setter('year'); const setOpen = setter('open');
+  const setFromMonth = setter('fromMonth'); const setToMonth = setter('toMonth');
   // The finance team's view, or the narrow one every signed-in person holds for his own department.
   const narrow = !can('monitoring');
   const allowed = !narrow || can('monitoringDepartment');
 
   const people = useQuery({
-    queryKey: ['monitoring', year, activeSite],
-    queryFn: () => queries.monitoringPeople(year, activeSite),
+    queryKey: ['monitoring', year, activeSite, fromMonth, toMonth],
+    queryFn: () => queries.monitoringPeople(year, activeSite, fromMonth, toMonth),
     enabled: allowed,
   });
 
@@ -51,8 +56,10 @@ export function MonitoringPage() {
       <PageHeader title={t('monitoring.title')} subtitle={t('monitoring.subtitle')}
         actions={<Button variant="secondary" onClick={exportRows}><Download size={15} />{t('monitoring.exportRows')}</Button>} />
       <MonitoringYearPicker year={year} onYear={setYear} t={t} />
+      <MonitoringMonthRange from={fromMonth} to={toMonth} onFrom={setFromMonth} onTo={setToMonth} />
       {narrow && <p className="monitoring__note">{t('monitoring.departmentScope')}</p>}
-      <MonitoringModules rows={rows} open={open} onOpen={setOpen} year={year} activeSite={activeSite} narrow={narrow} />
+      <MonitoringModules rows={rows} open={open} onOpen={setOpen} year={year} activeSite={activeSite}
+        fromMonth={fromMonth} toMonth={toMonth} narrow={narrow} />
       {!narrow && <MonitoringDefinitions t={t} />}
       {rows.length === 0 ? (
         <EmptyState title={t('monitoring.empty')} body={t('monitoring.emptyHint')} />

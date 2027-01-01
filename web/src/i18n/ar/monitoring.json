@@ -55,6 +55,9 @@
       "paid": "مصروفة",
       "purchasing": "مشتريات"
     },
-    "exportRows": "تصدير هذا الجدول (إكسل)"
+    "exportRows": "تصدير هذا الجدول (إكسل)",
+    "fromMonth": "من شهر",
+    "toMonth": "إلى شهر",
+    "anyMonth": "أي شهر"
   }
 }

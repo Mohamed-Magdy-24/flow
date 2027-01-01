@@ -154,3 +154,11 @@
   font-weight: var(--weight-semibold);
   color: var(--color-accent-strong);
 }
+
+/* The month range that narrows the year. */
+.monitoring__months {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block: var(--space-2) var(--space-3);
+}

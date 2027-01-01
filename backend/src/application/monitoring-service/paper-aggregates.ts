@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { MonitoringService } from './monitoring-service.js';
 
-export const __MonitoringService_papers: MonitoringService['papers'] = async function(this: MonitoringService, year: number, siteIds: readonly string[] | null, deptIds: readonly string[] | null = null) {
+export const __MonitoringService_papers: MonitoringService['papers'] = async function(this: MonitoringService, year: number, siteIds: readonly string[] | null, deptIds: readonly string[] | null = null, window: MonthWindow | undefined = undefined) {
+    const bounds = monthBounds(window, 4);
     const r = await this.pool.query(
       `SELECT d.creator_id, d.doc_type_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar,
               COALESCE(d.currency, '') AS currency,
@@ -20,9 +21,9 @@ export const __MonitoringService_papers: MonitoringService['papers'] = async fun
        WHERE d.created_at >= make_timestamptz($1::int, 1, 1, 0, 0, 0) AND d.created_at < make_timestamptz($1::int + 1, 1, 1, 0, 0, 0)
          AND d.status <> 'DRAFT'
          AND ($2::uuid[] IS NULL OR d.site_id = ANY($2::uuid[]))
-         AND ($3::uuid[] IS NULL OR d.department_id = ANY($3::uuid[]))
+         AND ($3::uuid[] IS NULL OR d.department_id = ANY($3::uuid[]))${bounds.sql}
        GROUP BY 1, 2, 3, 4, 5, 6`,
-      [year, siteIds, deptIds],
+      [year, siteIds, deptIds, ...bounds.values],
     );
     const out = new Map<string, { types: Map<string, PersonTypeRow> }>();
     for (const x of r.rows) {
@@ -111,8 +112,33 @@ export interface MeasurePaper {
   personId: string;
 }
 
+/**
+ * His words: "filters beyond year only". The year stays the page's window and a month range narrows
+ * inside it, so a person can ask for March to June without inventing a second report.
+ */
+export interface MonthWindow {
+  fromMonth?: number | undefined;
+  toMonth?: number | undefined;
+}
+
+/** The two SQL fragments a window adds, and the values they read. */
+export function monthBounds(w: MonthWindow | undefined, first: number): { sql: string; values: (number | null)[] } {
+  return {
+    sql: ` AND ($${first}::int IS NULL OR EXTRACT(MONTH FROM d.created_at) >= $${first})
+           AND ($${first + 1}::int IS NULL OR EXTRACT(MONTH FROM d.created_at) <= $${first + 1})`,
+    values: [w?.fromMonth ?? null, w?.toMonth ?? null],
+  };
+}
+
+const month = z.coerce.number().int().min(1).max(12);
 export const monitoringQuery = z
-  .object({ year: z.coerce.number().int().min(2000).max(2100).default(() => new Date().getFullYear()) })
+  .object({
+    year: z.coerce.number().int().min(2000).max(2100).default(() => new Date().getFullYear()),
+    fromMonth: month.optional(),
+    toMonth: month.optional(),
+  })
+  .refine((q) => q.fromMonth === undefined || q.toMonth === undefined || q.fromMonth <= q.toMonth,
+    { message: 'The first month is after the last month', path: ['fromMonth'] })
   .strict();
 
 export const money = (value: unknown): number => Math.round(Number(value ?? 0) * 100) / 100;

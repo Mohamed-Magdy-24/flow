@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
-import { Button, Card, type Column } from '../../design-system/components';
+import { Button, Card, Select, type Column } from '../../design-system/components';
+import { useTranslation } from 'react-i18next';
+import { appLocale } from '../../shared/format';
 import type { PersonMonitoring } from '../../shared/api/types';
 import { formatAmount } from '../../shared/format';
 
@@ -114,6 +116,30 @@ export function MonitoringYearPicker({ year, onYear, t }: { year: number; onYear
       <Button size="sm" variant="secondary" onClick={() => onYear((y) => y + 1)} aria-label={t('monitoring.nextYear')}>
         {year + 1}
       </Button>
+    </div>
+  );
+}
+
+/** The month range that narrows the year: "filters beyond year only", in his words. */
+export function MonitoringMonthRange({ from, to, onFrom, onTo }: {
+  from: string; to: string; onFrom: (value: string) => void; onTo: (value: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = appLocale(i18n.language);
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const name = new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(Date.UTC(2027, index, 1)));
+    return { value: String(index + 1), label: name };
+  });
+  return (
+    <div className="monitoring__months">
+      <Select label={t('monitoring.fromMonth')} value={from} onChange={(event) => onFrom(event.target.value)}>
+        <option value="">{t('monitoring.anyMonth')}</option>
+        {months.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
+      </Select>
+      <Select label={t('monitoring.toMonth')} value={to} onChange={(event) => onTo(event.target.value)}>
+        <option value="">{t('monitoring.anyMonth')}</option>
+        {months.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
+      </Select>
     </div>
   );
 }

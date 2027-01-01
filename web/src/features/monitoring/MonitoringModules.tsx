@@ -16,12 +16,14 @@ export type ModuleId = (typeof MEASURES)[number] | 'waiting';
  * explanation." So each module is a door: it opens the papers behind it, and the average decision module
  * opens the page that measures it.
  */
-export function MonitoringModules({ rows, open, onOpen, year, activeSite, narrow = false }: {
+export function MonitoringModules({ rows, open, onOpen, year, activeSite, fromMonth, toMonth, narrow = false }: {
   rows: PersonMonitoring[];
   open: ModuleId | null;
   onOpen: (id: ModuleId | null) => void;
   year: number;
   activeSite: string;
+  fromMonth?: string;
+  toMonth?: string;
   /** The narrow view is the question "who raised papers here", so it offers that module only. */
   narrow?: boolean;
 }) {
@@ -53,17 +55,19 @@ export function MonitoringModules({ rows, open, onOpen, year, activeSite, narrow
           </Link>
         )}
       </div>
-      {open && <MeasurePapers measure={open} year={year} activeSite={activeSite} />}
+      {open && <MeasurePapers measure={open} year={year} activeSite={activeSite} fromMonth={fromMonth} toMonth={toMonth} />}
     </>
   );
 }
 
-function MeasurePapers({ measure, year, activeSite }: { measure: ModuleId; year: number; activeSite: string }) {
+function MeasurePapers({ measure, year, activeSite, fromMonth, toMonth }: {
+  measure: ModuleId; year: number; activeSite: string; fromMonth?: string; toMonth?: string;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const query = useQuery({
-    queryKey: ['monitoring-papers', measure, year, activeSite],
-    queryFn: () => queries.monitoringPapers(year, measure === 'waiting' ? 'raised' : measure, activeSite),
+    queryKey: ['monitoring-papers', measure, year, activeSite, fromMonth, toMonth],
+    queryFn: () => queries.monitoringPapers(year, measure === 'waiting' ? 'raised' : measure, activeSite, fromMonth, toMonth),
   });
   const columns: Column<MeasurePaper>[] = [
     { key: 'number', header: t('monitoring.paper'), render: (row) => <Link to={`/documents/${row.id}`}>{row.number ?? row.typeCode}</Link> },
