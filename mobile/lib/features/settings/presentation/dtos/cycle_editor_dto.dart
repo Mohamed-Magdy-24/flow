@@ -10,6 +10,9 @@ export 'package:flow_mobile/features/settings/presentation/dtos/cycle_stage_conf
 /// through in [preservedConfig]; a known key is only rewritten when
 /// the server sent it or the person changed it, so an absent quorum
 /// keeps the running stage's value, as on the web.
+/// The card kinds a paper stops at, shared by the board, the editor and the paper's own graph.
+const cycleStageKinds = <String>{'approval', 'sign', 'review'};
+
 class CycleEditorNodeDto {
   CycleEditorNodeDto({
     required this.id,
@@ -153,7 +156,8 @@ class CycleEditorNodeDto {
   /// are written back over the preserved config.
   final Set<String> touchedConfig = {};
 
-  bool get isApproval => kind == 'approval';
+  /// A card a paper stops at: the two that replaced the approval card, and one saved before the split.
+  bool get isApproval => cycleStageKinds.contains(kind);
   bool get isSubflow => kind == 'subflow';
   bool get isTrigger => kind == 'trigger';
   bool get isStage => isApproval || isSubflow;

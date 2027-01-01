@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/domain/document_status.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/cycle_editor_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/cycle_graph_node_state_resolver.dart';
 import 'package:flow_mobile/features/documents/presentation/views/cycle_graph_widgets/cycle_graph_path_marker.dart';
@@ -18,7 +19,7 @@ CycleGraphStates cycleGraphStates({
   final byId = {for (final n in nodes) n.id: n};
   final byStep = <int, CycleGraphNodeData>{};
   for (final n in nodes) {
-    if (n.kind == 'approval' && n.stepNo != null) {
+    if (cycleStageKinds.contains(n.kind) && n.stepNo != null) {
       byStep.putIfAbsent(n.stepNo!, () => n);
     }
   }
@@ -113,7 +114,7 @@ CycleGraphStates cycleGraphStates({
         final downstream = reachableFrom(edges[i].to);
         return !downstream.any((id) {
           final node = byId[id]!;
-          return node.kind == 'approval' &&
+          return cycleStageKinds.contains(node.kind) &&
               node.stepNo != null &&
               !visited.contains(node.stepNo);
         });

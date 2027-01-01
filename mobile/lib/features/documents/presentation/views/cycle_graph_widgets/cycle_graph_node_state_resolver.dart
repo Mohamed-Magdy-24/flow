@@ -1,4 +1,5 @@
 import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/cycle_editor_dto.dart';
 
 CycleNodeStates cycleGraphNodeStates({
   required List<CycleGraphNodeData> nodes,
@@ -18,7 +19,7 @@ CycleNodeStates cycleGraphNodeStates({
       nodeStates[node.id] = draft
           ? CycleNodeState.current
           : CycleNodeState.completed;
-    } else if (node.kind == 'approval' && node.stepNo != null) {
+    } else if (cycleStageKinds.contains(node.kind) && node.stepNo != null) {
       if (currentNode != null && node.id == currentNode.id) {
         nodeStates[node.id] = CycleNodeState.current;
       } else if (visited.contains(node.stepNo)) {

@@ -1,4 +1,5 @@
 import 'package:flow_mobile/features/documents/presentation/dtos/cycle_graph_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/cycle_editor_dto.dart';
 
 /// The graph indexed for walking: outgoing wires per node, nodes by
 /// id and by step, and the latest decision per step.
@@ -51,7 +52,7 @@ cycleGraphMarkTakenPaths({
         if (seen.contains(to)) continue;
         final target = byId[to]!;
         if (to != toId &&
-            (target.kind == 'approval' || target.kind == 'trigger')) {
+            (cycleStageKinds.contains(target.kind) || target.kind == 'trigger')) {
           continue;
         }
         seen.add(to);
