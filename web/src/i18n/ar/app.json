@@ -1,10 +1,13 @@
 {
   "app": {
-    "name": "Flow",
+    "name": "فلو",
     "tagline": "كل مستند، من الطلب إلى الاعتماد",
     "copyright": "© فلو 2026",
     "note": "مكتب الموافقات لكل مصنع وقسم.",
     "deskTagline": "مكتب الموافقات · {{site}}",
     "deskTaglineAll": "مكتب الموافقات · كل المصانع"
+  },
+  "sidebar": {
+    "noLocationYet": "لا يوجد موقع بعد"
   }
 }

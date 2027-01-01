@@ -13,14 +13,18 @@ vi.mock('react-i18next', () => ({
         'nav.expandSidebar': 'Expand sidebar',
         'nav.home': 'Home',
         'nav.search': 'Search papers',
+        'sidebar.noLocationYet': 'No location yet',
       })[key] ?? key,
     i18n: { language: 'en' },
   }),
 }));
+const authState = vi.hoisted(() => ({
+  sites: [{ id: 's1', code: 'BNF', nameEn: 'BNF', nameAr: 'BNF' }] as { id: string; code: string; nameEn: string; nameAr: string }[],
+}));
 vi.mock('../shared/auth/AuthContext', () => ({
   ALL_SITES: '__all__',
   useAuth: () => ({
-    profile: { id: 'u1', fullName: 'Magdy', hasAvatar: false, roles: ['standard_user'], sites: [{ id: 's1', code: 'BNF', nameEn: 'BNF', nameAr: 'BNF' }], integrations: { usable: 0 } },
+    profile: { id: 'u1', fullName: 'Magdy', hasAvatar: false, roles: ['standard_user'], sites: authState.sites, integrations: { usable: 0 } },
     can: () => false,
     activeSite: 's1',
     setActiveSite: vi.fn(),
@@ -87,5 +91,35 @@ describe('a person with no capability is offered no administration', () => {
     expect(container.querySelector('a[href="/settings/users"]')).toBeNull();
     expect(container.querySelector('a[href="/settings/roles"]')).toBeNull();
     expect(screen.queryByText('nav.administration')).toBeNull();
+  });
+});
+
+describe('the brand and the location switch', () => {
+  it('puts the product name beside the logo', () => {
+    authState.sites = [{ id: 's1', code: 'BNF', nameEn: 'BNF', nameAr: 'BNF' }];
+    renderSidebar(false);
+    expect(screen.getByText('Flow')).toBeInTheDocument();
+  });
+
+  it('cannot be clicked before the first location exists, and says so', () => {
+    authState.sites = [];
+    renderSidebar(false);
+    const site = screen.getByLabelText('topbar.factory') as HTMLSelectElement;
+    expect(site.disabled).toBe(true);
+    expect(screen.getByText('No location yet')).toBeInTheDocument();
+    authState.sites = [{ id: 's1', code: 'BNF', nameEn: 'BNF', nameAr: 'BNF' }];
+  });
+
+  it('offers the locations once one exists', () => {
+    authState.sites = [{ id: 's1', code: 'BNF', nameEn: 'BNF', nameAr: 'BNF' }];
+    renderSidebar(false);
+    const site = screen.getByLabelText('topbar.factory') as HTMLSelectElement;
+    expect(site.disabled).toBe(false);
+    expect(screen.queryByText('No location yet')).toBeNull();
+  });
+
+  it('shows no keyboard mark beside the search, which he did not understand', () => {
+    renderSidebar(false);
+    expect(screen.queryByText('⌘K')).toBeNull();
   });
 });

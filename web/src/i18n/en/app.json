@@ -6,5 +6,8 @@
     "note": "The approval desk for every factory and department.",
     "deskTagline": "Approval desk · {{site}}",
     "deskTaglineAll": "Approval desk · All factories"
+  },
+  "sidebar": {
+    "noLocationYet": "No location yet"
   }
 }

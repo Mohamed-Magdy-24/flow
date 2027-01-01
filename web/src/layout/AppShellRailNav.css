@@ -120,3 +120,24 @@
 .nav__item[aria-current='page'] svg {
   opacity: 1;
 }
+
+/* His words: the word beside the logo follows the language, and the location switch says what it is. */
+.sidebar__name {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  line-height: 1.1;
+}
+.sidebar__nolocation {
+  display: block;
+  font-size: var(--text-2xs);
+  color: var(--color-text-subtle);
+}
+.sidebar__site:disabled {
+  cursor: default;
+  color: var(--color-text-subtle);
+  background: transparent;
+  border-color: transparent;
+  padding-inline-start: 0;
+}
