@@ -89,4 +89,21 @@ export async function applyCreateGrant(svc: SiteService, tx: pg.PoolClient, p: P
     await tx.query(`UPDATE users SET department_id = $2, status = 'active', updated_at = now() WHERE id = $1`, [userId, grant.departmentId]);
     const guides = await markGuidesPending(tx, svc.notifications, userId, { gainedRoles: fallback });
     await svc.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'create-grant', before: { status: AccountStatus.Disabled, roleCodes: [] }, after: { status: AccountStatus.Active, roleCodes: roles, siteIds: grant.siteIds, pendingGuideRoles: guides.pendingGuideRoles } });
+    // His section 15: a new person in a department is announced to that department, and the notice names
+    // them and where they landed, so the notice can open their profile.
+    if (grant.departmentId) {
+      const who = await tx.query('SELECT full_name FROM users WHERE id = $1', [userId]);
+      const mates = await tx.query(
+        "SELECT id FROM users WHERE department_id = $1 AND status = 'active' AND id <> $2",
+        [grant.departmentId, userId],
+      );
+      const dept = await tx.query('SELECT name_en, name_ar FROM departments WHERE id = $1', [grant.departmentId]);
+      await svc.notifications.insertMany(tx, mates.rows.map((row) => ({
+        userId: row.id as string, documentId: null, event: 'new_member',
+        payload: {
+          userId, name: who.rows[0]?.full_name ?? null,
+          departmentName: dept.rows[0]?.name_en ?? null, departmentNameAr: dept.rows[0]?.name_ar ?? null,
+        },
+      })));
+    }
 }
