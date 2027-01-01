@@ -128,7 +128,13 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
   app.post('/announce', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) =>
-    s.accounts.announce(requirePrincipal(req), parse(z.object({ siteId: z.string().uuid().optional(), title: z.string().trim().min(2).max(120), body: z.string().trim().min(2).max(2000) }).strict(), req.body)),
+    s.accounts.announce(requirePrincipal(req), parse(z.object({
+      siteId: z.string().uuid().optional(),
+      siteIds: z.array(z.string().uuid()).max(50).optional(),
+      departmentIds: z.array(z.string().uuid()).max(200).optional(),
+      title: z.string().trim().min(2).max(120),
+      body: z.string().trim().min(2).max(2000),
+    }).strict(), req.body)),
   );
   app.post('/delegations/request', guard, async (req) =>
     s.accounts.requestDelegation(requirePrincipal(req), parse(z.object({ delegateId: z.string().uuid().optional(), note: z.string().trim().min(2).max(1000) }).strict(), req.body)),

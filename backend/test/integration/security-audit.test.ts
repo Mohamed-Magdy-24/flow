@@ -184,3 +184,42 @@ describe('security audit: throttling', () => {
     expect(limited).toBe(true);
   });
 });
+
+describe('security audit: an announcement reaches its audience and no further', () => {
+  it('reaches the department it names, not the departments beside it', async () => {
+    // His section 21: the audience is the whole company, or a department or all departments, in a
+    // location or all locations — and a person outside the audience gets nothing.
+    const deps = await h.pool.query('SELECT id FROM departments ORDER BY id');
+    expect(deps.rows.length).toBeGreaterThan(1);
+    const inside = deps.rows[0]!.id as string;
+    const outside = deps.rows[1]!.id as string;
+    const member = await h.pool.query("SELECT id FROM users WHERE department_id = $1 AND status = 'active' AND id <> $2 LIMIT 1", [inside, h.ids.cfo]);
+    const stranger = await h.pool.query("SELECT id FROM users WHERE department_id = $1 AND status = 'active' LIMIT 1", [outside]);
+    expect(member.rows[0]?.id).toBeTruthy();
+    expect(stranger.rows[0]?.id).toBeTruthy();
+
+    const sent = await h.call('POST', '/announce', {
+      token: tokens.cfo!,
+      body: { departmentIds: [inside], title: 'Department notice', body: 'Please read this notice.' },
+    });
+    expect(sent.status).toBe(200);
+    expect(sent.body.sent).toBeGreaterThan(0);
+
+    const told = await h.pool.query("SELECT user_id FROM notifications WHERE event = 'announcement' AND payload->>'title' = 'Department notice'");
+    const recipients = told.rows.map((r) => r.user_id as string);
+    expect(recipients).toContain(member.rows[0]!.id as string);
+    expect(recipients).not.toContain(stranger.rows[0]!.id as string);
+    // The sender is never told about their own announcement.
+    expect(recipients).not.toContain(h.ids.cfo);
+
+    // A department in a location outside the sender's scope is refused, not silently narrowed.
+    const elsewhere = await h.pool.query('SELECT id FROM departments WHERE site_id = $1 LIMIT 1', [h.sites.F2]);
+    if (elsewhere.rows[0]?.id) {
+      const outsideScope = await h.call('POST', '/announce', {
+        token: await h.login('deptmanager'),
+        body: { departmentIds: [elsewhere.rows[0].id], title: 'Outside', body: 'Not allowed.' },
+      });
+      expect([403, 404]).toContain(outsideScope.status);
+    }
+  });
+});
