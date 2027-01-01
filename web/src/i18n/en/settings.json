@@ -31,6 +31,7 @@
     "departmentManager": "Department manager",
     "noManagerYet": "No manager yet",
     "noDepartments": "No departments yet",
-    "createUserNeeds": "Needs a name, a valid email, a password of at least 8 characters, and at least one role."
+    "createUserNeeds": "Needs a name, a valid email, a password of at least 8 characters, and at least one role.",
+    "usersLocation": "Location"
   }
 }

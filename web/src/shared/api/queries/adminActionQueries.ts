@@ -71,7 +71,10 @@ export const adminActionQueries = {
     uploadFile<PdfTemplateDto & { kind: string }>(`/admin/document-types/${typeId}/pdf-template`, file),
   savePdfTemplateMap: (typeId: string, body: WriteBody) =>
     api(`/admin/document-types/${typeId}/pdf-template/map`, { method: 'PUT', body }),
-  usersAdmin: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'),
+  // `siteId` follows the location the person is working in; 'all' is the whole company in one list and
+  // the server only answers it for the user administrator.
+  usersAdmin: (siteId?: string) =>
+    api<{ items: UserWithSites[] }>(`/users?includeDisabled=1${siteId ? `&siteId=${encodeURIComponent(siteId)}` : ''}`),
   createUser: (body: WriteBody) => api('/users', { method: 'POST', body }),
   setUserRoles: (id: string, roleCodes: string[]) =>
     api(`/users/${id}/roles`, { method: 'PUT', body: { roleCodes } }),

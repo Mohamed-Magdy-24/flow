@@ -61,7 +61,10 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
   app.patch('/sites/:id', { preHandler: authenticateWith(s, 'admin.factories') }, async (req) =>
     s.sites.update(requirePrincipal(req), parse(id, req.params).id, parse(updateBody, req.body)),
   );
-  app.get('/users', guard, async (req) => ({ items: await s.sites.listUsers(requirePrincipal(req), (req.query as {[key: string]: unknown}).includeDisabled === '1') }));
+  app.get('/users', guard, async (req) => {
+    const query = req.query as { includeDisabled?: string; siteId?: string };
+    return { items: await s.sites.listUsers(requirePrincipal(req), query.includeDisabled === '1', query.siteId) };
+  });
   // Maker-checker: a new account waits bare and disabled for a checker (202).
   app.post('/users', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) =>
     reply.status(202).send(await s.sites.createUser(requirePrincipal(req), parse(createUserBody, req.body))));

@@ -10,6 +10,7 @@ import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../doma
 import { assertSitesInScope } from '../user-scope.js';
 import { can } from '../../domain/capabilities.js';
 import { normalizeEmail, normalizeFullName } from '../../domain/identity-text.js';
+import { filterUsersAtLocation } from './users-at-location.js';
 import type { SiteRepository, SiteRow } from '../../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
@@ -45,18 +46,26 @@ async list(p: Principal): Promise<SiteRow[]> {
     const all = await this.sites.listAll(this.pool);
     return all.filter((s) => scopeAllowsSite(vis,s.id));
   }
-async listUsers(p: Principal, includeDisabled = false) {
+async listUsers(p: Principal, includeDisabled = false, siteId?: string) {
     if (!can(p, 'admin.userRoles') && !can(p, 'users.suspend') && !can(p, 'users.resetPassword') && !can(p, 'security.sessions') && !can(p, 'security.resetTwoFactor')) throw forbidden('Not allowed to list accounts');
     const all = await this.sites.listUsersWithSites(this.pool, includeDisabled && can(p, 'users.suspend'));
     const vis = siteScope(p);
-    if (vis.kind==='all') return all;
     const deptSite = new Map((await this.sites.listDepartments(this.pool)).map((d) => [d.id, d.siteId]));
-    return all.filter((u) => {
+    const scoped = vis.kind === 'all' ? all : all.filter((u) => {
       if (u.id === p.id || u.siteIds.some((s) => scopeAllowsSite(vis,s))) return true;
       if (u.siteIds.length === 0 && u.departmentId === null) return vis.kind !== 'sites';
       const ds = u.departmentId !== null ? deptSite.get(u.departmentId) : undefined;
       return ds !== undefined && scopeAllowsSite(vis, ds);
     });
+    if (siteId === undefined) return scoped;
+    // The directory follows the location a person is working in; only the user administrator may ask
+    // for every location at once, because that is the whole company in one list.
+    if (siteId === 'all') {
+      if (!can(p, 'admin.userRoles')) throw forbidden('Listing every location needs the user administration right');
+      return scoped;
+    }
+    assertSitesInScope(p, [siteId]);
+    return filterUsersAtLocation(scoped, siteId, deptSite);
   }
 async update(
     p: Principal,
