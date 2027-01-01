@@ -99,6 +99,20 @@ const REVIEWED: Record<string, string> = {
   'features/documents/DocumentDetailPage/DocumentActionDialogs.tsx': "these dialogs only open from the header buttons, and each of those is drawn from the server's per-paper doc.actions",
   'features/documents/PrintSheetPage.tsx': 'a link to a guarded screen; the guard is the door',
   'features/documents/DocumentDetailPage/ArchiveLinks.tsx': 'a link into the archive, whose route is guarded by the archive capability',
+  'features/budgets/BudgetGroups.tsx': 'rendered only inside BudgetsPage, whose route is guarded by budgets or dashboards',
+  'features/documents/ChatPanel.tsx': 'rendered only when the paper itself says doc.actions.chat !== false, an answer the server gives per paper',
+  'features/documents/DocumentDetailPage/DocumentDetailErrorState.tsx': "the break-glass button receives canBreakGlass from the page, which asks can('security.breakGlass')",
+  'features/documents/DocumentFormPage/DocumentFormContent.tsx': 'the form only opens for a type the person may create; the server refuses any other',
+  'features/documents/PaperProgressBlocker.tsx': "the waiting-reason control is drawn from the paper's own answer, doc.actions.waitingReason",
+  'features/documents/SignaturePad/SignaturePad.tsx': 'the pad appears only inside an approve dialog, which opens from a button the server allowed on that paper',
+  'features/eta/EtaSettingsSections.tsx': 'rendered only inside EtaSettingsPage, whose route is guarded by etaSettings',
+  'features/home/HomePage/HomePageView.tsx': 'links only: to the approvals queue, whose route is guarded, and to the create form, which the server refuses without a type',
+  'features/navision/NavisionParts.tsx': 'rendered only inside NavisionModulePage, whose route is guarded',
+  'features/notifications/NotificationsContent.tsx': "the approve and return buttons are drawn per notification from the server's own answer",
+  'features/portal/PortalParts.tsx': 'rendered only inside PortalPage, whose route is guarded by etaInvoice',
+  'features/tracking/MovementsCard.tsx': "rendered only when the paper page asks can('tracking')",
+  'features/productivity/ProductivityPage.tsx': "the report downloads ask can('reports.export') and the email-paper card asks can('documents.create'); the demo card is drawn only when the server returns demo status for this account",
+  'features/tracking/PaperCard.tsx': "rendered only when the paper page asks can('tracking') or can('tracking.transfer')",
 };
 
 /**
@@ -107,20 +121,6 @@ const REVIEWED: Record<string, string> = {
  * fails on any new file that is neither reviewed nor on this list.
  */
 const PENDING: string[] = [
-  'features/budgets/BudgetGroups.tsx',
-  'features/documents/ChatPanel.tsx',
-  'features/documents/DocumentDetailPage/DocumentDetailErrorState.tsx',
-  'features/documents/DocumentFormPage/DocumentFormContent.tsx',
   'features/documents/DocumentListPage/DocumentListControls.tsx',
   'features/documents/PaperExtrasPanel.tsx',
-  'features/documents/PaperProgressBlocker.tsx',
-  'features/documents/SignaturePad/SignaturePad.tsx',
-  'features/eta/EtaSettingsSections.tsx',
-  'features/home/HomePage/HomePageView.tsx',
-  'features/navision/NavisionParts.tsx',
-  'features/notifications/NotificationsContent.tsx',
-  'features/portal/PortalParts.tsx',
-  'features/productivity/ProductivityPage.tsx',
-  'features/tracking/MovementsCard.tsx',
-  'features/tracking/PaperCard.tsx',
 ];

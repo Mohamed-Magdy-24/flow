@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
 import { Button, Card } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { demoTenantToggle } from './productivityDto';
+import { demoTenantToggle, showsReportDownloads } from './productivityDto';
 import { ImapStatusLines } from './ImapStatusLines';
 import { WhatsAppCard } from './WhatsAppCard';
 import { ReportFormatButtons } from './ReportFormatButtons';
 import { useProductivityPage } from './useProductivityPage';
+import { useAuth } from '../../shared/auth/AuthContext';
 
 export function ProductivityPage() {
+  const { can } = useAuth();
   const {
     t, i18n, rawEmail, setRawEmail, phone, setPhone, message, setMessage,
     templateParameters, setTemplateParameters, templateParameterList, templateParametersOk, manualLink,
@@ -33,13 +35,13 @@ export function ProductivityPage() {
           </>
         )}
       </Card>
-      <Card>
+      {showsReportDownloads(can) && <Card>
         <h2>{t('productivity.reports')}</h2>
         <p>{t('productivity.byDepartment')} <ReportFormatButtons path="/reports/departments" stem="papers-by-department" download={download} /></p>
         <p>{t('productivity.byPerson')} <ReportFormatButtons path="/reports/people" stem="papers-by-person" download={download} /></p>
         <p>{t('productivity.auditExport')} <ReportFormatButtons path="/audit-log/export" stem="audit-log" download={download} /></p>
-      </Card>
-      <Card>
+      </Card>}
+      {can('documents.create') && <Card>
         <h2>{t('productivity.emailPaper')}</h2>
         <p>{t('productivity.emailPaperHint')}</p>
         <ImapStatusLines data={imap.data} status={imapStatus} lastPoll={imapLastPoll} />
@@ -47,7 +49,7 @@ export function ProductivityPage() {
         <Button loading={emailPaper.isPending} disabled={!rawEmail.trim()} onClick={() => emailPaper.mutate()}>
           {t('productivity.emailPaperAction')}
         </Button>
-      </Card>
+      </Card>}
       <WhatsAppCard
         t={t} phone={phone} setPhone={setPhone} message={message} setMessage={setMessage}
         templateParameters={templateParameters} setTemplateParameters={setTemplateParameters}

@@ -113,3 +113,10 @@ export function imapStatusText(status: ImapStatusDto | undefined): ImapReadiness
   if (!status.configured) return ImapReadiness.Missing;
   return status.enabled ? ImapReadiness.Polling : ImapReadiness.ConfiguredOff;
 }
+
+/**
+ * The report downloads on Reports and tools are closed to a person who may not export reports: the
+ * server refuses them, so offering the button would be a dead end (his rule: never show a feature a
+ * role cannot use). The same capability the paper list uses for its export decides it.
+ */
+export const showsReportDownloads = (can: (action: string) => boolean): boolean => can('reports.export');
