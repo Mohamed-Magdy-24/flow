@@ -3,6 +3,7 @@ import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
+import { useApiError } from '../../shared/hooks/useApiError';
 
 export interface PaperExtras {
   following: boolean;
@@ -19,6 +20,7 @@ export interface RecurringPaper {
 /** The extras read, the reader's recurring rules, and every mutation the panel offers. */
 export function usePaperExtras(documentId: string) {
   const { t } = useTranslation();
+  const apiError = useApiError();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { state, setter } = useViewModelState({ cadence: 'monthly' });
@@ -38,12 +40,12 @@ export function usePaperExtras(documentId: string) {
   const follow = useMutation({
     mutationFn: (on: boolean) => queries.followPaper(documentId, on),
     onSuccess: invalidate,
-    onError: () => toast('error', t('detail.extras.failed')),
+    onError: (error) => toast('error', apiError(error)),
   });
   const makeRecurring = useMutation({
     mutationFn: () => queries.makeRecurring(documentId, cadence),
     onSuccess: () => { invalidate(); toast('success', t('detail.extras.recurringMade')); },
-    onError: () => toast('error', t('detail.extras.failed')),
+    onError: (error) => toast('error', apiError(error)),
   });
   const toggleRecurring = useMutation({
     mutationFn: (rule: RecurringPaper) => queries.setRecurringActive(rule.id, !rule.active),

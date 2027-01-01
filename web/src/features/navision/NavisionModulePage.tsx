@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
+import { useApiError } from '../../shared/hooks/useApiError';
 import { NavisionRecordView } from './NavisionParts';
 
 interface NavisionModuleView { q: string; editing: string | null; draft: { [key: string]: string }; notice: string | null }
 
 export function NavisionModulePage() {
   const { t } = useTranslation();
+  const apiError = useApiError();
   const { integrationId = '', sourceId = '' } = useParams();
   const client = useQueryClient();
   const { state, setter } = useViewModelState<NavisionModuleView>(() => ({ q: '', editing: null, draft: {}, notice: null }));
@@ -31,7 +33,7 @@ export function NavisionModulePage() {
       setEditing(null);
       void client.invalidateQueries({ queryKey: ['nav-module-records', integrationId, sourceId] });
     },
-    onError: () => setNotice(t('navision.refused')),
+    onError: (error) => setNotice(apiError(error)),
   });
   if (records.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (records.isError || !records.data) {

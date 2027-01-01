@@ -43,7 +43,7 @@ export function AccountPage() {
   const upload = useMutation({
     mutationFn: (file: File) => queries.uploadAvatar(file),
     onSuccess: async () => { toast('success', t('account.photoSaved')); await refresh(); },
-    onError: () => toast('error', t('account.photoTooBig')),
+    onError: (error) => toast('error', apiError(error)),
   });
   const remove = useMutation({
     mutationFn: () => queries.deleteAvatar(),

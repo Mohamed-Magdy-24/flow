@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy, Wand2 } from 'lucide-react';
 import { Button, Card, Input, Select, useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
+import { useApiError } from '../../../shared/hooks/useApiError';
 import type { Board } from '../CanvasBoard';
 import { availableCycleTemplates, type CycleTemplate } from './cycleTemplates';
 
@@ -23,6 +24,7 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
   onCopied: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const apiError = useApiError();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { state, setter } = useViewModelState<CyclesAutobuildView>(() => ({ picked: [], threshold: '', thresholdRole: '' }));
@@ -38,7 +40,7 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
         thresholdRole: input.thresholdRole || null,
       }),
     onSuccess: (board) => { onBoard(board); toast('success', t('canvas.autobuildDone')); },
-    onError: () => toast('error', t('canvas.autobuildFailed')),
+    onError: (error) => toast('error', apiError(error)),
   });
   const copy = useMutation({
     mutationFn: () => queries.copyCycle(activeId),
@@ -47,7 +49,7 @@ export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }
       onCopied(made.id);
       toast('success', t('canvas.copyDone'));
     },
-    onError: () => toast('error', t('canvas.autobuildFailed')),
+    onError: (error) => toast('error', apiError(error)),
   });
   const templates = availableCycleTemplates(roles);
   const applyTemplate = (template: CycleTemplate) => {
