@@ -169,6 +169,17 @@
       "failed": "فشل",
       "pending": "بالانتظار"
     },
-    "received": "ما وصل ردًّا"
+    "received": "ما وصل ردًّا",
+    "meaning": {
+      "whatHappened": "ما الذي حدث",
+      "inboundDelivered": "ورد اتصال على «{{connection}}» وتم قبوله.",
+      "inboundRefused": "ورد اتصال على «{{connection}}» وتم رفضه.",
+      "inboundWaiting": "ورد اتصال على «{{connection}}» وما زال قيد المعالجة.",
+      "outboundDelivered": "أرسل Flow هذا إلى «{{connection}}» وتم قبوله في {{ms}} مللي ثانية.",
+      "outboundWaiting": "ينتظر Flow إرسال هذا إلى «{{connection}}».",
+      "outboundRetrying": "لم يستطع Flow إرسال هذا إلى «{{connection}}» وسيعيد المحاولة. كانت هذه المحاولة {{attempts}}.",
+      "outboundStopped": "توقّف Flow عن محاولة إرسال هذا إلى «{{connection}}» بعد {{attempts}} محاولات."
+    },
+    "whatHappened": "ما الذي حدث"
   }
 }

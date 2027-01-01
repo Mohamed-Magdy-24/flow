@@ -4,10 +4,12 @@ import { Badge, Button, Card, EmptyState, Select, SkeletonRows, Table, type Colu
 import { PageHeader } from '../../../layout/PageHeader';
 import { DateText } from '../../../shared/DateText';
 import type { IntegrationCall } from '../../../shared/api/types';
+import { callMeaning } from './callMeaning';
 
 export function IntegrationCallLog({ data, loading, filter, setFilter, replay, onRowClick }: PayloadDto) {
   const { t } = useTranslation();
   const callColumns: Column<IntegrationCall>[] = [
+    { key: 'meaning', header: t('integrations.whatHappened'), render: (c) => callMeaning(t, c) },
     { key: 'when', header: t('integrations.when'), render: (c) => <DateText value={c.createdAt} withTime /> },
     { key: 'direction', header: t('integrations.direction'), render: (c) => <Badge tone={c.direction === 'inbound' ? 'info' : 'neutral'}>{t(`integrations.directionKind.${c.direction}`)}</Badge> },
     { key: 'event', header: t('integrations.event'), render: (c) => c.event ? t(`integrations.eventKind.${c.event}`, { defaultValue: c.event }) : '—' },

@@ -160,6 +160,17 @@
       "failed": "Failed",
       "pending": "Waiting"
     },
-    "received": "What came back"
+    "received": "What came back",
+    "meaning": {
+      "whatHappened": "What happened",
+      "inboundDelivered": "A call came in on \"{{connection}}\" and it was accepted.",
+      "inboundRefused": "A call came in on \"{{connection}}\" and it was refused.",
+      "inboundWaiting": "A call came in on \"{{connection}}\" and it is still being worked on.",
+      "outboundDelivered": "Flow sent this to \"{{connection}}\" and it was accepted in {{ms}} ms.",
+      "outboundWaiting": "Flow is waiting to send this to \"{{connection}}\".",
+      "outboundRetrying": "Flow could not send this to \"{{connection}}\" and will try again. That was attempt {{attempts}}.",
+      "outboundStopped": "Flow stopped trying to send this to \"{{connection}}\" after {{attempts}} attempts."
+    },
+    "whatHappened": "What happened"
   }
 }
