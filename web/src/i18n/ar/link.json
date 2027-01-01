@@ -44,7 +44,7 @@
     "authUsername": "اسم المستخدم",
     "authDomain": "النطاق",
     "authDomainHint": "نطاق ويندوز إن كان للحساب نطاق.",
-    "authSecretBasic": "مفتاح وصول خدمة الويب",
+    "authSecretBasic": "كلمة المرور",
     "authSecretNtlm": "كلمة مرور ويندوز",
     "authSecretBearer": "الرمز",
     "archiveFields": "حقول الأرشيف",
@@ -53,6 +53,7 @@
     "archiveTypeField": "حقل النوع",
     "archiveFieldsHint": "أي حقول السجل يعرضها أرشيف نافيجن كعنوان الورقة وتاريخها ونوعها. الفراغ يستخدم الأسماء الشائعة.",
     "testSource": "اختبار تسجيل الدخول",
-    "testOk": "تم تسجيل الدخول وقراءة مجموعة السجلات."
+    "testOk": "تم تسجيل الدخول وقراءة مجموعة السجلات.",
+    "authSecretBasicHint": "يسمّيها Navision مفتاح الوصول إلى خدمة الويب."
   }
 }

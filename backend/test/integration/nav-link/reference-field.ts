@@ -34,6 +34,15 @@ export function startExternalSystem(): Promise<string> {
     req.on('end', () => {
       const raw = Buffer.concat(chunks).toString('utf8');
       const body = raw.length > 0 ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      if (req.method === 'GET' && url.startsWith('/$metadata')) {
+        // What a NAV OData service publishes to this account: the record sets it may reach.
+        res.writeHead(200, { 'content-type': 'application/xml' });
+        res.end('<?xml version="1.0" encoding="utf-8"?><edmx:Edmx Version="1.0"><Schema Namespace="NAV">'
+          + '<EntityContainer Name="NAV"><EntitySet Name="Documents" EntityType="NAV.Document"/>'
+          + '<EntitySet Name="Purchase_Invoice" EntityType="NAV.PurchaseInvoice"/>'
+          + '<EntitySet Name="Vendor" EntityType="NAV.Vendor"/></EntityContainer></Schema></edmx:Edmx>');
+        return;
+      }
       if (req.method === 'GET' && url.startsWith('/Documents')) {
         external.reads.push(url);
         res.writeHead(200, { 'content-type': 'application/json' });

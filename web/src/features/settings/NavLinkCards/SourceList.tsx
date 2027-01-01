@@ -119,7 +119,7 @@ export function SourceForm({
       )}
       {form.authMode !== 'none' && (
         <Input label={t(form.authMode === 'basic' ? 'link.authSecretBasic' : form.authMode === 'ntlm' ? 'link.authSecretNtlm' : 'link.authSecretBearer')}
-          hint={t('integrations.secretHint')} type="password" value={form.secret} onChange={(e) => set('secret', e.target.value)} dir="ltr" required />
+          hint={form.authMode === 'basic' ? t('link.authSecretBasicHint') : t('integrations.secretHint')} type="password" value={form.secret} onChange={(e) => set('secret', e.target.value)} dir="ltr" required />
       )}
       <Disclosure open={advancedFilled}>
         <Input label={t('link.keyField')} hint={t('link.keyFieldHint')} value={form.keyField} onChange={(e) => set('keyField', e.target.value)} dir="ltr" maxLength={60} optional />

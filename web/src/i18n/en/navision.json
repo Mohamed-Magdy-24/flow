@@ -12,6 +12,7 @@
     "linkMine": "Link my Navision user",
     "empty": "No records in this module yet.",
     "actions": "Actions",
-    "truncated": "Navision returned a full page; search to narrow it."
+    "truncated": "Navision returned a full page; search to narrow it.",
+    "reachableTitle": "What your Navision account can reach"
   }
 }

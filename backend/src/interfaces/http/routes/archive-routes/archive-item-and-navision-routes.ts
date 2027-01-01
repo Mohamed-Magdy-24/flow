@@ -137,6 +137,10 @@ app.get('/archive/navision/:integrationId/:sourceId/papers', guard, async (req) 
     return { ...res, page: page.page, pageSize: page.pageSize };
   });
 app.get('/navision/modules', guard, async (req) => ({ items: await s.odataSources.modules(requirePrincipal(req)) }));
+app.get('/navision/modules/:integrationId/:sourceId/reachable', guard, async (req) => {
+    const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
+    return s.odataSources.moduleList(requirePrincipal(req), integrationId, sourceId);
+  });
 app.get('/navision/modules/:integrationId/:sourceId/records', guard, async (req) => {
     const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
     const { page: _p, page_size: _ps, ...filterQuery } = req.query as {[key: string]: unknown};

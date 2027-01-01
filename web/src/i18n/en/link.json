@@ -44,7 +44,7 @@
     "authUsername": "Username",
     "authDomain": "Domain",
     "authDomainHint": "The Windows domain, when the account has one.",
-    "authSecretBasic": "Web-service access key",
+    "authSecretBasic": "Password",
     "authSecretNtlm": "Windows password",
     "authSecretBearer": "Token",
     "archiveFields": "Archive fields",
@@ -53,6 +53,7 @@
     "archiveTypeField": "Type field",
     "archiveFieldsHint": "Which record fields the Navision archive shows as a paper title, date and type. Empty uses the common names.",
     "testSource": "Test sign-in",
-    "testOk": "Signed in and read the record set."
+    "testOk": "Signed in and read the record set.",
+    "authSecretBasicHint": "Navision calls this the web-service access key."
   }
 }

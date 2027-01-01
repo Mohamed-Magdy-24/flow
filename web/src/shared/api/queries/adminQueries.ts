@@ -60,6 +60,8 @@ export const adminQueries = {
       `/archive/navision/${integrationId}/${sourceId}/papers?${params.toString()}`,
     ),
   navModules: () => api<{ items: NavModule[] }>('/navision/modules'),
+  navReachableModules: (integrationId: string, sourceId: string) =>
+    api<{ ok: boolean; serviceUrl: string; modules: string[]; message: string | null }>(`/navision/modules/${integrationId}/${sourceId}/reachable`),
   navModuleRecords: (integrationId: string, sourceId: string, params: URLSearchParams) =>
     api<{ items: NavModuleRecord[]; total: number; truncated: boolean; keyField: string; entitySet: string; writable: boolean; latencyMs: number; page: number; pageSize: number }>(
       `/navision/modules/${integrationId}/${sourceId}/records?${params.toString()}`,
