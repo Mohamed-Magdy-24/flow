@@ -64,5 +64,14 @@ function CyclesConditionFields({ node, board, labelOf, nodeUpdate, setBranchTarg
       </Select>)}
       <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: null })}>{t('canvas.conditionRemove')}</Button>
     </div>
-  ) : <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: { field: 'amount', op: 'gt', value: '0' } })}><Plus size={14} />{t('canvas.conditionAdd')}</Button>;
+  ) : (
+    <div className="cycles__condition">
+      {/* The stage asks a person, not a value: approved goes on, returned goes back to the card the
+          false side names. A field condition is still there for the boards that compare an amount. */}
+      {(['true', 'false'] as const).map((branch) => <Select key={branch} label={t(`canvas.outcome.${branch}`)} optional value={targetOf(branch)} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
+        <option value="">{t('canvas.branchNone')}</option>{board.nodes.filter((n: PayloadDto) => n.id !== node.id).map((n: PayloadDto) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
+      </Select>)}
+      <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: { field: 'amount', op: 'gt', value: '0' } })}><Plus size={14} />{t('canvas.conditionAdd')}</Button>
+    </div>
+  );
 }

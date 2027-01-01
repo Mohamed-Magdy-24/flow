@@ -180,6 +180,10 @@
     "stageAccessView": "يمكنك عرض هذه الورقة في هذه المرحلة",
     "stageAccessEdit": "يمكنك عرض هذه الورقة وتعديلها في هذه المرحلة",
     "refusedHead": "اللوحة ما اتحفظتش",
-    "refusedField": "{{field}}: {{reason}}"
+    "refusedField": "{{field}}: {{reason}}",
+    "outcome": {
+      "true": "لو اتوافق عليه، يروح لـ",
+      "false": "لو اترجع، يروح لـ"
+    }
   }
 }
