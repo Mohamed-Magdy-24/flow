@@ -58,7 +58,8 @@ describe('the printed sheet in Arabic', () => {
   it('is Arabic and right to left', async () => {
     const { container } = renderPage();
     expect(await screen.findByText('البيان')).toBeInTheDocument();
-    expect(screen.getByText('الاعتمادات')).toBeInTheDocument();
+    // The sheet now also offers the approvals as a part to tick, so the heading is asked for by role.
+    expect(screen.getByRole('heading', { name: 'الاعتمادات' })).toBeInTheDocument();
     expect(screen.getByText('رجوع إلى الورقة')).toBeInTheDocument();
     expect(screen.getByText('قسيمة صرف نقدية')).toBeInTheDocument();
     expect(screen.queryByText('Summary')).toBeNull();

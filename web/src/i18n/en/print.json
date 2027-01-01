@@ -29,6 +29,20 @@
     "whereSet": "Open Paper permissions",
     "skipped": "skipped (branch)",
     "qr": "Paper QR code",
-    "amountWords": "Amount in words"
+    "amountWords": "Amount in words",
+    "chooseParts": "Parts to print",
+    "paper": "Paper",
+    "papers": {
+      "A4": "A4 (Epson)",
+      "A5": "A5"
+    },
+    "parts": {
+      "header": "Title and status",
+      "details": "Details",
+      "fields": "Fields",
+      "approvals": "Approvals",
+      "signatures": "Signatures",
+      "footer": "Footer"
+    }
   }
 }

@@ -23,6 +23,8 @@ const ALLOWED = new Set([
   // WhatsApp delivery receipts (#63): the operator environment switches,
   // set exactly as written, like EMAIL_IMAP_ENABLED above.
   'WHATSAPP_APP_SECRET', 'WHATSAPP_WEBHOOK_VERIFY_TOKEN',
+  // Paper sizes on the print sheet (his section 15), written as they are on the paper itself.
+  'A4', 'A5',
 ]);
 
 /**

@@ -7,6 +7,8 @@ import { QrCode } from '../account/TwoFactorCard/QrCode';
 import { appLocale, formatAmount } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
 import { printSheetView, type PrintSignature, type PrintStepView } from './printSheetView';
+import { PrintOptions } from './PrintOptions';
+import { usePrintOptions } from './usePrintOptions';
 import './PrintSheetPage.css';
 
 function PlacedSignatureMarks({ signatures }: { signatures: PrintSignature[] }) {
@@ -20,7 +22,7 @@ function PlacedSignatureMarks({ signatures }: { signatures: PrintSignature[] }) 
 }
 
 
-function PrintApprovalsTable({ steps }: { steps: PrintStepView[] }) {
+function PrintApprovalsTable({ steps, signatures }: { steps: PrintStepView[]; signatures: boolean }) {
   const { t } = useTranslation();
   return <>
     <h2 className="sheet__h2">{t('print.approvals')}</h2>
@@ -32,7 +34,7 @@ function PrintApprovalsTable({ steps }: { steps: PrintStepView[] }) {
           <th scope="col">{t('print.decidedBy')}</th>
           <th scope="col">{t('print.decision')}</th>
           <th scope="col">{t('print.at')}</th>
-          <th scope="col">{t('print.signature')}</th>
+          {signatures && <th scope="col">{t('print.signature')}</th>}
         </tr>
       </thead>
       <tbody>
@@ -43,7 +45,7 @@ function PrintApprovalsTable({ steps }: { steps: PrintStepView[] }) {
             <td>{step.decidedBy}</td>
             <td>{step.decision}</td>
             <td>{step.decidedAt ? <DateText value={step.decidedAt} withTime /> : '—'}</td>
-            <td className="sheet__sign">{step.signatureImage ? <img src={step.signatureImage} alt={t('print.signature')} /> : null}</td>
+            {signatures && <td className="sheet__sign">{step.signatureImage ? <img src={step.signatureImage} alt={t('print.signature')} /> : null}</td>}
           </tr>
         ))}
       </tbody>
@@ -63,6 +65,7 @@ export function PrintSheetPage() {
     queryFn: () => queries.paperExtras(id),
   });
   const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) });
+  const { parts, toggle, paper, setPaper } = usePrintOptions();
   if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (sheet.isError) {
     return (
@@ -84,8 +87,10 @@ export function PrintSheetPage() {
         <span className="sheet-page__note">{t('print.recorded')}</span>
         <button type="button" className="btn btn--sm" onClick={print}>{t('print.hard')}</button>
       </div>
+      <PrintOptions parts={parts} toggle={toggle} paper={paper} setPaper={setPaper} />
+      <style>{`@page { size: ${paper}; margin: 16mm; }`}</style>
       <article className="sheet">
-        <header className="sheet__head">
+        {parts.header && <header className="sheet__head">
           <div>
             <div className="sheet__brand">{t('app.name')}</div>
             <h1 className="sheet__title">{typeName}</h1>
@@ -96,9 +101,9 @@ export function PrintSheetPage() {
             <div className="sheet__status">{view.statusLabel}</div>
             {extras.data && <div className="sheet__qr"><QrCode modules={extras.data.qr.modules} label={t('print.qr')} /></div>}
           </div>
-        </header>
-        {placedAt('header').length > 0 && <div><PlacedSignatureMarks signatures={placedAt('header')} /></div>}
-        <dl className="sheet__meta">
+        </header>}
+        {parts.signatures && placedAt('header').length > 0 && <div><PlacedSignatureMarks signatures={placedAt('header')} /></div>}
+        {parts.details && <dl className="sheet__meta">
           <div><dt>{t('print.summary')}</dt><dd>{detail.summary}</dd></div>
           <div><dt>{t('print.createdBy')}</dt><dd>{detail.creatorName}</dd></div>
           <div><dt>{t('print.createdAt')}</dt><dd><DateText value={detail.createdAt} withTime /></dd></div>
@@ -106,22 +111,23 @@ export function PrintSheetPage() {
           {extras.data?.amountWords && (
             <div><dt>{t('print.amountWords')}</dt><dd>{ar ? extras.data.amountWords.ar : extras.data.amountWords.en}</dd></div>
           )}
-        </dl>
-        {fields.length > 0 && (
+        </dl>}
+        {parts.fields && fields.length > 0 && (
           <table className="sheet__table">
             <tbody>
               {fields.map((f) => (
-                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}<PlacedSignatureMarks signatures={placedAt(f.key)} /></td></tr>
+                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}
+                  {parts.signatures && <PlacedSignatureMarks signatures={placedAt(f.key)} />}</td></tr>
               ))}
             </tbody>
           </table>
         )}
-        <PrintApprovalsTable steps={view.steps} />
-        {placedAt('footer').length > 0 && <div><PlacedSignatureMarks signatures={placedAt('footer')} /></div>}
-        <footer className="sheet__foot">
+        {parts.approvals && <PrintApprovalsTable steps={view.steps} signatures={parts.signatures} />}
+        {parts.signatures && placedAt('footer').length > 0 && <div><PlacedSignatureMarks signatures={placedAt('footer')} /></div>}
+        {parts.footer && <footer className="sheet__foot">
           <span>{t('print.generated')}</span>
           <span>{detail.number ?? detail.id}</span>
-        </footer>
+        </footer>}
       </article>
     </div>
   );
