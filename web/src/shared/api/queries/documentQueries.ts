@@ -54,6 +54,9 @@ export const documentQueries = {
   dmStickerUrl: (id: string) => fetchBlobUrl(`/dm/stickers/${id}/file`),
   dmSendSticker: (id: string, stickerId: string) =>
     api<DmMessage>(`/dm/conversations/${id}/stickers`, { method: 'POST', body: { stickerId } }),
+  /** His decision: a paper received in a chat runs a NEW paper of the same type on the same cycle. */
+  dmRerunPaper: (conversationId: string, documentId: string) =>
+    api<{ id: string; number: string | null }>(`/dm/conversations/${conversationId}/papers/${documentId}/rerun`, { method: 'POST' }),
   dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
   savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
   savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),

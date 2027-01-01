@@ -5,12 +5,13 @@ import { queries } from '../../shared/api/queries';
 import type { DmMessage } from '../../shared/api/types';
 import { InboxPaperRemark } from './InboxPaperRemark';
 import { InboxPaperArchive } from './InboxPaperArchive';
+import { InboxPaperRun } from './InboxPaperRun';
 
 /**
  * One message in a chat: the paper it names, the photo or document it carries, and the words. A photo
  * shows as a photo and a document as a file with its size (his section 14).
  */
-export function InboxMessage({ message, own, time }: { message: DmMessage; own: boolean; time: string }) {
+export function InboxMessage({ message, own, time, conversationId }: { message: DmMessage; own: boolean; time: string; conversationId: string }) {
   const file = useQuery({
     queryKey: ['dm-attachment', message.attachment_id],
     queryFn: () => queries.dmAttachmentUrl(message.attachment_id!),
@@ -52,6 +53,7 @@ export function InboxMessage({ message, own, time }: { message: DmMessage; own: 
         )}
         {message.document_id && <InboxPaperRemark documentId={message.document_id} />}
         {message.document_id && <InboxPaperArchive documentId={message.document_id} />}
+        {message.document_id && <InboxPaperRun conversationId={conversationId} documentId={message.document_id} />}
         {message.body && <div className="inbox__body">{message.body}</div>}
         <div className="inbox__msgtime">{time}</div>
       </div>

@@ -23,7 +23,9 @@ export const __DocumentLifecycleService_returnDocument: DocumentLifecycleService
       const type = await this.typeById(tx, doc.docTypeId);
       // The paper goes back with a date on it: whoever has to fix it knows by when, and the notice says the same.
       const dueAt = await this.openReturnDeadline(tx, { documentId: id, revision: doc.revision });
-      const due = { dueAt: dueAt.toISOString() };
+      // His decision on the chat run-cycle: the notice carries the whole comment, so the person
+      // reads why the paper came back and what is missing before he opens it.
+      const due = { dueAt: dueAt.toISOString(), comment: clean };
       if (t.status === state.DocumentStatus.Returned) {
         await this.notifyCreator(tx, doc, 'returned', type.code, due);
       } else {

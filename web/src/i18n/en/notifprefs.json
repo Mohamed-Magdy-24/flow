@@ -71,7 +71,8 @@
       "delegation_accepted": "My delegation was accepted",
       "delegation_declined": "My delegation was declined",
       "security_two_factor_reset": "Two-factor was reset for me",
-      "security_password_reset": "A password was reset"
+      "security_password_reset": "A password was reset",
+      "stage_moved": "Your paper moved to the next stage"
     },
     "quiet": {
       "title": "Quiet hours",

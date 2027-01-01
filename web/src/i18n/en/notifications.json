@@ -47,7 +47,9 @@
       "privilege_change_cancelled": "A privilege change was cancelled",
       "privilege_change_conflict": "A privilege change needs proposing again",
       "security_two_factor_reset": "An administrator reset your two-factor authentication",
-      "security_password_reset": "An administrator reset your password"
+      "security_password_reset": "An administrator reset your password",
+      "stage_moved": "Your {{type}} {{number}} moved to the next stage",
+      "returned_with_comment": "Your {{type}} was returned: {{comment}}"
     },
     "allRead": "All read",
     "actedApprove": "Approved from the notification.",

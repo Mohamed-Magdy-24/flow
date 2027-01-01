@@ -36,6 +36,10 @@
     "archiveFiled": "Filed in the archive.",
     "archiveAlready": "This paper is already in the archive.",
     "archiveRefused": "The archive did not take this paper. Only an approved or paid paper is filed.",
-    "openArchive": "Open the archive"
+    "openArchive": "Open the archive",
+    "runCycle": "Run it through the cycle once",
+    "runDone": "A new paper is on its way through the cycle.",
+    "runNewPaper": "New paper {{number}} is walking the cycle.",
+    "runOpen": "Open it"
   }
 }

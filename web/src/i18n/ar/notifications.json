@@ -47,7 +47,9 @@
       "privilege_change_cancelled": "تم إلغاء تغيير صلاحية",
       "privilege_change_conflict": "يحتاج تغيير صلاحية إلى إعادة تقديم",
       "security_two_factor_reset": "أعاد مسؤول ضبط المصادقة الثنائية لحسابك",
-      "security_password_reset": "أعاد مسؤول ضبط كلمة المرور لحسابك"
+      "security_password_reset": "أعاد مسؤول ضبط كلمة المرور لحسابك",
+      "stage_moved": "ورقتك {{type}} {{number}} انتقلت إلى المرحلة التالية",
+      "returned_with_comment": "أُرجعت ورقتك {{type}}: {{comment}}"
     },
     "allRead": "الكل مقروء",
     "actedApprove": "تمت الموافقة من الإشعار.",

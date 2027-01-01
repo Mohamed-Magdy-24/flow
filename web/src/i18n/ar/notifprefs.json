@@ -71,7 +71,8 @@
       "delegation_accepted": "قُبِل التفويض الذي أعطيته",
       "delegation_declined": "رُفِض التفويض الذي أعطيته",
       "security_two_factor_reset": "أُعيد ضبط التحقق بخطوتين لحسابي",
-      "security_password_reset": "أُعيد ضبط كلمة مرور"
+      "security_password_reset": "أُعيد ضبط كلمة مرور",
+      "stage_moved": "ورقتي انتقلت إلى المرحلة التالية"
     },
     "quiet": {
       "title": "ساعات الهدوء",

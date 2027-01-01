@@ -1,6 +1,8 @@
 /** Every notification event the system can emit; used to validate preference writes. */
 export const NOTIFICATION_EVENTS = [
   'awaiting_action',
+  // His decision on the chat run-cycle: the creator hears about every stage the paper moves through.
+  'stage_moved',
   'approved',
   'at_purchasing',
   'returned',

@@ -21,7 +21,8 @@ export function NotificationNotice({ item }: { item: NotificationItem }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const dto = notificationDto(item);
-  const key = `notifications.events.${dto.event}`;
+  // A returned paper carries the whole comment, so the notice says why instead of only that it happened.
+  const key = dto.event === 'returned' && dto.comment ? 'notifications.events.returned_with_comment' : `notifications.events.${dto.event}`;
   const type = t(`docTypes.${dto.typeCode}`, { defaultValue: dto.typeCode });
   if (dto.event === 'automation_notify') {
     const own = automationNotice(dto, lang);
@@ -71,6 +72,7 @@ export function NotificationNotice({ item }: { item: NotificationItem }) {
           number: dto.number,
           steps: dto.steps,
           parentNumber: dto.parentNumber,
+          comment: dto.comment,
         }}
         components={{ date: dto.dueAt ? <DateText value={dto.dueAt} withTime /> : <span /> }}
       />

@@ -137,7 +137,7 @@ export function InboxDetail({ state }: { state: InboxState }) {
       <div className="inbox__messages">
         {state.messages.isLoading ? <SkeletonRows label={t('common.loading')} /> :
           (state.messages.data?.items ?? []).map((message) => (
-            <InboxMessage key={message.id} message={message} own={message.sender_id === state.profile?.id}
+            <InboxMessage key={message.id} message={message} conversationId={active.id} own={message.sender_id === state.profile?.id}
               time={state.fmtTime(message.created_at)} />
           ))}
         <div ref={state.bottomRef} />

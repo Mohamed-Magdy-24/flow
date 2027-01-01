@@ -137,6 +137,11 @@ export const __DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders']
       tx,
       holders.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload })),
     );
+    // His decision on the chat run-cycle: the person who raised the paper hears about every stage it
+    // moves through, not only about the end. A creator who holds the stage already got the notice above.
+    if (doc.creatorId && !holders.includes(doc.creatorId)) {
+      await this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event: 'stage_moved', payload }]);
+    }
   };
 
 export const __DocumentCore_automationSnapshot: DocumentCore['automationSnapshot'] = function(this: DocumentCore, doc: DocumentRow, typeCode: string | null) {
