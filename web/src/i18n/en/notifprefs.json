@@ -66,7 +66,12 @@
       "privilege_change_approved": "Privilege change approved",
       "privilege_change_rejected": "Privilege change declined",
       "privilege_change_cancelled": "Privilege change cancelled",
-      "privilege_change_conflict": "Privilege change needs proposing again"
+      "privilege_change_conflict": "Privilege change needs proposing again",
+      "new_member": "A new member joins my department",
+      "delegation_accepted": "My delegation was accepted",
+      "delegation_declined": "My delegation was declined",
+      "security_two_factor_reset": "Two-factor was reset for me",
+      "security_password_reset": "A password was reset"
     },
     "quiet": {
       "title": "Quiet hours",

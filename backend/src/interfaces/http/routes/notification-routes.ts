@@ -39,7 +39,11 @@ export function notificationRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  app.get('/notification-prefs', guard, async (req) => ({ muted: await s.notifications.listMutes(s.pool, requirePrincipal(req).id) }));
+  // The events the server itself accepts, sent with the mutes: a screen that draws its own list drifts
+  // from this one, and an event nobody can see is an event nobody can mute.
+  app.get('/notification-prefs', guard, async (req) => ({
+    muted: await s.notifications.listMutes(s.pool, requirePrincipal(req).id), events: NOTIFICATION_EVENTS,
+  }));
 
   app.put('/notification-prefs', guard, async (req, reply) => {
     const body = parse(prefBody, req.body);

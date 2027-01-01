@@ -66,7 +66,12 @@
       "privilege_change_approved": "الموافقة على تغيير صلاحية",
       "privilege_change_rejected": "رفض تغيير صلاحية",
       "privilege_change_cancelled": "إلغاء تغيير صلاحية",
-      "privilege_change_conflict": "تغيير صلاحية يحتاج إعادة تقديم"
+      "privilege_change_conflict": "تغيير صلاحية يحتاج إعادة تقديم",
+      "new_member": "عضو جديد ينضم إلى قسمي",
+      "delegation_accepted": "قُبِل التفويض الذي أعطيته",
+      "delegation_declined": "رُفِض التفويض الذي أعطيته",
+      "security_two_factor_reset": "أُعيد ضبط التحقق بخطوتين لحسابي",
+      "security_password_reset": "أُعيد ضبط كلمة مرور"
     },
     "quiet": {
       "title": "ساعات الهدوء",

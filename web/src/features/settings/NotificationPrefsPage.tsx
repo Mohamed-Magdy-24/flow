@@ -8,47 +8,6 @@ import { WebPushCard } from './WebPushCard';
 import { QuietHoursCard } from './QuietHoursCard';
 import './NotificationPrefsPage.css';
 
-const EVENTS = [
-  'awaiting_action',
-  'approved',
-  'at_purchasing',
-  'returned',
-  'return_to_relay',
-  'paid',
-  'purchased',
-  'cancelled',
-  'chat_message',
-  'chat_mention',
-  'dm_message',
-  'delegation_started',
-  'access_granted',
-  'access_request_submitted',
-  'access_request_approved',
-  'access_request_rejected',
-  'step_reminder',
-  'step_escalated',
-  'draft_created_for_you',
-  'document_forwarded',
-  'document_reassigned',
-  'break_glass',
-  'announcement',
-  'delegation_requested',
-  'paper_transferred',
-  'document_created',
-  'cycle_created',
-  'resubmit_due_soon',
-  'resubmit_overdue',
-  'paper_spawned',
-  'automation_notify',
-  'automation_run_failed',
-  'followed_paper_update',
-  'recurring_paper_created',
-  'privilege_change_submitted',
-  'privilege_change_approved',
-  'privilege_change_rejected',
-  'privilege_change_cancelled',
-  'privilege_change_conflict',
-];
 
 export function NotificationPrefsPage() {
   const { t } = useTranslation();
@@ -74,6 +33,8 @@ export function NotificationPrefsPage() {
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['notification-prefs'] }),
   });
 
+  // The events come from the server with the mutes, so a new event appears here the day it exists.
+  const events = prefs.data?.events ?? [];
   const muted = new Set(prefs.data?.muted ?? []);
   return (
     <>
@@ -87,7 +48,7 @@ export function NotificationPrefsPage() {
           <QueryError onRetry={() => { void prefs.refetch(); }} />
         ) : (
           <ul className="notifprefs">
-            {EVENTS.map((event) => {
+            {events.map((event) => {
               const isMuted = muted.has(event);
               return (
                 <li key={event} className="notifprefs__row">
