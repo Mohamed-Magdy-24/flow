@@ -31,6 +31,7 @@
     "decidedBy": "Answered by {{name}}",
     "nothingChosen": "Choose at least one role, factory, document type or capability",
     "yourPending": "Your request is waiting for an answer",
-    "createNeedsType": "Creating a document needs a document type to create it in: choose one above, and the tick can be sent with it."
+    "createNeedsType": "Creating a document needs a document type to create it in: choose one above, and the tick can be sent with it.",
+    "refusedField": "{{field}}: {{reason}}"
   }
 }

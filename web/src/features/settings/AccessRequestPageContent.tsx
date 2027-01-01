@@ -8,7 +8,7 @@ import { ConfirmApproveAccessRequestDialog, EditAccessRequestDialog, RejectAcces
 
 type Options = Awaited<ReturnType<typeof queries.accessRequestOptions>>;
 
-export function AccessRequestPageContent({ items, options, canRoles, pending, ar, editing, rejecting, confirming, editSaveDisabled, roleCodes, typeCodes, siteIds, capabilityKeys, note, t, onEdit, onReject, onApprove, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onCloseEdit, onSave, onCloseReject, onConfirmReject, onCloseConfirm, onConfirmApprove }: {
+export function AccessRequestPageContent({ items, options, canRoles, pending, ar, editing, rejecting, confirming, editSaveDisabled, roleCodes, typeCodes, siteIds, capabilityKeys, note, refusal, t, onEdit, onReject, onApprove, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onCloseEdit, onSave, onCloseReject, onConfirmReject, onCloseConfirm, onConfirmApprove }: {
   items: AccessRequestItem[];
   options: Options;
   canRoles: boolean;
@@ -23,6 +23,7 @@ export function AccessRequestPageContent({ items, options, canRoles, pending, ar
   siteIds: string[];
   capabilityKeys: string[];
   note: string;
+  refusal: { [field: string]: string } | null;
   t: TFunction;
   onEdit: (item: AccessRequestItem) => void;
   onReject: (item: AccessRequestItem) => void;
@@ -61,6 +62,7 @@ export function AccessRequestPageContent({ items, options, canRoles, pending, ar
         siteIds={siteIds}
         capabilityKeys={capabilityKeys}
         note={note}
+        refusal={refusal ?? undefined}
         t={t}
         onRoleCodes={onRoleCodes}
         onTypeCodes={onTypeCodes}
@@ -70,7 +72,7 @@ export function AccessRequestPageContent({ items, options, canRoles, pending, ar
         onClose={onCloseEdit}
         onSave={onSave}
       />}
-      {rejecting && <RejectAccessRequestDialog pending={pending} note={note} t={t} onNote={onNote} onClose={onCloseReject} onReject={onConfirmReject} />}
+      {rejecting && <RejectAccessRequestDialog pending={pending} note={note} refusal={refusal ?? undefined} t={t} onNote={onNote} onClose={onCloseReject} onReject={onConfirmReject} />}
       {confirming && <ConfirmApproveAccessRequestDialog item={confirming} pending={pending} t={t} onClose={onCloseConfirm} onConfirm={onConfirmApprove} />}
     </>
   );

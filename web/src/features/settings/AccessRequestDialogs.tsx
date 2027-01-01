@@ -20,7 +20,22 @@ function Checks({ items, value, onChange }: { items: CheckItem[]; value: string[
   );
 }
 
-export function EditAccessRequestDialog({ item, canRoles, pending, saveDisabled, roleItems, typeItems, siteItems, capabilityItems, roleCodes, typeCodes, siteIds, capabilityKeys, note, t, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onClose, onSave }: {
+/** The refused parts of a grant that have no input of their own: a checkbox group, named. */
+const GROUP_LABELS: { [field: string]: string } = {
+  roleCodes: 'req.roles', typeCodes: 'req.types', siteIds: 'req.sites', capabilityKeys: 'req.caps',
+};
+
+function RefusedGroups({ refusal, t }: { refusal?: { [field: string]: string }; t: TFunction }) {
+  const rows = Object.entries(refusal ?? {}).filter(([field]) => GROUP_LABELS[field] !== undefined);
+  if (rows.length === 0) return null;
+  return (
+    <ul role="alert" style={{ margin: 0, paddingInlineStart: 'var(--space-4)' }}>
+      {rows.map(([field, reason]) => <li key={field}>{t('req.refusedField', { field: t(GROUP_LABELS[field] as string), reason })}</li>)}
+    </ul>
+  );
+}
+
+export function EditAccessRequestDialog({ item, canRoles, pending, saveDisabled, roleItems, typeItems, siteItems, capabilityItems, roleCodes, typeCodes, siteIds, capabilityKeys, note, t, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onClose, onSave, refusal }: {
   item: AccessRequestItem;
   canRoles: boolean;
   pending: boolean;
@@ -42,6 +57,7 @@ export function EditAccessRequestDialog({ item, canRoles, pending, saveDisabled,
   onNote: (value: string) => void;
   onClose: () => void;
   onSave: () => void;
+  refusal?: { [field: string]: string };
 }) {
   return (
     <Dialog title={t('req.edit')} onClose={onClose} actions={<><Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button><Button loading={pending} disabled={saveDisabled} onClick={onSave}>{t('req.approve')}</Button></>}>
@@ -51,23 +67,25 @@ export function EditAccessRequestDialog({ item, canRoles, pending, saveDisabled,
         <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.sites')}</div><Checks items={siteItems} value={siteIds} onChange={onSiteIds} /></div>
         {canRoles && item.capabilityKeys.length > 0 && <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.caps')}</div><Checks items={capabilityItems} value={capabilityKeys} onChange={onCapabilityKeys} /></div>}
         {saveDisabled && <div className="field__hint" role="status">{t('req.nothingChosen')}</div>}
-        <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} optional />
+        <RefusedGroups refusal={refusal} t={t} />
+        <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} optional error={refusal?.note} />
       </div>
     </Dialog>
   );
 }
 
-export function RejectAccessRequestDialog({ pending, note, t, onNote, onClose, onReject }: {
+export function RejectAccessRequestDialog({ pending, note, t, onNote, onClose, onReject, refusal }: {
   pending: boolean;
   note: string;
   t: TFunction;
   onNote: (value: string) => void;
   onClose: () => void;
   onReject: () => void;
+  refusal?: { [field: string]: string };
 }) {
   return (
     <Dialog title={t('req.rejectTitle')} onClose={onClose} actions={<><Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button><Button variant="danger" loading={pending} onClick={onReject}>{t('req.reject')}</Button></>}>
-      <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} optional />
+      <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} optional error={refusal?.note} />
     </Dialog>
   );
 }

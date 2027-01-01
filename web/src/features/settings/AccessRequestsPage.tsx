@@ -28,8 +28,9 @@ export function AccessRequestsPage() {
         siteIds={m.siteIds}
         capabilityKeys={m.capabilityKeys}
         note={m.note}
+        refusal={m.actError}
         t={t}
-        onReject={(item) => { if (!act.isPending) { m.setDialog({ kind: 'reject', item }); m.setNote(''); } }}
+        onReject={(item) => { if (!act.isPending) { m.setDialog({ kind: 'reject', item }); m.setNote(''); m.clearActError(); } }}
         onEdit={m.openEdit}
         onApprove={(item) => { if (!act.isPending) m.setDialog({ kind: 'confirm', item }); }}
         onRoleCodes={m.setRoleCodes}
