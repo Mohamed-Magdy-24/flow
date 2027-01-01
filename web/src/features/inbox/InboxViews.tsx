@@ -4,6 +4,8 @@ import type { useInboxPage } from './useInboxPage';
 type InboxState = ReturnType<typeof useInboxPage>;
 import { useRef } from 'react';
 import { Archive, FileText, Pin, Search, Send, X } from 'lucide-react';
+import { InboxPaperPicker } from './InboxPaperPicker';
+import { useAuth } from '../../shared/auth/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
@@ -112,6 +114,9 @@ export function InboxThreadList({ state }: { state: InboxState }) {
 
 export function InboxDetail({ state }: { state: InboxState }) {
   const { t } = useTranslation();
+  // Sending is for an account the server would accept a message from; without the capability the
+  // composer is not offered at all.
+  const { can } = useAuth();
   const active = state.active;
   if (!active) return <section className="inbox__detail"><EmptyState title={t('inbox.pick')} /></section>;
   return (
@@ -135,7 +140,13 @@ export function InboxDetail({ state }: { state: InboxState }) {
               <div key={message.id} className={`inbox__msg${own ? ' inbox__msg--own' : ''}`}>
                 <div className="inbox__bubble">
                   {!own && <div className="inbox__sender">{message.sender_name}</div>}
-                  <div className="inbox__body">{message.body}</div>
+                  {message.document_id && (
+                    <Link to={`/documents/${message.document_id}`} className="inbox__doclink">
+                      <FileText size={14} aria-hidden="true" />
+                      {message.document_number ?? message.document_summary ?? message.document_id}
+                    </Link>
+                  )}
+                  {message.body && <div className="inbox__body">{message.body}</div>}
                   <div className="inbox__msgtime">{state.fmtTime(message.created_at)}</div>
                 </div>
               </div>
@@ -143,7 +154,16 @@ export function InboxDetail({ state }: { state: InboxState }) {
           })}
         <div ref={state.bottomRef} />
       </div>
-      <footer className="inbox__composer">
+      {state.paperOpen && (
+        <InboxPaperPicker onClose={() => state.setPaperOpen(false)}
+          onPick={(paperId) => {
+            state.setPaperOpen(false);
+            const body = state.draft.trim();
+            state.send.mutate({ id: active.id, body, documentId: paperId });
+            state.setDraft('');
+          }} />
+      )}
+      {can('communication.dm') && <footer className="inbox__composer">
         <textarea value={state.draft} onChange={(event) => state.setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) {
@@ -153,12 +173,15 @@ export function InboxDetail({ state }: { state: InboxState }) {
             }
           }} placeholder={t('inbox.composer')} rows={1}
           maxLength={4000} aria-label={t('inbox.composer')} />
+        <Button variant="secondary" onClick={() => state.setPaperOpen(true)} aria-label={t('inbox.sendPaper')}>
+          <FileText size={15} />
+        </Button>
         <Button variant="primary" onClick={() => {
           const body = state.draft.trim();
           if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
         }} disabled={!state.draft.trim() || state.send.isPending}
           aria-label={t('inbox.send')}><Send size={15} /></Button>
-      </footer>
+      </footer>}
     </section>
   );
 }

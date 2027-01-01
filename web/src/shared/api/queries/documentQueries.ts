@@ -36,7 +36,8 @@ export const documentQueries = {
   dmContacts: () => api<{ items: DmContact[] }>('/dm/contacts'),
   dmOpen: (userId: string, documentId?: string) => api<{ id: string; reused: boolean }>('/dm/conversations', { method: 'POST', body: { userId, ...(documentId ? { documentId } : {}) } }),
   dmMessages: (id: string) => api<{ items: DmMessage[] }>(`/dm/conversations/${id}/messages`),
-  dmSend: (id: string, body: string) => api<DmMessage>(`/dm/conversations/${id}/messages`, { method: 'POST', body: { body } }),
+  dmSend: (id: string, body: string, documentId?: string) =>
+    api<DmMessage>(`/dm/conversations/${id}/messages`, { method: 'POST', body: { body, ...(documentId ? { documentId } : {}) } }),
   dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
   savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
   savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),

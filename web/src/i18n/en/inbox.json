@@ -17,6 +17,8 @@
     "pin": "Pin the chat with {{name}}",
     "unpin": "Unpin the chat with {{name}}",
     "archive": "Archive the chat with {{name}}",
-    "unarchive": "Unarchive the chat with {{name}}"
+    "unarchive": "Unarchive the chat with {{name}}",
+    "sendPaper": "Send a paper",
+    "searchPaper": "Number or summary of the paper"
   }
 }

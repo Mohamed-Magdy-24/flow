@@ -19,8 +19,11 @@ export function useInboxPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const activeId = params.get('c');
-  const { state: ui, patch, setter } = useViewModelState({ term: '', pickerOpen: false, pickerTerm: '', draft: '', showArchived: false });
-  const { term, pickerOpen, pickerTerm, draft, showArchived } = ui;
+  const { state: ui, patch, setter } = useViewModelState({
+    term: '', pickerOpen: false, pickerTerm: '', draft: '', showArchived: false, paperOpen: false,
+  });
+  const { term, pickerOpen, pickerTerm, draft, showArchived, paperOpen } = ui;
+  const setPaperOpen = setter('paperOpen');
   const setShowArchived = setter('showArchived');
   const setTerm = setter('term');
   const setPickerOpen = setter('pickerOpen');
@@ -59,7 +62,7 @@ export function useInboxPage() {
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['dm-list'] }); void queryClient.invalidateQueries({ queryKey: ['dm-count'] }); },
   });
   const send = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: string }) => queries.dmSend(id, body),
+    mutationFn: ({ id, body, documentId }: { id: string; body: string; documentId?: string }) => queries.dmSend(id, body, documentId),
     onSuccess: () => {
       setDraft('');
       void queryClient.invalidateQueries({ queryKey: ['dm-messages', activeId] });
@@ -82,7 +85,7 @@ export function useInboxPage() {
   return {
     t, profile, params, setParams, activeId, term, setTerm, pickerOpen, setPickerOpen,
     pickerTerm, setPickerTerm, draft, setDraft, bottomRef, list, contacts, openConv,
-    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange,
+    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange, paperOpen, setPaperOpen,
     fmtTime: (iso: string) => formatInboxTime(iso, i18n.language),
   };
 }

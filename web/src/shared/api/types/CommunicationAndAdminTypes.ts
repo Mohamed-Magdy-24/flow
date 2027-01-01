@@ -55,6 +55,10 @@ export interface DmMessage {
   sender_name: string;
   body: string;
   created_at: string;
+  /** The paper this message names, when it names one (his section 14). */
+  document_id?: string | null;
+  document_number?: string | null;
+  document_summary?: string | null;
 }
 
 export interface DmContact {

@@ -100,6 +100,7 @@ const REVIEWED: Record<string, string> = {
   'features/documents/PrintSheetPage.tsx': 'a link to a guarded screen; the guard is the door',
   'features/documents/DocumentDetailPage/ArchiveLinks.tsx': 'a link into the archive, whose route is guarded by the archive capability',
   'features/budgets/BudgetGroups.tsx': 'rendered only inside BudgetsPage, whose route is guarded by budgets or dashboards',
+  'features/inbox/InboxViews.tsx': "the composer is drawn only for an account holding communication.dm (can() in the same file), and both its controls call the DM endpoints, which the server refuses without that capability",
   'features/documents/ChatPanel.tsx': 'rendered only when the paper itself says doc.actions.chat !== false, an answer the server gives per paper',
   'features/documents/DocumentDetailPage/DocumentDetailErrorState.tsx': "the break-glass button receives canBreakGlass from the page, which asks can('security.breakGlass')",
   'features/documents/DocumentFormPage/DocumentFormContent.tsx': 'the form only opens for a type the person may create; the server refuses any other',
