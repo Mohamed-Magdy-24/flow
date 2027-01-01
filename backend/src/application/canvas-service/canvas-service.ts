@@ -11,7 +11,7 @@ import type { DocumentStatusRepository } from '../../infrastructure/repositories
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { stageGrant } from '../stage-holders.js';
 import type { Canvas } from './type-canvas-sync.js';
-import { TYPE_KINDS } from './canvas-inputs-and-kinds.js';
+import { CYCLE_KINDS, TYPE_KINDS } from './canvas-inputs-and-kinds.js';
 import { checkCycleReferences, checkCycleShape } from './cycle-validation.js';
 import type { CanvasInput } from './canvas-inputs-and-kinds.js';
 
@@ -127,7 +127,7 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
   // cycle_versions carries a context-required restrictive RLS policy (migration 112):
   // its queries run in a transaction so the tenant GUCs are pinned, never as bare pool queries.
   async saveCycleDraft(p: Principal, workflowId: string, input: CanvasInput) {
-    this.requireManager(p); this.checkKinds(input, ["trigger", "approval", "action", "subflow"], "cycle");
+    this.requireManager(p); this.checkKinds(input, CYCLE_KINDS, "cycle");
     // A draft is validated exactly like a publish: a board that could never be published must not
     // sit in the history looking like a route.
     checkCycleShape(input);

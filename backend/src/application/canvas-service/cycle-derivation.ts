@@ -10,6 +10,16 @@ import { checkCycleReferences, checkCycleShape } from './cycle-validation.js';
 import { CYCLE_KINDS } from './canvas-inputs-and-kinds.js';
 import type { CanvasInput } from './canvas-inputs-and-kinds.js';
 
+/**
+ * Whether the holder of this stage must sign. A signing card always does and a review card never
+ * does, whatever its config says; a card saved before the split keeps the choice it was given.
+ */
+function signatureRequired(kind: string, config: { requiresSignature?: boolean }, kept: { [key: string]: unknown } | undefined): boolean {
+  if (kind === 'sign') return true;
+  if (kind === 'review') return false;
+  return config.requiresSignature === true || kept?.requires_signature === true;
+}
+
 export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async function(this: CanvasService, tx: pg.PoolClient, workflowId: string) {
     const nodes = (await tx.query('SELECT id, kind, owner_role, owner_user_id, step_no, config, pos_x, pos_y, condition FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
     const edges = (await tx.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
@@ -92,7 +102,7 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
           assigneeUserId ? 'fixed_role' : (config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role'),
           config.actionKind ?? (kept?.action_kind as string | undefined) ?? 'approve',
           config.returnTo ?? (kept?.return_to as string | undefined) ?? 'creator',
-          config.requiresSignature === true || kept?.requires_signature === true,
+          signatureRequired(node.kind as string, config, kept as { [key: string]: unknown } | undefined),
           approvalQuorum,
           [...matrix.viewRoleCodes], [...matrix.editRoleCodes], [...matrix.viewUserIds], [...matrix.editUserIds],
         ],

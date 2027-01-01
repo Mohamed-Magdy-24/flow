@@ -54,6 +54,8 @@ export function spawnsOf(config: {[key: string]: unknown}): { typeCode: string; 
     .filter((x) => x.typeCode.length > 0);
 }
 
-export const CYCLE_KINDS = ['trigger', 'approval', 'action', 'subflow'];
+// A signing card and a review card are one step kind to the engine and differ in whether the holder
+// must sign. 'approval' stays for boards saved before the split.
+export const CYCLE_KINDS = ['trigger', 'approval', 'action', 'subflow', 'sign', 'review'];
 
 export const TYPE_KINDS = ['field_group', 'attachment', 'cycle_link'];

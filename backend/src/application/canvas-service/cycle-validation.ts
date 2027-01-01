@@ -11,11 +11,14 @@ import type { CanvasInput } from './canvas-inputs-and-kinds.js';
  * draft and publishing applies it, and both run this: a draft that could never be published
  * would sit in the history looking like a route, so it is refused when it is saved.
  */
+/** The cards that hold a person: an approval card saved before the split, and the two that replaced it. */
+const APPROVAL_KINDS = new Set(['approval', 'sign', 'review']);
+
 export function checkCycleShape(input: CanvasInput): void {
   // A cycle with no stage at all would leave every paper of its type unable to move, so it is
   // refused here rather than discovered at submit. A subflow is a stage: the paper waits there
   // on the linked paper, so a cycle that only invokes another cycle is a route.
-  if (input.nodes.filter((n) => n.kind === 'approval' || n.kind === 'subflow').length === 0) {
+  if (input.nodes.filter((n) => APPROVAL_KINDS.has(n.kind) || n.kind === 'subflow').length === 0) {
     throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
   }
   // A subflow names the paper type it invokes and nobody holds it: a holder on the node would
@@ -32,8 +35,8 @@ export function checkCycleShape(input: CanvasInput): void {
   // Every approval node names its holder: a role, or one employee. A node with
   // neither would derive no stage and the paper would silently skip it.
   for (const node of input.nodes) {
-    if (node.kind === 'approval' || node.kind === 'subflow') parseStagePermissions(node.config.stagePermissions);
-    if (node.kind !== 'approval') continue;
+    if (APPROVAL_KINDS.has(node.kind) || node.kind === 'subflow') parseStagePermissions(node.config.stagePermissions);
+    if (!APPROVAL_KINDS.has(node.kind)) continue;
     const role = node.ownerRole ?? (node.config.roleCode as string | undefined);
     if (!role && !node.ownerUserId) throw invalid('An approval node needs a role or a named person', { nodes: 'no_holder' });
     // A quorum the engine cannot read must not silently become 1 on save.

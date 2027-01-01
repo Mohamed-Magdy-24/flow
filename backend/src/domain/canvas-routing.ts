@@ -44,7 +44,7 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
         return 'A subflow stage needs one true connection and one false connection';
       }
     } else if (hasCondition) {
-      if (node.kind !== 'approval') return 'Only an approval stage can carry a true/false condition';
+      if (!STAGE_KINDS.has(node.kind)) return 'Only a stage can carry a true/false condition';
       if (!parseCondition(node.condition)) return 'A condition needs a field, an operator and a value it can be read with';
       const sides = outgoing.filter((e) => e.branch === 'true' || e.branch === 'false');
       if (outgoing.length !== 2 || sides.length !== 2) {
@@ -66,6 +66,9 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
  * edge — true side before false side, so numbering is stable — then any card the edges never reach,
  * in the order given. Numbering is a label; routing follows the edges themselves.
  */
+/** The cards a paper stops at: an approval card saved before the split, and the two that replaced it. */
+const STAGE_KINDS = new Set(['approval', 'sign', 'review', 'subflow']);
+
 export function approvalOrder(nodes: readonly RoutingNode[], edges: readonly RoutingEdge[]): string[] {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const outgoing = new Map<string, RoutingEdge[]>();
@@ -84,11 +87,11 @@ export function approvalOrder(nodes: readonly RoutingNode[], edges: readonly Rou
     if (visited.has(id) || !byId.has(id)) continue;
     visited.add(id);
     // A subflow is a stage the paper waits at, so it is numbered with the approvals.
-    if (byId.get(id)!.kind === 'approval' || byId.get(id)!.kind === 'subflow') order.push(id);
+    if (STAGE_KINDS.has(byId.get(id)!.kind)) order.push(id);
     for (const edge of outgoing.get(id) ?? []) queue.push(edge.to);
   }
   for (const node of nodes) {
-    if ((node.kind === 'approval' || node.kind === 'subflow') && !visited.has(node.id)) order.push(node.id);
+    if (STAGE_KINDS.has(node.kind) && !visited.has(node.id)) order.push(node.id);
   }
   return order;
 }
