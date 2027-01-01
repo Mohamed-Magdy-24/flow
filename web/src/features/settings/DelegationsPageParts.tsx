@@ -4,6 +4,7 @@ import { DateText } from '../../shared/DateText';
 import { DateTimeField } from '../../shared/DateTimeField';
 import { DirectionalPair } from '../../shared/DirectionalText';
 import type { Delegation } from '../../shared/api/types';
+import { PersonMentionPicker } from './PersonMentionPicker';
 
 export function DelegationsTable({ items, now, profileId, canManageOthers, t, onRemove }: {
   items: Delegation[];
@@ -73,10 +74,11 @@ export function DelegationDialogs({ asking, creating, askNote, form, reasons, va
             <option value="">{t('delegation.myself', { name: profileName })}</option>
             {users.filter((user) => user.id !== profileId).map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
           </Select>}
-          <Select label={t('delegation.delegate')} value={form.delegateId} error={createFields.delegateId} onChange={(event) => onForm({ ...form, delegateId: event.target.value })} required>
-            <option value="">{t('delegation.chooseDelegate')}</option>
-            {contacts.filter((contact) => contact.id !== (form.delegatorId || profileId)).map((contact) => <option key={contact.id} value={contact.id}>{contact.full_name}</option>)}
-          </Select>
+          {/* His section 32: "he types @ and it appears in a box" - the delegate is named, not scrolled for. */}
+          <PersonMentionPicker label={t('delegation.delegate')} value={form.delegateId || null}
+            people={contacts.filter((contact) => contact.id !== (form.delegatorId || profileId)).map((contact) => ({ id: contact.id, fullName: contact.full_name }))}
+            onSelect={(person) => onForm({ ...form, delegateId: person?.id ?? '' })} />
+          {createFields.delegateId && <p className="field__error" role="alert">{createFields.delegateId}</p>}
           <DateTimeField label={t('delegation.startsAt')} value={form.startsAt} error={createFields.startsAt} onChange={(startsAt) => onForm({ ...form, startsAt })} required />
           <DateTimeField label={t('delegation.endsAt')} value={form.endsAt} error={createFields.endsAt} onChange={(endsAt) => onForm({ ...form, endsAt })} required />
         </div>
