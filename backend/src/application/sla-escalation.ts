@@ -84,7 +84,7 @@ export async function transferStage(
   if (info.holderIds.length === 0) return false;
   const deputy = await tx.query<{ delegator_id: string; delegate_id: string }>(
     `SELECT delegator_id, delegate_id FROM delegations
-      WHERE delegator_id = ANY($1::uuid[]) AND starts_at <= now() AND ends_at > now()
+      WHERE delegator_id = ANY($1::uuid[]) AND accepted_at IS NOT NULL AND declined_at IS NULL AND starts_at <= now() AND ends_at > now()
         AND (doc_type_ids IS NULL OR $2 = ANY(doc_type_ids))
         AND (document_id IS NULL OR document_id = $3)
         AND delegate_id <> $4
@@ -106,7 +106,7 @@ export async function transferStage(
     // who only holds the stage as another person's deputy.
     const deputies = await tx.query<{ delegate_id: string }>(
       `SELECT delegate_id FROM delegations
-        WHERE delegate_id = ANY($1::uuid[]) AND starts_at <= now() AND ends_at > now()
+        WHERE delegate_id = ANY($1::uuid[]) AND accepted_at IS NOT NULL AND declined_at IS NULL AND starts_at <= now() AND ends_at > now()
           AND (document_id IS NULL OR document_id = $2)`,
       [info.holderIds, row.document_id],
     );

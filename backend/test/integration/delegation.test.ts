@@ -35,6 +35,10 @@ describe('absent-manager delegation (spec 4.6)', () => {
     });
     expect(create.status).toBe(201);
 
+    // His section 32: the other approves, done. Nothing is in force until the delegate accepts.
+    const accept = await h.call('POST', `/delegations/${(create.body as { id: string }).id}/accept`, { token: tokens.accountant! });
+    expect(accept.status).toBe(200);
+
     // delegate notified
     const notes = await h.call('GET', '/notifications?page=1&page_size=5', { token: tokens.accountant! });
     expect((notes.body as { items: { event: string }[] }).items.map((n) => n.event)).toContain('delegation_started');
@@ -68,6 +72,9 @@ describe('absent-manager delegation (spec 4.6)', () => {
       body: { delegateId: h.ids.treasuryofficer, startsAt: new Date(Date.now() - day).toISOString(), endsAt: new Date(Date.now() - 60000).toISOString() },
     });
     expect(create.status).toBe(201);
+    // An already-ended delegation cannot be accepted at all: no acceptance revives it.
+    const late = await h.call('POST', `/delegations/${(create.body as { id: string }).id}/accept`, { token: tokens.treasuryofficer! });
+    expect(late.status).toBe(409);
     const inbox = await h.call('GET', '/inbox?page=1&page_size=20', { token: tokens.treasuryofficer! });
     expect((inbox.body as { items: { id: string }[] }).items.some((x) => x.id === id)).toBe(false);
     const detail = await h.call('GET', `/documents/${id}`, { token: tokens.deptmanager! });
@@ -116,6 +123,8 @@ describe('pending names include active delegates', () => {
       body: { delegateId: h.ids.supervisor, startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: new Date(Date.now() + day).toISOString() },
     });
     expect(d1.status).toBe(201);
+    // In force only once the delegate has accepted it.
+    expect((await h.call('POST', `/delegations/${(d1.body as { id: string }).id}/accept`, { token: tokens.supervisor! })).status).toBe(200);
     const after = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
     const entry = after.body.pendingHolders.find((x: { id: string }) => x.id === h.ids.supervisor);
     expect(entry).toBeDefined();
@@ -132,5 +141,60 @@ describe('delegation never crosses a factory', () => {
     expect(crossByCfo.status).toBe(403);
     const same = await h.call('POST', '/delegations', { token: tokens.deptmanager!, body: { delegateId: h.ids.factorymanager, ...win } });
     expect(same.status).toBe(201);
+  });
+});
+
+describe('a delegation is not in force until the delegate accepts (his section 32)', () => {
+  const win = () => ({ startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: new Date(Date.now() + day).toISOString() });
+
+  it('changes nothing before acceptance, and is visible to both people as pending', async () => {
+    const id = await submittedPcv();
+    const create = await h.call('POST', '/delegations', { token: tokens.deptmanager!, body: { delegateId: h.ids.treasuryofficer, ...win() } });
+    expect(create.status).toBe(201);
+    const delegationId = (create.body as { id: string }).id;
+
+    // Absent everywhere it would matter: no inbox row, no approval right, no pending holder.
+    const inbox = await h.call('GET', '/inbox?page=1&page_size=20', { token: tokens.treasuryofficer! });
+    expect((inbox.body as { items: { id: string }[] }).items.some((x) => x.id === id)).toBe(false);
+    const detail = await h.call('GET', `/documents/${id}`, { token: tokens.treasuryofficer! });
+    expect(detail.body.actions.approve).toBe(false);
+    const cfoView = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
+    expect(cfoView.body.pendingHolders.some((x: { id: string }) => x.id === h.ids.treasuryofficer)).toBe(false);
+
+    // Pending is visible to both people.
+    for (const token of [tokens.deptmanager!, tokens.treasuryofficer!]) {
+      const list = await h.call('GET', '/delegations', { token });
+      const row = (list.body as { items: { id: string; acceptedAt: string | null; declinedAt: string | null }[] }).items.find((x) => x.id === delegationId);
+      expect(row).toBeDefined();
+      expect(row!.acceptedAt).toBeNull();
+      expect(row!.declinedAt).toBeNull();
+    }
+
+    // Accepting puts it in force and tells the delegator.
+    expect((await h.call('POST', `/delegations/${delegationId}/accept`, { token: tokens.treasuryofficer! })).status).toBe(200);
+    const after = await h.call('GET', `/documents/${id}`, { token: tokens.treasuryofficer! });
+    expect(after.body.actions.approve).toBe(true);
+    const told = await h.call('GET', '/notifications?page=1&page_size=10', { token: tokens.deptmanager! });
+    expect((told.body as { items: { event: string }[] }).items.map((n) => n.event)).toContain('delegation_accepted');
+  });
+
+  it('a declined delegation holds no paper, and the delegator is told', async () => {
+    const create = await h.call('POST', '/delegations', { token: tokens.deptmanager!, body: { delegateId: h.ids.treasuryofficer, ...win() } });
+    const delegationId = (create.body as { id: string }).id;
+    expect((await h.call('POST', `/delegations/${delegationId}/decline`, { token: tokens.treasuryofficer! })).status).toBe(200);
+    const told = await h.call('GET', '/notifications?page=1&page_size=10', { token: tokens.deptmanager! });
+    expect((told.body as { items: { event: string }[] }).items.map((n) => n.event)).toContain('delegation_declined');
+    // Answered once; a second answer is refused, and so is answering someone else's delegation.
+    expect((await h.call('POST', `/delegations/${delegationId}/accept`, { token: tokens.treasuryofficer! })).status).toBe(409);
+    const other = await h.call('POST', '/delegations', { token: tokens.deptmanager!, body: { delegateId: h.ids.treasuryofficer, ...win() } });
+    expect((await h.call('POST', `/delegations/${(other.body as { id: string }).id}/accept`, { token: tokens.employee! })).status).toBe(403);
+  });
+
+  it('the delegator can cancel a pending delegation', async () => {
+    const create = await h.call('POST', '/delegations', { token: tokens.deptmanager!, body: { delegateId: h.ids.treasuryofficer, ...win() } });
+    const delegationId = (create.body as { id: string }).id;
+    expect((await h.call('DELETE', `/delegations/${delegationId}`, { token: tokens.deptmanager! })).status).toBe(204);
+    const list = await h.call('GET', '/delegations', { token: tokens.treasuryofficer! });
+    expect((list.body as { items: { id: string }[] }).items.some((x) => x.id === delegationId)).toBe(false);
   });
 });

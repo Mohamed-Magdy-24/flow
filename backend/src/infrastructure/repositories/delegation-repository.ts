@@ -16,10 +16,14 @@ export interface DelegationRow {
   documentId: string | null;
   /** 'manual' deputy (#14) or automatic 'escalation' transfer (#13). */
   origin: string;
+  /** Set when the delegate accepted; null while the delegation is still pending. */
+  acceptedAt: Date | null;
+  /** Set when the delegate declined; a declined delegation never takes effect. */
+  declinedAt: Date | null;
 }
 
 const SELECT = `SELECT d.id, d.delegator_id, a.full_name AS delegator_name, d.delegate_id, b.full_name AS delegate_name,
-    d.starts_at, d.ends_at, d.doc_type_ids, d.created_by, d.document_id, d.origin
+    d.starts_at, d.ends_at, d.doc_type_ids, d.created_by, d.document_id, d.origin, d.accepted_at, d.declined_at
   FROM delegations d JOIN users a ON a.id = d.delegator_id JOIN users b ON b.id = d.delegate_id`;
 
 const map = (r: pg.QueryResultRow): DelegationRow => ({
@@ -34,14 +38,20 @@ const map = (r: pg.QueryResultRow): DelegationRow => ({
   createdBy: r.created_by,
   documentId: r.document_id ?? null,
   origin: r.origin ?? 'manual',
+  acceptedAt: (r.accepted_at as Date | null) ?? null,
+  declinedAt: (r.declined_at as Date | null) ?? null,
 });
+
+/** In force: the delegate accepted it and the clock is inside the window. */
+export const EFFECTIVE = 'accepted_at IS NOT NULL AND declined_at IS NULL AND starts_at <= now() AND ends_at > now()';
 
 export class DelegationRepository {
   async create(db: Db, row: { delegatorId: string; delegateId: string; startsAt: Date; endsAt: Date; docTypeIds: string[] | null; createdBy: string; documentId?: string | null; origin?: string }): Promise<DelegationRow> {
+    const origin = row.origin ?? 'manual';
     const ins = await db.query(
-      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, document_id, origin)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-      [row.delegatorId, row.delegateId, row.startsAt, row.endsAt, row.docTypeIds, row.createdBy, row.documentId ?? null, row.origin ?? 'manual'],
+      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, document_id, origin, accepted_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $8 = 'escalation' THEN now() ELSE NULL END) RETURNING id`,
+      [row.delegatorId, row.delegateId, row.startsAt, row.endsAt, row.docTypeIds, row.createdBy, row.documentId ?? null, origin],
     );
     return (await this.findById(db, ins.rows[0].id))!;
   }
@@ -58,6 +68,16 @@ export class DelegationRepository {
     return r.rows.map(map);
   }
 
+  /** The delegate's answer. Accepting and declining are the two ways a pending delegation ends. */
+  async answer(db: Db, id: string, accept: boolean): Promise<void> {
+    await db.query(
+      accept
+        ? 'UPDATE delegations SET accepted_at = now() WHERE id = $1 AND accepted_at IS NULL AND declined_at IS NULL'
+        : 'UPDATE delegations SET declined_at = now() WHERE id = $1 AND accepted_at IS NULL AND declined_at IS NULL',
+      [id],
+    );
+  }
+
   async remove(db: Db, id: string): Promise<void> {
     await db.query(`DELETE FROM delegations WHERE id = $1`, [id]);
   }
@@ -70,7 +90,7 @@ export class DelegationRepository {
   async activeDelegatorIds(db: Db, delegateId: string, docTypeId: string, documentId?: string): Promise<string[]> {
     const r = await db.query(
       `SELECT delegator_id FROM delegations
-       WHERE delegate_id = $1 AND starts_at <= now() AND ends_at > now()
+       WHERE delegate_id = $1 AND ${EFFECTIVE}
          AND (doc_type_ids IS NULL OR $2 = ANY(doc_type_ids))
          AND (document_id IS NULL OR document_id = $3)`,
       [delegateId, docTypeId, documentId ?? null],
@@ -83,7 +103,7 @@ export class DelegationRepository {
     if (delegatorIds.length === 0) return [];
     const r = await db.query(
       `SELECT delegator_id, delegate_id FROM delegations
-       WHERE delegator_id = ANY($1::uuid[]) AND starts_at <= now() AND ends_at > now()
+       WHERE delegator_id = ANY($1::uuid[]) AND ${EFFECTIVE}
          AND (doc_type_ids IS NULL OR $2 = ANY(doc_type_ids))
          AND (document_id IS NULL OR document_id = $3)`,
       [delegatorIds, docTypeId, documentId ?? null],

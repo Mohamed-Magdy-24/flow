@@ -135,7 +135,7 @@ export const __DocumentRepository_handlerClause: DocumentRepository['handlerClau
                       SELECT r3.code FROM user_roles ur3 JOIN roles r3 ON r3.id = ur3.role_id WHERE ur3.user_id = ${h}))))
               OR EXISTS (
                 SELECT 1 FROM delegations del
-                WHERE del.delegate_id = ${h} AND del.starts_at <= now() AND del.ends_at > now()
+                WHERE del.delegate_id = ${h} AND del.accepted_at IS NOT NULL AND del.declined_at IS NULL AND del.starts_at <= now() AND del.ends_at > now()
                   AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
                   AND (del.document_id IS NULL OR del.document_id = d.id)
                   AND ((ws.resolver = 'creator_department_manager' AND dep.manager_user_id = del.delegator_id)

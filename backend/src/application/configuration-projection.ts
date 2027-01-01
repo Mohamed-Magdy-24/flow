@@ -93,6 +93,7 @@ export async function configProjection(tx: pg.PoolClient): Promise<ConfigProject
        JOIN users a ON a.id = d.delegator_id AND a.status <> 'deleted'
        JOIN users b ON b.id = d.delegate_id AND b.status <> 'deleted'
       WHERE d.origin = 'manual' AND d.document_id IS NULL
+        AND d.accepted_at IS NOT NULL AND d.declined_at IS NULL
         AND (d.doc_type_ids IS NULL OR (SELECT count(*) FROM document_types t
               WHERE t.id = ANY(d.doc_type_ids)) = cardinality(d.doc_type_ids))
       ORDER BY lower(a.email), lower(b.email), d.starts_at, d.ends_at`,

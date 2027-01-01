@@ -23,6 +23,8 @@ export async function exportDelegations(pool: pg.Pool): Promise<ConfigDelegation
        JOIN users a ON a.id = d.delegator_id AND a.status = 'active'
        JOIN users b ON b.id = d.delegate_id AND b.status = 'active'
       WHERE d.origin = 'manual' AND d.document_id IS NULL AND d.ends_at > now()
+        -- A pending delegation is not in force here, so it is not carried to another installation.
+        AND d.accepted_at IS NOT NULL AND d.declined_at IS NULL
         AND EXISTS (SELECT 1 FROM user_sites x JOIN user_sites y ON y.site_id = x.site_id
                      JOIN sites s ON s.id = x.site_id AND NOT s.is_demo
                     WHERE x.user_id = d.delegator_id AND y.user_id = d.delegate_id)

@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { resolveScopeSiteIds, siteScope, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
@@ -60,6 +60,33 @@ export class DelegationService {
       await this.notifications.insertMany(tx, [{ userId: input.delegateId, documentId: null, event: 'delegation_started', payload: { endsAt: input.endsAt.toISOString() } }]);
       await this.audit.append(tx, { actorId: p.id, entity: 'delegation', entityId: row.id, action: 'create', before: null, after: row, siteId: shared[0] ?? null });
       return row;
+    });
+  }
+
+  /**
+   * The delegate's answer, which is what puts a delegation in force (his section 32: "the other
+   * approves, done"). Only the named delegate may answer, only while the row is pending, and only
+   * inside its window: a pending delegation that reached its end date simply ends, and accepting it
+   * later would revive a deputy nobody agreed to.
+   */
+  async answer(p: Principal, id: string, accept: boolean): Promise<DelegationRow> {
+    return withTransaction(this.pool, async (tx) => {
+      const row = await this.delegations.findById(tx, id);
+      if (!row) throw notFound('Delegation not found');
+      if (row.delegateId !== p.id) throw forbidden('Only the person a delegation names can answer it');
+      if (row.acceptedAt || row.declinedAt) throw conflict('This delegation was already answered');
+      if (row.endsAt.getTime() <= Date.now()) throw conflict('This delegation has ended');
+      await this.delegations.answer(tx, id, accept);
+      await this.notifications.insertMany(tx, [{
+        userId: row.delegatorId, documentId: null,
+        event: accept ? 'delegation_accepted' : 'delegation_declined',
+        payload: { delegateName: row.delegateName, startsAt: row.startsAt.toISOString(), endsAt: row.endsAt.toISOString() },
+      }]);
+      await this.audit.append(tx, {
+        actorId: p.id, entity: 'delegation', entityId: id, action: accept ? 'accept' : 'decline',
+        before: { acceptedAt: null, declinedAt: null }, after: { acceptedAt: accept ? new Date().toISOString() : null, declinedAt: accept ? null : new Date().toISOString() },
+      });
+      return (await this.delegations.findById(tx, id))!;
     });
   }
 

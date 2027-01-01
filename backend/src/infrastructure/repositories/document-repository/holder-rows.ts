@@ -30,7 +30,7 @@ export const __DocumentRepository_holderRows: DocumentRepository['holderRows'] =
     const relayPossible = p.rules.some((r) => r.effect === 'allow' && (r.action === 'documents.relay' || r.action === '*'));
 
     const delegationRows = (await db.query(
-      'SELECT delegator_id, doc_type_ids, document_id FROM delegations WHERE delegate_id = $1 AND starts_at <= now() AND ends_at > now()',
+      'SELECT delegator_id, doc_type_ids, document_id FROM delegations WHERE delegate_id = $1 AND accepted_at IS NOT NULL AND declined_at IS NULL AND starts_at <= now() AND ends_at > now()',
       [p.id],
     )).rows as { delegator_id: string; doc_type_ids: string[] | null; document_id: string | null }[];
     const users = new UserRepository();

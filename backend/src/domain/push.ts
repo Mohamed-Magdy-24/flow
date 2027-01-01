@@ -95,6 +95,8 @@ export const PUSH_LABELS: { [K in NotificationEvent]: Label } = {
   break_glass: { en: 'Emergency access was used on a paper', ar: 'تم استخدام وصول طارئ على ورقة' },
   announcement: { en: 'A new announcement', ar: 'يوجد إعلان جديد' },
   delegation_requested: { en: 'Someone asked you to act for them', ar: 'طلب منك أحدهم التصرف نيابة عنه' },
+  delegation_accepted: { en: 'Your delegation was accepted', ar: 'تم قبول تفويضك' },
+  delegation_declined: { en: 'Your delegation was declined', ar: 'تم رفض تفويضك' },
   paper_transferred: { en: 'A paper original was handed to you', ar: 'تم تسليمك أصل ورقة' },
   document_created: { en: 'A new paper was created', ar: 'تم إنشاء ورقة جديدة' },
   cycle_created: { en: 'A new cycle was created', ar: 'تم إنشاء دورة جديدة' },

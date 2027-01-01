@@ -24,6 +24,8 @@ export const NOTIFICATION_EVENTS = [
   'break_glass',
   'announcement',
   'delegation_requested',
+  'delegation_accepted',
+  'delegation_declined',
   'paper_transferred',
   'document_created',
   'cycle_created',
