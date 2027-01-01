@@ -38,8 +38,18 @@ export function WorkflowActionFields({ cfg, setConfig, types, people, roles, ar,
   );
 }
 
-export function WorkflowWaitFields({ cfg, setConfig, t }: PayloadDto) {
-  return <><Select label={t('automation.canvas.waitKind')} value={String(cfg.kind ?? 'duration')} onChange={(e) => setConfig({ kind: e.target.value })}><option value="duration">{t('automation.canvas.waitDuration')}</option><option value="until">{t('automation.canvas.waitUntil')}</option></Select>{cfg.kind === 'until' ? <Input label={t('automation.canvas.waitAt')} required value={String(cfg.at ?? '')} onChange={(e) => setConfig({ at: e.target.value })} /> : <Input label={t('automation.canvas.waitSeconds')} required value={String(cfg.seconds ?? 0)} onChange={(e) => setConfig({ seconds: Number(e.target.value) || 0 })} />}</>;
+export function WorkflowWaitFields({ cfg, setConfig, conditionEditor, t }: PayloadDto) {
+  const kind = String(cfg.kind ?? 'duration');
+  return <>
+    <Select label={t('automation.canvas.waitKind')} value={kind} onChange={(e) => setConfig({ kind: e.target.value })}><option value="duration">{t('automation.canvas.waitDuration')}</option><option value="until">{t('automation.canvas.waitUntil')}</option><option value="condition">{t('automation.canvas.waitCondition')}</option></Select>
+    {kind === 'until' && <Input label={t('automation.canvas.waitAt')} required value={String(cfg.at ?? '')} onChange={(e) => setConfig({ at: e.target.value })} />}
+    {kind === 'duration' && <Input label={t('automation.canvas.waitSeconds')} required value={String(cfg.seconds ?? 0)} onChange={(e) => setConfig({ seconds: Number(e.target.value) || 0 })} />}
+    {kind === 'condition' && <>
+      {conditionEditor(cfg.condition, (next: unknown) => setConfig({ condition: next }))}
+      <Input label={t('automation.canvas.waitPollSeconds')} optional value={String(cfg.pollSeconds ?? 30)} onChange={(e) => setConfig({ pollSeconds: Number(e.target.value) || 30 })} />
+      <p className="automation__hint">{t('automation.canvas.waitConditionHint')}</p>
+    </>}
+  </>;
 }
 
 export function WorkflowLoopFields({ cfg, setConfig, t }: PayloadDto) {

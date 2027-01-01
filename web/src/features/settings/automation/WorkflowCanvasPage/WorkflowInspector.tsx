@@ -25,7 +25,7 @@ export function WorkflowInspector({ node, labels, setLabels, types, people, role
       {node.kind === 'trigger' && <WorkflowTriggerFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}
       {node.kind === 'condition' && conditionEditor(cfg.condition, (next) => setConfig(node, { condition: next }))}
       {node.kind === 'action' && <WorkflowActionFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} types={types} people={people} roles={roles} ar={ar} fieldOptions={fieldOptions} t={t} />}
-      {node.kind === 'wait' && <WorkflowWaitFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} t={t} />}
+      {node.kind === 'wait' && <WorkflowWaitFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}
       {node.kind === 'loop' && <WorkflowLoopFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} t={t} />}
     </div>
   );

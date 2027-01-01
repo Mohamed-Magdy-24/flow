@@ -143,7 +143,10 @@
         "end": "Where a path finishes."
       },
       "warnings": "Before this can run",
-      "warnedCount": "{{count}} to check"
+      "warnedCount": "{{count}} to check",
+      "waitCondition": "A condition holds",
+      "waitPollSeconds": "How often to look (seconds)",
+      "waitConditionHint": "The run looks at this condition until it holds, then moves on. A run started by a webhook has no paper unless the payload names one: the payload must carry documentId or documentNumber for a condition that reads the paper, and the run fails at once, saying so, when it carries neither."
     },
     "action": {
       "create_paper": "Create a paper",
