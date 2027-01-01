@@ -62,14 +62,14 @@ export function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: ()
         </>
       }
     >
-      <Select label={t('common.factory')} required value={form.siteId} onChange={(e) => patch({ siteId: e.target.value })}>
+      <Select label={t('common.factory')} required value={form.siteId} onChange={(e) => patch({ siteId: e.target.value })} error={model.saveFields.siteId}>
         {(model.profile?.sites ?? []).map((s) => (
           <option key={s.id} value={s.id}>{s.code} · {s.nameEn}</option>
         ))}
       </Select>
-      <Input label={t('common.type')} value={form.typeCode} onChange={(e) => patch({ typeCode: e.target.value })} placeholder={t('archive.typePlaceholder')} maxLength={40} required />
-      {!form.bulk && !isZip && <Input label={t('archive.fieldTitle')} value={form.title} onChange={(e) => patch({ title: e.target.value })} maxLength={200} required />}
-      <Input label={t('archive.reference')} value={form.referenceNo} onChange={(e) => patch({ referenceNo: e.target.value })} maxLength={80} optional />
+      <Input label={t('common.type')} value={form.typeCode} onChange={(e) => patch({ typeCode: e.target.value })} placeholder={t('archive.typePlaceholder')} maxLength={40} required error={model.saveFields.typeCode} />
+      {!form.bulk && !isZip && <Input label={t('archive.fieldTitle')} value={form.title} onChange={(e) => patch({ title: e.target.value })} maxLength={200} required error={model.saveFields.title} />}
+      <Input label={t('archive.reference')} value={form.referenceNo} onChange={(e) => patch({ referenceNo: e.target.value })} maxLength={80} optional error={model.saveFields.referenceNo} />
       <DateField label={t('archive.docDate')} value={form.docDate} onChange={(docDate) => patch({ docDate })} required />
       <Textarea label={t('archive.notes')} value={form.notes} onChange={(e) => patch({ notes: e.target.value })} maxLength={2000} rows={2} optional />
       <ArchiveFilePicker files={form.files} inputRef={(instance) => { model.fileRef.current = instance; }} onPick={() => model.fileRef.current?.click()} onFiles={(files) => patch({ files })} />

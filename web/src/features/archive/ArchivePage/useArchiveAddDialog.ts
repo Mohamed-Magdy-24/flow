@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
 import { ALL_SITES, useAuth } from '../../../shared/auth/AuthContext';
-import { useApiError } from '../../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
 import { isZipImport } from './archiveImportReport';
 import type { ImportReport } from './ImportReport';
 import { ImportNothing } from './ImportNothing';
@@ -22,6 +22,7 @@ export function useArchiveAddDialog(onClose: () => void, onDone: () => void) {
   const { profile, activeSite } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const defaultSite = activeSite !== ALL_SITES ? activeSite : (profile?.sites[0]?.id ?? '');
   const { state: form, patch } = useViewModelState<ArchiveAddForm>(() => ({
@@ -63,5 +64,5 @@ export function useArchiveAddDialog(onClose: () => void, onDone: () => void) {
     if (dirty) { patch({ confirmDiscard: true }); return; }
     onClose();
   };
-  return { profile, fileRef, form, patch, isZip, save, ready, requestClose };
+  return { profile, fileRef, form, patch, isZip, save, saveFields: fieldErrors(save.error), ready, requestClose };
 }
