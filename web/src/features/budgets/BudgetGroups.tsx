@@ -7,7 +7,7 @@ const money = (value: number, currency: string, lang: string) =>
   formatAmount(String(value), currency, lang);
 
 export function BudgetGroups({
-  rows, editable, lang, draft, setDraft, save,
+  rows, editable, lang, draft, setDraft, save, saveError,
 }: {
   rows: BudgetGroup[];
   editable: boolean;
@@ -15,6 +15,7 @@ export function BudgetGroups({
   draft: {[key: string]: string};
   setDraft: (draft: {[key: string]: string}) => void;
   save: { isPending: boolean; mutate: (line: BudgetGroup['lines'][number]) => void };
+  saveError: { line: BudgetGroup['lines'][number]; fields: {[key: string]: string} } | null;
 }) {
   const { t } = useTranslation();
   if (rows.length === 0) {
@@ -26,7 +27,7 @@ export function BudgetGroups({
         <Card key={group.departmentId} title={group.name}>
           <BudgetTotals group={group} lang={lang} />
           <BudgetLines group={group} editable={editable} lang={lang} draft={draft}
-            setDraft={setDraft} save={save} />
+            setDraft={setDraft} save={save} saveError={saveError} />
         </Card>
       ))}
     </div>
@@ -51,7 +52,7 @@ function BudgetTotals({ group, lang }: { group: BudgetGroup; lang: string }) {
   );
 }
 function BudgetLines({
-  group, editable, lang, draft, setDraft, save,
+  group, editable, lang, draft, setDraft, save, saveError,
 }: {
   group: BudgetGroup;
   editable: boolean;
@@ -59,6 +60,7 @@ function BudgetLines({
   draft: {[key: string]: string};
   setDraft: (draft: {[key: string]: string}) => void;
   save: { isPending: boolean; mutate: (line: BudgetGroup['lines'][number]) => void };
+  saveError: { line: BudgetGroup['lines'][number]; fields: {[key: string]: string} } | null;
 }) {
   const { t } = useTranslation();
   return (
@@ -85,7 +87,10 @@ function BudgetLines({
               <span className="budgets__edit">
                 <Input label={t('budgets.setAllocated', { type: lang === 'ar' ? line.typeNameAr : line.typeNameEn })}
                   value={draft[key] ?? (line.allocated > 0 ? String(line.allocated) : '')}
-                  onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} inputMode="decimal" optional />
+                  onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} inputMode="decimal" optional
+                  error={saveError && saveError.line.departmentId === line.departmentId && saveError.line.docTypeId === line.docTypeId
+                    ? saveError.fields.allocated ?? saveError.fields.currency
+                    : undefined} />
                 <Button size="sm" onClick={() => save.mutate(line)} disabled={save.isPending}>
                   {t('common.save')}
                 </Button>

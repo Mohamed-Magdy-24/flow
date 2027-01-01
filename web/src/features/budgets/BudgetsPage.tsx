@@ -47,7 +47,7 @@ export function BudgetsPage() {
           aria-label={t('budgets.nextYear')}>{state.year + 1}</Button>
       </div>
       <BudgetGroups rows={rows} editable={editable} lang={state.lang}
-        draft={state.draft} setDraft={state.setDraft} save={state.save} />
+        draft={state.draft} setDraft={state.setDraft} save={state.save} saveError={state.saveError} />
     </>
   );
 }
