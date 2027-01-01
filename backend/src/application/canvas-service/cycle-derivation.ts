@@ -53,6 +53,24 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
     // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
     // that only moves cards must never quietly turn a routed stage into a fixed-role one.
     const existing = (await tx.query('SELECT role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum, view_role_codes, edit_role_codes, view_user_ids, edit_user_ids FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
+    // The paper card can own the stage matrix: his words are that the roles belong to the paper, not
+    // to the approval card. It owns them when the board's stages either carry no lists of their own or
+    // carry exactly the paper's - so nothing widens. A board whose stages differ keeps them per stage,
+    // and the card says so instead of one list pretending to cover the others.
+    const paperCard = nodes.find((n) => n.kind === 'paper');
+    const paperMatrix = paperCard ? parseStagePermissions((paperCard.config as { stagePermissions?: unknown }).stagePermissions) : null;
+    const sameLists = (a: StagePermissions, b: StagePermissions): boolean => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+    const canonical = (m: StagePermissions) => [m.viewRoleCodes, m.editRoleCodes, m.viewUserIds, m.editUserIds].map((list) => [...list].sort());
+    const ownLists = nodes
+      .filter((n) => n.kind === 'approval' || n.kind === 'sign' || n.kind === 'review')
+      .map((n) => (n.config as { stagePermissions?: unknown }).stagePermissions)
+      .filter((value) => value !== undefined)
+      .map((value) => parseStagePermissions(value))
+      // A stage that carries nothing of its own is not a stage that disagrees: it has no lists to
+      // disagree with.
+      .filter((m) => [m.viewRoleCodes, m.editRoleCodes, m.viewUserIds, m.editUserIds].some((list) => list.length > 0));
+    const stagesAgree = paperMatrix !== null && ownLists.every((own) => sameLists(own, paperMatrix));
+    const ownedMatrix = stagesAgree ? paperMatrix : null;
     const routing = new Map(
       existing
         .filter((r) => (r.assignee_user_id as string | null) !== null || (r.role_code as string | null) !== null)
@@ -61,7 +79,9 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
     // Stage matrix (#41): node config is the editor's copy; a save that does
     // not mention it keeps the stage's matrix, like its quorum.
     const matrixOf = (config: { stagePermissions?: unknown }, kept: { [key: string]: unknown } | undefined): StagePermissions =>
-      config.stagePermissions !== undefined
+      ownedMatrix !== null
+        ? ownedMatrix
+        : config.stagePermissions !== undefined
         ? parseStagePermissions(config.stagePermissions)
         : kept
           ? {
