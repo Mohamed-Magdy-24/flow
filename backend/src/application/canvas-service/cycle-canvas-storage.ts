@@ -8,32 +8,54 @@ import { spawnsOf } from './canvas-inputs-and-kinds.js';
 import type { CanvasInput } from './canvas-inputs-and-kinds.js';
 
 export const __CanvasService_writeCanvas: CanvasService['writeCanvas'] = async function(this: CanvasService, tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput) {
-    const nodeTable = which === 'cycle' ? 'cycle_nodes' : 'type_nodes';
     const edgeTable = which === 'cycle' ? 'cycle_edges' : 'type_edges';
     const ownerColumn = which === 'cycle' ? 'workflow_id' : 'doc_type_id';
     await tx.query(`DELETE FROM ${edgeTable} WHERE ${ownerColumn} = $1`, [ownerId]);
-    await tx.query(`DELETE FROM ${nodeTable} WHERE ${ownerColumn} = $1`, [ownerId]);
     // The client may send ids it made up for new nodes; keep a stable index so edges can be rebuilt.
     const idByIndex = new Map<number, string>();
-    for (const [index, node] of input.nodes.entries()) {
-      if (which === 'cycle') {
+    if (which === 'cycle') {
+      // A cycle node is not only a drawing: document_links points at it, and that column is
+      // ON DELETE SET NULL. Deleting every node to re-insert it (which this did) silently forgot
+      // the stage a linked paper was raised at, on every save. The nodes a client sends back are
+      // updated where they stand, so the row - and the id the link holds - survives the save.
+      const existing = new Set((await tx.query('SELECT id FROM cycle_nodes WHERE workflow_id = $1', [ownerId])).rows.map((r) => r.id as string));
+      // Stage numbers are unique per cycle, so they are cleared before they are written back: a
+      // board that swaps two stages would otherwise collide with the number the other one holds.
+      await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [ownerId]);
+      const kept = new Set<string>();
+      for (const [index, node] of input.nodes.entries()) {
+        const values = [
+          node.kind, node.label, node.icon, node.posX, node.posY,
+          // A subflow stage is held by nobody, whatever the client sent as its owner.
+          node.kind === 'subflow' ? 'none' : node.ownerKind,
+          node.kind === 'subflow' ? null : (node.ownerUserId ?? null),
+          node.kind === 'subflow' ? null : (node.ownerRole ?? null),
+          node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
+          // The papers a stage raises live in their own column: that is the one the engine reads
+          // when the stage is approved, so the panel and the engine share one source of truth.
+          JSON.stringify(spawnsOf(node.config)),
+        ];
+        if (node.id && existing.has(node.id)) {
+          await tx.query(
+            `UPDATE cycle_nodes SET kind = $2, label = $3, icon = $4, pos_x = $5, pos_y = $6, owner_kind = $7,
+                    owner_user_id = $8, owner_role = $9, step_no = $10, config = $11, condition = $12,
+                    spawns = $13, updated_at = now()
+              WHERE id = $1 AND workflow_id = $14`,
+            [node.id, ...values, ownerId],
+          );
+          kept.add(node.id); idByIndex.set(index, node.id); continue;
+        }
         const r = await tx.query(
           `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition, spawns)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
-          [
-            ownerId, node.kind, node.label, node.icon, node.posX, node.posY,
-            // A subflow stage is held by nobody, whatever the client sent as its owner.
-            node.kind === 'subflow' ? 'none' : node.ownerKind,
-            node.kind === 'subflow' ? null : (node.ownerUserId ?? null),
-            node.kind === 'subflow' ? null : (node.ownerRole ?? null),
-            node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
-            // The papers a stage raises live in their own column: that is the one the engine reads
-            // when the stage is approved, so the panel and the engine share one source of truth.
-            JSON.stringify(spawnsOf(node.config)),
-          ],
+          [ownerId, ...values],
         );
-        idByIndex.set(index, r.rows[0].id as string);
-      } else {
+        kept.add(r.rows[0].id as string); idByIndex.set(index, r.rows[0].id as string);
+      }
+      const gone = [...existing].filter((id) => !kept.has(id));
+      if (gone.length > 0) await tx.query('DELETE FROM cycle_nodes WHERE id = ANY($1::uuid[])', [gone]);
+    } else {
+      for (const [index, node] of input.nodes.entries()) {
         const r = await tx.query(
           `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
           [ownerId, node.kind, node.label, node.icon, node.posX, node.posY, JSON.stringify(node.config)],
