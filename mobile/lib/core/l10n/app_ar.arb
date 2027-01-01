@@ -2240,6 +2240,8 @@
   "errorsFieldNumberFormat": "اكتب الرقم بأرقام فقط، بدون حروف أو رموز.",
   "errorsFieldInvalidChoice": "اختر إحدى القيم المدرجة.",
   "errorsFieldUnknownField": "هذا الحقل ليس جزءًا من هذا الطلب.",
+  "errorsFieldDuplicate": "قيمة مستخدمة بالفعل في سجل آخر.",
+  "errorsFieldUnknownReference": "هذا يشير إلى شيء غير موجود.",
   "automationCanvasDraftOpen": "الإصدار {version} مفتوح كمسودة",
   "automationCanvasEveryMinutes": "كل عدد من الدقائق",
   "automationCanvasField": "الحقل",

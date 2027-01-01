@@ -32,6 +32,8 @@
     "invalid_value",
     "invalid_union",
     "unrecognized_key",
-    "unrecognized_keys"
+    "unrecognized_keys",
+    "duplicate",
+    "unknown_reference"
   ]
 }

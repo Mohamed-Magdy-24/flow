@@ -5806,6 +5806,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorsFieldUnknownField => 'هذا الحقل ليس جزءًا من هذا الطلب.';
 
   @override
+  String get errorsFieldDuplicate => 'قيمة مستخدمة بالفعل في سجل آخر.';
+
+  @override
+  String get errorsFieldUnknownReference => 'هذا يشير إلى شيء غير موجود.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'الإصدار $version مفتوح كمسودة';
   }

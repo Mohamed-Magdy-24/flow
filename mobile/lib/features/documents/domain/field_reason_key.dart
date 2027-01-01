@@ -25,6 +25,8 @@ const Map<String, String> fieldReasonKeys = {
   'invalid_union': 'errors.field.invalidChoice',
   'unrecognized_key': 'errors.field.unknownField',
   'unrecognized_keys': 'errors.field.unknownField',
+  'duplicate': 'errors.field.duplicate',
+  'unknown_reference': 'errors.field.unknownReference',
 };
 
 /// The key of the sentence for one reason, or the general one when the reason is unknown.

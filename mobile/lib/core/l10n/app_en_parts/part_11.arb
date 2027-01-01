@@ -202,5 +202,7 @@
   "errorsFieldNoLetters": "This field takes numbers only.",
   "errorsFieldNumberFormat": "Write the number with digits only, no letters or symbols.",
   "errorsFieldInvalidChoice": "Choose one of the listed values.",
-  "errorsFieldUnknownField": "This field is not part of this request."
+  "errorsFieldUnknownField": "This field is not part of this request.",
+  "errorsFieldDuplicate": "Another record already uses this value.",
+  "errorsFieldUnknownReference": "This points at something that does not exist."
 }

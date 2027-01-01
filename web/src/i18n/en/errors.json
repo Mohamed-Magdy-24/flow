@@ -24,7 +24,9 @@
       "noLetters": "A number carries no letters. Write digits only.",
       "numberFormat": "Enter a number, for example 1250.50.",
       "invalidChoice": "Choose one of the listed values.",
-      "unknownField": "This field is not part of this request."
+      "unknownField": "This field is not part of this request.",
+      "duplicate": "Another record already uses this value.",
+      "unknownReference": "This points at something that does not exist."
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",

@@ -48,6 +48,10 @@ export const FIELD_REASONS: { readonly [code: string]: string } = {
   invalid_union: 'errors.field.invalidChoice',
   unrecognized_key: 'errors.field.unknownField',
   unrecognized_keys: 'errors.field.unknownField',
+  // Raised by the database itself and described by the handler: a value somebody else already uses,
+  // and a reference that points at nothing.
+  duplicate: 'errors.field.duplicate',
+  unknown_reference: 'errors.field.unknownReference',
 };
 
 export function useFieldErrors() {

@@ -10477,6 +10477,18 @@ abstract class AppLocalizations {
   /// **'This field is not part of this request.'**
   String get errorsFieldUnknownField;
 
+  /// No description provided for @errorsFieldDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another record already uses this value.'**
+  String get errorsFieldDuplicate;
+
+  /// No description provided for @errorsFieldUnknownReference.
+  ///
+  /// In en, this message translates to:
+  /// **'This points at something that does not exist.'**
+  String get errorsFieldUnknownReference;
+
   /// No description provided for @automationCanvasDraftOpen.
   ///
   /// In en, this message translates to:

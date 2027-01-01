@@ -5853,6 +5853,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'This field is not part of this request.';
 
   @override
+  String get errorsFieldDuplicate => 'Another record already uses this value.';
+
+  @override
+  String get errorsFieldUnknownReference =>
+      'This points at something that does not exist.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'version $version open as a draft';
   }
