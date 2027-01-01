@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Card, EmptyState, Input, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { Card, EmptyState, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { DateField } from '../../shared/DateField';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
@@ -66,7 +67,7 @@ export function TrackingPage() {
       {/* His words: a strong, simple, organized filter system side by side - how long it has waited, the
           paper type, and who is holding it. Each narrows the same list; the scope still decides what the
           person may see at all. */}
-      <div className="docfilters">
+      <div className="docfilters docfilters--labelled">
         <Select label={t('tracking.waitingAtLeast')} value={String(minHours)} onChange={(e) => setMinHours(Number(e.target.value))}>
           {[4, 24, 48, 72, 168].map((h) => <option key={h} value={h}>{waited(h)}</option>)}
         </Select>
@@ -78,8 +79,8 @@ export function TrackingPage() {
           <option value="">{t('common.all')}</option>
           {holderOptions.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
         </Select>
-        <Input label={t('tracking.reachedStageFrom')} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <Input label={t('tracking.reachedStageTo')} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <DateField label={t('tracking.reachedStageFrom')} value={from} onChange={setFrom} />
+        <DateField label={t('tracking.reachedStageTo')} value={to} onChange={setTo} />
       </div>
       <Card flush>
         {stuck.isLoading ? <SkeletonRows label={t('common.loading')} /> : (stuck.data?.items.length ?? 0) === 0 ? <EmptyState title={t('tracking.noneStuck')} /> : <Table columns={stuckCols} rows={stuck.data!.items} rowKey={(r) => r.id} />}

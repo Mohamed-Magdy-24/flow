@@ -40,6 +40,23 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* A row whose values are words, not self-explaining boxes: "All" and "4 hours" say nothing on their own,
+   so every field in it keeps its label above the control. Declared after the rule it overrides, with one
+   more class than it, so the order cannot decide it by accident. */
+.docfilters--labelled .field .field__label,
+.docfilters--labelled .field.field--date .field__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.docfilters--labelled .field {
+  gap: var(--space-1);
+}
 .docfilters__search {
   flex: 1 1 16rem;
   min-width: min(12rem, 100%);
