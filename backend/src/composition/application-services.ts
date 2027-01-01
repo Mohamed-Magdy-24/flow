@@ -102,7 +102,7 @@ siteSvc = new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims, not
 /* eslint-enable prefer-const */
 // Email-to-paper (#55): one pipeline for the paste endpoint and the mailbox
 // poller; the poller is inert until the operator enables and configures it.
-const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads);
+const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads, new DmRepository());
 const emailPaper = new EmailPaperService({ pool, users, documentLifecycle, attachments });
 const imapPoller = new ImapPoller(config.imap, new NodeImapTransport(), (raw) => emailPaper.ingestFromMailbox(raw, config.imap));
 const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets, new NotificationRepository());

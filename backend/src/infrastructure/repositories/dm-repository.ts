@@ -40,6 +40,11 @@ export interface DmMessageRow {
   document_id: string | null;
   document_number: string | null;
   document_summary: string | null;
+  /** A photo or document sent with the message, when one was. */
+  attachment_id: string | null;
+  attachment_name: string | null;
+  attachment_mime: string | null;
+  attachment_size: number | null;
 }
 
 export class DmRepository {
@@ -96,6 +101,13 @@ export class DmRepository {
     return r.rows as DmConversationRow[];
   }
 
+  /** A chat file, if it belongs to this conversation. */
+  async attachmentIn(db: Db, conversationId: string, attachmentId: string): Promise<{ id: string; fileName: string } | null> {
+    const r = await db.query('SELECT id, file_name FROM dm_attachments WHERE id = $1 AND conversation_id = $2', [attachmentId, conversationId]);
+    const row = r.rows[0];
+    return row ? { id: row.id as string, fileName: row.file_name as string } : null;
+  }
+
   /** Pinning and archiving are one participant's own view of the chat. */
   async setPinned(db: Db, conversationId: string, userId: string, pinned: boolean): Promise<void> {
     await db.query(
@@ -114,20 +126,25 @@ export class DmRepository {
   async listMessages(db: Db, conversationId: string, limit: number): Promise<DmMessageRow[]> {
     const r = await db.query(
       `SELECT m.id, m.conversation_id, m.sender_id, u.full_name AS sender_name, m.body, m.created_at,
-              m.document_id, d.number AS document_number, d.summary AS document_summary
+              m.document_id, d.number AS document_number, d.summary AS document_summary,
+              m.attachment_id, a.file_name AS attachment_name, a.mime_type AS attachment_mime, a.byte_size AS attachment_size
        FROM dm_messages m JOIN users u ON u.id = m.sender_id
        LEFT JOIN documents d ON d.id = m.document_id
+       LEFT JOIN dm_attachments a ON a.id = m.attachment_id
        WHERE m.conversation_id = $1 ORDER BY m.created_at DESC LIMIT $2`,
       [conversationId, limit],
     );
     return (r.rows as DmMessageRow[]).reverse();
   }
 
-  async insertMessage(db: Db, conversationId: string, senderId: string, body: string, documentId: string | null = null): Promise<DmMessageRow> {
+  async insertMessage(
+    db: Db, conversationId: string, senderId: string, body: string,
+    documentId: string | null = null, attachmentId: string | null = null,
+  ): Promise<DmMessageRow> {
     const r = await db.query(
-      `INSERT INTO dm_messages (conversation_id, sender_id, body, document_id) VALUES ($1, $2, $3, $4)
-       RETURNING id, conversation_id, sender_id, body, created_at, document_id`,
-      [conversationId, senderId, body, documentId],
+      `INSERT INTO dm_messages (conversation_id, sender_id, body, document_id, attachment_id) VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, conversation_id, sender_id, body, created_at, document_id, attachment_id`,
+      [conversationId, senderId, body, documentId, attachmentId],
     );
     const row = r.rows[0] as DmMessageRow & { sender_name?: string };
     const u = await db.query('SELECT full_name FROM users WHERE id = $1', [senderId]);

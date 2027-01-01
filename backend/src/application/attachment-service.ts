@@ -10,6 +10,7 @@ import type { Principal } from '../domain/authorization.js';
 import type { AttachmentRepository, AttachmentRow } from '../infrastructure/repositories/attachment-repository.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { DmRepository } from '../infrastructure/repositories/dm-repository.js';
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
 import { streamZip, type ZipSource } from '../infrastructure/zip.js';
 import { canOpenDocument } from './document-visibility.js';
@@ -41,7 +42,43 @@ export class AttachmentService {
     private readonly bulkZipLimits: { maxEntries: number; maxTotalBytes: number },
     private readonly listCap: number,
     private readonly uploads: UploadPolicy,
+    private readonly dms: DmRepository,
   ) {}
+
+  /**
+   * A file sent into a chat (his section 14). It belongs to the conversation, so it is stored in
+   * dm_attachments and only the two people in that conversation can read it back.
+   */
+  async uploadToConversation(p: Principal, conversationId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<{ id: string; fileName: string; mimeType: string; byteSize: number }> {
+    if (!can(p, 'communication.dm')) throw forbidden('Direct messages are not allowed for your account');
+    if (!(await this.dms.isParticipant(this.pool, conversationId, p.id))) throw forbidden('Not a participant');
+    if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');
+    const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
+    if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
+    const staged = await this.store.stage(stream, this.maxBytes);
+    const stored = await this.store.commit(staged, `dm-${conversationId}`, file.fileName);
+    const r = await this.pool.query(
+      `INSERT INTO dm_attachments (conversation_id, file_name, mime_type, byte_size, storage_key, sha256, uploaded_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [conversationId, file.fileName, file.mimeType, stored.byteSize, stored.storageKey, stored.sha256, p.id],
+    );
+    return { id: r.rows[0].id as string, fileName: file.fileName, mimeType: file.mimeType, byteSize: stored.byteSize };
+  }
+
+  /** A chat file, for one of the two people in that chat. */
+  async openConversationDownload(p: Principal, attachmentId: string): Promise<{ fileName: string; byteSize: number; sha256: string; stream: Readable }> {
+    const r = await this.pool.query(
+      'SELECT conversation_id, file_name, byte_size, storage_key, sha256 FROM dm_attachments WHERE id = $1',
+      [attachmentId],
+    );
+    const row = r.rows[0];
+    if (!row) throw notFound('File not found');
+    if (!(await this.dms.isParticipant(this.pool, row.conversation_id as string, p.id))) throw notFound('File not found');
+    return {
+      fileName: row.file_name as string, byteSize: Number(row.byte_size), sha256: row.sha256 as string,
+      stream: this.store.openStream(row.storage_key as string),
+    };
+  }
 
   async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable; slotKey?: string | null }): Promise<AttachmentRow> {
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');

@@ -90,10 +90,10 @@ export class DmService {
     return this.dms.listMessages(this.pool, conversationId, Math.min(Math.max(limit, 1), 200));
   }
 
-  async post(p: Principal, conversationId: string, body: string, documentId?: string): Promise<DmMessageRow> {
+  async post(p: Principal, conversationId: string, body: string, documentId?: string, attachmentId?: string): Promise<DmMessageRow> {
     if (!can(p, 'communication.dm')) throw forbidden('Direct messages are not allowed for your account');
     const text = body.trim();
-    if (!text && !documentId) throw invalid('Message needs text or a paper');
+    if (!text && !documentId && !attachmentId) throw invalid('Message needs text, a paper or a file');
     if (!(await this.dms.isParticipant(this.pool, conversationId, p.id))) throw forbidden('Not a participant');
     // A message may name a paper only if its sender may open that paper: the message must never hand
     // someone a paper they could not open themselves.
@@ -102,7 +102,11 @@ export class DmService {
       if (!doc) throw notFound('Paper not found');
       if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this paper');
     }
-    const row = await this.dms.insertMessage(this.pool, conversationId, p.id, text, documentId ?? null);
+    // A file may only be sent into the chat it was uploaded to.
+    if (attachmentId && !(await this.dms.attachmentIn(this.pool, conversationId, attachmentId))) {
+      throw invalid('That file does not belong to this conversation', { attachmentId: 'unknown' });
+    }
+    const row = await this.dms.insertMessage(this.pool, conversationId, p.id, text, documentId ?? null, attachmentId ?? null);
     const others = await this.dms.otherParticipants(this.pool, conversationId, p.id);
     if (others.length > 0) {
       await this.notifications.insertMany(
@@ -113,7 +117,7 @@ export class DmService {
           event: 'dm_message',
           payload: {
             conversationId, senderName: row.sender_name,
-            excerpt: (text || row.document_number || '').slice(0, NOTIFICATION_EXCERPT_MAX),
+            excerpt: (text || row.document_number || row.attachment_name || '').slice(0, NOTIFICATION_EXCERPT_MAX),
           },
         })),
       );

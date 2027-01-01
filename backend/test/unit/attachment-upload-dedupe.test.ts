@@ -65,6 +65,7 @@ function buildService(attachments: ReturnType<typeof fakeAttachments>, store: Lo
     { maxEntries: 10, maxTotalBytes: 1_000_000 },
     50,
     uploadPolicy([], []),
+    { isParticipant: async () => true } as never,
   );
 }
 
