@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { Button, Dialog, Textarea } from '../../design-system/components';
+import { RefusedGroups } from './accessRefusalGroups';
 import type { AccessRequestItem } from '../../shared/api/types';
 
 interface CheckItem {
@@ -17,21 +18,6 @@ function Checks({ items, value, onChange }: { items: CheckItem[]; value: string[
         </label>
       ))}
     </div>
-  );
-}
-
-/** The refused parts of a grant that have no input of their own: a checkbox group, named. */
-const GROUP_LABELS: { [field: string]: string } = {
-  roleCodes: 'req.roles', typeCodes: 'req.types', siteIds: 'req.sites', capabilityKeys: 'req.caps',
-};
-
-function RefusedGroups({ refusal, t }: { refusal?: { [field: string]: string }; t: TFunction }) {
-  const rows = Object.entries(refusal ?? {}).filter(([field]) => GROUP_LABELS[field] !== undefined);
-  if (rows.length === 0) return null;
-  return (
-    <ul role="alert" style={{ margin: 0, paddingInlineStart: 'var(--space-4)' }}>
-      {rows.map(([field, reason]) => <li key={field}>{t('req.refusedField', { field: t(GROUP_LABELS[field] as string), reason })}</li>)}
-    </ul>
   );
 }
 

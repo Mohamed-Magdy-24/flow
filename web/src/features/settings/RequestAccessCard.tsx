@@ -33,7 +33,7 @@ export function RequestAccessCard() {
         open={state.open} opt={opt} ar={state.ar}
         profileTypeCodes={state.profile?.typeCodes ?? []}
         profileSiteIds={(state.profile?.sites ?? []).map((site) => site.id)}
-        reason={state.reason} setReason={state.setReason}
+        reason={state.reason} setReason={state.setReason} refusal={state.submitError ?? undefined}
         roleCodes={state.roleCodes} setRoleCodes={state.setRoleCodes}
         typeCodes={state.typeCodes} setTypeCodes={state.setTypeCodes}
         siteIds={state.siteIds} setSiteIds={state.setSiteIds}

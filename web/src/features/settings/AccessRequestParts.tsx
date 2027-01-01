@@ -1,6 +1,7 @@
 import type { AccessRequestOptions } from '../../shared/api/types';
 import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
+import { RefusedGroups } from './accessRefusalGroups';
 import { Button, Dialog, Textarea } from '../../design-system/components';
 
 function Checks({ items, value, onChange }: {
@@ -26,7 +27,7 @@ function Checks({ items, value, onChange }: {
 export function AccessRequestDialog({
   open, opt, ar, profileTypeCodes, profileSiteIds, reason, setReason,
   roleCodes, setRoleCodes, typeCodes, setTypeCodes, siteIds, setSiteIds,
-  capabilityKeys, setCapabilityKeys, chosen, createNeedsType, pending, confirming, onClose, onSubmit, onConfirm, onBack,
+  capabilityKeys, setCapabilityKeys, chosen, createNeedsType, pending, confirming, onClose, onSubmit, onConfirm, onBack, refusal,
 }: {
   open: boolean;
   opt: AccessRequestOptions | undefined;
@@ -47,6 +48,8 @@ export function AccessRequestDialog({
   onSubmit: () => void;
   onConfirm: () => void;
   onBack: () => void;
+  /** The sentences for the parts of the ask the server refused, when the request was refused. */
+  refusal?: { [field: string]: string } | undefined;
 }) {
   const { t } = useTranslation();
   if (!open || !opt) return null;
@@ -68,8 +71,9 @@ export function AccessRequestDialog({
             {t('req.send')}: {reason.trim()}
           </div>
         )}
-        <Textarea label={t('req.reason')} hint={t('req.reasonHint')} value={reason}
+        <Textarea label={t('req.reason')} hint={t('req.reasonHint')} value={reason} error={refusal?.reason}
           onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={500} required />
+        <RefusedGroups refusal={refusal} t={t} />
         <Checks items={opt.roles.map((role: string) => ({ key: role, label: t(`roles.${role}`, { defaultValue: role }) }))}
           value={roleCodes} onChange={setRoleCodes} />
         <Checks items={opt.types.filter((item: PayloadDto) => !profileTypeCodes.includes(item.code))

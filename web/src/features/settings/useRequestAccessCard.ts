@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useApiError } from '../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import { isPendingAccessRequest } from './accessRequestGrant';
 
 /**
@@ -20,9 +20,11 @@ interface RequestAccessDraft {
   typeCodes: string[];
   siteIds: string[];
   capabilityKeys: string[];
+  /** The sentences for the parts of the ask the server refused, keyed by the field it named. */
+  submitError: { [field: string]: string } | null;
 }
 const EMPTY_DRAFT: RequestAccessDraft = {
-  open: false, confirming: null, reason: '', roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [],
+  open: false, confirming: null, reason: '', roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [], submitError: null,
 };
 
 export function useRequestAccessCard() {
@@ -30,23 +32,31 @@ export function useRequestAccessCard() {
   const { profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const mine = useQuery({ queryKey: ['access-requests-mine'], queryFn: queries.myAccessRequests });
   const options = useQuery({ queryKey: ['access-request-options'], queryFn: queries.accessRequestOptions });
   const { state: draft, patch, setter } = useViewModelState<RequestAccessDraft>(() => ({
     ...EMPTY_DRAFT, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [],
   }));
-  const { open, reason, roleCodes, typeCodes, siteIds, capabilityKeys } = draft;
+  const { open, reason, roleCodes, typeCodes, siteIds, capabilityKeys, submitError } = draft;
   const setOpen = setter('open');
   const confirmingSend = draft.confirming === 'send';
   const confirmingCancel = draft.confirming === 'cancel';
   const setConfirmingSend = (value: boolean) => patch({ confirming: value ? 'send' : null });
   const setConfirmingCancel = (value: boolean) => patch({ confirming: value ? 'cancel' : null });
-  const setReason = setter('reason');
-  const setRoleCodes = setter('roleCodes');
-  const setTypeCodes = setter('typeCodes');
-  const setSiteIds = setter('siteIds');
-  const setCapabilityKeys = setter('capabilityKeys');
+  const setReasonField = setter('reason');
+  const setRoleCodesField = setter('roleCodes');
+  const setTypeCodesField = setter('typeCodes');
+  const setSiteIdsField = setter('siteIds');
+  const setCapabilityKeysField = setter('capabilityKeys');
+  // Editing the ask spends the old refusal: it no longer describes what is on screen.
+  const clearRefusal = () => patch({ submitError: null });
+  const setReason = (value: string) => { setReasonField(value); clearRefusal(); };
+  const setRoleCodes = (value: string[]) => { setRoleCodesField(value); clearRefusal(); };
+  const setTypeCodes = (value: string[]) => { setTypeCodesField(value); clearRefusal(); };
+  const setSiteIds = (value: string[]) => { setSiteIdsField(value); clearRefusal(); };
+  const setCapabilityKeys = (value: string[]) => { setCapabilityKeysField(value); clearRefusal(); };
   const refresh = async () => {
     try {
       await queryClient.invalidateQueries({ queryKey: ['access-requests-mine'] });
@@ -63,7 +73,11 @@ export function useRequestAccessCard() {
       patch({ ...EMPTY_DRAFT, roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [] });
       toast('success', t('req.sent')); await refresh();
     },
-    onError: (error) => toast('error', apiError(error)),
+    onError: (error) => {
+      // The refused part of the ask keeps its own sentence; the banner says nothing was sent.
+      patch({ submitError: fieldErrors(error) });
+      toast('error', apiError(error));
+    },
   });
   const cancel = useMutation({
     mutationFn: (id: string) => queries.cancelAccessRequest(id),
@@ -98,7 +112,7 @@ export function useRequestAccessCard() {
   return {
     t, ar: i18n.language === 'ar', profile, open, setOpen, reason, setReason,
     roleCodes, setRoleCodes, typeCodes, setTypeCodes, siteIds, setSiteIds,
-    capabilityKeys, setCapabilityKeys, mine, options, submit, cancel,
+    capabilityKeys, setCapabilityKeys, submitError, mine, options, submit, cancel,
     pendingReq, history, chosen, createNeedsType,
     confirmingSend, setConfirmingSend, confirmingCancel, setConfirmingCancel,
     requestSend, confirmSend, requestCancel, confirmCancel, closeDialog,
