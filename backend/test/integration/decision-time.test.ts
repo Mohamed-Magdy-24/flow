@@ -56,6 +56,33 @@ describe('the average-decision report answers per person', () => {
     expect(body.truncated).toBe(false);
   }, 60_000);
 
+  it('keeps a decision made in minutes visible instead of rounding it to nothing', async () => {
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: {
+        typeCode: 'CDV', siteId: h.sites.F1, summary: 'Decided in minutes', amount: '11.00', currency: 'EGP',
+        payload: { payee: 'Acme', paymentMethod: 'cash', purpose: 'Precision test' },
+      },
+    });
+    const id = (created.body as { id: string }).id;
+    const detail = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
+    await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: (detail.body as { version: number }).version } });
+    const forManager = await h.call('GET', `/documents/${id}`, { token: tokens.deptmanager! });
+    await h.call('POST', `/documents/${id}/approve`, { token: tokens.deptmanager!, body: { version: (forManager.body as { version: number }).version } });
+    // Three minutes in front of the manager: the hour figure is a twentieth, not zero.
+    await h.pool.query(
+      `UPDATE step_instances SET assigned_at = decided_at - interval '3 minutes'
+        WHERE document_id = $1 AND decided_at IS NOT NULL`,
+      [id],
+    );
+
+    const r = await h.call('GET', '/dashboards/decision-time', { token: tokens.cfo! });
+    const body = r.body as { people: { papers: { documentId: string; hours: number }[] }[] };
+    const paper = body.people.flatMap((person) => person.papers).find((entry) => entry.documentId === id)!;
+    expect(paper.hours).toBeCloseTo(0.05, 3);
+    expect(paper.hours).toBeGreaterThan(0);
+  }, 60_000);
+
   it('refuses the report to a person without the dashboards capability', async () => {
     expect((await h.call('GET', '/dashboards/decision-time', { token: tokens.employee! })).status).toBe(403);
   });

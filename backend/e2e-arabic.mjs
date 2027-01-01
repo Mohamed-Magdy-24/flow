@@ -9,7 +9,6 @@
  */
 import { spawn } from 'node:child_process';
 import EmbeddedPostgres from 'embedded-postgres';
-import pg from 'pg';
 // playwright-core is installed with the web app, so it is loaded from there; a bare import is tried
 // first, which is what a machine that installs it at the root would resolve.
 const { chromium } = await import('playwright-core').catch(() =>
@@ -69,6 +68,24 @@ try {
     return { status: r.status, body: r.status === 204 ? null : await r.json() };
   };
 
+  // One paper that really finished, so the decision-time screen has a card to draw in Arabic instead of
+  // only its empty state: raised by an employee, approved by his department manager.
+  const employee = await login('employee@flow.test');
+  const manager = await login('deptmanager@flow.test');
+  const sites = await call(employee, 'GET', '/sites');
+  const siteId = sites.body?.items?.[0]?.id;
+  const made = await call(employee, 'POST', '/documents', {
+    typeCode: 'CDV', siteId, summary: 'ورقة لمتوسط وقت القرار', amount: '120.00', currency: 'EGP',
+    payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Arabic decision time' },
+  });
+  const docId = made.body?.id;
+  if (docId) {
+    const detail = await call(employee, 'GET', `/documents/${docId}`);
+    await call(employee, 'POST', `/documents/${docId}/submit`, { version: detail.body?.version });
+    const forManager = await call(manager, 'GET', `/documents/${docId}`);
+    await call(manager, 'POST', `/documents/${docId}/approve`, { version: forManager.body?.version });
+  }
+
   const token = await login('cfo@flow.test');
   // The language belongs to the account, so it is switched the way a person switches it.
   await call(token, 'PATCH', '/me', { locale: 'ar' });
@@ -115,6 +132,21 @@ try {
     log(dir === 'rtl' && lang === 'ar', `${path} renders right to left`, `${dir}/${lang}`);
     log(ARABIC.test(heading), `${path} heading is Arabic`, heading.trim().slice(0, 40));
     if (expected) log(heading.includes(expected), `${path} says ${expected}`, heading.trim().slice(0, 40));
+    if (path === '/dashboards/decision-time') {
+      const cards = await page.locator('.decision-card').count();
+      log(cards > 0, 'the decision-time screen draws a card for the person who decided', `${cards}`);
+      const cardText = (await page.locator('.decision-card').first().textContent().catch(() => '')) ?? '';
+      log(ARABIC.test(cardText), 'the card reads in Arabic', cardText.replace(/\s+/g, ' ').trim().slice(0, 50));
+      const cardDir = await page.locator('.decision-card').first().evaluate((el) => getComputedStyle(el).direction);
+      log(cardDir === 'rtl', 'the card lays out right to left', cardDir);
+      const fill = await page.locator('.decision-card__fill').first().evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return { width: Math.round(box.width), height: Math.round(box.height), background: style.backgroundColor, inline: el.getAttribute('style') };
+      }).catch(() => null);
+      log((fill?.width ?? 0) > 0, 'the meter is drawn, not an empty track', JSON.stringify(fill));
+      await page.locator('.decision-card').first().screenshot({ path: `${SHOTS}/ar_decision_card.png` }).catch(() => {});
+    }
   }
 } catch (err) {
   console.log('FAIL run:', String(err?.message ?? err).split('\n')[0]);

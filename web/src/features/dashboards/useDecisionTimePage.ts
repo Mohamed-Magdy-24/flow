@@ -28,9 +28,11 @@ export function useDecisionTimePage() {
     (lang === 'ar' ? row.nameAr : row.nameEn) || row.typeCode;
 
   const people = query.data?.people ?? [];
-  // The meter is relative to the slowest person on the page, so a bar means something at a glance.
+  // The meter is relative to the slowest person on the page, so a bar means something at a glance. When
+  // even the slowest decided inside the roundest hour there is nothing to compare, and every bar is full
+  // rather than empty: an empty bar beside a real decision reads as "nothing happened".
   const slowest = people.reduce((max, person) => Math.max(max, person.avgHours), 0);
-  const share = (value: number) => slowest === 0 ? 0 : Math.round((value / slowest) * 100);
+  const share = (value: number) => slowest === 0 ? 100 : Math.round((value / slowest) * 100);
 
   /** The second Excel he asked for: one row per paper, named Average Decision Time. */
   const exportDecisionTime = () => {

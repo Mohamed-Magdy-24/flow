@@ -14,6 +14,9 @@ import { can } from '../domain/capabilities.js';
  *
  * Only decided steps with a named assignee count here. A step that resolves to a role without a person is
  * counted by the stage report, not attributed to somebody who never held it.
+ *
+ * The hours keep three decimals. Rounded to one, a decision made in two minutes became 0.0 and the meter
+ * that compares people had nothing to draw: the running app showed an empty bar beside a real decision.
  */
 
 export interface DecisionTimePaper {
@@ -81,8 +84,8 @@ export class DecisionTimeService {
         `SELECT si.assignee_id AS "userId", u.full_name AS name, coalesce(ws.role_code, '') AS "roleCode",
                 (u.avatar_updated_at IS NOT NULL) AS "hasPhoto",
                 count(*)::int AS "decidedCount",
-                round(avg(${HOURS})::numeric, 1)::float AS "avgHours",
-                round(sum(${HOURS})::numeric, 1)::float AS "totalHours"
+                round(avg(${HOURS})::numeric, 3)::float AS "avgHours",
+                round(sum(${HOURS})::numeric, 3)::float AS "totalHours"
            FROM step_instances si
            JOIN documents d ON d.id = si.document_id
            JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = si.step_no
@@ -97,7 +100,7 @@ export class DecisionTimeService {
                 t.code AS "typeCode", t.name_en AS "typeNameEn", t.name_ar AS "typeNameAr",
                 si.step_no AS "stepNo", coalesce(ws.role_code, '') AS "roleCode",
                 si.assigned_at AS "from", si.decided_at AS "to",
-                round(${HOURS}::numeric, 1)::float AS hours, si.decision,
+                round(${HOURS}::numeric, 3)::float AS hours, si.decision,
                 d.current_step AS "currentStepNo",
                 coalesce(cws.role_code, cau.full_name, '') AS "currentHolder"
            FROM step_instances si
@@ -112,7 +115,7 @@ export class DecisionTimeService {
       ),
       this.pool.query(
         `SELECT t.code AS "typeCode", t.name_en AS "nameEn", t.name_ar AS "nameAr",
-                round(avg(${HOURS})::numeric, 1)::float AS "avgHours", count(*)::int AS count
+                round(avg(${HOURS})::numeric, 3)::float AS "avgHours", count(*)::int AS count
            FROM step_instances si
            JOIN documents d ON d.id = si.document_id
            JOIN document_types t ON t.id = d.doc_type_id
