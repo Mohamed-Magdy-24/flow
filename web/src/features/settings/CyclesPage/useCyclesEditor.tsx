@@ -6,12 +6,9 @@ import { useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
 import type { CycleCanvas } from '../../../shared/api/types';
 import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
-import { boardRefusal } from './canvasRefusalFields';
+import { saveRefusal, type SaveRefusal } from './canvasRefusalFields';
 import type { Board } from '.././CanvasBoard';
 import { toBoard } from './ToBoard';
-
-/** Where the last refused save said the fault is: on named stages, or on the board itself. */
-interface SaveRefusal { nodes: { [nodeId: string]: { [property: string]: string } }; board: { [path: string]: string } }
 
 interface CyclesEditorView { board: Board | null; dirty: boolean; loadedId: string | null; saveError: SaveRefusal | null }
 const INITIAL_CYCLES_EDITOR: CyclesEditorView = { board: null, dirty: false, loadedId: null, saveError: null };
@@ -42,13 +39,7 @@ export function useCyclesEditor(active: CycleCanvas | undefined) {
     },
     onError: (e) => {
       // The sentences land on the field that was refused; the banner says the save did not happen.
-      const grouped = boardRefusal(fieldErrors(e));
-      const nodes: SaveRefusal['nodes'] = {};
-      for (const [index, properties] of Object.entries(grouped.nodes)) {
-        const id = board?.nodes[Number(index)]?.id;
-        if (id) nodes[id] = properties;
-      }
-      setSaveError({ nodes, board: grouped.board });
+      setSaveError(saveRefusal(fieldErrors(e), (index) => board?.nodes[index]?.id));
       toast('error', apiError(e));
     },
   });

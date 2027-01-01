@@ -50,6 +50,7 @@ export function TypeCanvasInspector({
   onUpdate,
   onFields,
   fieldsOf,
+  refusal,
 }: {
   node: CanvasNode;
   cycleList: { id: string; code: string; name: string }[];
@@ -57,12 +58,18 @@ export function TypeCanvasInspector({
   onUpdate: (node: CanvasNode, patch: Partial<CanvasNode>) => void;
   onFields: (node: CanvasNode, fields: FieldDraft[]) => void;
   fieldsOf: (node: CanvasNode) => FieldDraft[];
+  /** The sentences for the parts of this node the server refused, when a save was refused. */
+  refusal?: { [property: string]: string } | undefined;
 }) {
   const { t } = useTranslation();
   const fields = fieldsOf(node);
   return (
     <div className="cboard__fields">
-      <Input label={t('canvas.label')} required value={labelOf(node)} maxLength={80} onChange={(e) => onUpdate(node, { label: e.target.value })} />
+      <Input label={t('canvas.label')} required value={labelOf(node)} maxLength={80} error={refusal?.label}
+        onChange={(e) => onUpdate(node, { label: e.target.value })} />
+      {Object.entries(refusal ?? {}).filter(([property]) => property !== 'label').map(([property, reason]) => (
+        <p key={property} className="cboard__hint" role="alert">{t('canvas.refusedField', { field: property, reason })}</p>
+      ))}
       {node.kind === 'attachment' && (
         <Input label={t('docadmin.minAttachments')} optional hint={t('canvas.attachmentHint')} type="number" min={0} max={20}
           value={Number(node.config.minAttachments ?? 0)}

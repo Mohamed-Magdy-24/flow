@@ -32,6 +32,29 @@ export function boardRefusal(sentences: { [path: string]: string }): BoardRefusa
   return { nodes, board };
 }
 
+/** Where a refused save said the fault is, keyed the way the screen holds it: by node id. */
+export interface SaveRefusal {
+  nodes: { [nodeId: string]: { [property: string]: string } };
+  board: { [path: string]: string };
+}
+
+/**
+ * Reads the refusal's payload places back as the nodes this screen holds. A place that no longer
+ * maps to a node keeps its sentence on the board, because a person still has to know the save was
+ * refused and why.
+ */
+export function saveRefusal(sentences: { [path: string]: string }, nodeIdAt: (index: number) => string | undefined): SaveRefusal {
+  const grouped = boardRefusal(sentences);
+  const nodes: SaveRefusal['nodes'] = {};
+  const board: SaveRefusal['board'] = { ...grouped.board };
+  for (const [index, properties] of Object.entries(grouped.nodes)) {
+    const id = nodeIdAt(Number(index));
+    if (!id) { board[`nodes.${index}`] = Object.values(properties).join(' '); continue; }
+    nodes[id] = properties;
+  }
+  return { nodes, board };
+}
+
 /** The board's own names for the few node properties a refusal can name. */
 const PROPERTY_KEYS: { [property: string]: string } = {
   label: 'canvas.label',

@@ -39,6 +39,14 @@ export function TypeCanvasPage() {
           </Button>
         </>}
       />
+      {Object.keys(state.saveError?.board ?? {}).length > 0 && (
+        <div className="cycles__refused" role="alert">
+          <p className="cycles__refusedHead">{t('canvas.refusedHead')}</p>
+          <ul>{Object.entries(state.saveError?.board ?? {}).map(([path, reason]) => (
+            <li key={path}>{t('canvas.refusedField', { field: path, reason })}</li>
+          ))}</ul>
+        </div>
+      )}
       <CanvasBoard
         onRefuse={(message) => state.toast('error', message)} board={state.board} kinds={KINDS}
         kindLabel={kindLabel} labelOf={labelOf}
@@ -50,7 +58,7 @@ export function TypeCanvasPage() {
           : node.kind === 'attachment' ? t('canvas.minCount', { count: Number(node.config.minAttachments ?? 0) }) : null}
         onChange={(board) => { state.setBoard(board); state.setDirty(true); }}
         inspector={(node) => <TypeCanvasInspector node={node} cycleList={state.cycleList} labelOf={labelOf}
-          onUpdate={state.update} onFields={state.setFields} fieldsOf={fieldsOf} />}
+          onUpdate={state.update} onFields={state.setFields} fieldsOf={fieldsOf} refusal={state.saveError?.nodes[node.id]} />}
       />
       <p className="cycles__link">{t('canvas.typeHint')}</p>
     </>

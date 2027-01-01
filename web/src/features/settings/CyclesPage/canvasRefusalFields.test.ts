@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardRefusal } from './canvasRefusalFields';
+import { boardRefusal, saveRefusal } from './canvasRefusalFields';
 
 /**
  * A refused board save says where the fault is: nodes.3.label is the fourth stage's own name, not
@@ -27,5 +27,20 @@ describe('a refused board save says where the fault is', () => {
 
   it('says nothing when nothing was refused', () => {
     expect(boardRefusal({})).toEqual({ nodes: {}, board: {} });
+  });
+});
+
+describe('a refusal is read back as the nodes the screen holds', () => {
+  const ids = ['a', 'b', 'c'];
+  it('keys the sentences by node id', () => {
+    const refusal = saveRefusal({ 'nodes.1.label': 'A name is needed.' }, (i) => ids[i]);
+    expect(refusal.nodes).toEqual({ b: { label: 'A name is needed.' } });
+    expect(refusal.board).toEqual({});
+  });
+
+  it('keeps a place that no longer maps to a node on the board', () => {
+    const refusal = saveRefusal({ 'nodes.9.label': 'A name is needed.' }, (i) => ids[i]);
+    expect(refusal.nodes).toEqual({});
+    expect(refusal.board).toEqual({ 'nodes.9': 'A name is needed.' });
   });
 });
