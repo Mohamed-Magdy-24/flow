@@ -43,9 +43,10 @@ export const __ODataSourceService_moduleList: ODataSourceService['moduleList'] =
         return { ok: false, serviceUrl, modules: [], message: 'Navision answered, but not with a service description, so your modules cannot be read. Check that the address points at the OData service.' };
       }
       return { ok: true, serviceUrl, modules, message: null };
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      return { ok: false, serviceUrl, modules: [], message: `Navision could not be reached, so your modules cannot be read yet: ${reason}` };
+    } catch {
+      // The sentence a person reads stays in his language: the raw network error belongs in a log, not on a
+      // page, and the address is already on the screen.
+      return { ok: false, serviceUrl, modules: [], message: 'Navision could not be reached, so your modules cannot be read yet. Check the address and that the server is running.' };
     } finally {
       clearTimeout(timer);
     }

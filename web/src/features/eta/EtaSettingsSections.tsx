@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { Badge, Button, Card, EmptyState, Input, SingleNameInput, PasswordInput, Select, Table, type Column } from '../../design-system/components';
+import { isKnownSubtype, subtypesFor } from './etaTaxSubtypes';
 import type { EtaTaxCode } from '../../shared/api/types';
 import type { EtaFormState } from './EtaSettingsModel';
 
@@ -90,7 +91,12 @@ export function EtaRatesCard({
         <Select label={t('eta.code')} value={code.code} onChange={(event) => setCode({ ...code, code: event.target.value })}>
           {TAX_CODES.map((taxCode) => <option key={taxCode} value={taxCode}>{taxCode} · {t(`eta.tax.${taxCode}`, { defaultValue: taxCode })}</option>)}
         </Select>
-        <Input label={t('eta.subtype')} hint={t('eta.subtypeHint')} value={code.subtype} onChange={(event) => setCode({ ...code, subtype: event.target.value })} maxLength={10} dir="ltr" optional />
+        <Select label={t('eta.subtype')} hint={t('eta.subtypeHint')} value={code.subtype} onChange={(event) => setCode({ ...code, subtype: event.target.value })} optional>
+          <option value="">—</option>
+          {subtypesFor(code.code).map((subtype) => <option key={subtype.code} value={subtype.code}>{subtype.code} · {i18nLanguage === 'ar' ? subtype.ar : subtype.en}</option>)}
+          {/* A subtype the authority has added since this list was taken is still shown and kept. */}
+          {code.subtype !== '' && !isKnownSubtype(code.subtype) && <option value={code.subtype}>{code.subtype}</option>}
+        </Select>
         <SingleNameInput label={t('common.name')} value={code} onChange={(next) => setCode({ ...code, ...next })} maxLength={120} required />
         <Input label={t('eta.rate')} hint={t('eta.rateHint')} value={code.rate} onChange={(event) => setCode({ ...code, rate: event.target.value })} inputMode="decimal" dir="ltr" required />
         <div className="eta__actions"><Button type="submit" loading={savePending}>{t('eta.addRate')}</Button></div>

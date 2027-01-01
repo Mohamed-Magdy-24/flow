@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { Card, EmptyState, SkeletonRows } from '../../design-system/components';
+import { EmptyState, SkeletonRows } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { NavisionRecordView } from './NavisionParts';
+import { NavisionReachCard } from './NavisionReachCard';
 
 interface NavisionModuleView { q: string; editing: string | null; draft: { [key: string]: string }; notice: string | null }
 
@@ -47,15 +48,7 @@ export function NavisionModulePage() {
   const reach = reachable.data;
   return (
     <>
-      <Card title={t('navision.reachableTitle')}>
-        {reachable.isLoading ? <SkeletonRows label={t('common.loading')} /> : !reach ? null : reach.ok ? (
-          <ul className="automation__issues">{reach.modules.map((name) => <li key={name} dir="ltr">{name}</li>)}</ul>
-        ) : (
-          // What the server did not answer is said in words, never shown as an empty list: no modules and
-          // "we could not read them" are different things, and only one of them is true here.
-          <p className="archive-hint">{reach.message}</p>
-        )}
-      </Card>
+      <NavisionReachCard reach={reach} loading={reachable.isLoading} t={t} />
       <NavisionRecordView
       data={records.data} q={q} setQ={setQ} editing={editing} setEditing={setEditing}
       draft={draft} setDraft={setDraft} notice={notice}
