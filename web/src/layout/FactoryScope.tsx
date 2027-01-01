@@ -14,7 +14,7 @@ export function FactoryScope() {
     const name = (i18n.language === 'ar' ? site.nameAr : site.nameEn) || site.code;
     return (
       <p className="factory-scope">
-        {t('scope.showingFactory', { factory: name })} · <bdi>{site.code}</bdi>
+        {t('scope.showingFactory', { location: name })} · <bdi>{site.code}</bdi>
       </p>
     );
   }

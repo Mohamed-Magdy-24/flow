@@ -18,6 +18,16 @@ describe('Location terminology', () => {
     expect(renameLocations('مدير مصنع', 'ar')).toBe('مدير موقع');
   });
 
+  it('leaves interpolation placeholders alone, so a screen never prints {{location}}', () => {
+    // The running app showed "Showing {{location}} · BNF": the rename rewrote the placeholder while the
+    // component still passed `factory`, so the person read the braces instead of the location's name.
+    expect(renameLocations('Showing {{factory}}', 'en')).toBe('Showing {{factory}}');
+    expect(renameLocations('تعرض {{factory}}', 'ar')).toBe('تعرض {{factory}}');
+    expect(renameLocations('the factory {{code}}', 'en')).toBe('the location {{code}}');
+    expect(applyTerminology({ scope: { showingFactory: 'Showing {{factory}}' } }, 'en'))
+      .toEqual({ scope: { showingFactory: 'Showing {{factory}}' } });
+  });
+
   it('is idempotent and does not mutate the source dictionary', () => {
     const source = { nav: { factories: 'Factories' } };
     const once = applyTerminology(source, 'en');

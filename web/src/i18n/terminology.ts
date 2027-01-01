@@ -26,10 +26,16 @@ const AR: readonly (readonly [RegExp, string])[] = [
   [/مصنع/g, 'موقع'],
 ];
 
+/** `{{name}}` is code, not prose: renaming inside it breaks the interpolation the caller fills. */
+const PLACEHOLDER = /(\{\{[^{}]*\}\})/g;
+
 export function renameLocations(value: string, language: 'en' | 'ar'): string {
-  let out = value;
-  for (const [pattern, replacement] of language === 'ar' ? AR : EN) out = out.replace(pattern, replacement);
-  return out;
+  const words = (text: string): string => {
+    let out = text;
+    for (const [pattern, replacement] of language === 'ar' ? AR : EN) out = out.replace(pattern, replacement);
+    return out;
+  };
+  return value.split(PLACEHOLDER).map((part, index) => (index % 2 === 1 ? part : words(part))).join('');
 }
 
 type Dict = { [key: string]: string | Dict };

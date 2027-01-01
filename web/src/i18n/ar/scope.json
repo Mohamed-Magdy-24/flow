@@ -1,6 +1,6 @@
 {
   "scope": {
-    "showingFactory": "تعرض {{factory}}",
+    "showingFactory": "تعرض {{location}}",
     "showingAll": "تعرض كل المصانع"
   }
 }
