@@ -19,15 +19,15 @@ export function GuideWalk({ entries, onClose }: { entries: readonly GuideCardEnt
   const { t, i18n } = useTranslation();
   const [index, setIndex] = useState(0);
   const [voiceOn, setVoiceOn] = useState(true);
-  const { supported, speaking, speak, stop } = useSpeech(i18n.language);
+  const { available, unavailableReason, speaking, speak, stop } = useSpeech(i18n.language);
 
   const step = entries[Math.min(index, entries.length - 1)];
   const spoken = useMemo(() => (step ? `${step.title}. ${step.body}` : ''), [step]);
 
   useEffect(() => {
-    if (voiceOn && spoken) speak(spoken);
+    if (voiceOn && available && spoken) speak(spoken);
     else stop();
-  }, [voiceOn, spoken, speak, stop]);
+  }, [voiceOn, available, spoken, speak, stop]);
 
   if (!step) return null;
   const last = index >= entries.length - 1;
@@ -37,14 +37,13 @@ export function GuideWalk({ entries, onClose }: { entries: readonly GuideCardEnt
       <div className="guide__walk-head">
         <span className="guide__walk-step">{t('guide.walk.step', { index: index + 1, total: entries.length })}</span>
         <div className="guide__walk-tools">
-          {supported && (
-            <button type="button" className="btn btn--ghost btn--sm" aria-pressed={voiceOn}
-              onClick={() => setVoiceOn((on) => !on)}>
-              {voiceOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-              {voiceOn ? t('guide.walk.voiceOff') : t('guide.walk.voiceOn')}
-            </button>
-          )}
-          {supported && !voiceOn && (
+          <button type="button" className="btn btn--ghost btn--sm" aria-pressed={voiceOn}
+            disabled={!available} title={unavailableReason ? t(unavailableReason) : undefined}
+            onClick={() => setVoiceOn((on) => !on)}>
+            {voiceOn && available ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+            {voiceOn && available ? t('guide.walk.voiceOff') : t('guide.walk.voiceOn')}
+          </button>
+          {available && !voiceOn && (
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => speak(spoken)}>
               <Volume2 size={16} aria-hidden="true" /> {t('guide.walk.listen')}
             </button>
@@ -72,6 +71,7 @@ export function GuideWalk({ entries, onClose }: { entries: readonly GuideCardEnt
           {step.action} <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
+      {unavailableReason && <span className="guide__walk-note">{t(unavailableReason)}</span>}
       {speaking && <span className="guide__walk-live" aria-live="polite">{t('guide.walk.speaking')}</span>}
     </Card>
   );

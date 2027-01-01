@@ -25,6 +25,8 @@ export const guideEn = {
       voiceOn: 'Turn the voice on',
       voiceOff: 'Turn the voice off',
       listen: 'Hear this step',
+      noVoice: 'This device has no English voice, so the button stays disabled rather than reading the text in another language.',
+      unsupported: 'This browser cannot read text aloud.',
       speaking: 'Reading aloud',
     },
     setupFirst: 'Start here, in this order',

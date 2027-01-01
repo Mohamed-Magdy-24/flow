@@ -137,3 +137,4 @@
   gap: var(--space-2);
 }
 .guide__walk-live { font-size: var(--text-sm); color: var(--color-accent); }
+.guide__walk-note { font-size: var(--text-sm); color: var(--color-text-subtle); }
