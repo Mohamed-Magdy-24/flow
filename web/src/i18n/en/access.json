@@ -20,5 +20,18 @@
     "noUsers": "No accounts yet.",
     "departmentHint": "Needed so the first approval (the department manager) can find the document.",
     "topRoleLocked": "Not granted here: {{roles}} are claimed at sign-up or given by the Administrator."
+  },
+  "person": {
+    "flowId": "Flow ID",
+    "department": "Department",
+    "noDepartment": "No department",
+    "locations": "Locations",
+    "roles": "Roles",
+    "figures": "Figures",
+    "raised": "Papers raised",
+    "approved": "Papers approved",
+    "waitingOnThem": "Waiting on them now",
+    "openMonitoring": "Open per-person monitoring",
+    "noFigures": "This profile shows who this person is. Their figures stay in per-person monitoring."
   }
 }

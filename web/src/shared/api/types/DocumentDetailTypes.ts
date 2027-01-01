@@ -121,7 +121,9 @@ export interface NotificationItem {
     summary?: string; totalSteps?: number; paperNumber?: string; parentNumber?: string;
     subjectAr?: string; subjectEn?: string; bodyAr?: string; bodyEn?: string;
     workflowNameAr?: string; workflowNameEn?: string; reasonCode?: string;
-    requestId?: string; operation?: string };
+    requestId?: string; operation?: string;
+    /** The person a notice is about (the new-member notice), so it can open their profile. */
+    userId?: string; departmentName?: string; departmentNameAr?: string };
   readAt: string | null;
   createdAt: string;
   /** Approve/return offered on this notice (#36), with the paper version they decide. */

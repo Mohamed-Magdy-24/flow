@@ -17,6 +17,7 @@ const GuidePage = lazy(() => import('./features/settings/GuidePage').then((m) =>
 const ConfigurationTransferPage = lazy(() => import('./features/settings/ConfigurationTransferPage').then((m) => ({ default: m.ConfigurationTransferPage })));
 const CsvImportPage = lazy(() => import('./features/settings/CsvImportPage').then((m) => ({ default: m.CsvImportPage })));
 import { InboxPage } from './features/inbox/InboxPage';
+import { PersonProfilePage } from './features/access/PersonProfilePage';
 import { ProductivityPage } from './features/productivity/ProductivityPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
@@ -129,6 +130,7 @@ export function App() {
         </Route>
         <Route path="approvals" element={<Guard allowed={canApprove}><ApprovalsPage /></Guard>} />
         <Route path="inbox" element={<InboxPage />} />
+        <Route path="people/:id" element={<PersonProfilePage />} />
         <Route path="dashboards" element={<Guard allowed={(a) => a.can('dashboards')}><DashboardsPage /></Guard>} />
         <Route path="dashboards/decision-time" element={<Guard allowed={(a) => a.can('dashboards')}><DecisionTimePage /></Guard>} />
         <Route path="tracking" element={<Guard allowed={(a) => a.can('tracking')}><TrackingPage /></Guard>} />

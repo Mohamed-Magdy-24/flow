@@ -33,6 +33,8 @@ export interface NotificationDto {
   workflowNameEn: string;
   reasonCode: string;
   conversationId: string;
+  /** The person a notice is about, when it is about one. */
+  personId: string;
 }
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
@@ -68,6 +70,7 @@ export function notificationDto(item: NotificationItem): NotificationDto {
     workflowNameEn: text(payload.workflowNameEn),
     reasonCode: text(payload.reasonCode ?? payload.reason),
     conversationId: text(payload.conversationId),
+    personId: text(payload.userId),
   };
 }
 
@@ -76,6 +79,8 @@ export function notificationDestination(item: NotificationItem): string | null {
   const dto = notificationDto(item);
   if (dto.event === 'dm_message' && dto.conversationId) return `/inbox?c=${dto.conversationId}`;
   if (dto.event === 'cycle_created') return '/settings/document-types';
+  // His section 15: the new-member notice opens that person's profile.
+  if (dto.event === 'new_member' && dto.personId) return `/people/${dto.personId}`;
   if (item.documentId) return `/documents/${item.documentId}`;
   return null;
 }

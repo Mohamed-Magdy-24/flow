@@ -1,0 +1,8 @@
+/* A colleague's profile: the facts the system holds, and nothing invented. */
+.person__card { display: flex; gap: var(--space-4); align-items: flex-start; margin-block-end: var(--space-3); }
+.person__facts { display: grid; gap: var(--space-2); margin: 0; flex: 1; }
+.person__facts > div { display: grid; grid-template-columns: 12rem 1fr; gap: var(--space-2); align-items: baseline; }
+.person__facts dt { color: var(--color-text-muted); font-size: var(--text-sm); }
+.person__facts dd { margin: 0; color: var(--color-text); font-size: var(--text-md); }
+.person__roles { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.person__more { font-size: var(--text-sm); color: var(--color-accent); }

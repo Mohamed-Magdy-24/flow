@@ -23,6 +23,7 @@ import { archiveRoutes } from '../routes/archive-routes.js';
 import { chatRoutes } from '../routes/chat-routes.js';
 import { delegationRoutes } from '../routes/delegation-routes.js';
 import { dmRoutes } from '../routes/dm-routes.js';
+import { peopleRoutes } from '../routes/people-routes.js';
 import { trackingRoutes } from '../routes/tracking-routes.js';
 import { dashboardRoutes } from '../routes/dashboard-routes.js';
 import { searchRoutes } from '../routes/search-routes.js';
@@ -114,6 +115,7 @@ await app.register(
       chatRoutes(api, s);
       delegationRoutes(api, s);
       dmRoutes(api, s);
+      peopleRoutes(api, s);
       dashboardRoutes(api, s);
       searchRoutes(api, s);
       trackingRoutes(api, s);

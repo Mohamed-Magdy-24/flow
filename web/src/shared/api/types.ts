@@ -1,6 +1,7 @@
 export * from './types/DocumentAndIdentityTypes';
 export * from './types/DocumentDetailTypes';
 export * from './types/CommunicationAndAdminTypes';
+export * from './types/PersonProfileTypes';
 export * from './types/DecisionTimeTypes';
 export * from './types/MonitoringTypes';
 export * from './types/SearchAndHealthTypes';

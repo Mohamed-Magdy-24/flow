@@ -1,4 +1,5 @@
 import { api } from '.././client';
+import type { PersonProfile } from '../types';
 import type { AccessRule, CycleCanvas, Delegation, Department, DocumentType, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, NavArchivePaper, NavArchiveSource, NavModule, NavModuleRecord, PortalConnection, PortalPaper, SourceTestResult, PersonAccess, RuleActionOption, RuleBody, RuleHistoryEntry, Site, UserWithSites, WhyAnswer } from '.././types';
 
 /** adminQueries — one domain slice of the queries object. */
@@ -88,4 +89,5 @@ export const adminQueries = {
   updateDepartment: (id: string, body: { nameEn?: string; nameAr?: string; siteId?: string; managerUserId?: string | null }) =>
     api<void>(`/departments/${id}`, { method: 'PATCH', body }),
   delegations: () => api<{ items: Delegation[] }>('/delegations'),
+  personProfile: (id: string) => api<PersonProfile>(`/people/${id}`),
 };
