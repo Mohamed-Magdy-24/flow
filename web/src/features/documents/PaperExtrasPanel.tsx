@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../shared/auth/AuthContext';
 import { Bell, BellOff, Pause, Play, Printer, Repeat, Trash2 } from 'lucide-react';
 import { Button, Card, Select } from '../../design-system/components';
 import { QrCode } from '../account/TwoFactorCard/QrCode';
@@ -14,6 +15,11 @@ const CADENCES = ['weekly', 'monthly', 'quarterly', 'yearly'] as const;
  */
 export function PaperExtrasPanel({ documentId }: { documentId: string }) {
   const { t, i18n } = useTranslation();
+  // A recurring rule raises papers on a schedule, so it is offered to whoever may create a paper at
+  // all - the same question the top bar's New button asks. Pausing or deleting a rule changes what
+  // that person set up, so it follows the same capability rather than being offered to a reader.
+  const { can } = useAuth();
+  const maySetRecurring = can('documents.create');
   const { cadence, setCadence, extras, recurring, follow, makeRecurring, toggleRecurring, deleteRecurring } =
     usePaperExtras(documentId);
   if (!extras.data) return null;
@@ -43,15 +49,15 @@ export function PaperExtrasPanel({ documentId }: { documentId: string }) {
           </Button>
         </div>
       </div>
-      <div className="extras__row">
+      {maySetRecurring && <div className="extras__row">
         <Select label={t('detail.extras.recurring')} optional value={cadence} onChange={(e) => setCadence(e.target.value)}>
           {CADENCES.map((c) => <option key={c} value={c}>{t(`detail.extras.cadence.${c}`)}</option>)}
         </Select>
         <Button variant="secondary" size="sm" loading={makeRecurring.isPending} onClick={() => makeRecurring.mutate()}>
           <Repeat size={14} />{t('detail.extras.recurringMake')}
         </Button>
-      </div>
-      {(recurring.data?.items.length ?? 0) > 0 && (
+      </div>}
+      {maySetRecurring && (recurring.data?.items.length ?? 0) > 0 && (
         <ul className="extras__rules">
           {recurring.data!.items.map((rule) => (
             <li key={rule.id}>

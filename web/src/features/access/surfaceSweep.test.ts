@@ -112,6 +112,8 @@ const REVIEWED: Record<string, string> = {
   'features/portal/PortalParts.tsx': 'rendered only inside PortalPage, whose route is guarded by etaInvoice',
   'features/tracking/MovementsCard.tsx': "rendered only when the paper page asks can('tracking')",
   'features/productivity/ProductivityPage.tsx': "the report downloads ask can('reports.export') and the email-paper card asks can('documents.create'); the demo card is drawn only when the server returns demo status for this account",
+  'features/documents/PaperExtrasPanel.tsx': "a recurring rule raises papers, so the whole block asks can('documents.create') - the same question the top bar's New button asks",
+  'features/documents/DocumentListPage/DocumentListControls.tsx': "the server lets only the filter's owner change or share it, and the paper list is open to every signed-in person, so there is no capability to ask for - the server's own answer is mirrored here",
   'features/tracking/PaperCard.tsx': "rendered only when the paper page asks can('tracking') or can('tracking.transfer')",
 };
 
@@ -120,7 +122,4 @@ const REVIEWED: Record<string, string> = {
  * sight until it is done: the test fails if one disappears from the list without being reviewed, and
  * fails on any new file that is neither reviewed nor on this list.
  */
-const PENDING: string[] = [
-  'features/documents/DocumentListPage/DocumentListControls.tsx',
-  'features/documents/PaperExtrasPanel.tsx',
-];
+const PENDING: string[] = [];
