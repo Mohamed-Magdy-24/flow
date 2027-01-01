@@ -9,6 +9,7 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { appLocale } from '../../shared/format';
 import './MonitoringPage.css';
 import { MonitoringDefinitions, MonitoringYearPicker, monitoringColumns } from './MonitoringViews';
+import { MonitoringModules, type ModuleId } from './MonitoringModules';
 
 /**
  * What each person did with the papers they raised, read from the documents themselves. Every
@@ -19,8 +20,8 @@ export function MonitoringPage() {
   const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
   const lang = appLocale(i18n.language);
-  const { state, setter } = useViewModelState(() => ({ year: new Date().getFullYear() }));
-  const { year } = state; const setYear = setter('year');
+  const { state, setter } = useViewModelState(() => ({ year: new Date().getFullYear(), open: null as ModuleId | null }));
+  const { year, open } = state; const setYear = setter('year'); const setOpen = setter('open');
   // The finance team's view, or the narrow one every signed-in person holds for his own department.
   const narrow = !can('monitoring');
   const allowed = !narrow || can('monitoringDepartment');
@@ -46,6 +47,7 @@ export function MonitoringPage() {
       <PageHeader title={t('monitoring.title')} subtitle={t('monitoring.subtitle')} />
       <MonitoringYearPicker year={year} onYear={setYear} t={t} />
       {narrow && <p className="monitoring__note">{t('monitoring.departmentScope')}</p>}
+      <MonitoringModules rows={rows} open={open} onOpen={setOpen} year={year} activeSite={activeSite} narrow={narrow} />
       {!narrow && <MonitoringDefinitions t={t} />}
       {rows.length === 0 ? (
         <EmptyState title={t('monitoring.empty')} body={t('monitoring.emptyHint')} />

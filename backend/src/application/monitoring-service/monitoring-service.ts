@@ -3,9 +3,17 @@ import type pg from 'pg';
 import { forbidden, forbiddenBecause } from '../../shared/errors.js';
 import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
-import { MONITORING_PEOPLE_LIMIT, NO_MATCH_ID } from '../../shared/constants.js';
+import { MONITORING_PEOPLE_LIMIT, MONITORING_PAPERS_LIMIT, NO_MATCH_ID } from '../../shared/constants.js';
 import { emptyCounts, addCounts, mergeMoney, moneyList } from './paper-aggregates.js';
-import type { PersonRow, MoneyTotals, PersonTypeRow } from './paper-aggregates.js';
+import type { PersonRow, MoneyTotals, PersonTypeRow, Measure, MeasurePaper } from './paper-aggregates.js';
+
+/** The one condition each measure means, so the list and the count cannot drift apart. */
+const MEASURE_CONDITION: Record<Measure, string> = {
+  raised: 'true',
+  withdrawn: "d.status = 'CANCELLED'",
+  paid: "d.status = 'PAID'",
+  purchasing: "w.terminal_state = 'AT_PURCHASING' AND d.status IN ('AT_PURCHASING', 'APPROVED', 'PAID')",
+};
 
 export class MonitoringService {
 constructor( readonly pool: pg.Pool) {}
@@ -152,5 +160,37 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
   }
 
   papers(year: number, siteIds: readonly string[] | null, deptIds: readonly string[] | null = null): Promise<Map<string, { types: Map<string, PersonTypeRow> }>> { return __delegate_MonitoringService_papers.call(this, year, siteIds, deptIds); }
+
+  /**
+   * The papers behind one measure. His words: "modules/icons for everything ... clicking any one shows
+   * under it a list expressing it, not just an explanation". The same scope decides what may be listed.
+   */
+  async papersFor(p: Principal, f: { year: number; measure: Measure; userId?: string | undefined; activeSiteId?: string | undefined }): Promise<MeasurePaper[]> {
+    const deptIds = this.require(p);
+    const vis = siteScope(p);
+    if (f.activeSiteId !== undefined && !scopeAllowsSite(vis, f.activeSiteId)) throw forbiddenBecause('no_location_access', 'No access to this location');
+    const resolved = await resolveScopeSiteIds(this.pool, vis);
+    const siteIds = f.activeSiteId !== undefined ? [f.activeSiteId] : resolved;
+    const params: unknown[] = [f.year, siteIds, deptIds, f.userId ?? null];
+    const r = await this.pool.query(
+      `SELECT d.id, d.number, t.code AS "typeCode", t.name_en AS "typeNameEn", t.name_ar AS "typeNameAr",
+              d.status, coalesce(d.amount::text, '') AS amount, coalesce(d.currency, '') AS currency,
+              d.created_at AS "createdAt", u.full_name AS "personName", u.id AS "personId"
+         FROM documents d
+         JOIN document_types t ON t.id = d.doc_type_id
+         JOIN workflows w ON w.id = d.workflow_id
+         JOIN users u ON u.id = d.creator_id
+        WHERE d.created_at >= make_timestamptz($1::int, 1, 1, 0, 0, 0) AND d.created_at < make_timestamptz($1::int + 1, 1, 1, 0, 0, 0)
+          AND d.status <> 'DRAFT'
+          AND ($2::uuid[] IS NULL OR d.site_id = ANY($2::uuid[]))
+          AND ($3::uuid[] IS NULL OR d.department_id = ANY($3::uuid[]))
+          AND ($4::uuid IS NULL OR d.creator_id = $4)
+          AND ${MEASURE_CONDITION[f.measure]}
+        ORDER BY d.created_at DESC
+        LIMIT ${MONITORING_PAPERS_LIMIT}`,
+      params,
+    );
+    return r.rows.map((x) => ({ ...x, amount: String(x.amount) })) as MeasurePaper[];
+  }
 }
 

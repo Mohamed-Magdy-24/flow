@@ -93,6 +93,24 @@ export interface PersonRow {
   byType: PersonTypeRow[];
 }
 
+/** The four things the screen measures. */
+export type Measure = 'raised' | 'withdrawn' | 'paid' | 'purchasing';
+
+/** One paper behind a measure: enough to recognise it and open it. */
+export interface MeasurePaper {
+  id: string;
+  number: string | null;
+  typeCode: string;
+  typeNameEn: string;
+  typeNameAr: string;
+  status: string;
+  amount: string;
+  currency: string;
+  createdAt: string;
+  personName: string;
+  personId: string;
+}
+
 export const monitoringQuery = z
   .object({ year: z.coerce.number().int().min(2000).max(2100).default(() => new Date().getFullYear()) })
   .strict();

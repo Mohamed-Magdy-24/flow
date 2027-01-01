@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
@@ -20,7 +20,7 @@ const auth = vi.hoisted(() => ({
     setActiveSite: vi.fn(), canSeeAllSites: true,
   },
 }));
-const queriesMock = vi.hoisted(() => ({ monitoringPeople: vi.fn() }));
+const queriesMock = vi.hoisted(() => ({ monitoringPeople: vi.fn(), monitoringPapers: vi.fn() }));
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth.value, ALL_SITES: 'ALL' }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
 
@@ -46,6 +46,11 @@ function renderPage() {
 beforeEach(() => {
   vi.clearAllMocks();
   queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'department', items: [person] });
+  queriesMock.monitoringPapers.mockResolvedValue({ items: [
+    { id: 'd1', number: 'CDV-14', typeCode: 'CDV', typeNameEn: 'Cash Disbursement Voucher', typeNameAr: 'إذن صرف',
+      status: 'CANCELLED', amount: '250.00', currency: 'EGP', createdAt: '2027-01-04T09:00:00Z',
+      personName: 'Hana Employee', personId: 'u1' },
+  ] });
 });
 
 describe('the narrow monitoring view', () => {
@@ -57,7 +62,9 @@ describe('the narrow monitoring view', () => {
     // The raised figure is there; the amount columns and the definitions of the finance view are not.
     expect(screen.getByText('4 papers')).toBeInTheDocument();
     expect(screen.queryByText(/EGP/)).toBeNull();
+    // The narrow view offers the one module that answers his question, never the finance team's set.
     expect(screen.queryByText('Withdrawal')).toBeNull();
+    expect(screen.getAllByText('Papers raised').length).toBeGreaterThan(0);
   });
 
   it('keeps the finance view as it was for a person who holds it', async () => {
@@ -67,6 +74,16 @@ describe('the narrow monitoring view', () => {
     expect(await screen.findByText('Hana Employee')).toBeInTheDocument();
     expect(screen.queryByText(/You see the people of your own department/)).toBeNull();
     expect(screen.getAllByText('Withdrawal').length).toBeGreaterThan(0);
+  });
+
+  it('opens the papers behind a module instead of explaining it', async () => {
+    auth.can.mockImplementation((action: string) => action === 'monitoring');
+    queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'all', items: [person] });
+    renderPage();
+    await screen.findByText('Hana Employee');
+    fireEvent.click(screen.getByRole('button', { name: /Withdrawal/ }));
+    expect(await screen.findByText('CDV-14')).toBeInTheDocument();
+    expect(queriesMock.monitoringPapers).toHaveBeenCalledWith(2027, 'withdrawn', 'ALL');
   });
 
   it('refuses the screen to a person who holds neither capability', () => {

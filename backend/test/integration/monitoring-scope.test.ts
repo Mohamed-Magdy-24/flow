@@ -49,6 +49,18 @@ describe('who may see whom in per-person monitoring', () => {
     expect(names(body)).not.toContain('Mona Department Manager');
   });
 
+  it('lists the papers behind a measure, and refuses a measure it does not know', async () => {
+    const raised = await h.call('GET', `/monitoring/papers?year=${new Date().getFullYear()}&measure=raised`, { token: tokens.employee! });
+    expect(raised.status).toBe(200);
+    const items = (raised.body as { items: { number: string | null; typeCode: string; personName: string }[] }).items;
+    expect(items.length).toBeGreaterThan(0);
+    // The narrow view lists its own department's papers and nobody else's.
+    expect(items.some((paper) => paper.personName === 'Hana Employee')).toBe(true);
+    expect(items.every((paper) => paper.personName !== 'Omar Employee')).toBe(true);
+
+    expect((await h.call('GET', `/monitoring/papers?year=${new Date().getFullYear()}&measure=everyone`, { token: tokens.employee! })).status).toBe(422);
+  });
+
   it('gives the finance team every person it may see, in the same year', async () => {
     const r = await h.call('GET', '/monitoring/people?year=' + new Date().getFullYear(), { token: tokens.finance! });
     expect(r.status).toBe(200);

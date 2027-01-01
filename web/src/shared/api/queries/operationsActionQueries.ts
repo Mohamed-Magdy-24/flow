@@ -1,5 +1,5 @@
 import { api, downloadFile, fetchBlobUrl } from '.././client';
-import type { BudgetLine, PersonMonitoring } from '.././types';
+import type { BudgetLine, MeasurePaper, PersonMonitoring } from '.././types';
 
 type WriteBody = { [key: string]: unknown };
 
@@ -40,6 +40,8 @@ export const operationsActionQueries = {
   dashboardDownloadProbe: () => api('/dashboards/summary?months=1&download=1'),
   monitoringPeople: (year: number, siteId: string) =>
     api<{ year: number; scope: 'all' | 'department'; items: PersonMonitoring[] }>(`/monitoring/people?year=${year}`, { siteId }),
+  monitoringPapers: (year: number, measure: string, siteId: string, userId?: string) =>
+    api<{ items: MeasurePaper[] }>(`/monitoring/papers?year=${year}&measure=${measure}${userId ? `&userId=${userId}` : ''}`, { siteId }),
   announce: (body: WriteBody) => api<{ sent: number }>('/announce', { method: 'POST', body }),
   notificationsReadAll: () => api('/notifications/read-all', { method: 'POST' }),
   notificationRead: (id: string) => api(`/notifications/${id}/read`, { method: 'POST' }),

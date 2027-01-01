@@ -38,6 +38,14 @@
     "nextYear": "Next year",
     "empty": "No papers for this year yet",
     "emptyHint": "Once papers are raised, each person's figures appear here.",
-    "departmentScope": "You see the people of your own department, and how many papers each one raised."
+    "departmentScope": "You see the people of your own department, and how many papers each one raised.",
+    "modules": "What to open",
+    "modulePapers": "{{count}} papers",
+    "papersTitle": "The papers behind it",
+    "noPapersHere": "No paper here yet.",
+    "openDecision": "Open the average decision time",
+    "closeModule": "Close",
+    "paper": "Paper",
+    "amount": "Amount"
   }
 }

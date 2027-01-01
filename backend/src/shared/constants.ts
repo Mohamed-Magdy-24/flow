@@ -27,6 +27,8 @@ export const REALTIME_MAX_CLIENT_PAYLOAD_BYTES = 1024;
 
 /** Rows the per-person monitoring screen returns in one read. The screen has no paging, so this is its ceiling. */
 export const MONITORING_PEOPLE_LIMIT = 500;
+/** Papers listed behind one measure on the monitoring screen. */
+export const MONITORING_PAPERS_LIMIT = 200;
 /** Changes one configuration import reports back; the rest are counted and kept in the database. */
 export const CONFIG_TRANSFER_REPORT_LIMIT = 500;
 /** Configuration transfers the settings screen lists. */
