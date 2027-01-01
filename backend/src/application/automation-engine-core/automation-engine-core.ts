@@ -5,7 +5,7 @@ import { stepIdempotencyKey, type AutomationReason, type RetryPolicy } from '../
 import { type TriggerConfig } from '../../domain/automation-definition.js';
 import type { PaperRef } from '../../domain/automation-definition/definition-schema.js';
 import { evaluateCondition, type AutomationContext } from '../../domain/automation-condition.js';
-import { paperView } from './paper-context.js';
+import { paperView, typeFieldKeysOf } from './paper-context.js';
 import { automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../../domain/rules/fields.js';
 import type { EventRow, RunCursor, RunRow, VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import type { AutomationEngineStore } from '../automation-ports.js';
@@ -143,12 +143,12 @@ constructor( readonly deps: AutomationEngineDeps) {
     if (!mayReadThroughAutomation(principal, scope)) {
       throw new StepFailure('automation_read_refused', false, 'the account this workflow acts as may not read this paper through automation');
     }
-    const fields = Object.keys((paper?.fields ?? {}) as {[key: string]: unknown});
-    const filtered = automationBody((paper ?? {}) as unknown as {[key: string]: unknown}, {
-      visibleFields: visibleFieldKeys(principal, scope, fields),
-      amountVisible: maySeeAmount(principal, scope),
-    });
-    return { ...base, paper: paperView(doc, filtered, maySeeAmount(principal, scope)) };
+    const amountVisible = maySeeAmount(principal, scope);
+    const source = paper ?? { id: paperId, fields: doc.payload };
+    const fields = Object.keys((paper?.fields ?? doc.payload) as {[key: string]: unknown});
+    const filtered = automationBody(source as unknown as {[key: string]: unknown}, { visibleFields: visibleFieldKeys(principal, scope, fields), amountVisible });
+    const type = await this.repo.documentTypeById(this.pool, doc.docTypeId);
+    return { ...base, paper: paperView(doc, filtered, amountVisible, typeFieldKeysOf(type?.formSchema)) };
   }
  contextOf(event: EventRow, run: RunRow | null): AutomationContext {
     const payload = (event.payload ?? {}) as { paper?: {[key: string]: unknown} | null; trigger?: {[key: string]: unknown}; event?: {[key: string]: unknown} };

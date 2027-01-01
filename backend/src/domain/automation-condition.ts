@@ -20,6 +20,8 @@ export interface AutomationContext {
     readonly creatorId?: string | null;
     readonly summary?: string | null;
     readonly fields?: {[key: string]: unknown};
+    /** The field keys the paper's type declares, so a wait can tell an empty field from a missing one. */
+    readonly typeFields?: readonly string[];
   };
   readonly trigger?: {[key: string]: unknown};
   readonly event?: {[key: string]: unknown};
@@ -156,6 +158,17 @@ export function renderTextMarking(
 export function renderJson(template: string, context: AutomationContext): {[key: string]: unknown} {
   // Parsed before any value is read, so a value can never break out of its field and shape the body.
   return renderJsonTemplate(template, (path) => resolvePath(context, path), { dropMissingExact: true });
+}
+
+/**
+ * The field keys a condition reads on the paper, by the name the paper's type declares them under.
+ */
+export function paperFieldRefs(condition: Condition | null | undefined): string[] {
+  if (!condition) return [];
+  if ('op' in condition && condition.op === 'not') return paperFieldRefs(condition.item);
+  if ('op' in condition) return condition.items.flatMap((item) => paperFieldRefs(item));
+  if (!condition.field.startsWith('paper.field.')) return [];
+  return [condition.field.slice('paper.field.'.length)];
 }
 
 /**

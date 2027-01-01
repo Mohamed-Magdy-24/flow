@@ -1,5 +1,5 @@
 import { AUTOMATION_LIMITS } from '../../domain/automation-policy.js';
-import { evaluateCondition, readsRunPaper, type AutomationContext } from '../../domain/automation-condition.js';
+import { evaluateCondition, paperFieldRefs, readsRunPaper, type AutomationContext } from '../../domain/automation-condition.js';
 import type { Condition } from '../../domain/automation-definition.js';
 import type { EventRow, RunRow, StepRow } from '../../infrastructure/repositories/automation-repository.js';
 import { StepFailure, type NodeResult } from '../automation-engine-core.js';
@@ -26,6 +26,13 @@ export const __AutomationRunner_conditionWait: AutomationRunner['conditionWait']
     const now = this.now();
     if (!args.run.documentId && !args.event.documentId && readsRunPaper(config.condition)) {
       throw new StepFailure('paper_not_found', false, 'this run has no paper - the event did not carry one');
+    }
+    const declared = args.context.paper?.typeFields;
+    if (declared) {
+      const missing = paperFieldRefs(config.condition).filter((key) => !declared.includes(key));
+      if (missing.length > 0) {
+        throw new StepFailure('field_unknown', false, `the paper's type declares no field ${missing.join(', ')}, so this wait can never be met`);
+      }
     }
     if (evaluateCondition(config.condition, args.context)) {
       return { kind: 'continue', output: { conditionMet: true, lookedAt: now.toISOString() } };
