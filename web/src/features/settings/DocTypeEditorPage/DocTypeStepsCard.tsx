@@ -20,7 +20,7 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
           <li key={i} className="docedit__row docedit__row--stage">
             <span className="docedit__num">{t('docadmin.stage', { n: i + 1 })}</span>
             {s.assigneeUserId ? (
-              <p className="field__hint docedit__note">
+              <p className="docedit__holder-kept">
                 {t('docadmin.holderKeptPerson', { name: people.find((u: PayloadDto) => u.id === s.assigneeUserId)?.fullName ?? t('docadmin.person') })}
               </p>
             ) : (

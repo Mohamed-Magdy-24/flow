@@ -11,9 +11,17 @@
 .docedit__tools { display: inline-flex; gap: 2px; align-items: center; }
 .docedit__foot { display: flex; gap: var(--space-4); align-items: end; margin-block-start: var(--space-4); }
 .docedit__save { display: flex; justify-content: flex-end; }
-@media (max-width: 900px) { .docedit__grid, .docedit__row, .docedit__row--field { grid-template-columns: 1fr; } .docedit__checks { grid-template-columns: 1fr 1fr; } }
-.docedit__row--stage { grid-template-columns: 5.5rem 1.1fr 1fr 1.2fr auto auto; }
+@media (max-width: 1100px) { .docedit__grid, .docedit__row, .docedit__row--field, .docedit__row--stage { grid-template-columns: 1fr; } .docedit__checks { grid-template-columns: 1fr 1fr; } }
+/* A stage carries four controls and the row tools. The floors keep every label readable at the
+   editor's width, and below it the row stacks into one column instead of shrinking until a word is
+   cut - checked in pixels at both widths, not by reading the rule. */
+.docedit__row--stage { grid-template-columns: 4rem minmax(8.5rem, 1.1fr) minmax(7.5rem, 1fr) minmax(10rem, 1.1fr) minmax(9rem, 1fr) auto; }
+/* A stage already named for one person shows whose it is in the holder's own column, at the size of
+   the value it replaces, so the row keeps its line instead of growing a paragraph. */
+.docedit__holder-kept { align-self: center; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.35; }
 .docedit__row--status { grid-template-columns: 2.5rem 1fr 1fr 1fr auto; }
 .docedit__check--stage { white-space: nowrap; }
 .docedit__status { font-size: var(--text-sm); color: var(--color-text-muted); align-self: center; }
 @media (max-width: 900px) { .docedit__row--stage, .docedit__row--status { grid-template-columns: 1fr; } }
+/* Declared after the stage row's own columns, so a narrow editor stacks instead of cutting labels. */
+@media (max-width: 1100px) { .docedit__row--stage { grid-template-columns: 1fr; } }
