@@ -101,6 +101,7 @@ const REVIEWED: Record<string, string> = {
   'features/documents/DocumentDetailPage/ArchiveLinks.tsx': 'a link into the archive, whose route is guarded by the archive capability',
   'features/budgets/BudgetGroups.tsx': 'rendered only inside BudgetsPage, whose route is guarded by budgets or dashboards',
   'features/inbox/InboxComposer.tsx': "rendered only inside InboxDetail for an account holding communication.dm (can() there), and every control calls a DM endpoint the server refuses without that capability",
+  'features/inbox/InboxPaperRemark.tsx': "drawn only for an account holding communication.chat (can() in the same file), and the remark goes through the paper's own message endpoint, which refuses without it",
   'features/inbox/InboxStickerPicker.tsx': "opened from the composer only for an account holding communication.dm, and every control calls a sticker endpoint the server refuses without that capability",
   'features/inbox/InboxViews.tsx': "the composer is drawn only for an account holding communication.dm (can() in the same file), and both its controls call the DM endpoints, which the server refuses without that capability",
   'features/documents/ChatPanel.tsx': 'rendered only when the paper itself says doc.actions.chat !== false, an answer the server gives per paper',

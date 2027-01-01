@@ -155,3 +155,25 @@
   height: 3rem;
   object-fit: contain;
 }
+
+/* A remark on a paper received in a chat (his section 14). */
+.inbox__remark {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.inbox__remarkform {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.inbox__remarkform input {
+  flex: 1;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}

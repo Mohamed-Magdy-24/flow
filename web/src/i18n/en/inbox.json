@@ -27,6 +27,10 @@
     "sendSticker": "Send a sticker",
     "newSticker": "New sticker from a picture",
     "deleteSticker": "Remove sticker",
-    "noStickers": "No stickers yet. Make one from a picture."
+    "noStickers": "No stickers yet. Make one from a picture.",
+    "remark": "Remark on the paper",
+    "remarkPlaceholder": "What do you want to say about this paper?",
+    "remarkSend": "Add the remark",
+    "remarkDone": "Your remark is on the paper."
   }
 }

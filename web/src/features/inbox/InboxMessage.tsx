@@ -3,6 +3,7 @@ import { FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { queries } from '../../shared/api/queries';
 import type { DmMessage } from '../../shared/api/types';
+import { InboxPaperRemark } from './InboxPaperRemark';
 
 /**
  * One message in a chat: the paper it names, the photo or document it carries, and the words. A photo
@@ -48,6 +49,7 @@ export function InboxMessage({ message, own, time }: { message: DmMessage; own: 
         {message.sticker_id && sticker.data && (
           <img className="inbox__sticker" src={sticker.data} alt={message.sticker_label ?? ''} />
         )}
+        {message.document_id && <InboxPaperRemark documentId={message.document_id} />}
         {message.body && <div className="inbox__body">{message.body}</div>}
         <div className="inbox__msgtime">{time}</div>
       </div>
