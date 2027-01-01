@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
@@ -20,7 +20,9 @@ const auth = vi.hoisted(() => ({
     setActiveSite: vi.fn(), canSeeAllSites: true,
   },
 }));
-const queriesMock = vi.hoisted(() => ({ monitoringPeople: vi.fn(), monitoringPapers: vi.fn() }));
+const queriesMock = vi.hoisted(() => ({
+  monitoringPeople: vi.fn(), monitoringPapers: vi.fn(), userAvatarBlob: vi.fn(),
+}));
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth.value, ALL_SITES: 'ALL' }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
 
@@ -29,7 +31,12 @@ const person: PersonMonitoring = {
   departmentNameEn: 'Finance', departmentNameAr: 'المالية', siteCodes: ['BNF'],
   counts: { raised: 4, withdrawn: 1, paid: 2, purchasing: 0, withoutAmount: 0 },
   money: [{ currency: 'EGP', raised: 900, withdrawn: 100, paid: 500, purchasing: 0 }],
-  waitingOnThem: 1, avgDecisionHours: 2, byType: [],
+  waitingOnThem: 1, avgDecisionHours: 2,
+  byType: [{
+    docTypeId: 't1', code: 'CDV', nameEn: 'Cash Disbursement Voucher', nameAr: 'إذن صرف',
+    counts: { raised: 4, withdrawn: 1, paid: 2, purchasing: 0, withoutAmount: 0 },
+    money: [{ currency: 'EGP', raised: 900, withdrawn: 100, paid: 500, purchasing: 0 }],
+  }],
 } as PersonMonitoring;
 
 function renderPage() {
@@ -46,6 +53,7 @@ function renderPage() {
 beforeEach(() => {
   vi.clearAllMocks();
   queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'department', items: [person] });
+  queriesMock.userAvatarBlob.mockResolvedValue(null);
   queriesMock.monitoringPapers.mockResolvedValue({ items: [
     { id: 'd1', number: 'CDV-14', typeCode: 'CDV', typeNameEn: 'Cash Disbursement Voucher', typeNameAr: 'إذن صرف',
       status: 'CANCELLED', amount: '250.00', currency: 'EGP', createdAt: '2027-01-04T09:00:00Z',
@@ -71,7 +79,7 @@ describe('the narrow monitoring view', () => {
     auth.can.mockImplementation((action: string) => action === 'monitoring');
     queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'all', items: [person] });
     renderPage();
-    expect(await screen.findByText('Hana Employee')).toBeInTheDocument();
+    expect((await screen.findAllByText('Hana Employee')).length).toBeGreaterThan(0);
     expect(screen.queryByText(/You see the people of your own department/)).toBeNull();
     expect(screen.getAllByText('Withdrawal').length).toBeGreaterThan(0);
   });
@@ -80,10 +88,38 @@ describe('the narrow monitoring view', () => {
     auth.can.mockImplementation((action: string) => action === 'monitoring');
     queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'all', items: [person] });
     renderPage();
-    await screen.findByText('Hana Employee');
+    await screen.findAllByText('Hana Employee');
     fireEvent.click(screen.getByRole('button', { name: /Withdrawal/ }));
     expect(await screen.findByText('CDV-14')).toBeInTheDocument();
     expect(queriesMock.monitoringPapers).toHaveBeenCalledWith(2027, 'withdrawn', 'ALL');
+  });
+
+  it('gives each person a card of his own with his photo, name, ID and his types', async () => {
+    auth.can.mockImplementation((action: string) => action === 'monitoring');
+    queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'all', items: [person] });
+    renderPage();
+    const card = (await screen.findAllByText(/FL-001/)).map((el) => el.closest('.monitoring__matrix-card')).find(Boolean) as HTMLElement;
+    expect(card).toBeTruthy();
+    expect(within(card).getByText('Hana Employee')).toBeInTheDocument();
+    // His own type, with the four measures in one row.
+    const row = within(card).getByText('Cash Disbursement Voucher').closest('tr') as HTMLElement;
+    expect(within(row).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['4', '1', '2', '0']);
+  });
+
+  it('exports the table on screen as a spreadsheet file', async () => {
+    auth.can.mockImplementation((action: string) => action === 'monitoring');
+    queriesMock.monitoringPeople.mockResolvedValue({ year: 2027, scope: 'all', items: [person] });
+    const created: Blob[] = [];
+    const original = URL.createObjectURL;
+    URL.createObjectURL = (blob: Blob) => { created.push(blob); return 'blob:test'; };
+    renderPage();
+    await screen.findAllByText('Hana Employee');
+    fireEvent.click(screen.getByRole('button', { name: /Export this table/ }));
+    URL.createObjectURL = original;
+    expect(created).toHaveLength(1);
+    const text = await created[0]!.text();
+    expect(text).toContain('Hana Employee');
+    expect(text).toContain('FL-001');
   });
 
   it('refuses the screen to a person who holds neither capability', () => {

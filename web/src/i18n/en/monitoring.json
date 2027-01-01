@@ -46,6 +46,15 @@
     "openDecision": "Open the average decision time",
     "closeModule": "Close",
     "paper": "Paper",
-    "amount": "Amount"
+    "amount": "Amount",
+    "matrixTitle": "Each person, by the types he raised",
+    "typeColumn": "Type",
+    "short": {
+      "raised": "Raised",
+      "withdrawn": "Withdrawn",
+      "paid": "Paid",
+      "purchasing": "Purchasing"
+    },
+    "exportRows": "Export this table (Excel)"
   }
 }

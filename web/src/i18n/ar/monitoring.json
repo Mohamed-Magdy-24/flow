@@ -46,6 +46,15 @@
     "openDecision": "افتح متوسط وقت القرار",
     "closeModule": "إغلاق",
     "paper": "الورقة",
-    "amount": "المبلغ"
+    "amount": "المبلغ",
+    "matrixTitle": "كل شخص، حسب الأنواع التي رفعها",
+    "typeColumn": "النوع",
+    "short": {
+      "raised": "مرفوعة",
+      "withdrawn": "مسحوبة",
+      "paid": "مصروفة",
+      "purchasing": "مشتريات"
+    },
+    "exportRows": "تصدير هذا الجدول (إكسل)"
   }
 }

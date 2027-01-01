@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, QueryError, SkeletonRows, Table } from '../../design-system/components';
+import { Button, EmptyState, QueryError, SkeletonRows, Table } from '../../design-system/components';
+import { Download } from 'lucide-react';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
@@ -10,6 +11,8 @@ import { appLocale } from '../../shared/format';
 import './MonitoringPage.css';
 import { MonitoringDefinitions, MonitoringYearPicker, monitoringColumns } from './MonitoringViews';
 import { MonitoringModules, type ModuleId } from './MonitoringModules';
+import { MonitoringMatrix } from './MonitoringMatrix';
+import { monitoringExportRows } from './monitoringExport';
 
 /**
  * What each person did with the papers they raised, read from the documents themselves. Every
@@ -40,11 +43,13 @@ export function MonitoringPage() {
   // pushes the people who did raise papers off the screen.
   const rows = (people.data?.items ?? []).filter((row) => row.counts.raised > 0 || row.waitingOnThem > 0);
   const columns = monitoringColumns(t, lang, narrow);
+  const exportRows = monitoringExportRows(rows, year, narrow, t, lang);
 
   return (
     <>
       <FactoryScope />
-      <PageHeader title={t('monitoring.title')} subtitle={t('monitoring.subtitle')} />
+      <PageHeader title={t('monitoring.title')} subtitle={t('monitoring.subtitle')}
+        actions={<Button variant="secondary" onClick={exportRows}><Download size={15} />{t('monitoring.exportRows')}</Button>} />
       <MonitoringYearPicker year={year} onYear={setYear} t={t} />
       {narrow && <p className="monitoring__note">{t('monitoring.departmentScope')}</p>}
       <MonitoringModules rows={rows} open={open} onOpen={setOpen} year={year} activeSite={activeSite} narrow={narrow} />
@@ -54,6 +59,7 @@ export function MonitoringPage() {
       ) : (
         <>
           <Table columns={columns} rows={rows} rowKey={(row) => row.userId} />
+          {!narrow && <MonitoringMatrix rows={rows} />}
           <p className="monitoring__note">{t('monitoring.onlyActive')}</p>
         </>
       )}

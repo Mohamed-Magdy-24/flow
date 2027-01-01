@@ -1,0 +1,48 @@
+/* Each person's own card: who he is, and the types he raised broken into the four measures. */
+.monitoring__matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+.monitoring__matrix-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+}
+.monitoring__matrix-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.monitoring__matrix-who {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.monitoring__matrix-id {
+  font-size: var(--text-2xs);
+  color: var(--color-text-subtle);
+}
+.monitoring__matrix-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+.monitoring__matrix-table th,
+.monitoring__matrix-table td {
+  padding: var(--space-1) var(--space-2);
+  text-align: start;
+  border-block-end: 1px solid var(--color-rule);
+}
+.monitoring__matrix-table thead th {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+.monitoring__matrix-cell {
+  font-variant-numeric: var(--numeric);
+}
