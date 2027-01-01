@@ -44,7 +44,10 @@ export function CyclesPage() {
   const nodeUpdate = (id: string, patch: Partial<CanvasNode>) => {
     editor.setBoard((current) => (current ? { nodes: current.nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)), edges: current.edges } : current));
     editor.setDirty(true);
+    // The person is fixing the very value that was refused, so the old sentence is spent.
+    editor.clearSaveError();
   };
+  const boardRefused = Object.entries(editor.saveError?.board ?? {});
   if (list.isError) return <QueryError onRetry={() => { void list.refetch(); }} />;
   if (list.isLoading || !editor.board || !active) return <SkeletonRows label={t('common.loading')} rows={6} />;
   return (
@@ -59,12 +62,21 @@ export function CyclesPage() {
           </button></li>
         ))}</ul></Card>
         <div className="cycles__board">
+          {boardRefused.length > 0 && (
+            <div className="cycles__refused" role="alert">
+              <p className="cycles__refusedHead">{t('canvas.refusedHead')}</p>
+              <ul>{boardRefused.map(([path, reason]) => (
+                <li key={path}>{t('canvas.refusedField', { field: path, reason })}</li>
+              ))}</ul>
+            </div>
+          )}
           <CanvasBoard board={editor.board} kinds={KINDS} kindLabel={(kind) => t(`canvas.kind.${kind}`, { defaultValue: kind })}
             ownerLabel={(node) => node.ownerName ? `@${node.ownerName}` : node.ownerRole ? roleName(node.ownerRole) : null}
             labelOf={labelOf} onChange={(next) => { editor.setBoard(next); editor.setDirty(true); }}
             onRefuse={(message) => toast('error', message)}
             inspector={(node) => <CyclesInspector node={node} board={editor.board!} types={types} people={people} roles={roles} i18n={i18n}
-              active={active} labelOf={labelOf} roleName={roleName} nodeUpdate={nodeUpdate} setBranchTarget={setBranchTarget} resolverFor={resolverFor} />} />
+              active={active} labelOf={labelOf} roleName={roleName} nodeUpdate={nodeUpdate} setBranchTarget={setBranchTarget} resolverFor={resolverFor}
+              refusal={editor.saveError?.nodes[node.id]} />} />
         </div>
       </div>
       <CyclesAutobuild roles={roles} roleName={roleName} activeId={active.id}

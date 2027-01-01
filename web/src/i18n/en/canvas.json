@@ -176,6 +176,8 @@
     "stageEditPeople": "May edit — people",
     "stagePermissionsNone": "Nobody extra",
     "stageAccessView": "You may view this paper at this stage",
-    "stageAccessEdit": "You may view and edit this paper at this stage"
+    "stageAccessEdit": "You may view and edit this paper at this stage",
+    "refusedHead": "The board was not saved",
+    "refusedField": "{{field}}: {{reason}}"
   }
 }
