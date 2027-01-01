@@ -68,4 +68,16 @@ export async function checkCycleReferences(tx: pg.PoolClient, workflowId: string
     }
   }
   await checkSubflowTargets(tx, workflowId, input.nodes.filter((n) => n.kind === 'subflow').map((n) => subflowTypeCode(n.config)!));
+  // The start card names the paper it raises, picked from the types that exist - never a name typed
+  // in. A code that is gone or switched off would leave a card that raises nothing.
+  const paperCodes = [...new Set(input.nodes
+    .filter((n) => n.kind === 'trigger')
+    .map((n) => (n.config as { documentTypeCode?: unknown }).documentTypeCode)
+    .filter((code): code is string => typeof code === 'string' && code.length > 0))];
+  if (paperCodes.length > 0) {
+    const found = await tx.query('SELECT code FROM document_types WHERE code = ANY($1::text[]) AND enabled', [paperCodes]);
+    if (found.rowCount !== paperCodes.length) {
+      throw invalid('The start card names a paper that does not exist or is switched off', { paper: 'unknown_type' });
+    }
+  }
 }

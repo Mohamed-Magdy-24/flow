@@ -5,6 +5,7 @@ import { Input } from '../../../design-system/components';
 import { CyclesApprovalFields } from './CyclesApprovalFields';
 import { CyclesOwnerFields, CyclesSubflowFields } from './CyclesFields';
 import { propertyName, refusedElsewhere } from './canvasRefusalFields';
+import { CyclesPaperFields } from './CyclesPaperFields';
 import { STAGE_KINDS } from './Kinds';
 
 export function CyclesInspector({
@@ -13,6 +14,7 @@ export function CyclesInspector({
   const { t } = useTranslation();
   return (
     <div className="cboard__fields">
+      {node.kind === 'trigger' && <CyclesPaperFields node={node} types={types} i18n={i18n} nodeUpdate={nodeUpdate} />}
       {STAGE_KINDS.includes(node.kind) && <p className="cboard__hint">{t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link></p>}
       <Input label={t('canvas.label')} required value={labelOf(node)} maxLength={80} error={refusal?.label}
         onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />

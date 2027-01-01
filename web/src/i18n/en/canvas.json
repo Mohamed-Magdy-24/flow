@@ -184,6 +184,12 @@
     "outcome": {
       "true": "If approved, goes to",
       "false": "If returned, goes to"
-    }
+    },
+    "paper": "The paper this card raises",
+    "choosePaper": "Choose a paper",
+    "paperSummary": "Its roles: {{roles}}. Its form: {{count}} fields.",
+    "paperNoRoles": "nobody yet",
+    "noPapers": "You have not made a paper type yet, so there is nothing to raise.",
+    "noPapersAction": "Make one"
   }
 }

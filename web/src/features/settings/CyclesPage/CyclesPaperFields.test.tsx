@@ -1,0 +1,42 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import '../../../i18n';
+import { CyclesPaperFields } from './CyclesPaperFields';
+
+/**
+ * The start card names the paper it raises, from the list of types he made. Never free text: a name
+ * typed in that matches nothing is exactly what he refused.
+ */
+const node = { id: 'n1', kind: 'trigger', label: 'canvas.triggerLabel', config: {} };
+const types = {
+  data: { items: [
+    { code: 'CDV', nameEn: 'Cash Disbursement Voucher', nameAr: 'إذن صرف', enabled: true, creatorRoles: ['standard_user'], fields: [{}, {}] },
+    { code: 'OLD', nameEn: 'Retired', nameAr: 'متوقف', enabled: false, creatorRoles: [], fields: [] },
+  ] },
+};
+
+const show = (overrides: { [key: string]: unknown } = {}) =>
+  render(<MemoryRouter><CyclesPaperFields node={{ ...node, ...overrides }} types={types} i18n={{ language: 'en' }} nodeUpdate={vi.fn()} /></MemoryRouter>);
+
+describe('the start card picks its paper from a list', () => {
+  it('lists the types that exist and leaves the switched-off ones out', () => {
+    show();
+    expect(screen.getByRole('option', { name: /Cash Disbursement Voucher/ })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: /Retired/ })).toBeNull();
+    // It is a choice, not a text box: no typing a name that means nothing.
+    expect(screen.getByRole('combobox')).toBeTruthy();
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('says what the chosen paper carries', () => {
+    show({ config: { documentTypeCode: 'CDV' } });
+    expect(screen.getByText(/Its roles: standard_user. Its form: 2 fields./)).toBeTruthy();
+  });
+
+  it('offers to make a type when there is nothing to raise', () => {
+    render(<MemoryRouter><CyclesPaperFields node={node} types={{ data: { items: [] } }} i18n={{ language: 'en' }} nodeUpdate={vi.fn()} /></MemoryRouter>);
+    expect(screen.getByText(/You have not made a paper type yet/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Make one' })).toBeTruthy();
+  });
+});
