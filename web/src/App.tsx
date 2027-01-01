@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, LoadingMark } from './design-system/components';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +53,7 @@ import { AppShell } from './layout/AppShell';
 import { ExperienceGate } from './features/onboarding/ExperienceGate';
 import { RealtimeSync } from './shared/realtime/RealtimeSync';
 import { useAuth } from './shared/auth/AuthContext';
+import { Guard, type AuthState } from './AppGuard';
 import { tokenStore } from './shared/auth/token-store';
 
 function Protected() {
@@ -101,22 +102,6 @@ function Landing() {
   return <HomePage />;
 }
 
-type AuthState = ReturnType<typeof useAuth>;
-
-/** Pages hidden from a role in the sidebar are also closed by address. */
-function Guard({ allowed, children }: { allowed: (auth: AuthState) => boolean; children: ReactNode }) {
-  const { t } = useTranslation();
-  const auth = useAuth();
-  if (!auth.profile) return null;
-  if (!allowed(auth))
-    return (
-      <EmptyState
-        title={t('common.noAccessPage')}
-        action={<Link className="btn btn--secondary" to="/">{t('common.backHome')}</Link>}
-      />
-    );
-  return <>{children}</>;
-}
 
 /** The same question the route asks: may this person approve, and is there a location to approve in. */
 const canApprove = (auth: AuthState) =>
