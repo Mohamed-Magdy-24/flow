@@ -7,9 +7,12 @@ import { queries } from '../../../shared/api/queries';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import '.././DocTypeEditorPage.css';
 import { useDocTypeEditorController } from './useDocTypeEditorController';
-import { DocTypeBasicsAndSteps } from './DocTypeBasicsAndSteps';
+import { DocTypeBasicsCard } from './DocTypeBasicsCard';
+import { DocTypeFieldsCard } from './DocTypeFieldsCard';
+import { DocTypePdfAndSave } from './DocTypePdfAndSave';
 import { DocTypeSlotsAndPlacements } from './DocTypeSlotsAndPlacements';
-import { DocTypeStatusesFieldsAndSave } from './DocTypeStatusesFieldsAndSave';
+import { DocTypeStatusesCard } from './DocTypeStatusesCard';
+import { DocTypeStepsCard } from './DocTypeStepsCard';
 
 export function DocTypeEditorPage() {
   const { id } = useParams();
@@ -31,10 +34,15 @@ export function DocTypeEditorPage() {
     <>
       <PageHeader title={creating ? t('docadmin.new') : `${state.code} · ${i18n.language === 'ar' ? state.nameAr : state.nameEn}`} subtitle={t('docadmin.subtitle')}
         actions={<>{!creating && <Link to={`/settings/document-types/${id}/canvas`} className="btn btn--secondary btn--sm">{t('canvas.open')}</Link>}<Link to="/settings/document-types" className="btn btn--ghost btn--sm">{t('docadmin.back')}</Link></>} />
+      {/* The cards follow the order a paper is built in: the type, what it carries, the files it
+          needs, where signatures print, the stages it passes through, its statuses, then save. */}
       <div className="docedit">
-        <DocTypeBasicsAndSteps {...controller} existing={existing} creating={creating} roles={roles} people={people} roleName={roleName} />
+        <DocTypeBasicsCard {...controller} existing={existing} creating={creating} roles={roles} people={people} roleName={roleName} />
+        <DocTypeFieldsCard {...controller} />
         <DocTypeSlotsAndPlacements {...controller} roles={roles} people={people} roleName={roleName} />
-        <DocTypeStatusesFieldsAndSave {...controller} creating={creating} id={id} />
+        <DocTypeStepsCard {...controller} existing={existing} creating={creating} roles={roles} people={people} roleName={roleName} />
+        <DocTypeStatusesCard {...controller} />
+        <DocTypePdfAndSave {...controller} creating={creating} id={id} />
       </div>
     </>
   );
