@@ -1486,6 +1486,8 @@
   "configTransferExportTitle": "Export",
   "canvasKindSign": "Signature",
   "canvasKindReview": "Review",
+  "canvasOutcomeTrue": "If approved, goes to",
+  "canvasOutcomeFalse": "If returned, goes to",
   "configTransferExported": "Configuration exported",
   "configTransferExporting": "Exporting…",
   "configTransferHistoryEmpty": "No configuration file has been moved yet.",

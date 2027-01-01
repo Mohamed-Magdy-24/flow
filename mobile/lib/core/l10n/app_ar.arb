@@ -1486,6 +1486,8 @@
   "configTransferExportTitle": "التصدير",
   "canvasKindSign": "توقيع",
   "canvasKindReview": "مراجعة",
+  "canvasOutcomeTrue": "لو اتوافق عليه، يروح لـ",
+  "canvasOutcomeFalse": "لو اترجع، يروح لـ",
   "configTransferExported": "تم تصدير الإعدادات",
   "configTransferExporting": "جارٍ التصدير…",
   "configTransferHistoryEmpty": "لم يُنقل ملف إعدادات بعد.",

@@ -6305,6 +6305,18 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get canvasKindReview;
 
+  /// No description provided for @canvasOutcomeTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'If approved, goes to'**
+  String get canvasOutcomeTrue;
+
+  /// No description provided for @canvasOutcomeFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'If returned, goes to'**
+  String get canvasOutcomeFalse;
+
   /// No description provided for @configTransferExported.
   ///
   /// In en, this message translates to:

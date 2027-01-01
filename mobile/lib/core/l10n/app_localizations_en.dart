@@ -3458,6 +3458,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvasKindReview => 'Review';
 
   @override
+  String get canvasOutcomeTrue => 'If approved, goes to';
+
+  @override
+  String get canvasOutcomeFalse => 'If returned, goes to';
+
+  @override
   String get configTransferExported => 'Configuration exported';
 
   @override

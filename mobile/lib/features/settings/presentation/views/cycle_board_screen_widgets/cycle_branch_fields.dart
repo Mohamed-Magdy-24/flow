@@ -63,14 +63,18 @@ class CycleBranchFields extends StatelessWidget {
     }
     final condition = node.condition;
     if (condition == null) {
+      // A stage asks a person, not a value: approved goes on, returned goes back to the card the
+      // false side names. The plain "leads to" stays for the other cards.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          EditorDropdown(
-            label: strings('canvas.leadsTo'),
-            value: board.plainTarget(node.id) ?? '',
-            options: _targets,
-            onPick: (picked) => onPlainTarget(picked.isEmpty ? null : picked),
+          CycleBranchTargets(
+            strings: strings,
+            node: node,
+            board: board,
+            targets: _targets,
+            onBranchTarget: onBranchTarget,
+            outcome: true,
           ),
           Padding(
             padding: const EdgeInsets.only(top: Tk.s2),
@@ -112,6 +116,7 @@ class CycleBranchTargets extends StatelessWidget {
     required this.board,
     required this.targets,
     required this.onBranchTarget,
+    this.outcome = false,
   });
 
   final Strings strings;
@@ -120,13 +125,16 @@ class CycleBranchTargets extends StatelessWidget {
   final List<EditorOptionDto> targets;
   final void Function(CycleBranchSide side, String? to) onBranchTarget;
 
+  /// A stage's own outcome: "if approved" and "if returned", rather than a field comparison's sides.
+  final bool outcome;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       for (final side in CycleBranchSide.values)
         EditorDropdown(
-          label: strings(side.labelKey(isSubflow: node.isSubflow)),
+          label: strings(side.labelKey(isSubflow: node.isSubflow, outcome: outcome)),
           value: board.branchTarget(node.id, side) ?? '',
           options: targets,
           onPick: (picked) =>

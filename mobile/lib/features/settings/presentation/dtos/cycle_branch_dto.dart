@@ -12,8 +12,11 @@ enum CycleBranchSide {
 
   final String wire;
 
-  String labelKey({required bool isSubflow}) =>
-      isSubflow ? 'canvas.subflowBranch.$wire' : 'canvas.branch.$wire';
+  String labelKey({required bool isSubflow, bool outcome = false}) => isSubflow
+      ? 'canvas.subflowBranch.$wire'
+      : outcome
+          ? 'canvas.outcome.$wire'
+          : 'canvas.branch.$wire';
 }
 
 /// Where one branch side leads: a numbered stage, a named end, or nowhere

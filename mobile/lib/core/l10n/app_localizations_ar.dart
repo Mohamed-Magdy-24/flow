@@ -3432,6 +3432,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get canvasKindReview => 'مراجعة';
 
   @override
+  String get canvasOutcomeTrue => 'لو اتوافق عليه، يروح لـ';
+
+  @override
+  String get canvasOutcomeFalse => 'لو اترجع، يروح لـ';
+
+  @override
   String get configTransferExported => 'تم تصدير الإعدادات';
 
   @override
