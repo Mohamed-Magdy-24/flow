@@ -155,7 +155,7 @@ try {
   // The narrow view, as a normal person sees it: his own department, in Arabic, with the month range.
   // Opt-in while it is being made to work: MODE=narrow runs this pass alone, and the default run stays the
   // five finance screens it has proven.
-  if (MODE === 'narrow') {
+  if (MODE !== 'finance') {
   const employeeToken = await login('employee@flow.test');
   await call(employeeToken, 'PATCH', '/me', { locale: 'ar' });
   const narrowCtx = await browser.newContext({ viewport: { width: 1360, height: 1000 }, locale: 'ar-EG' });
