@@ -24,6 +24,8 @@ const CHROME = '/usr/bin/google-chrome';
 const log = (ok, name, extra = '') => console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ` (${extra})` : ''}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ARABIC = /[\u0600-\u06FF]/;
+/** `narrow` runs only the normal-person pass; `full` runs the finance screens and then it. */
+const MODE = process.env.MODE ?? 'full';
 
 mkdirSync(SHOTS, { recursive: true });
 const db = new EmbeddedPostgres({ databaseDir: '/tmp/flow-ar-pg/data', user: 'flow', password: 'flow-test', port: PORT, persistent: false, onLog: () => {}, onError: () => {} });
@@ -86,11 +88,12 @@ try {
     await call(manager, 'POST', `/documents/${docId}/approve`, { version: forManager.body?.version });
   }
 
+  browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-gpu', '--proxy-server=direct://', '--proxy-bypass-list=*'] });
+  if (MODE !== 'narrow') {
   const token = await login('cfo@flow.test');
   // The language belongs to the account, so it is switched the way a person switches it.
   await call(token, 'PATCH', '/me', { locale: 'ar' });
 
-  browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-gpu', '--proxy-server=direct://', '--proxy-bypass-list=*'] });
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 1000 }, locale: 'ar-EG' });
   const page = await ctx.newPage();
   await page.goto(`${WEB}/login`);
@@ -111,7 +114,7 @@ try {
   await page.reload();
   await page.waitForTimeout(2500);
 
-  const screens = [
+  const screens = MODE === 'narrow' ? [] : [
     ['/dashboards', 'لوحات'],
     ['/dashboards/decision-time', 'متوسط'],
     ['/tracking', 'تتبع'],
@@ -147,6 +150,42 @@ try {
       log((fill?.width ?? 0) > 0, 'the meter is drawn, not an empty track', JSON.stringify(fill));
       await page.locator('.decision-card').first().screenshot({ path: `${SHOTS}/ar_decision_card.png` }).catch(() => {});
     }
+  }
+  }
+  // The narrow view, as a normal person sees it: his own department, in Arabic, with the month range.
+  // Opt-in while it is being made to work: MODE=narrow runs this pass alone, and the default run stays the
+  // five finance screens it has proven.
+  if (MODE === 'narrow') {
+  const employeeToken = await login('employee@flow.test');
+  await call(employeeToken, 'PATCH', '/me', { locale: 'ar' });
+  const narrowCtx = await browser.newContext({ viewport: { width: 1360, height: 1000 }, locale: 'ar-EG' });
+  const narrow = await narrowCtx.newPage();
+  await narrow.goto(`${WEB}/login`);
+  await narrow.locator('input[type="email"], input[name="email"], input[autocomplete="username"]').first().fill('employee@flow.test');
+  await narrow.locator('input[type="password"]').first().fill(PW);
+  await narrow.locator('button[type="submit"]').first().click();
+  await narrow.waitForTimeout(2500);
+  const employeeMe = await call(employeeToken, 'GET', '/me');
+  const employeeId = employeeMe.body?.user?.id ?? employeeMe.body?.id;
+  await narrow.evaluate((id) => {
+    localStorage.setItem(`flow.onboarding.completed.${id}`, '1');
+    localStorage.removeItem(`flow.roleTutorial.pending.${id}`);
+  }, employeeId);
+  await narrow.reload();
+  await narrow.waitForTimeout(2500);
+  await narrow.goto(`${WEB}/monitoring`);
+  await narrow.locator('.page-header__title').first().waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
+  await narrow.waitForTimeout(800);
+  const narrowHeading = (await narrow.locator('.page-header__title').first().textContent().catch(() => '')) ?? '';
+  log(ARABIC.test(narrowHeading), 'the normal person opens monitoring in Arabic', narrowHeading.trim());
+  const scopeLine = (await narrow.locator('.monitoring__note').first().textContent().catch(() => '')) ?? '';
+  log(ARABIC.test(scopeLine), 'it says the list is his own department, in Arabic', scopeLine.trim().slice(0, 50));
+  const monthSelects = await narrow.locator('.monitoring__months select').count();
+  log(monthSelects === 2, 'the month range is there for him too', `${monthSelects}`);
+  const monthsDir = await narrow.locator('.monitoring__months').first().evaluate((el) => getComputedStyle(el).direction).catch(() => '');
+  log(monthsDir === 'rtl', 'the month range lays out right to left', monthsDir);
+  await narrow.screenshot({ path: `${SHOTS}/ar_monitoring_narrow.png`, fullPage: true });
+  await narrowCtx.close();
   }
 } catch (err) {
   console.log('FAIL run:', String(err?.message ?? err).split('\n')[0]);
