@@ -4,6 +4,9 @@ import { Button, Card, EmptyState, Input, Pager, Select, SkeletonRows, Table, ty
 import { DateField } from '../../shared/DateField';
 import { DateFieldValue } from '../../shared/DateText';
 import type { ArchiveItem, Paged, Profile } from '../../shared/api/types';
+// The filter row's own stylesheet: without it every filter stretches to the full width and the row
+// becomes a list under each other, which is the thing he asked to have fixed.
+import '../documents/DocumentListPage.css';
 
 type Props = {
   params: URLSearchParams;

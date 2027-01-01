@@ -3,6 +3,7 @@ import { Button, Card, EmptyState, Input, Pager, SkeletonRows, Table, type Colum
 import type { AuditEntry } from '../../shared/api/types';
 import { DateText } from '../../shared/DateText';
 import { detailsOf } from './auditDetails';
+import '../documents/DocumentListPage.css';
 
 type AuditData = { items: AuditEntry[]; page: number; pageSize: number; total: number };
 

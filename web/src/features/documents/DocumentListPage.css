@@ -10,6 +10,28 @@
 .docfilters .field {
   gap: 0;
 }
+/* His words: the search filters were a list under each other; they should sit side by side, at most two
+   rows, with everything next to what belongs with it. Each field now takes a column of its own and the
+   row wraps when it must, instead of every control stretching to the full width. */
+.docfilters > .field {
+  flex: 1 1 12rem;
+  min-width: 9rem;
+}
+.docfilters .field__control {
+  width: 100%;
+}
+/* Two date boxes with no label are two identical boxes: "dd/mm/yyyy" twice says nothing about which end
+   of the range it is. A date keeps its label visible in the row, and the rest keep the flat look. */
+.docfilters .field--date .field__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
 .docfilters .field__label {
   position: absolute;
   width: 1px;

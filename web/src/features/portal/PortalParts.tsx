@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, Input, Pager, Select, SkeletonRows, Ta
 import { DateField } from '../../shared/DateField';
 import { DateFieldValue } from '../../shared/DateText';
 import type { PortalPaper } from '../../shared/api/types';
+import '../documents/DocumentListPage.css';
 
 export function PortalView({
   profile, connections, selected, items, form, setForm, connect, disconnect, q, setQ, type, setType,

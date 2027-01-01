@@ -1,6 +1,7 @@
 import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Input } from '../../design-system/components';
+import '../documents/DocumentListPage.css';
 
 export function NavisionRecordView({
   data, q, setQ, editing, setEditing, draft, setDraft, notice, startEdit, write,

@@ -14,6 +14,7 @@ import { useDebouncedCallback } from '../../../shared/hooks/useDebouncedCallback
 import { DocumentListControls } from './DocumentListControls';
 import { currentFilterParams, FILTER_KEYS, useSavedFilterActions } from './useSavedFilterActions';
 import { useDocumentExport } from './useDocumentExport';
+import '../DocumentListPage.css';
 export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   const { t, i18n } = useTranslation();
   const { can, activeSite, profile } = useAuth();

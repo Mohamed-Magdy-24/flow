@@ -140,7 +140,7 @@ export function DateField({
   };
 
   return (
-    <div className="field">
+    <div className="field field--date">
       <div className="field__head">
         <div className="field__labelgroup">
           <span className="field__label">{label}</span>
