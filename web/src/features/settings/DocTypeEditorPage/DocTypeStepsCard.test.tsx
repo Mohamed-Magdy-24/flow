@@ -43,3 +43,45 @@ describe('a stage says whether it signs or reviews', () => {
     expect(setStep).toHaveBeenLastCalledWith(0, { requiresSignature: true });
   });
 });
+
+/**
+ * His words: "give this stage to a specific person" is useless, everything is determined from the
+ * canvas. A stage in the type editor is held by a role; naming one person belongs to the cycle canvas.
+ * A stage already named for one person keeps that person - the editor shows whose it is and sends the
+ * same value back, so a save that touched something else never moves a paper to another holder.
+ */
+describe('a stage here is held by a role, and a named holder is kept', () => {
+  const people = [{ id: 'u1', fullName: 'Dina Department Manager' }];
+  const personStage = {
+    roleCode: null, assigneeUserId: 'u1', resolver: 'fixed_role',
+    actionKind: 'approve', returnTo: 'creator', requiresSignature: true,
+  };
+
+  const showWith = (steps: object[], setStep = vi.fn(), setSteps = vi.fn()) => {
+    render(<DocTypeStepsCard creating roles={['dept_manager', 'cfo']} people={people} roleName={(r: string) => r}
+      existing={null} state={{ steps, terminalState: 'APPROVED' }}
+      set={vi.fn()} setSteps={setSteps} setStep={setStep} />);
+    return { setStep, setSteps };
+  };
+
+  it('offers roles only, never a named person', () => {
+    showWith([stage(true)]);
+    const holder = screen.getByLabelText(/Stage holder/) as HTMLSelectElement;
+    expect([...holder.options].map((o) => o.value)).toEqual(['dept_manager', 'cfo']);
+    expect(screen.queryByText('A named person')).toBeNull();
+  });
+
+  it('shows a person-held stage as that person and leaves the stored holder alone', () => {
+    const { setStep } = showWith([personStage]);
+    expect(screen.getByText(/Held by Dina Department Manager/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Stage holder/)).toBeNull();
+    expect(setStep).not.toHaveBeenCalled();
+  });
+
+  it('keeps the person when another stage on the same type is edited', () => {
+    const { setStep } = showWith([personStage, stage(true)]);
+    fireEvent.change(screen.getByLabelText(/Stage holder/), { target: { value: 'cfo' } });
+    expect(setStep).toHaveBeenCalledTimes(1);
+    expect(setStep).toHaveBeenCalledWith(1, { roleCode: 'cfo', resolver: 'fixed_role' });
+  });
+});

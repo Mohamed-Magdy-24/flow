@@ -13,16 +13,21 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
     <Card>
       <h3 className="card__title">{t('docadmin.steps')}</h3>
       {!creating && existing && existing.inFlight > 0 && <p className="field__hint docedit__note">{t('docadmin.newCycleNote', { count: existing.inFlight })}</p>}
+      <p className="field__hint docedit__note">{t('docadmin.holderRoleOnly')}</p>
       <p className="field__hint docedit__note">{t('docadmin.stageKindHint')}</p>
       <ol className="docedit__list">
         {state.steps.map((s: AdminStep, i: number) => (
           <li key={i} className="docedit__row docedit__row--stage">
             <span className="docedit__num">{t('docadmin.stage', { n: i + 1 })}</span>
-            <Select label={t('docadmin.holder')} required value={s.assigneeUserId ? 'person' : 'role'} onChange={(e) => setStep(i, e.target.value === 'person' ? { assigneeUserId: people[0]?.id ?? '', roleCode: null, resolver: 'fixed_role' } : { assigneeUserId: null, roleCode: 'accounts_manager', resolver: 'fixed_role' })}>
-              <option value="role">{t('docadmin.holderRole')}</option><option value="person">{t('docadmin.holderPerson')}</option>
-            </Select>
-            {s.assigneeUserId ? <Select label={t('docadmin.person')} required value={s.assigneeUserId} onChange={(e) => setStep(i, { assigneeUserId: e.target.value })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
-              : <Select label={t('docadmin.role')} required value={s.roleCode ?? ''} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
+            {s.assigneeUserId ? (
+              <p className="field__hint docedit__note">
+                {t('docadmin.holderKeptPerson', { name: people.find((u: PayloadDto) => u.id === s.assigneeUserId)?.fullName ?? t('docadmin.person') })}
+              </p>
+            ) : (
+              <Select label={t('docadmin.holder')} required value={s.roleCode ?? ''} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>
+                {roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}
+              </Select>
+            )}
             <Select label={t('docadmin.action')} required value={s.actionKind} onChange={(e) => setStep(i, { actionKind: e.target.value as AdminStep['actionKind'] })}><option value="approve">{t('docadmin.approve')}</option><option value="receive_and_approve">{t('docadmin.receiveApprove')}</option></Select>
             <Select label={t('docadmin.returnTo')} required value={s.returnTo} onChange={(e) => setStep(i, { returnTo: e.target.value as AdminStep['returnTo'] })}><option value="creator">{t('docadmin.returnCreator')}</option><option value="accounts_admin">{t('docadmin.returnAccountsAdmin')}</option></Select>
             <Select label={t('docadmin.stageKind')} required value={s.requiresSignature ? 'signs' : 'reviews'} onChange={(e) => setStep(i, { requiresSignature: e.target.value === 'signs' })}>

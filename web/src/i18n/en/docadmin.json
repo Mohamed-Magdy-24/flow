@@ -111,8 +111,6 @@
     "addPlacement": "Add placement",
     "noPlacements": "No placement set. Every signature prints in the approvals table.",
     "holder": "Stage holder",
-    "holderRole": "A role",
-    "holderPerson": "A named person",
     "person": "Person",
     "choosePerson": "Choose a person",
     "standardCreatorHint": "The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above.",
@@ -120,6 +118,8 @@
     "stageKind": "This stage",
     "stageSigns": "Signs the paper",
     "stageReviews": "Reviews it, no signature",
-    "stageKindHint": "A signing stage asks its holder for a signature; a review stage only asks for the decision."
+    "stageKindHint": "A signing stage asks its holder for a signature; a review stage only asks for the decision.",
+    "holderRoleOnly": "A stage here is held by a role. To name one person, set the holder on the cycle canvas; a stage already named for one person keeps that person.",
+    "holderKeptPerson": "Held by {{name}}, named on the cycle canvas."
   }
 }
