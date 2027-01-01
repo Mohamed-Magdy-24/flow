@@ -118,9 +118,16 @@ describe('per-person monitoring, read from the documents themselves', () => {
     expect(onlyRnf.items.some((x) => x.fullName === 'Hana Employee')).toBe(false);
   });
 
-  it('is closed to accounts without the finance capability, and a factory the reader cannot open is refused', async () => {
-    expect((await h.call('GET', '/monitoring/people', { token: tokens.employee! })).status).toBe(403);
-    expect((await h.call('GET', '/monitoring/people', { token: tokens.employee!, site: h.sites.F1 })).status).toBe(403);
+  it('opens the narrow view to a normal person, and refuses a factory he cannot open', async () => {
+    // The rule changed on purpose: his words are "the normal user sees only who made papers in his
+    // department", so an employee is no longer refused - he is narrowed. What he may not do is reach
+    // past his own department, and a factory outside his scope is still refused.
+    const narrow = await h.call('GET', '/monitoring/people', { token: tokens.employee! });
+    expect(narrow.status).toBe(200);
+    expect((narrow.body as { scope: string }).scope).toBe('department');
+    const narrowItems = (narrow.body as { items: { fullName: string }[] }).items;
+    expect(narrowItems.every((row) => row.fullName !== 'Omar Employee')).toBe(true);
+    expect((await h.call('GET', '/monitoring/people', { token: tokens.employee!, site: h.sites.F2 })).status).toBe(403);
     // A single-factory manager may open the screen when granted the capability, but only for their own factory.
     const finance = await people(tokens.finance!);
     expect(finance.items.length).toBeGreaterThan(0);
