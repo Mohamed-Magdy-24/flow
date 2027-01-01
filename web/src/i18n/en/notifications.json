@@ -49,7 +49,8 @@
       "security_two_factor_reset": "An administrator reset your two-factor authentication",
       "security_password_reset": "An administrator reset your password",
       "stage_moved": "Your {{type}} {{number}} moved to stage {{step}} of {{totalSteps}}; {{holderNames}} holds it now",
-      "returned_with_comment": "Your {{type}} was returned: {{comment}}"
+      "returned_with_comment": "Your {{type}} was returned: {{comment}}",
+      "paper_problem": "Your {{type}} {{number}} met a problem: {{comment}}"
     },
     "allRead": "All read",
     "actedApprove": "Approved from the notification.",

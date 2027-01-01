@@ -49,7 +49,8 @@
       "security_two_factor_reset": "أعاد مسؤول ضبط المصادقة الثنائية لحسابك",
       "security_password_reset": "أعاد مسؤول ضبط كلمة المرور لحسابك",
       "stage_moved": "ورقتك {{type}} {{number}} انتقلت إلى المرحلة {{step}} من {{totalSteps}}؛ {{holderNames}} شايلها دلوقتي",
-      "returned_with_comment": "أُرجعت ورقتك {{type}}: {{comment}}"
+      "returned_with_comment": "أُرجعت ورقتك {{type}}: {{comment}}",
+      "paper_problem": "ورقتك {{type}} {{number}} واجهت مشكلة: {{comment}}"
     },
     "allRead": "الكل مقروء",
     "actedApprove": "تمت الموافقة من الإشعار.",

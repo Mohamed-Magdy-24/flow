@@ -37,6 +37,17 @@ describe('NotificationNotice', () => {
     expect(text).toContain('stage 2 of 5');
   });
 
+  it('a problem on the paper names the cause in the words the server used', async () => {
+    const text = await textOf({
+      event: 'paper_problem',
+      payload: { typeCode: 'CDV', number: 'CDV-2027-000001', code: 'required', comment: 'This stage needs the approver\u2019s signature' },
+    });
+    expect(text).toContain('met a problem');
+    expect(text).toContain('This stage needs the approver');
+    const arabic = await textOf({ event: 'paper_problem', payload: { typeCode: 'CDV', number: 'CDV-2027-000001', comment: 'التوقيع مطلوب' } }, 'ar');
+    expect(arabic).toContain('واجهت مشكلة');
+  });
+
   it('an older awaiting notice without a summary keeps the plain sentence', async () => {
     const text = await textOf({ event: 'awaiting_action', payload: { typeCode: 'CDV' } });
     expect(text).toContain('waiting for your action');

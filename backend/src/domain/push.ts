@@ -83,6 +83,7 @@ export const PUSH_LABELS: { [K in NotificationEvent]: Label } = {
   chat_mention: { en: 'You were mentioned on a paper', ar: 'تمت الإشارة إليك في ورقة' },
   dm_message: { en: 'New direct message', ar: 'رسالة مباشرة جديدة' },
   stage_moved: { en: 'Your paper moved to the next stage', ar: 'ورقتك انتقلت إلى المرحلة التالية' },
+  paper_problem: { en: 'Your paper met a problem', ar: 'ورقتك واجهت مشكلة' },
   delegation_started: { en: 'A delegation to you started', ar: 'بدأ تفويض إليك' },
   access_granted: { en: 'Your access was updated', ar: 'تم تحديث صلاحياتك' },
   access_request_submitted: { en: 'A new access request is waiting', ar: 'يوجد طلب صلاحية جديد بانتظارك' },

@@ -7,14 +7,17 @@ import { chooseNextStage } from '../cycle-branch.js';
 import type { DocumentRow } from '../../infrastructure/repositories/document-repository.js';
 import { dueAt } from '../../domain/deadline.js';
 import { stageNoticePayload } from '../../domain/paper-progress.js';
-import { withTransaction } from '../../infrastructure/db/pool.js';
+import { runWithProblemNotice } from './problem-notice.js';
 import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../../domain/idempotency.js';
 import { DocumentCore } from './document-core.js';
 import type { IdempotentRequest, Tx } from './authority-and-payload.js';
 
 export const __DocumentCore_runIdempotentAction: DocumentCore['runIdempotentAction'] = async function(this: DocumentCore, p: Principal, documentId: string, idem: IdempotentRequest | null | undefined, body: unknown, work: (tx: Tx) => Promise<void>) {
+    // A refusal about the paper itself reaches the person who raised it, named, after the action's own
+    // transaction has rolled back (his cycle cases: never silence, never a generic error).
+    const who = { documentId, actorId: p.id };
     if (!idem) {
-      await withTransaction(this.pool, work);
+      await runWithProblemNotice(this.pool, this.notifications, who, work);
       return false;
     }
     const requestHash = idempotencyRequestHash(idem.method, idem.path, body);
@@ -30,7 +33,7 @@ export const __DocumentCore_runIdempotentAction: DocumentCore['runIdempotentActi
     };
     if (await replay()) return true;
     try {
-      await withTransaction(this.pool, async (tx) => {
+      await runWithProblemNotice(this.pool, this.notifications, who, async (tx) => {
         await this.idempotency.claim(tx, { userId: p.id, key: idem.key, method: idem.method, path: idem.path, requestHash });
         await work(tx);
         await this.idempotency.complete(tx, { userId: p.id, key: idem.key, responseStatus: 204, responseBody: {}, documentId });

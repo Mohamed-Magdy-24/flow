@@ -3,6 +3,8 @@ export const NOTIFICATION_EVENTS = [
   'awaiting_action',
   // His decision on the chat run-cycle: the creator hears about every stage the paper moves through.
   'stage_moved',
+  // His cycle cases: a refusal about the paper itself reaches the person who raised it, named.
+  'paper_problem',
   'approved',
   'at_purchasing',
   'returned',
