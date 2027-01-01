@@ -1,12 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { Button, QueryError, SkeletonRows, useToast } from '../../design-system/components';
+import { Button, QueryError, SkeletonRows } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import { useFieldErrors } from '../../shared/hooks/useApiError';
 import { DelegationDialogs, DelegationsTable, type DelegationForm } from './DelegationsPageParts';
+import { useDelegationWrites } from './useDelegationWrites';
 
 interface DelegationsView { creating: boolean; asking: boolean; askNote: string; form: DelegationForm }
 
@@ -24,10 +25,7 @@ function missingFor(form: DelegationsView['form'], t: (key: string) => string): 
 export function DelegationsPage() {
   const { t } = useTranslation();
   const { profile, can } = useAuth();
-  const toast = useToast();
-  const apiError = useApiError();
   const fieldErrors = useFieldErrors();
-  const queryClient = useQueryClient();
   const canManageOthers = can('manageDelegations');
   const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations, enabled: canManageOthers });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts, enabled: canManageOthers });
@@ -39,26 +37,7 @@ export function DelegationsPage() {
   const { creating, asking, askNote, form } = state;
   const setCreating = setter('creating'); const setAsking = setter('asking');
   const setAskNote = setter('askNote'); const setForm = setter('form');
-  const ask = useMutation({
-    mutationFn: () => queries.requestDelegation(askNote.trim()),
-    onSuccess: () => { setAsking(false); setAskNote(''); toast('success', t('granular.requested')); },
-    onError: (error) => toast('error', apiError(error)),
-  });
-  const create = useMutation({
-    mutationFn: () => queries.createDelegation({ delegateId: form.delegateId, startsAt: new Date(form.startsAt).toISOString(), endsAt: new Date(form.endsAt).toISOString(), ...(form.delegatorId ? { delegatorId: form.delegatorId } : {}) }),
-    onSuccess: async () => {
-      setCreating(false);
-      setForm({ delegatorId: '', delegateId: '', startsAt: '', endsAt: '' });
-      toast('success', t('settings.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['delegations'] });
-    },
-    onError: (error) => toast('error', apiError(error)),
-  });
-  const remove = useMutation({
-    mutationFn: (id: string) => queries.deleteDelegation(id),
-    onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['delegations'] }); },
-    onError: (error) => toast('error', apiError(error)),
-  });
+  const { ask, create, answer, remove } = useDelegationWrites({ askNote, form, setAsking, setAskNote, setCreating, setForm });
   if (delegations.isLoading || contacts.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (delegations.isError) return <QueryError onRetry={() => { void delegations.refetch(); }} />;
   const reasons = missingFor(form, t);
@@ -71,7 +50,7 @@ export function DelegationsPage() {
         {can('delegations.selfRequest') && !canManageOthers && <Button variant="secondary" onClick={() => setAsking(true)}>{t('granular.requestDelegation')}</Button>}
         {canManageOthers && <Button onClick={() => setCreating(true)}>{t('delegation.new')}</Button>}
       </span>} />
-      <DelegationsTable items={delegations.data?.items ?? []} now={Date.now()} profileId={profile?.id} canManageOthers={canManageOthers} t={t} onRemove={(id) => remove.mutate(id)} />
+      <DelegationsTable items={delegations.data?.items ?? []} now={Date.now()} profileId={profile?.id} canManageOthers={canManageOthers} t={t} onRemove={(id) => remove.mutate(id)} onAnswer={(id, accept) => answer.mutate({ id, accept })} />
       <DelegationDialogs
         asking={asking}
         creating={creating}

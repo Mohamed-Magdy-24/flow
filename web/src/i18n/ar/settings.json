@@ -33,5 +33,12 @@
     "noDepartments": "لا توجد أقسام بعد",
     "createUserNeeds": "يحتاج اسمًا وبريدًا صحيحًا وكلمة مرور من ٨ أحرف على الأقل ودورًا واحدًا على الأقل.",
     "usersLocation": "الموقع"
+  },
+  "delegation": {
+    "pending": "بانتظار موافقة الآخر",
+    "accepted": "مقبول",
+    "declined": "مرفوض",
+    "accept": "أوافق",
+    "decline": "أرفض"
   }
 }

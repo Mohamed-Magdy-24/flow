@@ -155,6 +155,10 @@ export interface Delegation {
   /** Set only for an escalation transfer (#13): the one paper this deputy may act on. */
   documentId?: string | null;
   origin?: string;
+  /** Set when the delegate accepted; a delegation is not in force before that (his section 32). */
+  acceptedAt?: string | null;
+  /** Set when the delegate declined; it never takes effect. */
+  declinedAt?: string | null;
 }
 
 export interface Department {

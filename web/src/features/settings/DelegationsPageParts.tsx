@@ -6,13 +6,15 @@ import { DirectionalPair } from '../../shared/DirectionalText';
 import type { Delegation } from '../../shared/api/types';
 import { PersonMentionPicker } from './PersonMentionPicker';
 
-export function DelegationsTable({ items, now, profileId, canManageOthers, t, onRemove }: {
+export function DelegationsTable({ items, now, profileId, canManageOthers, t, onRemove, onAnswer }: {
   items: Delegation[];
   now: number;
   profileId?: string;
   canManageOthers: boolean;
   t: TFunction;
   onRemove: (id: string) => void;
+  /** The delegate's answer: accepting is what puts the delegation in force (his section 32). */
+  onAnswer: (id: string, accept: boolean) => void;
 }) {
   const columns: Column<Delegation>[] = [
     { key: 'delegator', header: t('delegation.delegator'), render: (item) => item.delegatorName },
@@ -20,12 +22,28 @@ export function DelegationsTable({ items, now, profileId, canManageOthers, t, on
     { key: 'window', header: t('delegation.window'), render: (item) => <DirectionalPair from={<DateText value={item.startsAt} withTime />} to={<DateText value={item.endsAt} withTime />} /> },
     { key: 'state', header: t('common.status'), render: (item) => {
       const active = Date.parse(item.startsAt) <= now && now < Date.parse(item.endsAt);
+      const pending = !item.acceptedAt && !item.declinedAt;
       return <span style={{ display: 'inline-flex', gap: 'var(--space-2)' }}>
-        <Badge tone={active ? 'success' : 'neutral'}>{active ? t('common.active') : t('delegation.inactive')}</Badge>
+        {pending
+          ? <Badge tone="warning">{t('delegation.pending')}</Badge>
+          : item.declinedAt
+            ? <Badge tone="danger">{t('delegation.declined')}</Badge>
+            : <Badge tone={active ? 'success' : 'neutral'}>{active ? t('common.active') : t('delegation.inactive')}</Badge>}
         {item.origin === 'escalation' && <Badge tone="warning">{t('delegation.escalation')}</Badge>}
       </span>;
     } },
-    { key: 'act', header: '', render: (item) => item.delegatorId === profileId || canManageOthers ? <Button size="sm" variant="danger" onClick={() => onRemove(item.id)}>{t('common.delete')}</Button> : null },
+    { key: 'act', header: '', render: (item) => {
+      const pending = !item.acceptedAt && !item.declinedAt && Date.parse(item.endsAt) > now;
+      return <span style={{ display: 'inline-flex', gap: 'var(--space-2)' }}>
+        {pending && item.delegateId === profileId && <>
+          <Button size="sm" onClick={() => onAnswer(item.id, true)}>{t('delegation.accept')}</Button>
+          <Button size="sm" variant="ghost" onClick={() => onAnswer(item.id, false)}>{t('delegation.decline')}</Button>
+        </>}
+        {item.delegatorId === profileId || canManageOthers
+          ? <Button size="sm" variant="danger" onClick={() => onRemove(item.id)}>{t('common.delete')}</Button>
+          : null}
+      </span>;
+    } },
   ];
   return <Card>{items.length === 0 ? <EmptyState title={t('delegation.empty')} /> : <Table columns={columns} rows={items} rowKey={(item) => item.id} />}</Card>;
 }

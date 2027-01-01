@@ -48,6 +48,9 @@ export const adminActionQueries = {
   requestDelegation: (note: string) => api('/delegations/request', { method: 'POST', body: { note } }),
   createDelegation: (body: WriteBody) => api('/delegations', { method: 'POST', body }),
   deleteDelegation: (id: string) => api(`/delegations/${id}`, { method: 'DELETE' }),
+  // The delegate's answer: only an accepted delegation is in force.
+  acceptDelegation: (id: string) => api(`/delegations/${id}/accept`, { method: 'POST', body: {} }),
+  declineDelegation: (id: string) => api(`/delegations/${id}/decline`, { method: 'POST', body: {} }),
   createSite: (body: WriteBody) => api('/sites', { method: 'POST', body }),
   setSiteActive: (id: string, active: boolean) => api(`/sites/${id}`, { method: 'PATCH', body: { active } }),
   setUserSites: (id: string, siteIds: string[]) => api(`/users/${id}/sites`, { method: 'PUT', body: { siteIds } }),
