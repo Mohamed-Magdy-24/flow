@@ -18,6 +18,9 @@ export interface RoutingEdge {
   branch?: Branch | null;
 }
 
+/** The cards a paper stops at: an approval card saved before the split, and the two that replaced it. */
+const STAGE_KINDS = new Set(['approval', 'sign', 'review', 'subflow']);
+
 /** Why this canvas cannot be a route, in words the editor can show; null when it can. */
 export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonly RoutingEdge[]): string | null {
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -53,8 +56,19 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
       if (sides.filter((e) => e.branch === 'true').length !== 1 || sides.filter((e) => e.branch === 'false').length !== 1) {
         return 'A condition stage needs one true connection and one false connection';
       }
+    } else if (outgoing.some((e) => e.branch)) {
+      // A decision stage's own outcome is its branch: approved goes on, returned goes back to
+      // whoever the false side names. It needs no field condition to have those two sides, which is
+      // what the canvas asks for - the stage asks a person, not a value.
+      if (!STAGE_KINDS.has(node.kind)) return 'A true/false connection can only leave a stage';
+      const sides = outgoing.filter((e) => e.branch === 'true' || e.branch === 'false');
+      if (outgoing.length !== 2 || sides.length !== 2) {
+        return 'A stage with two outcomes needs exactly one true connection and one false connection';
+      }
+      if (sides.filter((e) => e.branch === 'true').length !== 1 || sides.filter((e) => e.branch === 'false').length !== 1) {
+        return 'A stage with two outcomes needs one true connection and one false connection';
+      }
     } else {
-      if (outgoing.some((e) => e.branch)) return 'A true/false connection can only leave a stage that carries a condition or invokes another paper';
       if (outgoing.length > 1) return 'A stage without a condition can point at only one next stage';
     }
   }
@@ -66,9 +80,6 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
  * edge — true side before false side, so numbering is stable — then any card the edges never reach,
  * in the order given. Numbering is a label; routing follows the edges themselves.
  */
-/** The cards a paper stops at: an approval card saved before the split, and the two that replaced it. */
-const STAGE_KINDS = new Set(['approval', 'sign', 'review', 'subflow']);
-
 export function approvalOrder(nodes: readonly RoutingNode[], edges: readonly RoutingEdge[]): string[] {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const outgoing = new Map<string, RoutingEdge[]>();

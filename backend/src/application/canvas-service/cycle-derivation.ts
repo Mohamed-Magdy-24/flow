@@ -27,6 +27,17 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
     // single-line walk followed whichever edge the database returned last and left the other side
     // as a leftover, so numbering — and the route papers took — depended on row order.
     const byId = new Map(nodes.map((n) => [n.id as string, n]));
+    /**
+     * Where the false side of this card sends a returned paper: the holder of the card it names.
+     * Null when the card draws no false side, so a stage that never had one keeps the return it
+     * already had rather than being reset to the creator.
+     */
+    const returnTargetOf = (nodeId: string): string | null => {
+      const falseEdge = edges.find((e) => e.from_node === nodeId && e.branch === 'false');
+      if (!falseEdge) return null;
+      const target = byId.get(falseEdge.to_node as string);
+      return (target?.owner_role as string | null) ?? 'creator';
+    };
     const sorted = [...nodes].sort(
       (a, b) =>
         ((a.step_no as number | null) ?? 999) - ((b.step_no as number | null) ?? 999) ||
@@ -93,6 +104,14 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
         ? 1
         : (parseQuorum(config.approvalQuorum) ?? parseQuorum(kept?.approval_quorum) ?? 1);
       const matrix = matrixOf(config, kept as { [key: string]: unknown } | undefined);
+      // A stage that draws two outcomes says where a returned paper goes: the false side's holder.
+      // Nothing else about the return changes - a paper still goes back to a role, or to whoever
+      // raised it when the false side points at the trigger or at a named person.
+      // Only a stage whose outcome is the decision itself sends a returned paper down its false
+      // side. A stage that carries a field condition uses that false side to carry a paper on, so
+      // its return target stays what it was.
+      const drawnReturn = node.condition ? null : returnTargetOf(node.id as string);
+      const returnTo = config.returnTo ?? drawnReturn ?? (kept?.return_to as string | undefined) ?? 'creator';
       await tx.query(
         `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature, approval_quorum,
                                      view_role_codes, edit_role_codes, view_user_ids, edit_user_ids)
@@ -101,7 +120,7 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
           workflowId, index + 1, roleCode, assigneeUserId,
           assigneeUserId ? 'fixed_role' : (config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role'),
           config.actionKind ?? (kept?.action_kind as string | undefined) ?? 'approve',
-          config.returnTo ?? (kept?.return_to as string | undefined) ?? 'creator',
+          returnTo,
           signatureRequired(node.kind as string, config, kept as { [key: string]: unknown } | undefined),
           approvalQuorum,
           [...matrix.viewRoleCodes], [...matrix.editRoleCodes], [...matrix.viewUserIds], [...matrix.editUserIds],

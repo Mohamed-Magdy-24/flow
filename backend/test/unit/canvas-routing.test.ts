@@ -34,8 +34,22 @@ describe('the canvas as a true/false route', () => {
     ).toContain('exactly two');
   });
 
+  it('accepts a stage that draws two outcomes without a field condition', () => {
+    // The stage asks a person, not a value: approved goes on, returned goes back. No condition needed.
+    expect(
+      branchGraphProblem(
+        [node('a', 'sign'), node('b'), node('c')],
+        [
+          { from: 'a', to: 'b', branch: 'true' },
+          { from: 'a', to: 'c', branch: 'false' },
+        ],
+      ),
+    ).toBeNull();
+  });
+
   it('refuses branch edges without a condition and unreadable conditions', () => {
-    expect(branchGraphProblem([node('a'), node('b')], [{ from: 'a', to: 'b', branch: 'true' }])).toContain('only leave');
+    // One side alone is not two outcomes, whatever the stage is.
+    expect(branchGraphProblem([node('a'), node('b')], [{ from: 'a', to: 'b', branch: 'true' }])).toContain('needs exactly one true');
     expect(
       branchGraphProblem(
         [node('a', 'approval', { field: 'amount', op: 'gt', value: 'lots' }), node('b'), node('c')],
