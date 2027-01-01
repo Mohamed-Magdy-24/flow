@@ -18770,6 +18770,36 @@ abstract class AppLocalizations {
   /// **'This change is not yours to check.'**
   String get errorsDetailCannotCheckChange;
 
+  /// No description provided for @errorsDetailApprovedItYourself.
+  ///
+  /// In en, this message translates to:
+  /// **'You approved a stage on this paper, so someone else records the payment.'**
+  String get errorsDetailApprovedItYourself;
+
+  /// No description provided for @errorsDetailDraftNotForwardable.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft cannot be forwarded. Send it for approval first.'**
+  String get errorsDetailDraftNotForwardable;
+
+  /// No description provided for @errorsDetailColleagueOutsideLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'That colleague is not assigned to this location.'**
+  String get errorsDetailColleagueOutsideLocation;
+
+  /// No description provided for @errorsDetailNotYourDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your own draft can be deleted.'**
+  String get errorsDetailNotYourDraft;
+
+  /// No description provided for @errorsDetailTypeNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has not been given this paper type.'**
+  String get errorsDetailTypeNotGranted;
+
   /// No description provided for @imapTitle.
   ///
   /// In en, this message translates to:

@@ -39,7 +39,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
       // Per document type: may the person who approved a stage also record the payment?
       if (!type.allowSelfPayment && (await this.docs.priorApproverIds(tx, id, doc.revision)).includes(p.id)) {
-        throw forbidden('You approved a stage of this document, so someone else has to record the payment');
+        throw forbiddenBecause('approved_it_yourself', 'You approved a stage of this document, so someone else has to record the payment');
       }
       if (!can(p, 'documents.pay', doc.siteId)) throw forbidden('Recording payment is not allowed for your account');
       if (!hasSiteAccess(p, doc.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
@@ -139,12 +139,12 @@ export class DocumentActionsService extends DocumentSubflowCore {
       const doc = await this.docs.detail(tx, id);
       if (!doc) throw notFound('Document not found');
       if (!can(p, 'documents.forward', doc.siteId)) throw forbidden('Forwarding documents is not allowed for your account');
-      if (doc.status === state.DocumentStatus.Draft) throw forbidden('Drafts cannot be forwarded');
+      if (doc.status === state.DocumentStatus.Draft) throw forbiddenBecause('draft_not_forwardable', 'Drafts cannot be forwarded');
       if (!(await canOpenDocument(tx, this.docs, p, doc))) throw notFound('Document not found');
       const target = await this.users.loadPrincipal(tx, toUserId);
       if (!target || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
-      if (deniedSiteIds(target).includes(doc.siteId)) throw forbidden('That colleague is outside this factory');
-      if (!hasSiteAccess(target, doc.siteId) && siteScope(p).kind !== 'all') throw forbidden('That colleague is outside this factory');
+      if (deniedSiteIds(target).includes(doc.siteId)) throw forbiddenBecause('colleague_outside_location', 'That colleague is outside this factory');
+      if (!hasSiteAccess(target, doc.siteId) && siteScope(p).kind !== 'all') throw forbiddenBecause('colleague_outside_location', 'That colleague is outside this factory');
       await tx.query('INSERT INTO document_shares (document_id, user_id, granted_by) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, toUserId, p.id]);
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'forward', before: null, after: { toUserId } });
       await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_forwarded', payload: { typeCode: doc.typeCode } }]);

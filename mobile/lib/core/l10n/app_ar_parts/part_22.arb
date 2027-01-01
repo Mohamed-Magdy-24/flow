@@ -25,5 +25,10 @@
   "errorsDetailOwnAccount": "لا يمكنك تغيير حسابك بهذه الطريقة.",
   "errorsDetailTopRoleProtected": "لا يمكن تغيير دور اعتماد أعلى ما دام آخر من يحمله.",
   "errorsDetailNeedsTopApprover": "لا يغيّر حسابًا يحمل دور اعتماد إلا معتمد أعلى.",
-  "errorsDetailCannotCheckChange": "هذا التغيير ليس لك أن تفحصه."
+  "errorsDetailCannotCheckChange": "هذا التغيير ليس لك أن تفحصه.",
+  "errorsDetailApprovedItYourself": "اعتمدت مرحلة في هذا المستند، فيسجّل الدفع شخص آخر.",
+  "errorsDetailDraftNotForwardable": "لا يمكن تمرير مسودة. أرسلها للاعتماد أولًا.",
+  "errorsDetailColleagueOutsideLocation": "هذا الزميل غير مُسنَد إلى هذا الموقع.",
+  "errorsDetailNotYourDraft": "لا تُحذف إلا مسودتك أنت.",
+  "errorsDetailTypeNotGranted": "لم يُمنح حسابك هذا النوع من الورق."
 }

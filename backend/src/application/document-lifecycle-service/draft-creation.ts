@@ -29,7 +29,7 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
       if (stored) return this.replayStored(stored, requestHash);
     }
     const type = await this.requireType(input.typeCode);
-    if (!this.creatable(p, type)) throw forbidden('Your account cannot create this document type');
+    if (!this.creatable(p, type)) throw forbiddenBecause('type_not_granted', 'Your account cannot create this document type');
     if (!p.siteIds.includes(input.siteId) || !hasSiteAccess(p, input.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
     // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
     if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');

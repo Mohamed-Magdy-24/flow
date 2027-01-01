@@ -3887,6 +3887,11 @@
   "errorsDetailTopRoleProtected": "A top approval role cannot be changed while it is the last active holder.",
   "errorsDetailNeedsTopApprover": "Only a top approver can change an account that holds an approval role.",
   "errorsDetailCannotCheckChange": "This change is not yours to check.",
+  "errorsDetailApprovedItYourself": "You approved a stage on this paper, so someone else records the payment.",
+  "errorsDetailDraftNotForwardable": "A draft cannot be forwarded. Send it for approval first.",
+  "errorsDetailColleagueOutsideLocation": "That colleague is not assigned to this location.",
+  "errorsDetailNotYourDraft": "Only your own draft can be deleted.",
+  "errorsDetailTypeNotGranted": "Your account has not been given this paper type.",
   "imapTitle": "Papers mailbox",
   "imapPolling": "Mailbox polling is on: Flow checks the papers mailbox every {seconds} seconds and turns each verified email from a person's own account into their draft paper.",
   "@imapPolling": {

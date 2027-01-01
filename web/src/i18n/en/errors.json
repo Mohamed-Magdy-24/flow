@@ -108,7 +108,12 @@
       "own_account": "You cannot change your own account this way.",
       "top_role_protected": "A top approval role cannot be changed while it is the last active holder.",
       "needs_top_approver": "Only a top approver can change an account that holds an approval role.",
-      "cannot_check_change": "This change is not yours to check."
+      "cannot_check_change": "This change is not yours to check.",
+      "approved_it_yourself": "You approved a stage on this paper, so someone else records the payment.",
+      "draft_not_forwardable": "A draft cannot be forwarded. Send it for approval first.",
+      "colleague_outside_location": "That colleague is not assigned to this location.",
+      "not_your_draft": "Only your own draft can be deleted.",
+      "type_not_granted": "Your account has not been given this paper type."
     },
     "bad_request": "The request could not be read. Nothing was saved; check the values and try again.",
     "password_change_required": "Change your password before you continue.",

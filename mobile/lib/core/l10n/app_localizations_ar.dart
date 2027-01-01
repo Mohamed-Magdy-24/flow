@@ -10426,6 +10426,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorsDetailCannotCheckChange => 'هذا التغيير ليس لك أن تفحصه.';
 
   @override
+  String get errorsDetailApprovedItYourself =>
+      'اعتمدت مرحلة في هذا المستند، فيسجّل الدفع شخص آخر.';
+
+  @override
+  String get errorsDetailDraftNotForwardable =>
+      'لا يمكن تمرير مسودة. أرسلها للاعتماد أولًا.';
+
+  @override
+  String get errorsDetailColleagueOutsideLocation =>
+      'هذا الزميل غير مُسنَد إلى هذا الموقع.';
+
+  @override
+  String get errorsDetailNotYourDraft => 'لا تُحذف إلا مسودتك أنت.';
+
+  @override
+  String get errorsDetailTypeNotGranted => 'لم يُمنح حسابك هذا النوع من الورق.';
+
+  @override
   String get imapTitle => 'صندوق بريد الأوراق';
 
   @override

@@ -10526,6 +10526,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'This change is not yours to check.';
 
   @override
+  String get errorsDetailApprovedItYourself =>
+      'You approved a stage on this paper, so someone else records the payment.';
+
+  @override
+  String get errorsDetailDraftNotForwardable =>
+      'A draft cannot be forwarded. Send it for approval first.';
+
+  @override
+  String get errorsDetailColleagueOutsideLocation =>
+      'That colleague is not assigned to this location.';
+
+  @override
+  String get errorsDetailNotYourDraft => 'Only your own draft can be deleted.';
+
+  @override
+  String get errorsDetailTypeNotGranted =>
+      'Your account has not been given this paper type.';
+
+  @override
   String get imapTitle => 'Papers mailbox';
 
   @override
