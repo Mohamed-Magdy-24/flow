@@ -8,8 +8,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: compose-smoke-${{ github.ref }}
-  cancel-in-progress: true
+  # Same rule as ci: a push to main runs to completion, so its result is never replaced by a
+  # "cancelled" row when the next commit lands. Pull requests still cancel superseded runs.
+  group: compose-smoke-${{ github.ref }}-${{ github.event_name == 'push' && github.run_id || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

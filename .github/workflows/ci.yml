@@ -10,7 +10,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # A push to main gets a group of its own, so no push run is ever superseded: every commit on main
+  # carries its own completed result instead of a row of "cancelled". Pull requests keep one group per
+  # branch and still cancel superseded runs, because an older PR run is noise by definition.
+  group: ci-${{ github.ref }}-${{ github.event_name == 'push' && github.run_id || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
