@@ -38,7 +38,8 @@ describe('parse', () => {
       throw new Error('should have thrown');
     } catch (e) {
       const err = e as { message: string; fields?: Record<string, string> };
-      expect(err.message).toBe('Request validation failed');
+      // The sentence names every refused value, so a person knows how many fields to look at.
+      expect(err.message).toBe('2 values need fixing: nameEn, code. Each one says what is wrong.');
       expect(err.fields?.nameEn).toBeDefined();
     }
   });

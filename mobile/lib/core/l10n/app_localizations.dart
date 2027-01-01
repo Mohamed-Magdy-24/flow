@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @failed.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong. Try again.'**
+  /// **'The server refused this request without saying why. Nothing was saved; try again.'**
   String get failed;
 
   /// No description provided for @documents.
@@ -7320,13 +7320,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorsUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong.'**
+  /// **'Something went wrong and the server did not say why. Nothing was saved; try again.'**
   String get errorsUnknown;
 
   /// No description provided for @errorsValidationFailed.
   ///
   /// In en, this message translates to:
-  /// **'Some values are not valid.'**
+  /// **'Some fields need fixing. Each one below says what is wrong.'**
   String get errorsValidationFailed;
 
   /// No description provided for @flowAmount.

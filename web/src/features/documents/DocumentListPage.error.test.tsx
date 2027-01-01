@@ -89,7 +89,7 @@ describe('DocumentListPage', () => {
     queriesMock.documents.mockRejectedValue(new Error('boom'));
     renderPage();
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Something went wrong.');
+    expect(alert).toHaveTextContent('Something went wrong and the reason was not sent. Nothing was saved; try again.');
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

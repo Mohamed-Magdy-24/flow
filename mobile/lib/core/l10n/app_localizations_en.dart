@@ -125,7 +125,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverProblem => 'The server has a problem. Try again later.';
 
   @override
-  String get failed => 'Something went wrong. Try again.';
+  String get failed =>
+      'The server refused this request without saying why. Nothing was saved; try again.';
 
   @override
   String get documents => 'Documents';
@@ -4038,10 +4039,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorsUnauthorized => 'Your session ended. Sign in again.';
 
   @override
-  String get errorsUnknown => 'Something went wrong.';
+  String get errorsUnknown =>
+      'Something went wrong and the server did not say why. Nothing was saved; try again.';
 
   @override
-  String get errorsValidationFailed => 'Some values are not valid.';
+  String get errorsValidationFailed =>
+      'Some fields need fixing. Each one below says what is wrong.';
 
   @override
   String get flowAmount => 'Amount';

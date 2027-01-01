@@ -13,6 +13,6 @@ function hasNul(value: unknown, depth = 0): boolean {
 /** PostgreSQL cannot store a NUL character in text. Refuse it up front with a validation error instead of a database failure. */
 export function rejectNulBytes(app: FastifyInstance): void {
   app.addHook('preValidation', async (req) => {
-    if (hasNul(req.query) || hasNul(req.body) || hasNul(req.params)) throw invalid('Request validation failed', { _: 'nul_character' });
+    if (hasNul(req.query) || hasNul(req.body) || hasNul(req.params)) throw invalid('The request carries a character that cannot be stored. Remove it and try again.', { _: 'nul_character' });
   });
 }

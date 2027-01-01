@@ -124,7 +124,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverProblem => 'الخادم يواجه مشكلة. حاول لاحقًا.';
 
   @override
-  String get failed => 'حدث خطأ. حاول مرة أخرى.';
+  String get failed =>
+      'رفض الخادم هذا الطلب دون ذكر السبب. لم يُحفظ شيء؛ حاول مرة أخرى.';
 
   @override
   String get documents => 'المستندات';
@@ -4009,10 +4010,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorsUnauthorized => 'انتهت الجلسة. سجّل الدخول مرة أخرى.';
 
   @override
-  String get errorsUnknown => 'حدث خطأ ما.';
+  String get errorsUnknown =>
+      'حدث خطأ ولم يذكر الخادم سببه. لم يُحفظ شيء؛ حاول مرة أخرى.';
 
   @override
-  String get errorsValidationFailed => 'بعض القيم غير صحيحة.';
+  String get errorsValidationFailed =>
+      'بعض الحقول تحتاج تصحيحًا. كل حقل بالأسفل يقول ما الخطأ.';
 
   @override
   String get flowAmount => 'المبلغ';

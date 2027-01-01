@@ -31,7 +31,11 @@ export function parse<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer
   if (unknown.length > 0) {
     throw invalid(`Unknown field${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}. ${unknown.length > 1 ? 'They are' : 'It is'} not part of this request.`, fields);
   }
-  throw invalid('Request validation failed', fields);
+  // A refusal names what is wrong and where, never "request validation failed": the field map says
+  // which values were refused and each one carries its own reason, so the sentence names them too.
+  const named = Object.keys(fields).filter((key) => key !== '_');
+  const what = named.length === 1 ? '1 value needs fixing' : `${named.length} values need fixing`;
+  throw invalid(named.length > 0 ? `${what}: ${named.join(', ')}. Each one says what is wrong.` : 'The request needs a value it did not carry.', fields);
 }
 
 /** Reads a query value as a whole number of digits only; anything else (1.5, -2, "abc") gives the fallback. */

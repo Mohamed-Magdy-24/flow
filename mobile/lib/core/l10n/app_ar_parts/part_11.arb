@@ -204,5 +204,8 @@
   "errorsFieldInvalidChoice": "اختر إحدى القيم المدرجة.",
   "errorsFieldUnknownField": "هذا الحقل ليس جزءًا من هذا الطلب.",
   "errorsFieldDuplicate": "قيمة مستخدمة بالفعل في سجل آخر.",
-  "errorsFieldUnknownReference": "هذا يشير إلى شيء غير موجود."
+  "errorsFieldUnknownReference": "هذا يشير إلى شيء غير موجود.",
+  "errorsValidationFailed": "بعض الحقول تحتاج تصحيحًا. كل حقل بالأسفل يقول ما الخطأ.",
+  "errorsUnknown": "حدث خطأ ولم يذكر الخادم سببه. لم يُحفظ شيء؛ حاول مرة أخرى.",
+  "failed": "رفض الخادم هذا الطلب دون ذكر السبب. لم يُحفظ شيء؛ حاول مرة أخرى."
 }
