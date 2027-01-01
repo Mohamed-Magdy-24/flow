@@ -4,12 +4,14 @@ import { canOnDocumentType } from '../../domain/capabilities.js';
 import { hasSiteAccess, type Principal } from '../../domain/authorization.js';
 import { type AutomationReason } from '../../domain/automation-policy.js';
 import { parseDefinition, triggerOf, type AutomationDefinition, type DefinitionIssue } from '../../domain/automation-definition.js';
+import { errorsOnly, warningsOf } from '../../domain/automation-definition/definition-warnings.js';
 import type { VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import { AutomationService } from './automation-service.js';
 import { shape, triggerSummary } from './creation-and-inputs.js';
 import { paperFromWebhookBody } from './webhook-paper.js';
 import { VersionStatus } from '../../domain/automation-status.js';
 import { redactDefinitionSecrets, sealWebhookSecrets } from './webhook-secrets.js';
+import { registerWebhookDestinations } from './webhook-destinations.js';
 
 export const __AutomationService_saveDefinition: AutomationService['saveDefinition'] = async function(this: AutomationService, p: Principal, id: string, raw: unknown) {
     this.require(p);
@@ -23,13 +25,14 @@ export const __AutomationService_saveDefinition: AutomationService['saveDefiniti
     // saved board. The last valid definition stays, and the refusal names the same cards publish names.
     // Only structure is judged here - an account or a stage that does not exist yet is publish's
     // question, so a board can still be saved while the installation is being set up.
-    if (parsed.issues.length > 0) {
+    const errors = errorsOnly(parsed.issues);
+    if (errors.length > 0) {
       throw invalid(
         'This workflow cannot be saved yet',
-        Object.fromEntries(parsed.issues.map((issue, index) => [`definition.${index}`, `${issue.code}${issue.nodeId ? `@${issue.nodeId}` : ''}`])),
+        Object.fromEntries(errors.map((issue, index) => [`definition.${index}`, `${issue.code}${issue.nodeId ? `@${issue.nodeId}` : ''}`])),
       );
     }
-    const issues = [...parsed.issues];
+    const issues = errors;
     const latest = await this.repo.latestVersion(this.pool, id);
     // The webhook secret inside the definition jsonb is write-only: sealed
     // before it is stored, never returned by detail, and carried over when
@@ -51,8 +54,9 @@ export const __AutomationService_saveDefinition: AutomationService['saveDefiniti
       versionNo = created.versionNo;
     }
     await registerWebhookDestinations(this, p, definition);
+    const warnings = warningsOf(definition);
     await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'save_definition', before: null, after: { versionNo, issues: issues.length } });
-    return { versionId, versionNo, issues };
+    return { versionId, versionNo, issues, warnings };
   };
 
 export const __AutomationService_publish: AutomationService['publish'] = async function(this: AutomationService, p: Principal, id: string, versionId?: string) {
@@ -71,10 +75,11 @@ export const __AutomationService_publish: AutomationService['publish'] = async f
     const structural = parseDefinition(version.definition);
     const issues: DefinitionIssue[] = [...structural.issues];
     if (structural.definition) issues.push(...(await this.validate(structural.definition, workflow)));
-    if (issues.length > 0) {
+    const blocking = errorsOnly(issues);
+    if (blocking.length > 0) {
       throw invalid(
         'This workflow cannot be published yet',
-        Object.fromEntries(issues.map((issue, index) => [`definition.${index}`, `${issue.code}${issue.nodeId ? `@${issue.nodeId}` : ''}`])),
+        Object.fromEntries(blocking.map((issue, index) => [`definition.${index}`, `${issue.code}${issue.nodeId ? `@${issue.nodeId}` : ''}`])),
       );
     }
     await registerWebhookDestinations(this, p, version.definition);
@@ -176,25 +181,3 @@ export const __AutomationService_list: AutomationService['list'] = async functio
     }
     return out;
   };
-
-/**
- * Every webhook address a definition names is registered as a pending
- * destination when the board is saved/published, so the approver sees it
- * before any run can call it. A templated or unparseable address is left to
- * the call-time gate, which registers the rendered URL pending and refuses.
- */
-async function registerWebhookDestinations(
-  service: AutomationService,
-  p: Principal,
-  definition: AutomationDefinition,
-): Promise<void> {
-  for (const node of definition.nodes) {
-    const config = node.config as { action?: string; url?: string };
-    if (node.kind !== 'action' || config.action !== 'webhook' || !config.url) continue;
-    try {
-      await service.destinations.ensurePending(config.url, 'automation_webhook', p.id);
-    } catch {
-      // Not a registrable address (metadata/malformed): the call-time gate refuses it.
-    }
-  }
-}

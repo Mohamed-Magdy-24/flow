@@ -135,7 +135,8 @@
       "cannot_reassign": "Reassigning a step is not open to your account.",
       "cannot_view_directory": "The staff directory is not open to your account.",
       "cannot_view_delivery": "Message delivery status is not open to your account.",
-      "cannot_view_mailbox": "Mailbox polling status is not open to your account."
+      "cannot_view_mailbox": "Mailbox polling status is not open to your account.",
+      "webhook_paper_required": "A webhook run has no paper unless the payload names one. This card reads the paper of the run, so the payload must carry documentId or documentNumber."
     },
     "bad_request": "The request could not be read. Nothing was saved; check the values and try again.",
     "password_change_required": "Change your password before you continue.",

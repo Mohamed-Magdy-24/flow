@@ -57,7 +57,7 @@ export function useWorkflowEditor(id: string, detail: AutomationWorkflowDetail |
   };
   const save = useMutation({
     mutationFn: () => queries.saveAutomationDefinition(id, toDefinition()),
-    onSuccess: async (result) => { setIssues(result.issues); toast(result.issues.length === 0 ? 'success' : 'error', result.issues.length === 0 ? t('canvas.saved') : t('automation.canvas.refusedCount', { count: result.issues.length })); await queryClient.invalidateQueries({ queryKey: ['automation-workflow', id] }); },
+    onSuccess: async (result) => { const warnings: Issue[] = (result.warnings ?? []).map((warning) => ({ ...warning, severity: 'warning' as const })); setIssues([...result.issues, ...warnings]); toast(result.issues.length === 0 ? 'success' : 'error', result.issues.length === 0 ? t('canvas.saved') : t('automation.canvas.refusedCount', { count: result.issues.length })); await queryClient.invalidateQueries({ queryKey: ['automation-workflow', id] }); },
     onError: (e) => { applyIssues(e); toast('error', apiError(e)); },
   });
   const publish = useMutation({

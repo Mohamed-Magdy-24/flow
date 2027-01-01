@@ -77,6 +77,7 @@ export const AUTOMATION_REASONS = [
   'paper_create_refused',
   'paper_submit_refused',
   'paper_not_found',
+  'webhook_paper_required',
   'paper_out_of_reach',
   'paper_not_decidable',
   'step_not_open',

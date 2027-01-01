@@ -59,7 +59,7 @@ export interface AutomationDefinition {
 export interface DefinitionIssue {
   readonly code: AutomationReason;
   readonly nodeId?: string;
-  readonly detail?: string;
+  readonly detail?: string; readonly severity?: 'warning';
 }
 
 export const nodeSchema = z

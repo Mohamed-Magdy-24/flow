@@ -87,3 +87,45 @@ describe('a webhook payload that names its paper', () => {
     expect(JSON.stringify(refused.body)).toContain('unknown');
   });
 });
+
+describe('a board that waits on the run paper behind a webhook', () => {
+  it('saves with a warning naming the payload field, and still publishes', async () => {
+    const created = await h.call('POST', '/automation/workflows', {
+      token, body: { nameEn: 'warned board', nameAr: 'warned board', ownerUserId: h.ids['cfo'], actingUserId: h.ids['cfo'] },
+    });
+    const id = created.body.id as string;
+    const saved = await h.call('PUT', `/automation/workflows/${id}/definition`, {
+      token,
+      body: { definition: { version: 1, nodes: [
+        node('t', 'trigger', { type: 'webhook' }),
+        node('w', 'wait', { kind: 'condition', condition: { field: 'paper.status', cmp: 'eq', value: 'IN_REVIEW' }, pollSeconds: 2 }),
+        node('e', 'end', {}),
+      ], edges: [edge('t', 'w'), edge('w', 'e')] } },
+    });
+    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+    expect(saved.body.issues).toEqual([]);
+    expect(saved.body.warnings).toHaveLength(1);
+    expect(saved.body.warnings[0]).toMatchObject({ code: 'webhook_paper_required', nodeId: 'w' });
+    expect(String(saved.body.warnings[0].detail)).toContain('documentId');
+    expect(String(saved.body.warnings[0].detail)).toContain('documentNumber');
+    const published = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
+    expect(published.status, JSON.stringify(published.body)).toBe(200);
+  }, 60_000);
+
+  it('does not warn on a board whose trigger names its own paper', async () => {
+    const created = await h.call('POST', '/automation/workflows', {
+      token, body: { nameEn: 'quiet board', nameAr: 'quiet board', ownerUserId: h.ids['cfo'], actingUserId: h.ids['cfo'] },
+    });
+    const id = created.body.id as string;
+    const saved = await h.call('PUT', `/automation/workflows/${id}/definition`, {
+      token,
+      body: { definition: { version: 1, nodes: [
+        node('t', 'trigger', { type: 'paper_submitted', typeCodes: ['CDV'] }),
+        node('w', 'wait', { kind: 'condition', condition: { field: 'paper.status', cmp: 'eq', value: 'IN_REVIEW' }, pollSeconds: 2 }),
+        node('e', 'end', {}),
+      ], edges: [edge('t', 'w'), edge('w', 'e')] } },
+    });
+    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+    expect(saved.body.warnings ?? []).toEqual([]);
+  }, 60_000);
+});

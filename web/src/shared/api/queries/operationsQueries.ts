@@ -44,7 +44,7 @@ export const operationsQueries = {
     api<void>(`/automation/workflows/${id}`, { method: 'PATCH', body }),
   archiveAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}`, { method: 'DELETE' }),
   saveAutomationDefinition: (id: string, definition: AutomationDefinition) =>
-    api<{ versionId: string; versionNo: number; issues: { code: string; nodeId?: string; detail?: string }[] }>(`/automation/workflows/${id}/definition`, { method: 'PUT', body: { definition } }),
+    api<{ versionId: string; versionNo: number; issues: { code: string; nodeId?: string; detail?: string }[]; warnings?: { code: string; nodeId?: string; detail?: string }[] }>(`/automation/workflows/${id}/definition`, { method: 'PUT', body: { definition } }),
   publishAutomationWorkflow: (id: string, versionId?: string) =>
     api<{ versionId: string; versionNo: number }>(`/automation/workflows/${id}/publish`, { method: 'POST', ...(versionId ? { body: { versionId } } : {}) }),
   pauseAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}/pause`, { method: 'POST' }),

@@ -141,7 +141,9 @@
         "wait": "The run stops here and carries on when the time comes, even across a restart.",
         "loop": "Repeats the cards in its body, at most the number of times set on the card.",
         "end": "Where a path finishes."
-      }
+      },
+      "warnings": "Before this can run",
+      "warnedCount": "{{count}} to check"
     },
     "action": {
       "create_paper": "Create a paper",

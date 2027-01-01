@@ -8,6 +8,7 @@ import { queries } from '../../../../shared/api/queries';
 import { WorkflowStatus } from '../../../../shared/api/types';
 import { useAuth } from '../../../../shared/auth/AuthContext';
 import { CanvasBoard, type BoardNode } from '../../CanvasBoard';
+import { type Issue } from './Issue';
 import { AutomationTabs } from '.././AutomationTabs';
 import '.././automation.css';
 import { KINDS } from './workflowNodeCatalog';
@@ -42,6 +43,11 @@ export function WorkflowCanvasPage() {
   const live = editor.published && editor.published.definition?.nodes.length > 0 ? editor.published : null;
   const name = ar ? detail.data.nameAr : detail.data.nameEn;
   const issueFor = (nodeId: string) => editor.issues.find((issue) => issue.nodeId === nodeId);
+  // A refusal stops the board; a warning says what the board expects from the outside world and lets it
+  // save. They are shown apart so a board that saved does not read as one that was refused.
+  const refusals = editor.issues.filter((issue) => issue.severity !== 'warning');
+  const warnings = editor.issues.filter((issue) => issue.severity === 'warning');
+  const issueLine = (issue: Issue, index: number) => <li key={`${issue.code}-${index}`}><strong>{issue.nodeId ? editor.labels[issue.nodeId]?.[ar ? 'ar' : 'en'] ?? issue.nodeId : t('automation.canvas.wholeWorkflow')}</strong>{': '}{t(`errors.detail.${issue.code}`, { defaultValue: issue.code })}</li>;
   return (
     <>
       <PageHeader title={name} subtitle={t('automation.canvas.subtitle')} />
@@ -54,7 +60,8 @@ export function WorkflowCanvasPage() {
         <Button onClick={() => editor.publish.mutate()} disabled={editor.publish.isPending}>{t('automation.canvas.publish')}</Button>
         <Button variant="ghost" onClick={() => navigate('/settings/automation/workflows')}>{t('common.back')}</Button>
       </div>
-      {editor.issues.length > 0 && <Card title={t('automation.canvas.refusals')}><ul className="automation__issues">{editor.issues.map((issue, index) => <li key={`${issue.code}-${index}`}><strong>{issue.nodeId ? editor.labels[issue.nodeId]?.[ar ? 'ar' : 'en'] ?? issue.nodeId : t('automation.canvas.wholeWorkflow')}</strong>{': '}{t(`errors.detail.${issue.code}`, { defaultValue: issue.code })}</li>)}</ul></Card>}
+      {refusals.length > 0 && <Card title={t('automation.canvas.refusals')}><ul className="automation__issues">{refusals.map(issueLine)}</ul></Card>}
+      {warnings.length > 0 && <Card title={t('automation.canvas.warnings')}><ul className="automation__issues">{warnings.map(issueLine)}</ul></Card>}
       <div className="automation__canvas">
         <CanvasBoard board={editor.board} kinds={[...KINDS]} sideKinds={SIDES} onChange={editor.setBoard}
           inspector={(node) => <WorkflowInspector node={node} labels={editor.labels} setLabels={editor.setLabels} types={types} people={people} roles={roles} ar={ar} fieldOptions={fieldOptions} t={t} updateNode={updateNode} setConfig={setConfig} />}
