@@ -32,6 +32,7 @@ class CycleEditorNodeDto {
     required this.requiresSignature,
     required this.approvalQuorum,
     required this.subflowTypeCode,
+    required this.paperTypeCode,
     required this.spawns,
     required this.stagePermissions,
     required this.condition,
@@ -63,6 +64,7 @@ class CycleEditorNodeDto {
       requiresSignature: config.value('requiresSignature') == true,
       approvalQuorum: (config.integer('approvalQuorum') ?? 1).clamp(1, 20),
       subflowTypeCode: config.stringOr('subflowTypeCode'),
+      paperTypeCode: config.stringOr('documentTypeCode'),
       spawns: [
         for (final spawn in config.list('spawns'))
           CycleSpawnDto.fromPayload(spawn),
@@ -110,6 +112,7 @@ class CycleEditorNodeDto {
     requiresSignature: false,
     approvalQuorum: 1,
     subflowTypeCode: '',
+    paperTypeCode: '',
     spawns: [],
     stagePermissions: CycleStagePermissionsDto.empty(),
     condition: null,
@@ -137,6 +140,7 @@ class CycleEditorNodeDto {
   bool requiresSignature;
   int approvalQuorum;
   String subflowTypeCode;
+  String paperTypeCode; // the paper a start card raises, picked from the types that exist
   List<CycleSpawnDto> spawns;
   CycleStagePermissionsDto stagePermissions;
   CycleConditionDto? condition;
@@ -151,16 +155,13 @@ class CycleEditorNodeDto {
   final String? grantRoleCode;
   final List<String> grantPersonNames;
   final SettingsPayload preservedConfig;
-
-  /// Config keys changed here; only these and keys the server sent
-  /// are written back over the preserved config.
+  /// Config keys changed here; only these and keys the server sent are written back.
   final Set<String> touchedConfig = {};
 
-  /// A card a paper stops at: the two that replaced the approval card, and one saved before the split.
-  bool get isApproval => cycleStageKinds.contains(kind);
+  bool get isApproval => cycleStageKinds.contains(kind); // a card a paper stops at
   bool get isSubflow => kind == 'subflow';
   bool get isTrigger => kind == 'trigger';
-  bool get isStage => isApproval || isSubflow;
+  bool get isStage => isApproval || isSubflow; // a card a paper waits at
   bool get ownerIsPerson => ownerKind == 'account' || ownerUserId != null;
   bool get hasHolder =>
       (ownerRole?.isNotEmpty ?? false) ||

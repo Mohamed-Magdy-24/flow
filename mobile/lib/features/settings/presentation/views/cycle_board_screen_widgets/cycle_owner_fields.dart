@@ -91,6 +91,43 @@ class CycleOwnerFields extends StatelessWidget {
 
 /// The paper type a subflow stage invokes, and what waiting there
 /// means. Nobody holds it; the linked paper decides the branch.
+/// The start card names the paper it raises, picked from the types that exist - never a name typed
+/// in, and never an empty list pretending to be a choice.
+class CyclePaperFields extends StatelessWidget {
+  const CyclePaperFields({
+    super.key,
+    required this.strings,
+    required this.node,
+    required this.options,
+    required this.onEdit,
+  });
+
+  final Strings strings;
+  final CycleEditorNodeDto node;
+  final CycleEditorOptionsDto options;
+  final void Function(void Function(CycleEditorNodeDto) edit) onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final papers = options.spawnTypes('');
+    if (papers.isEmpty) {
+      return Text(strings('canvas.noPapers'), style: Theme.of(context).textTheme.bodySmall);
+    }
+    return EditorDropdown(
+      label: strings('canvas.paper'),
+      value: node.paperTypeCode,
+      options: [
+        EditorOptionDto('', strings('canvas.choosePaper')),
+        for (final type in papers) EditorOptionDto(type.code, '${type.code} · ${type.nameEn}'),
+      ],
+      onPick: (picked) => onEdit((node) {
+        node.paperTypeCode = picked;
+        node.touch('documentTypeCode');
+      }),
+    );
+  }
+}
+
 class CycleSubflowFields extends StatelessWidget {
   const CycleSubflowFields({
     super.key,

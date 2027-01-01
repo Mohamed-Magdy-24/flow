@@ -3464,6 +3464,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvasOutcomeFalse => 'If returned, goes to';
 
   @override
+  String get canvasPaper => 'The paper this card raises';
+
+  @override
+  String get canvasChoosePaper => 'Choose a paper';
+
+  @override
+  String get canvasNoPapers =>
+      'You have not made a paper type yet, so there is nothing to raise.';
+
+  @override
   String get configTransferExported => 'Configuration exported';
 
   @override

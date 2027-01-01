@@ -6317,6 +6317,24 @@ abstract class AppLocalizations {
   /// **'If returned, goes to'**
   String get canvasOutcomeFalse;
 
+  /// No description provided for @canvasPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper this card raises'**
+  String get canvasPaper;
+
+  /// No description provided for @canvasChoosePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a paper'**
+  String get canvasChoosePaper;
+
+  /// No description provided for @canvasNoPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not made a paper type yet, so there is nothing to raise.'**
+  String get canvasNoPapers;
+
   /// No description provided for @configTransferExported.
   ///
   /// In en, this message translates to:

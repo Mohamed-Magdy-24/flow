@@ -69,6 +69,7 @@ CycleEditorNodeDto _cloneNode(CycleEditorNodeDto node) {
     requiresSignature: node.requiresSignature,
     approvalQuorum: node.approvalQuorum,
     subflowTypeCode: node.subflowTypeCode,
+    paperTypeCode: node.paperTypeCode,
     spawns: [
       for (final spawn in node.spawns)
         CycleSpawnDto(typeCode: spawn.typeCode, required: spawn.required),

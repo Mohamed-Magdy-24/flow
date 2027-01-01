@@ -189,5 +189,8 @@
   "canvasKindSign": "Signature",
   "canvasKindReview": "Review",
   "canvasOutcomeTrue": "If approved, goes to",
-  "canvasOutcomeFalse": "If returned, goes to"
+  "canvasOutcomeFalse": "If returned, goes to",
+  "canvasPaper": "The paper this card raises",
+  "canvasChoosePaper": "Choose a paper",
+  "canvasNoPapers": "You have not made a paper type yet, so there is nothing to raise."
 }

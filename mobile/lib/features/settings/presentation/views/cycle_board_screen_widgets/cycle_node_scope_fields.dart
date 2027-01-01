@@ -32,7 +32,14 @@ class CycleNodeScopeFields extends StatelessWidget {
         onEdit: onEdit,
       );
     }
-    if (node.isTrigger) return const SizedBox.shrink();
+    if (node.isTrigger) {
+      return CyclePaperFields(
+        strings: strings,
+        node: node,
+        options: options,
+        onEdit: onEdit,
+      );
+    }
     return CycleOwnerFields(
       strings: strings,
       node: node,

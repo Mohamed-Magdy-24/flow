@@ -105,6 +105,8 @@ Object cycleNodeJson(CycleEditorNodeDto node) {
     }
   }
 
+  // The paper a start card raises, written only when the editor touched it.
+  overlay('documentTypeCode', node.paperTypeCode.isEmpty ? null : node.paperTypeCode);
   overlay('resolver', node.resolver);
   overlay('roleCode', null);
   overlay('actionKind', node.actionKind);

@@ -3438,6 +3438,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get canvasOutcomeFalse => 'لو اترجع، يروح لـ';
 
   @override
+  String get canvasPaper => 'الورقة اللي الكارت ده بيطلعها';
+
+  @override
+  String get canvasChoosePaper => 'اختار ورقة';
+
+  @override
+  String get canvasNoPapers => 'لسه ماعملتش نوع ورقة، فمفيش حاجة تطلعها.';
+
+  @override
   String get configTransferExported => 'تم تصدير الإعدادات';
 
   @override
