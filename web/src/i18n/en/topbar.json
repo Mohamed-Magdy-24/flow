@@ -9,6 +9,7 @@
     "search": "Search papers",
     "searchHint": "Number, summary, amount, person or attachment",
     "searchEmpty": "No paper you may open matches that.",
+    "searchClose": "Close search",
     "searching": "Searching…",
     "searchMatched.number": "Number",
     "searchMatched.summary": "Summary",

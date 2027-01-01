@@ -49,4 +49,29 @@ describe('GlobalSearchPalette (#28)', () => {
     expect(queriesMock.globalSearch).toHaveBeenCalledWith('Zebraquill', 'ALL');
     expect(screen.getByText(/Summary · Amount/)).toBeInTheDocument();
   });
+
+  it('opens a small bar on the side, not a dialog over the screen with a shadow', async () => {
+    // His section 7: "Clicking search expands it over the screen with a shadow — wrong. It should be
+    // a small fixed bar on the side, the icon unchanged, and you type inside it."
+    renderPalette();
+    fireEvent.click(screen.getByRole('button', { name: 'Search papers' }));
+    const bar = screen.getByRole('search');
+    expect(bar.className).toContain('gsearch--docked');
+    expect(bar.getAttribute('aria-modal')).toBeNull();
+    expect(document.querySelector('.gsearch__overlay')).toBeNull();
+    expect(screen.getByLabelText('Search papers', { selector: 'input' })).toBe(bar.querySelector('input'));
+  });
+
+  it('shows no unexplained "K" keycap next to the search button', () => {
+    renderPalette();
+    expect(screen.queryByText(/Ctrl K|⌘K/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Search papers' })).toBeTruthy();
+  });
+
+  it('closes from its own close button, since there is no backdrop to click', () => {
+    renderPalette();
+    fireEvent.click(screen.getByRole('button', { name: 'Search papers' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close search' }));
+    expect(screen.queryByRole('search')).toBeNull();
+  });
 });

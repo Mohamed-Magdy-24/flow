@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useViewModelState } from '../shared/hooks/useViewModelState';
 import { useDebouncedCallback } from '../shared/hooks/useDebouncedCallback';
 import { useAuth } from '../shared/auth/AuthContext';
@@ -22,6 +22,10 @@ interface PaletteState {
  * Global instant search (#28): Ctrl/Cmd+K or the top-bar button opens one box
  * over number, summary, amount, person and attachment. Typing is debounced
  * 250ms; the server scopes results to papers this account may open.
+ *
+ * His section 7: it used to expand over the whole screen behind a shadow. It is
+ * now a small bar docked at the side of the screen, the same search icon, and you
+ * type inside it; the results hang under the bar, and nothing is dimmed behind.
  */
 export function GlobalSearchPalette() {
   const { t } = useTranslation();
@@ -74,7 +78,6 @@ export function GlobalSearchPalette() {
       <button type="button" className="topbar__search" aria-label={t('topbar.search')} onClick={() => setOpen(true)}>
         <Search size={16} />
         <span className="topbar__searchLabel">{t('topbar.search')}</span>
-        <kbd className="topbar__searchKey">Ctrl K</kbd>
       </button>
       {open && (
         <GlobalSearchDialog
@@ -153,14 +156,7 @@ function GlobalSearchDialog({ text, query, items, active, loading, inputRef, onT
 }) {
   const { t } = useTranslation();
   return (
-  <div className="gsearch__overlay" onMouseDown={onClose}>
-    <div
-      className="gsearch"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('topbar.search')}
-      onMouseDown={(event) => event.stopPropagation()}
-    >
+  <div className="gsearch gsearch--docked" role="search" aria-label={t('topbar.search')}>
       <label className="gsearch__box">
         <Search size={17} aria-hidden="true" />
         <input
@@ -181,6 +177,9 @@ function GlobalSearchDialog({ text, query, items, active, loading, inputRef, onT
             if (event.key === 'Enter' && items[active]) onChoose(items[active].id);
           }}
         />
+        <button type="button" className="gsearch__close" aria-label={t('topbar.searchClose')} onClick={onClose}>
+          <X size={16} aria-hidden="true" />
+        </button>
       </label>
       {query.length >= 2 && (
         <GlobalSearchResults
@@ -191,7 +190,6 @@ function GlobalSearchDialog({ text, query, items, active, loading, inputRef, onT
           onChoose={onChoose}
         />
       )}
-    </div>
   </div>
   );
 }

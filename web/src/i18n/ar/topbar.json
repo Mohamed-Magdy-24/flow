@@ -9,6 +9,7 @@
     "search": "البحث في الأوراق",
     "searchHint": "الرقم أو الملخص أو المبلغ أو الشخص أو المرفق",
     "searchEmpty": "لا توجد ورقة يمكنك فتحها تطابق ذلك.",
+    "searchClose": "إغلاق البحث",
     "searching": "جارٍ البحث…",
     "searchMatched.number": "الرقم",
     "searchMatched.summary": "الملخص",
