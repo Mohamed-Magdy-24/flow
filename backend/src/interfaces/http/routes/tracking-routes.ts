@@ -5,13 +5,23 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 
-const stuckQuery = z.object({ hours: z.coerce.number().min(0).max(24 * 365).default(24), siteId: z.string().uuid().optional() });
+const stuckQuery = z.object({
+  hours: z.coerce.number().min(0).max(24 * 365).default(24),
+  siteId: z.string().uuid().optional(),
+  // His filter row: the paper type, who is holding it, and how long it has waited.
+  type: z.string().max(40).optional(),
+  holder: z.string().max(120).optional(),
+});
 const loadQuery = z.object({ siteId: z.string().uuid().optional() });
 
 export function trackingRoutes(app: FastifyInstance, s: Services): void {
   app.get('/tracking/stuck', { preHandler: authenticate(s) }, async (req) => {
     const q = parse(stuckQuery, req.query);
-    return { items: await s.tracking.stuck(requirePrincipal(req), { minHours: q.hours, siteId: q.siteId }) };
+    return {
+      items: await s.tracking.stuck(requirePrincipal(req), {
+        minHours: q.hours, siteId: q.siteId, typeCode: q.type ?? null, holder: q.holder ?? null,
+      }),
+    };
   });
   app.get('/tracking/workload', { preHandler: authenticate(s) }, async (req) => {
     const q = parse(loadQuery, req.query);

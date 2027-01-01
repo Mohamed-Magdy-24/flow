@@ -88,7 +88,14 @@ export const __TrackingService_setPaper: TrackingService['setPaper'] = async fun
     return this.paper(p, documentId);
   };
 
-export const __TrackingService_stuck: TrackingService['stuck'] = async function(this: TrackingService, p: Principal, opts: { minHours: number; siteId?: string | null }) {
+/**
+ * What he asked the tracking filters to name: the paper type, who is holding it, and how long it has
+ * waited. Each one narrows the same list, and none of them widens what the person may see - the scope
+ * below still decides that first.
+ */
+export interface StuckOptions { minHours: number; siteId?: string | null; typeCode?: string | null; holder?: string | null }
+
+export const __TrackingService_stuck: TrackingService['stuck'] = async function(this: TrackingService, p: Principal, opts: StuckOptions) {
     const sites = await this.scope(p);
     const r = await this.pool.query(
       `SELECT d.id, d.number, t.code AS "typeCode", d.summary, d.site_id AS "siteId", s.code AS "siteCode",
@@ -104,9 +111,11 @@ export const __TrackingService_stuck: TrackingService['stuck'] = async function(
          AND ($1::uuid[] IS NULL OR d.site_id = ANY($1))
          AND ($2::uuid IS NULL OR d.site_id = $2)
          AND si.assigned_at <= now() - ($3::float8 * interval '1 hour')
+         AND ($4::text IS NULL OR t.code = $4)
+         AND ($5::text IS NULL OR coalesce(ws.role_code, au.full_name, '') = $5)
        ORDER BY si.assigned_at ASC
        LIMIT ${STUCK_DOCUMENTS_LIMIT}`,
-      [sites, opts.siteId ?? null, opts.minHours],
+      [sites, opts.siteId ?? null, opts.minHours, opts.typeCode ?? null, opts.holder ?? null],
     );
     return r.rows.map((x) => ({ ...x, hours: Math.floor(Number(x.hours)) })) as StuckRow[];
   };

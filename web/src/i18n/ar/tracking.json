@@ -63,6 +63,7 @@
     "daysWaited_one": "يوم واحد",
     "daysWaited_other": "{{count}} أيام",
     "fromFactory": "من {{code}}",
-    "paperFactory": "تبع مصنع"
+    "paperFactory": "تبع مصنع",
+    "holderFilter": "يحملها"
   }
 }

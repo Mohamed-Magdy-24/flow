@@ -26,12 +26,21 @@ export function useWaited() {
 /** Paper tracking: documents that stopped moving, and who is holding how many. Gated by tracking.view. */
 export function TrackingPage() {
   const { t } = useTranslation();
-  const { activeSite } = useAuth();
+  const { activeSite, profile } = useAuth();
   const waited = useWaited();
-  const { state, setter } = useViewModelState({ minHours: 24 });
-  const { minHours } = state; const setMinHours = setter('minHours');
+  const { state, setter } = useViewModelState({ minHours: 24, type: '', holder: '' });
+  const { minHours, type, holder } = state;
+  const setMinHours = setter('minHours'); const setType = setter('type'); const setHolder = setter('holder');
   const siteId = activeSite !== ALL_SITES ? activeSite : undefined;
-  const stuck = useQuery({ queryKey: ['tracking-stuck', minHours, siteId], queryFn: () => queries.trackingStuck(minHours, siteId) });
+  const stuck = useQuery({
+    queryKey: ['tracking-stuck', minHours, siteId, type, holder],
+    queryFn: () => queries.trackingStuck(minHours, siteId, type || undefined, holder || undefined),
+  });
+  // Who can hold a paper: a role, or one named person. The list comes from the papers on screen, so a
+  // value always means something the person can see, and the label is the role's name when it is a role.
+  const holderOptions = [...new Set((stuck.data?.items ?? []).map((r) => r.roleCode).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b))
+    .map((value) => ({ value, label: t(`roles.${value}`, { defaultValue: value }) }));
   const load = useQuery({ queryKey: ['tracking-workload', siteId], queryFn: () => queries.trackingWorkload(siteId) });
 
   const stuckCols: Column<StuckDocument>[] = [
@@ -53,9 +62,20 @@ export function TrackingPage() {
       <FactoryScope />
       <PageHeader title={t('tracking.title')} subtitle={t('tracking.subtitle')} />
       <h3 className="card__title" style={{ marginBlock: 'var(--space-3)' }}>{t('tracking.stuckTitle')}</h3>
-      <div style={{ maxWidth: '16rem', marginBlockEnd: 'var(--space-3)' }}>
+      {/* His words: a strong, simple, organized filter system side by side - how long it has waited, the
+          paper type, and who is holding it. Each narrows the same list; the scope still decides what the
+          person may see at all. */}
+      <div className="docfilters">
         <Select label={t('tracking.waitingAtLeast')} value={String(minHours)} onChange={(e) => setMinHours(Number(e.target.value))}>
           {[4, 24, 48, 72, 168].map((h) => <option key={h} value={h}>{waited(h)}</option>)}
+        </Select>
+        <Select label={t('common.type')} value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">{t('archive.allTypes')}</option>
+          {(profile?.typeCodes ?? []).map((code) => <option key={code} value={code}>{t(`docTypes.${code}`, { defaultValue: code })}</option>)}
+        </Select>
+        <Select label={t('tracking.holderFilter')} value={holder} onChange={(e) => setHolder(e.target.value)}>
+          <option value="">{t('common.all')}</option>
+          {holderOptions.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
         </Select>
       </div>
       <Card flush>

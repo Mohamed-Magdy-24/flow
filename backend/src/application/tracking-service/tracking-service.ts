@@ -1,5 +1,6 @@
 import { __TrackingService_workload as __delegate_TrackingService_workload, __TrackingService_trail as __delegate_TrackingService_trail, __TrackingService_setPaper as __delegate_TrackingService_setPaper, __TrackingService_stuck as __delegate_TrackingService_stuck, __TrackingService_receiveFromFactory as __delegate_TrackingService_receiveFromFactory, __TrackingService_paperFacts as __delegate_TrackingService_paperFacts } from './workload-trail-and-movement.js';
 import type pg from 'pg';
+import type { StuckOptions } from './workload-trail-and-movement.js';
 import type { Principal } from '../../domain/authorization.js';
 import { hasSiteAccess, resolveScopeSiteIds, scopeAllowsSite, siteScope } from '../../domain/authorization.js';
 import { assertCanSend, cleanMovementNote } from '../../domain/movement.js';
@@ -123,7 +124,7 @@ async remind(p: Principal, documentId: string): Promise<{ sent: number }> {
   workload(p: Principal, opts: { siteId?: string | null }): Promise<HolderLoad[]> { return __delegate_TrackingService_workload.call(this, p, opts); }
   trail(p: Principal, documentId: string): Promise<TrailEvent[]> { return __delegate_TrackingService_trail.call(this, p, documentId); }
   setPaper(p: Principal, documentId: string, input: { holder: string | null; location: string | null }): Promise<PaperState> { return __delegate_TrackingService_setPaper.call(this, p, documentId, input); }
-  stuck(p: Principal, opts: { minHours: number; siteId?: string | null }): Promise<StuckRow[]> { return __delegate_TrackingService_stuck.call(this, p, opts); }
+  stuck(p: Principal, opts: StuckOptions): Promise<StuckRow[]> { return __delegate_TrackingService_stuck.call(this, p, opts); }
   receiveFromFactory(p: Principal, documentId: string, movementId: string): Promise<void> { return __delegate_TrackingService_receiveFromFactory.call(this, p, documentId, movementId); }
   paperFacts(documentId: string): Promise<PaperFacts | null> { return __delegate_TrackingService_paperFacts.call(this, documentId); }
 }
