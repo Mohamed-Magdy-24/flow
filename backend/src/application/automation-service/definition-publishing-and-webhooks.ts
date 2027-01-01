@@ -7,6 +7,7 @@ import { parseDefinition, triggerOf, type AutomationDefinition, type DefinitionI
 import type { VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import { AutomationService } from './automation-service.js';
 import { shape, triggerSummary } from './creation-and-inputs.js';
+import { paperFromWebhookBody } from './webhook-paper.js';
 import { VersionStatus } from '../../domain/automation-status.js';
 import { redactDefinitionSecrets, sealWebhookSecrets } from './webhook-secrets.js';
 
@@ -121,9 +122,13 @@ export const __AutomationService_receiveWebhook: AutomationService['receiveWebho
     const body = (payload ?? {}) as {[key: string]: unknown};
     if (typeof body !== 'object' || Array.isArray(body)) throw invalid('The payload must be a JSON object', { payload: 'payload_invalid' });
     const key = String(body.idempotencyKey ?? headers['idempotency-key'] ?? '').slice(0, 200) || null;
+    // His decision: a webhook payload may name the paper this run is about, by id or by number, and that
+    // becomes the run's paper. Without one the run has no paper, and a wait that needs it says so at once
+    // instead of parking.
+    const paper = await paperFromWebhookBody(this.pool, body);
     const eventId = await this.repo.insertEvent(this.pool, {
       type: 'webhook',
-      documentId: null,
+      documentId: paper,
       siteId: null,
       actorId: null,
       payload: { paper: null, trigger: { kind: 'webhook', key, workflowId: found.workflowId }, event: body },
