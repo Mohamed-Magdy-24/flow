@@ -114,8 +114,7 @@ await app.register(
       archiveRoutes(api, s);
       chatRoutes(api, s);
       delegationRoutes(api, s);
-      dmRoutes(api, s);
-      peopleRoutes(api, s);
+      dmRoutes(api, s); peopleRoutes(api, s);
       dashboardRoutes(api, s);
       searchRoutes(api, s);
       trackingRoutes(api, s);

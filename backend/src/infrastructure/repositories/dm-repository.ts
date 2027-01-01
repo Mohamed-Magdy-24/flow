@@ -36,6 +36,10 @@ export interface DmMessageRow {
   sender_name: string;
   body: string;
   created_at: string;
+  /** The paper this message names, if it names one (his section 14). */
+  document_id: string | null;
+  document_number: string | null;
+  document_summary: string | null;
 }
 
 export class DmRepository {
@@ -109,19 +113,21 @@ export class DmRepository {
 
   async listMessages(db: Db, conversationId: string, limit: number): Promise<DmMessageRow[]> {
     const r = await db.query(
-      `SELECT m.id, m.conversation_id, m.sender_id, u.full_name AS sender_name, m.body, m.created_at
+      `SELECT m.id, m.conversation_id, m.sender_id, u.full_name AS sender_name, m.body, m.created_at,
+              m.document_id, d.number AS document_number, d.summary AS document_summary
        FROM dm_messages m JOIN users u ON u.id = m.sender_id
+       LEFT JOIN documents d ON d.id = m.document_id
        WHERE m.conversation_id = $1 ORDER BY m.created_at DESC LIMIT $2`,
       [conversationId, limit],
     );
     return (r.rows as DmMessageRow[]).reverse();
   }
 
-  async insertMessage(db: Db, conversationId: string, senderId: string, body: string): Promise<DmMessageRow> {
+  async insertMessage(db: Db, conversationId: string, senderId: string, body: string, documentId: string | null = null): Promise<DmMessageRow> {
     const r = await db.query(
-      `INSERT INTO dm_messages (conversation_id, sender_id, body) VALUES ($1, $2, $3)
-       RETURNING id, conversation_id, sender_id, body, created_at`,
-      [conversationId, senderId, body],
+      `INSERT INTO dm_messages (conversation_id, sender_id, body, document_id) VALUES ($1, $2, $3, $4)
+       RETURNING id, conversation_id, sender_id, body, created_at, document_id`,
+      [conversationId, senderId, body, documentId],
     );
     const row = r.rows[0] as DmMessageRow & { sender_name?: string };
     const u = await db.query('SELECT full_name FROM users WHERE id = $1', [senderId]);

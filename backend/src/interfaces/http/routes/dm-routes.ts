@@ -7,7 +7,11 @@ import { parse } from '../validation.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const openBody = z.object({ userId: z.string().uuid(), documentId: z.string().uuid().optional() }).strict();
-const messageBody = z.object({ body: z.string().min(1).max(4000) }).strict();
+const messageBody = z.object({
+  body: z.string().max(4000).optional(),
+  /** The paper the message names, when it names one. */
+  documentId: z.string().uuid().optional(),
+}).strict();
 const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).default(100) });
 
 export function dmRoutes(app: FastifyInstance, s: Services): void {
@@ -37,7 +41,7 @@ export function dmRoutes(app: FastifyInstance, s: Services): void {
   app.post('/dm/conversations/:id/messages', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const b = parse(messageBody, req.body);
-    return reply.status(201).send(await s.dms.post(requirePrincipal(req), id, b.body));
+    return reply.status(201).send(await s.dms.post(requirePrincipal(req), id, b.body ?? '', b.documentId));
   });
 
   // Pin and archive are this person's own view of the chat.

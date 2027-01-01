@@ -1,7 +1,7 @@
 import { can } from '../domain/capabilities.js';
 import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
 import type { DmRepository, DmContactRow, DmConversationRow, DmMessageRow } from '../infrastructure/repositories/dm-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -90,12 +90,19 @@ export class DmService {
     return this.dms.listMessages(this.pool, conversationId, Math.min(Math.max(limit, 1), 200));
   }
 
-  async post(p: Principal, conversationId: string, body: string): Promise<DmMessageRow> {
+  async post(p: Principal, conversationId: string, body: string, documentId?: string): Promise<DmMessageRow> {
     if (!can(p, 'communication.dm')) throw forbidden('Direct messages are not allowed for your account');
     const text = body.trim();
-    if (!text) throw invalid('Message needs text');
+    if (!text && !documentId) throw invalid('Message needs text or a paper');
     if (!(await this.dms.isParticipant(this.pool, conversationId, p.id))) throw forbidden('Not a participant');
-    const row = await this.dms.insertMessage(this.pool, conversationId, p.id, text);
+    // A message may name a paper only if its sender may open that paper: the message must never hand
+    // someone a paper they could not open themselves.
+    if (documentId) {
+      const doc = await this.docs.detail(this.pool, documentId);
+      if (!doc) throw notFound('Paper not found');
+      if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this paper');
+    }
+    const row = await this.dms.insertMessage(this.pool, conversationId, p.id, text, documentId ?? null);
     const others = await this.dms.otherParticipants(this.pool, conversationId, p.id);
     if (others.length > 0) {
       await this.notifications.insertMany(
@@ -104,7 +111,10 @@ export class DmService {
           userId,
           documentId: null,
           event: 'dm_message',
-          payload: { conversationId, senderName: row.sender_name, excerpt: text.slice(0, NOTIFICATION_EXCERPT_MAX) },
+          payload: {
+            conversationId, senderName: row.sender_name,
+            excerpt: (text || row.document_number || '').slice(0, NOTIFICATION_EXCERPT_MAX),
+          },
         })),
       );
     }
