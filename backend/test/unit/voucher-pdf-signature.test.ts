@@ -90,3 +90,44 @@ describe('a signature placed at a field prints even when the field is empty', ()
     expect(html).toContain(`src="${PNG_DATA_URL}"`);
   });
 });
+
+/**
+ * The signature is the role's (his line 304). The sheet therefore places the mark where that role's
+ * placement says, and prints the name of the person who actually signed at the role: the same form
+ * signed by a different department manager prints that manager's name in the same place.
+ */
+describe('a role placement names whoever signed at that role', () => {
+  const twoSigners = (signerName: string) =>
+    voucher({
+      payload: {},
+      fields: [{ key: 'reviewed_by', labelEn: 'Reviewed by', labelAr: 'راجعه' }],
+      workflowSteps: [
+        { stepNo: 1, roleCode: 'dept_manager' },
+        { stepNo: 2, roleCode: 'cfo' },
+      ],
+      steps: [
+        { step_no: 1, revision: 1, decision: 'approved', assignee_name: signerName, decided_at: '2026-12-13T10:00:00.000Z', signed: true },
+        { step_no: 2, revision: 1, decision: 'approved', assignee_name: 'Omar Finance', decided_at: '2026-12-13T11:00:00.000Z', signed: true },
+      ],
+      signatures: [
+        { stepNo: 1, revision: 1, signerName, signerPublicId: 'FL-7', signerRoleCode: 'dept_manager', dataUrl: PNG_DATA_URL },
+        { stepNo: 2, revision: 1, signerName: 'Omar Finance', signerPublicId: 'FL-9', signerRoleCode: 'cfo', dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAAB' },
+      ],
+      signaturePlacements: [{ subjectKind: 'role', roleCode: 'dept_manager', userId: null, anchor: 'reviewed_by' }],
+    });
+
+  it('prints the signer name at the role anchor, and the other role elsewhere', () => {
+    const html = renderVoucherHtml(twoSigners('Dina Department Manager'), 'en', 'https://flow.example/documents/1');
+    const row = html.slice(html.indexOf('<th>Reviewed by</th>'), html.indexOf('</tr>', html.indexOf('<th>Reviewed by</th>')));
+    expect(row).toContain('class="sigbox sigbox--placed"');
+    expect(row).toContain('<figcaption>Dina Department Manager · FL-7</figcaption>');
+    expect(row).not.toContain('Omar Finance');
+  });
+
+  it('prints the next holder of the same role in the same place', () => {
+    const html = renderVoucherHtml(twoSigners('Hany Department Manager'), 'en', 'https://flow.example/documents/1');
+    const row = html.slice(html.indexOf('<th>Reviewed by</th>'), html.indexOf('</tr>', html.indexOf('<th>Reviewed by</th>')));
+    expect(row).toContain('<figcaption>Hany Department Manager · FL-7</figcaption>');
+    expect(html).not.toContain('Dina Department Manager');
+  });
+});

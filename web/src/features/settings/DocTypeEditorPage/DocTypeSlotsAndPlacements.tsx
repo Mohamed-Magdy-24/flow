@@ -4,6 +4,28 @@ import { Trash2 } from 'lucide-react';
 import { Button, Card, IconButton, Input, SingleNameInput, Select } from '../../../design-system/components';
 import type { SignaturePlacement } from '../../../shared/api/types';
 
+/** The value the subject list shows for a placement stored against one person before signatures were by role. */
+const KEPT_PERSON = '__kept_person__';
+
+/**
+ * A signature belongs to a role (his line 304, ruled with line 337: the stage's holder may be a role or
+ * a person, but the mark on the paper is the role's, and the sheet prints whoever signed at that role).
+ * A placement already stored against one named person keeps printing where it is, so it stays visible
+ * here with that person's name and the admin can move it to a role in one choice.
+ */
+function PlacementSubject({ placement, roles, people, roleName, onChange }: PayloadDto) {
+  const { t } = useTranslation();
+  const kept = placement.subjectKind === 'person';
+  const person = kept ? people.find((u: PayloadDto) => u.id === placement.userId) : null;
+  return (
+    <Select label={t('docadmin.placementSubject')} required value={kept ? KEPT_PERSON : placement.roleCode ?? ''}
+      onChange={(e) => { if (e.target.value !== KEPT_PERSON) onChange({ subjectKind: 'role', roleCode: e.target.value, userId: null }); }}>
+      {kept && <option value={KEPT_PERSON}>{`${person?.fullName ?? t('docadmin.placementPerson')} · ${t('docadmin.placementPersonKept')}`}</option>}
+      {roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}
+    </Select>
+  );
+}
+
 export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName }: PayloadDto) {
   const { t, i18n } = useTranslation();
   return (
@@ -30,11 +52,8 @@ export function DocTypeSlotsAndPlacements({ state, set, roles, people, roleName 
           const setPl = (patch: Partial<SignaturePlacement>) => set({ signaturePlacements: state.signaturePlacements.map((x: SignaturePlacement, k: number) => (k === i ? { ...x, ...patch } : x)) });
           return (
             <li key={i} className="docedit__row docedit__row--field">
-              <Select label={t('docadmin.placementSubject')} required value={pl.subjectKind} onChange={(e) => setPl(e.target.value === 'person' ? { subjectKind: 'person', roleCode: null, userId: people[0]?.id ?? null } : { subjectKind: 'role', userId: null, roleCode: roles[0] ?? 'cfo' })}>
-                <option value="role">{t('docadmin.placementRole')}</option><option value="person">{t('docadmin.placementPerson')}</option>
-              </Select>
-              {pl.subjectKind === 'person' ? <Select label={t('docadmin.person')} required value={pl.userId ?? ''} onChange={(e) => setPl({ userId: e.target.value || null })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
-                : <Select label={t('docadmin.role')} required value={pl.roleCode ?? ''} onChange={(e) => setPl({ roleCode: e.target.value })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
+              <PlacementSubject placement={pl} roles={roles} people={people} roleName={roleName}
+                onChange={(patch: Partial<SignaturePlacement>) => setPl(patch)} />
               <Select label={t('docadmin.placementAnchor')} optional value={pl.anchor} onChange={(e) => setPl({ anchor: e.target.value })}>
                 <option value="header">{t('docadmin.anchorHeader')}</option><option value="footer">{t('docadmin.anchorFooter')}</option><option value="approvals">{t('docadmin.anchorApprovals')}</option>
                 {state.fields.filter((f: PayloadDto) => f.key).map((f: PayloadDto) => <option key={f.key} value={f.key}>{(i18n.language === 'ar' ? f.labelAr : f.labelEn) || f.key}</option>)}

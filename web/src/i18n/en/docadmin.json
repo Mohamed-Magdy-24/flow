@@ -102,9 +102,8 @@
     "addSlot": "Add slot",
     "noSlots": "No named slots. The count above is the only attachment rule.",
     "placements": "Signature placement",
-    "placementsHint": "Where each signature prints on this form: for a role or for one named person, at the header, the footer, a field, or the approvals table. A person's placement beats their role's.",
+    "placementsHint": "Where each signature prints on this form: at the header, the footer, a field, or the approvals table. A signature belongs to a role, and the sheet prints the name of whoever signed at that role. A placement already set for one named person keeps printing where it is until you choose a role for it.",
     "placementSubject": "Signature of",
-    "placementRole": "A role",
     "placementPerson": "A named person",
     "placementAnchor": "Printed at",
     "anchorHeader": "Header",
@@ -117,6 +116,7 @@
     "holderPerson": "A named person",
     "person": "Person",
     "choosePerson": "Choose a person",
-    "standardCreatorHint": "The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above."
+    "standardCreatorHint": "The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above.",
+    "placementPersonKept": "named person (kept)"
   }
 }
