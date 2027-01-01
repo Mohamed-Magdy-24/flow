@@ -9,6 +9,15 @@ DECLARE
   mixed int;
   split int;
 BEGIN
+  -- A schema built without the stage-permission columns (a harness that stops before 123, or an
+  -- installation mid-upgrade) has nothing to count here; the migration says so instead of failing.
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name = 'workflow_steps' AND column_name = 'view_role_codes'
+  ) THEN
+    RAISE NOTICE 'paper roles: this schema carries no stage permission lists, so there is nothing to count';
+    RETURN;
+  END IF;
   SELECT count(*) INTO mixed FROM (
     SELECT w.id
     FROM workflows w
