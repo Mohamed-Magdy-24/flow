@@ -38,6 +38,11 @@ export function DecisionTimePage() {
         <Card>
           <h3 className="card__title">{t('dashboard.decisionTime.perType')}</h3>
           <ul className="decision-types">
+            <li className="decision-types__head">
+              <span>{t('dashboard.decisionTime.typeHeader')}</span>
+              <span>{t('dashboard.decisionTime.avgHeader')}</span>
+              <span>{t('dashboard.decisionTime.countHeader')}</span>
+            </li>
             {state.byType.map((row) => (
               <li key={row.typeCode}>
                 <span>{state.typeName(row)}</span>

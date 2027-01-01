@@ -30,7 +30,11 @@ export function DecisionTimeCard({ person, share, slowestLabel }: {
         <span className="decision-card__fill" style={{ inlineSize: `${share}%` }} data-slowest={slowestLabel} />
       </div>
       <p className="decision-card__facts">
-        {t('dashboard.decisionTime.papers')}: {new Intl.NumberFormat(i18n.language).format(person.decidedCount)} · {person.totalHours < 1 ? t('dashboard.lessThanHour') : t('dashboard.hoursValue', { hours: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(person.totalHours) })}
+        {t('dashboard.decisionTime.facts', {
+          count: new Intl.NumberFormat(i18n.language).format(person.decidedCount),
+          hours: person.totalHours < 1 ? t('dashboard.lessThanHour')
+            : t('dashboard.hoursValue', { hours: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(person.totalHours) }),
+        })}
       </p>
       {person.papers.length === 0 ? <p className="decision-card__facts">{t('dashboard.decisionTime.noPapers')}</p> : (
         <Disclosure titleKey="dashboard.decisionTime.papers">

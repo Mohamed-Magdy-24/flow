@@ -42,7 +42,7 @@
       "title": "Average decision time",
       "subtitle": "How long each person held a paper before deciding it, from the moment it reached him to the moment he decided.",
       "perType": "Average per paper type",
-      "papers": "Papers he decided",
+      "papers": "Papers decided",
       "held": "held {{hours}}h",
       "from": "From",
       "to": "To",
@@ -52,7 +52,11 @@
       "truncated": "Showing the newest papers per person.",
       "export": "Average Decision Time (Excel)",
       "slowest": "Slowest",
-      "open": "Open the paper"
+      "open": "Open the paper",
+      "facts": "{{count}} papers · {{hours}} in total",
+      "typeHeader": "Paper type",
+      "avgHeader": "Average",
+      "countHeader": "Papers"
     }
   }
 }
