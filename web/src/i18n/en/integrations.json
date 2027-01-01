@@ -86,7 +86,6 @@
     "testOk": "Answered in {{ms}} ms",
     "testFailed": "Failed: {{error}}",
     "health": {
-      "unknown": "Not tested",
       "healthy": "Healthy",
       "unhealthy": "Not answering"
     },

@@ -85,7 +85,7 @@ function ConnectionDialog({ doc, dialog, close, lang, connectionId, setConnectio
       <label className="detail-connections__row"><input type="radio" name="connection" value={connection.id} checked={connectionId === connection.id} onChange={() => setConnectionId(connection.id)} />
         <span>{lang === 'ar' ? connection.nameAr : connection.nameEn}</span>
         <span className="detail-connections__owner">{connection.mine ? t('integrations.mineShort') : t('integrations.sendOwnedBy', { name: connection.ownerName ?? connection.sharedByName ?? '' })}</span>
-        <Badge tone={connection.health === 'healthy' ? 'success' : connection.health === 'unhealthy' ? 'danger' : 'neutral'}>{t(`integrations.health.${connection.health}`)}</Badge>
+        {(connection.health === 'healthy' || connection.health === 'unhealthy') && <Badge tone={connection.health === 'healthy' ? 'success' : 'danger'}>{t(`integrations.health.${connection.health}`)}</Badge>}
       </label>
     </li>)}</ul>
   </Dialog>;

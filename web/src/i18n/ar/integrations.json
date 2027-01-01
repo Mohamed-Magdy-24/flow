@@ -95,7 +95,6 @@
     "testOk": "رد في {{ms}} مللي ثانية",
     "testFailed": "فشل: {{error}}",
     "health": {
-      "unknown": "لم يُختبر",
       "healthy": "سليم",
       "unhealthy": "لا يستجيب"
     },
