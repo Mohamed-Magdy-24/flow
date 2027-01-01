@@ -8,6 +8,7 @@ import { ArchiveLocalView } from '../ArchiveLocalView';
 import { useArchivePage } from '../useArchivePage';
 import { RuleDialog } from './RuleDialog';
 import { AddDialog } from './AddDialog';
+import { siteFilterAfterAdd } from '../archiveAddTarget';
 import { DetailDialog } from './DetailDialog';
 export function ArchivePage() {
   const { t } = useTranslation();
@@ -39,7 +40,14 @@ export function ArchivePage() {
       )}
       {state.ruleOpen && <RuleDialog onClose={() => state.setRuleOpen(false)} />}
       {state.addOpen && <AddDialog onClose={() => state.setAddOpen(false)}
-        onDone={() => { state.setAddOpen(false); void state.queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
+        onDone={(createdSiteId) => {
+          state.setAddOpen(false);
+          // A record filed under another location was invisible at once: the list is filtered to the
+          // active one. Follow the record there, then refetch.
+          const nextSite = siteFilterAfterAdd(state.siteFilter, createdSiteId);
+          if (nextSite) state.update('site_id', nextSite);
+          void state.queryClient.invalidateQueries({ queryKey: ['archive'] });
+        }} />}
       {state.openId && <DetailDialog id={state.openId} onClose={() => state.setOpenId(null)}
         onChanged={() => { state.setOpenId(null); void state.queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
     </>

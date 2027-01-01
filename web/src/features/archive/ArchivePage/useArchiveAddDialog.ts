@@ -17,7 +17,7 @@ export interface ArchiveAddForm {
 }
 
 /** Archive add-dialog state and save flow; AddDialog only renders this model. */
-export function useArchiveAddDialog(onClose: () => void, onDone: () => void) {
+export function useArchiveAddDialog(onClose: () => void, onDone: (createdSiteId?: string) => void) {
   const { t } = useTranslation();
   const { profile, activeSite } = useAuth();
   const toast = useToast();
@@ -47,11 +47,12 @@ export function useArchiveAddDialog(onClose: () => void, onDone: () => void) {
       } else {
         const item = await queries.archiveCreate({ siteId, typeCode: typeCode.trim(), title: title.trim(), referenceNo: referenceNo.trim() || undefined, docDate, notes: notes.trim() || undefined });
         for (const f of files) await queries.archiveUpload(item.id, f);
+        return item;
       }
     },
     onSuccess: (r) => {
-      if (r) { toast('success', t('archive.importDone', { count: r.created })); return; }
-      toast('success', t('archive.created')); onDone();
+      if (r && 'created' in r) { toast('success', t('archive.importDone', { count: r.created })); return; }
+      toast('success', t('archive.created')); onDone((r as { siteId?: string } | undefined)?.siteId);
     },
     onError: (e) => { if (!(e instanceof ImportNothing)) toast('error', apiError(e)); },
   });

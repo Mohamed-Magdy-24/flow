@@ -46,7 +46,7 @@ function ArchiveImportReportView({ report, onDone }: { report: ImportReport; onD
   </div>;
 }
 
-export function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (createdSiteId?: string) => void }) {
   const { t } = useTranslation();
   const model = useArchiveAddDialog(onClose, onDone);
   const { form, patch, isZip } = model;
