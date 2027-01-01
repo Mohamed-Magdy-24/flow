@@ -125,7 +125,9 @@ export interface NotificationItem {
     /** The person a notice is about (the new-member notice), so it can open their profile. */
     userId?: string; departmentName?: string; departmentNameAr?: string;
     /** Why a paper came back, in the words of the person who returned it. */
-    comment?: string };
+    comment?: string;
+    /** Who holds the paper at the stage it just moved to. */
+    holderNames?: string };
   readAt: string | null;
   createdAt: string;
   /** Approve/return offered on this notice (#36), with the paper version they decide. */

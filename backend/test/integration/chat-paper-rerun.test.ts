@@ -73,8 +73,11 @@ describe('running a received paper through its cycle once', () => {
     });
     const created = run.body as { id: string };
     const list = await h.call('GET', '/notifications?limit=50', { token: tokens.employee! });
-    const items = (list.body as { items: { event: string; documentId: string | null }[] }).items;
-    expect(items.some((item) => item.event === 'stage_moved' && item.documentId === created.id)).toBe(true);
+    const items = (list.body as { items: { event: string; documentId: string | null; payload: { holderNames?: string } }[] }).items;
+    const moved = items.find((item) => item.event === 'stage_moved' && item.documentId === created.id);
+    expect(moved).toBeTruthy();
+    // The notice says who holds the paper now, not only that it moved.
+    expect((moved!.payload.holderNames ?? '').length).toBeGreaterThan(0);
   });
 
   it('refuses a stranger to the chat and a paper the chat does not carry', async () => {

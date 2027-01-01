@@ -73,6 +73,7 @@ export function NotificationNotice({ item }: { item: NotificationItem }) {
           steps: dto.steps,
           parentNumber: dto.parentNumber,
           comment: dto.comment,
+          holderNames: dto.holderNames,
         }}
         components={{ date: dto.dueAt ? <DateText value={dto.dueAt} withTime /> : <span /> }}
       />

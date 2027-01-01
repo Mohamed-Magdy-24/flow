@@ -27,6 +27,8 @@ export interface NotificationDto {
   dueAt: string;
   /** Why a paper came back, in the words of the person who returned it. */
   comment: string;
+  /** Who holds the paper now, when a notice says it moved. */
+  holderNames: string;
   subjectAr: string;
   subjectEn: string;
   bodyAr: string;
@@ -65,6 +67,7 @@ export function notificationDto(item: NotificationItem): NotificationDto {
     summary: text(payload.summary),
     dueAt: text(payload.dueAt),
     comment: text(payload.comment),
+    holderNames: text(payload.holderNames),
     subjectAr: text(payload.subjectAr),
     subjectEn: text(payload.subjectEn),
     bodyAr: text(payload.bodyAr),

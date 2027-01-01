@@ -140,7 +140,10 @@ export const __DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders']
     // His decision on the chat run-cycle: the person who raised the paper hears about every stage it
     // moves through, not only about the end. A creator who holds the stage already got the notice above.
     if (doc.creatorId && !holders.includes(doc.creatorId)) {
-      await this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event: 'stage_moved', payload }]);
+      // ...and who holds it now, so the notice answers the question the creator actually has.
+      const named = await tx.query('SELECT full_name FROM users WHERE id = ANY($1)', [holders]);
+      const holderNames = named.rows.map((row) => row.full_name as string).join(', ');
+      await this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event: 'stage_moved', payload: { ...payload, holderNames } }]);
     }
   };
 
