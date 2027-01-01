@@ -30,7 +30,9 @@ export const documentQueries = {
   cycleHealth: (activeSite: string) =>
     api<{ items: CycleHealthRow[]; months: number }>('/dashboards/cycle-health?months=6', { siteId: siteOf(activeSite) }),
   notifications: (params: URLSearchParams) => api<Paged<NotificationItem> & { unread: number }>(`/notifications?${params.toString()}`),
-  dmList: () => api<{ items: DmConversation[]; unreadTotal: number }>('/dm/conversations'),
+  dmList: (includeArchived = false) => api<{ items: DmConversation[]; unreadTotal: number }>(`/dm/conversations${includeArchived ? '?includeArchived=1' : ''}`),
+  dmPin: (id: string, pinned: boolean) => api<void>(`/dm/conversations/${id}/pin`, { method: 'POST', body: { pinned } }),
+  dmArchive: (id: string, archived: boolean) => api<void>(`/dm/conversations/${id}/archive`, { method: 'POST', body: { archived } }),
   dmContacts: () => api<{ items: DmContact[] }>('/dm/contacts'),
   dmOpen: (userId: string, documentId?: string) => api<{ id: string; reused: boolean }>('/dm/conversations', { method: 'POST', body: { userId, ...(documentId ? { documentId } : {}) } }),
   dmMessages: (id: string) => api<{ items: DmMessage[] }>(`/dm/conversations/${id}/messages`),

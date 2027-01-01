@@ -3,7 +3,7 @@ import type { useInboxPage } from './useInboxPage';
 
 type InboxState = ReturnType<typeof useInboxPage>;
 import { useRef } from 'react';
-import { FileText, Search, Send, X } from 'lucide-react';
+import { Archive, FileText, Pin, Search, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
@@ -61,6 +61,11 @@ export function InboxThreadList({ state }: { state: InboxState }) {
         <Search size={15} aria-hidden="true" />
         <input value={state.term} onChange={(event) => state.setTerm(event.target.value)}
           placeholder={t('inbox.search')} aria-label={t('inbox.search')} />
+        {/* His section 14: an archived chat is out of the list, not gone. */}
+        <button type="button" className="inbox__archivetoggle" aria-pressed={state.showArchived}
+          onClick={() => state.setShowArchived(!state.showArchived)}>
+          {state.showArchived ? t('inbox.hideArchived') : t('inbox.showArchived')}
+        </button>
       </div>
       {state.list.isLoading ? <SkeletonRows label={t('common.loading')} /> :
         state.filtered.length === 0 ? <EmptyState title={t('inbox.empty')} body={t('inbox.emptyHint')} /> : (
@@ -85,6 +90,18 @@ export function InboxThreadList({ state }: { state: InboxState }) {
                     <span className="inbox__preview">{conversation.last_body ?? t('inbox.noMessages')}</span>
                   </span>
                 </button>
+                <span className="inbox__rowacts">
+                  <button type="button" className="inbox__act" aria-pressed={Boolean(conversation.pinned_at)}
+                    aria-label={conversation.pinned_at ? t('inbox.unpin', { name: conversation.peer_name }) : t('inbox.pin', { name: conversation.peer_name })}
+                    onClick={() => state.arrange.mutate({ id: conversation.id, pinned: !conversation.pinned_at })}>
+                    <Pin size={13} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="inbox__act"
+                    aria-label={conversation.archived_at ? t('inbox.unarchive', { name: conversation.peer_name }) : t('inbox.archive', { name: conversation.peer_name })}
+                    onClick={() => state.arrange.mutate({ id: conversation.id, archived: !conversation.archived_at })}>
+                    <Archive size={13} aria-hidden="true" />
+                  </button>
+                </span>
               </li>
             ))}
           </ul>

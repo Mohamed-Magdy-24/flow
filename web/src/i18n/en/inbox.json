@@ -11,6 +11,12 @@
     "composer": "Write a message",
     "send": "Send",
     "new": "New conversation",
-    "searchPeople": "Search people"
+    "searchPeople": "Search people",
+    "showArchived": "Archived chats",
+    "hideArchived": "Back to chats",
+    "pin": "Pin the chat with {{name}}",
+    "unpin": "Unpin the chat with {{name}}",
+    "archive": "Archive the chat with {{name}}",
+    "unarchive": "Unarchive the chat with {{name}}"
   }
 }

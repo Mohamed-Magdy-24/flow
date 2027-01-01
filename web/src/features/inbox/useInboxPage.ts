@@ -19,14 +19,15 @@ export function useInboxPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const activeId = params.get('c');
-  const { state: ui, patch, setter } = useViewModelState({ term: '', pickerOpen: false, pickerTerm: '', draft: '' });
-  const { term, pickerOpen, pickerTerm, draft } = ui;
+  const { state: ui, patch, setter } = useViewModelState({ term: '', pickerOpen: false, pickerTerm: '', draft: '', showArchived: false });
+  const { term, pickerOpen, pickerTerm, draft, showArchived } = ui;
+  const setShowArchived = setter('showArchived');
   const setTerm = setter('term');
   const setPickerOpen = setter('pickerOpen');
   const setPickerTerm = setter('pickerTerm');
   const setDraft = setter('draft');
   const bottomRef = useRef<HTMLDivElement>(null);
-  const list = useQuery({ queryKey: ['dm-list'], queryFn: () => queries.dmList(), refetchInterval: 15_000 });
+  const list = useQuery({ queryKey: ['dm-list', showArchived], queryFn: () => queries.dmList(showArchived), refetchInterval: 15_000 });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: () => queries.dmContacts(), enabled: pickerOpen });
   const openConv = useMutation({
     mutationFn: (userId: string) => queries.dmOpen(userId),
@@ -50,6 +51,12 @@ export function useInboxPage() {
       void queryClient.invalidateQueries({ queryKey: ['dm-list'] });
       void queryClient.invalidateQueries({ queryKey: ['dm-count'] });
     },
+  });
+  // Pin and archive belong to this person's list (his section 14).
+  const arrange = useMutation({
+    mutationFn: ({ id, pinned, archived }: { id: string; pinned?: boolean; archived?: boolean }) =>
+      (archived === undefined ? queries.dmPin(id, pinned!) : queries.dmArchive(id, archived)),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['dm-list'] }); void queryClient.invalidateQueries({ queryKey: ['dm-count'] }); },
   });
   const send = useMutation({
     mutationFn: ({ id, body }: { id: string; body: string }) => queries.dmSend(id, body),
@@ -75,7 +82,7 @@ export function useInboxPage() {
   return {
     t, profile, params, setParams, activeId, term, setTerm, pickerOpen, setPickerOpen,
     pickerTerm, setPickerTerm, draft, setDraft, bottomRef, list, contacts, openConv,
-    conversations, active, messages, send, filtered,
+    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange,
     fmtTime: (iso: string) => formatInboxTime(iso, i18n.language),
   };
 }

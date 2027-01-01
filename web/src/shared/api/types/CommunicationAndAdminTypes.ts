@@ -43,6 +43,9 @@ export interface DmConversation {
   last_sender_id: string | null;
   last_at: string | null;
   unread: number;
+  /** This person's own view of the chat: pinned first, archived out of the default list. */
+  pinned_at?: string | null;
+  archived_at?: string | null;
 }
 
 export interface DmMessage {

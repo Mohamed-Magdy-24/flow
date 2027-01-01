@@ -2,3 +2,28 @@
    order of the original single sheet; do not reorder. */
 @import './InboxThreads.css';
 @import './InboxConversationPicker.css';
+
+/* Pin and archive: this person's own view of the chat (his section 14). */
+.inbox__archivetoggle {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.inbox__archivetoggle[aria-pressed='true'] { color: var(--color-accent); }
+.inbox__rowacts { display: flex; gap: var(--space-1); padding-inline-end: var(--space-2); }
+.inbox__act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+.inbox__act[aria-pressed='true'] { color: var(--color-accent); }
+.inbox__act:hover { color: var(--color-text); }
