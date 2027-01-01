@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import '../../../i18n';
 import { CyclesPaperFields } from './CyclesPaperFields';
+import { CyclesInspector } from './CyclesInspector';
 
 /**
  * The start card names the paper it raises, from the list of types he made. Never free text: a name
@@ -32,6 +33,15 @@ describe('the start card picks its paper from a list', () => {
   it('says what the chosen paper carries', () => {
     show({ config: { documentTypeCode: 'CDV' } });
     expect(screen.getByText(/Its roles: standard_user. Its form: 2 fields./)).toBeTruthy();
+  });
+
+  it('says a converted call-paper card uses only one side', () => {
+    render(<MemoryRouter><CyclesInspector node={{ ...node, kind: 'paper', config: { documentTypeCode: 'CDV', unusedSide: 'false' } }}
+      board={{ nodes: [], edges: [] }} types={types} people={[]} roles={[]} i18n={{ language: 'en' }}
+      active={{}} labelOf={() => 'Paper'} roleName={(r: string) => r} nodeUpdate={vi.fn()} setBranchTarget={vi.fn()} resolverFor={() => 'fixed_role'} /></MemoryRouter>);
+    expect(screen.getByText(/only the approved side is used/)).toBeTruthy();
+    // And it still names its paper, from the same list.
+    expect(screen.getByRole('option', { name: /Cash Disbursement Voucher/ })).toBeTruthy();
   });
 
   it('offers to make a type when there is nothing to raise', () => {

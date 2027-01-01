@@ -1,6 +1,6 @@
 /** Node kind icons, id minting and the empty-node factory. */
 import { BoardNode } from './boardTypes';
-import { Circle, Eye, GitBranch, ListTree, Paperclip, PenLine, Play, UserCheck, Workflow, Zap } from 'lucide-react';
+import { Circle, Eye, FileText, GitBranch, ListTree, Paperclip, PenLine, Play, UserCheck, Workflow, Zap } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 export const KIND_ICON: { [kind: string]: ReactNode } = {
@@ -14,6 +14,8 @@ export const KIND_ICON: { [kind: string]: ReactNode } = {
   attachment: <Paperclip size={16} />,
   cycle_link: <GitBranch size={16} />,
   subflow: <Workflow size={16} />,
+  // A card that names the paper raised at this point.
+  paper: <FileText size={16} />,
 };
 
 export const kindIcon = (kind: string): ReactNode => KIND_ICON[kind] ?? <Circle size={16} />;

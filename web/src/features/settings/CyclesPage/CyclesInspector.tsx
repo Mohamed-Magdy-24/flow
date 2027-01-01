@@ -15,6 +15,10 @@ export function CyclesInspector({
   return (
     <div className="cboard__fields">
       {node.kind === 'trigger' && <CyclesPaperFields node={node} types={types} i18n={i18n} nodeUpdate={nodeUpdate} />}
+      {node.kind === 'paper' && <>
+        <CyclesPaperFields node={node} types={types} i18n={i18n} nodeUpdate={nodeUpdate} />
+        {node.config?.unusedSide && <p className="cboard__hint" role="status">{t('canvas.paperUnusedSide')}</p>}
+      </>}
       {STAGE_KINDS.includes(node.kind) && <p className="cboard__hint">{t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link></p>}
       <Input label={t('canvas.label')} required value={labelOf(node)} maxLength={80} error={refusal?.label}
         onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />

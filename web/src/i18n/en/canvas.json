@@ -45,7 +45,8 @@
       "cycle_link": "Cycle",
       "subflow": "Invoke a paper",
       "sign": "Signature",
-      "review": "Review"
+      "review": "Review",
+      "paper": "Paper"
     },
     "triggerLabel": "Paper raised",
     "fieldsLabel": "Form fields",
@@ -190,6 +191,7 @@
     "paperSummary": "Its roles: {{roles}}. Its form: {{count}} fields.",
     "paperNoRoles": "nobody yet",
     "noPapers": "You have not made a paper type yet, so there is nothing to raise.",
-    "noPapersAction": "Make one"
+    "noPapersAction": "Make one",
+    "paperUnusedSide": "This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn."
   }
 }

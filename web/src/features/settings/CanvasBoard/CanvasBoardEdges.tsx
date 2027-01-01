@@ -77,6 +77,9 @@ function CanvasBoardEdge({
   const wrapY1 = from.posY + NODE_H;
   const wrapY2 = to.posY;
   const side = edge.branch ?? null;
+  // A paper card keeps both sides it was drawn with, and only one of them is used. The dead one is
+  // drawn as dead, so a GM sees it on the board instead of finding out later.
+  const unused = from.kind === 'paper' && side !== null && from.config?.unusedSide === side;
   const bypass = side !== null && !wrap && Math.abs(to.posY - from.posY) < NODE_H;
   const d = bypass
     ? `M ${x1} ${y1} C ${x1 + bend} ${y1 - 58}, ${x2 - bend} ${y2 - 58}, ${x2} ${y2}`
@@ -85,7 +88,7 @@ function CanvasBoardEdge({
       : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
   return (
     <g>
-      <path d={d} pathLength={1} className={`cboard__edge${side ? ` cboard__edge--${side}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}${simEdges.has(index) ? ' cboard__edge--simulated' : ''}`} markerEnd="url(#cboard-arrow)" onClick={() => setSelectedEdge(index)} />
+      <path d={d} pathLength={1} className={`cboard__edge${side ? ` cboard__edge--${side}` : ''}${unused ? ' cboard__edge--unused' : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}${simEdges.has(index) ? ' cboard__edge--simulated' : ''}`} markerEnd="url(#cboard-arrow)" onClick={() => setSelectedEdge(index)} />
       <path d={d} className={`cboard__pulse${side === 'false' ? ' cboard__pulse--back' : ''}`} />
       {side && (
         <text className={`cboard__branch cboard__branch--${side === 'false' ? 'false' : 'true'}`} x={(x1 + x2) / 2} y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6} textAnchor="middle">

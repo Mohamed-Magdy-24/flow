@@ -116,6 +116,13 @@
   cursor: pointer;
 }
 
+/* A side a paper card does not use: drawn as dead, not as a route. It sits after .cboard__edge
+   because that rule sets its own dash pattern, and the dead side has to win. */
+.cboard__edge.cboard__edge--unused {
+  stroke-dasharray: 5 5;
+  opacity: 0.4;
+}
+
 .cboard__edge:hover {
   stroke: var(--color-text-muted);
 }
