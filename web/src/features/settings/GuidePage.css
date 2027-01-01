@@ -93,5 +93,5 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   margin-block-end: var(--space-3);
-  max-width: 70ch;
+  max-width: 62rem;
 }
