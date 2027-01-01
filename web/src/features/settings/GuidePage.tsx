@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { RotateCcw, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { Card, EmptyState, Input } from '../../design-system/components';
 import { GuideGroups } from './GuideGroups';
 import { GuideWalk } from './GuideWalk';
@@ -69,11 +68,6 @@ export function GuidePage() {
       <PageHeader
         title={t('guide.title')}
         subtitle={t('guide.subtitle')}
-        actions={
-          <Link className="btn btn--secondary" to="/?onboarding=replay">
-            <RotateCcw size={16} aria-hidden="true" /> {t('guide.replay')}
-          </Link>
-        }
       />
       {pending && (
         <Card className="guide__new">
@@ -105,7 +99,6 @@ export function GuidePage() {
         <GuideGroups setup={setup} rest={rest}
           onWalk={() => setWalk({ ids: setup.map((e) => e.id), title: t('guide.walk.title') })} />
       )}
-      <p className="guide__replay-hint">{t('guide.replayHint')}</p>
     </>
   );
 }

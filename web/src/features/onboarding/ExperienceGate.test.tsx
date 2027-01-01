@@ -109,6 +109,8 @@ describe('guide page', () => {
     );
     expect(screen.getByRole('link', { name: /guide.entry.archive.action/ }).getAttribute('href')).toBe('/archive');
     expect(screen.queryByText('guide.entry.locations.title')).toBeNull();
-    expect(screen.getByRole('link', { name: /guide.replay/ }).getAttribute('href')).toBe('/?onboarding=replay');
+    // His prompt: "the 'Replay welcome tour' button is useless; onboarding appears once" and "only the
+    // replay-welcome-tour button is removed; the Guide itself stays".
+    expect(screen.queryByRole('link', { name: /onboarding=replay|guide.replay/ })).toBeNull();
   });
 });

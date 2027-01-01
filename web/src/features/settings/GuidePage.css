@@ -76,11 +76,6 @@
   color: var(--color-text);
 }
 .guide__new-text > span { color: var(--color-text-muted); font-size: var(--text-sm); }
-.guide__replay-hint {
-  margin-block-start: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--color-text-subtle);
-}
 /* The administrator's own steps lead the page; the A-to-Z list follows under its own heading. */
 .guide__group { margin-block-start: var(--space-5); }
 .guide__group-title {

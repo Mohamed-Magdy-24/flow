@@ -10,8 +10,6 @@ export const guideEn = {
     search: 'Search the guide',
     empty: 'Nothing in the guide matches that search.',
     count: '{{count}} features for your role',
-    replay: 'Replay the welcome tour',
-    replayHint: 'The first-login welcome and setup steps, again, whenever you want them.',
     newForYou: 'New for you',
     newForYouHint: 'Your role changed. Start the short tutorial for what you can do now, step by step.',
     startTutorial: 'Start the new-role tutorial',
@@ -123,6 +121,6 @@ export const guideEn = {
     finish: 'Finish',
     grantedRole: 'new role {{role}}',
     grantedCapability: 'new capability {{capability}}',
-    intro: { title: 'Something new is yours', body: 'You were granted new access. This short tour walks through each new screen in order — open it, look around, then come back for the next step. You can replay it from the Guide.' },
+    intro: { title: 'Something new is yours', body: 'You were granted new access. This short tour walks through each new screen in order — open it, look around, then come back for the next step. You can start it again from the Guide any time.' },
   },
 } as const;
