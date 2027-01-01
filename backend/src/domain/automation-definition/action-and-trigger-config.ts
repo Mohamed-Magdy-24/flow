@@ -54,6 +54,14 @@ export const conditionWaitConfig = z
 
 export const waitConfigSchema = z.union([timedWaitConfig, conditionWaitConfig]);
 
+// The approve box has no text of its own: the message is fixed. The one thing it may carry is the person
+// who executes the paper in reality once it is approved.
+export const approveConfigSchema = z
+  .object({
+    executorUserId: z.string().uuid().nullable().optional(),
+  })
+  .strict();
+
 export const loopConfigSchema = z
   .object({
     items: z.string().min(1).max(200),

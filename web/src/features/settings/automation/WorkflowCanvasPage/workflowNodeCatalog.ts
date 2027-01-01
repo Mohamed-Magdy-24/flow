@@ -1,6 +1,6 @@
 /** Workflow node vocabulary: kinds, sides, actions and comparisons. */
 
-export const KINDS = ['trigger', 'condition', 'action', 'wait', 'loop', 'end'] as const;
+export const KINDS = ['trigger', 'condition', 'action', 'wait', 'loop', 'approve', 'end'] as const;
 
 /** Link sides per automation node kind, in the order they are drawn. */
 export type NodeSidesByKind = { [kind: string]: readonly string[] };

@@ -1,5 +1,6 @@
 import { type PayloadDto } from '../../../../shared/payload';
 import { Input, SingleNameInput, Select } from '../../../../design-system/components';
+import { type MentionPerson, PersonMentionPicker } from '../../PersonMentionPicker';
 import { COMPARISONS, PAPER_COLUMNS } from './workflowNodeCatalog';
 import { WorkflowActionFields, WorkflowLoopFields, WorkflowTriggerFields, WorkflowWaitFields } from './WorkflowNodeFields';
 
@@ -26,6 +27,10 @@ export function WorkflowInspector({ node, labels, setLabels, types, people, role
       {node.kind === 'condition' && conditionEditor(cfg.condition, (next) => setConfig(node, { condition: next }))}
       {node.kind === 'action' && <WorkflowActionFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} types={types} people={people} roles={roles} ar={ar} fieldOptions={fieldOptions} t={t} />}
       {node.kind === 'wait' && <WorkflowWaitFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}
+      {node.kind === 'approve' && <>
+        <PersonMentionPicker label={t('automation.canvas.executor')} people={people} value={typeof cfg.executorUserId === 'string' ? cfg.executorUserId : null} valueName={null} onSelect={(person: MentionPerson | null) => setConfig(node, { executorUserId: person?.id ?? null })} />
+        <p className="automation__hint">{t('automation.canvas.approveHint')}</p>
+      </>}
       {node.kind === 'loop' && <WorkflowLoopFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} t={t} />}
     </div>
   );

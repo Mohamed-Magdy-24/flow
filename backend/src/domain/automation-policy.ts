@@ -32,7 +32,7 @@ export const AUTOMATION_ACTION_TYPES = [
 
 export type AutomationActionType = (typeof AUTOMATION_ACTION_TYPES)[number];
 
-export const AUTOMATION_NODE_KINDS = ['trigger', 'condition', 'action', 'wait', 'loop', 'end'] as const;
+export const AUTOMATION_NODE_KINDS = ['trigger', 'condition', 'action', 'wait', 'loop', 'approve', 'end'] as const;
 export type AutomationNodeKind = (typeof AUTOMATION_NODE_KINDS)[number];
 
 /**

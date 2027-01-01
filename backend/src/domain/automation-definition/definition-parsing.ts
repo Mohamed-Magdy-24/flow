@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { type AutomationReason } from '../automation-policy.js';
 import { definitionSchema, triggerConfigSchema, conditionSchema } from './definition-schema.js';
 import type { AutomationDefinition, DefinitionIssue } from './definition-schema.js';
-import { outgoing, issuesOf, actionConfigSchema, waitConfigSchema, loopConfigSchema } from './action-and-trigger-config.js';
+import { outgoing, issuesOf, actionConfigSchema, waitConfigSchema, loopConfigSchema, approveConfigSchema } from './action-and-trigger-config.js';
 
 export function parseDefinition(raw: unknown): { definition: AutomationDefinition | null; issues: DefinitionIssue[] } {
   const shape = definitionSchema.safeParse(raw);
@@ -72,6 +72,10 @@ export function parseDefinition(raw: unknown): { definition: AutomationDefinitio
         if (out.filter((e) => e.when === 'body').length !== 1 || out.filter((e) => e.when === 'done').length !== 1) {
           issues.push({ code: 'loop_unbounded', nodeId: node.id, detail: 'body_done' });
         }
+        break;
+      case 'approve':
+        issues.push(...issuesOf(approveConfigSchema, node.config, node.id, 'definition_invalid'));
+        if (reachable && out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'approve_out' });
         break;
       case 'end':
         if (out.length > 0) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'end_out' });

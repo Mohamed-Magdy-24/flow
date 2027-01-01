@@ -132,7 +132,8 @@
         "action": "Action",
         "wait": "Wait",
         "loop": "Loop",
-        "end": "End"
+        "end": "End",
+        "approve": "Approve"
       },
       "kindHint": {
         "trigger": "One per workflow. It decides when a run starts.",
@@ -146,7 +147,9 @@
       "warnedCount": "{{count}} to check",
       "waitCondition": "A condition holds",
       "waitPollSeconds": "How often to look (seconds)",
-      "waitConditionHint": "The run looks at this condition until it holds, then moves on. A run started by a webhook has no paper unless the payload names one: the payload must carry documentId or documentNumber for a condition that reads the paper, and the run fails at once, saying so, when it carries neither."
+      "waitConditionHint": "The run looks at this condition until it holds, then moves on. A run started by a webhook has no paper unless the payload names one: the payload must carry documentId or documentNumber for a condition that reads the paper, and the run fails at once, saying so, when it carries neither.",
+      "executor": "Who executes the paper",
+      "approveHint": "The message is fixed: the paper's owner is congratulated in his language, with the paper's name, when it is approved. Name a person here and he is told it is his to execute; leave it empty and the box only approves."
     },
     "action": {
       "create_paper": "Create a paper",

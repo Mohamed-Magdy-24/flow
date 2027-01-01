@@ -1,6 +1,6 @@
 import type { Principal } from '../../domain/authorization.js';
 import { AUTOMATION_LIMITS, backoffDelayMs } from '../../domain/automation-policy.js';
-import { loopConfigSchema, waitConfigSchema, type AutomationDefinition, type DefinitionNode } from '../../domain/automation-definition.js';
+import { loopConfigSchema, waitConfigSchema, approveConfigSchema, type AutomationDefinition, type DefinitionNode } from '../../domain/automation-definition.js';
 import { evaluateCondition, renderText, resolvePath, type AutomationContext } from '../../domain/automation-condition.js';
 import type { EventRow, RunRow, StepRow, VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
 import { StepFailure, actionNameOf, messageOf, recordsOwnAttempt, type NodeResult } from '../automation-engine-core.js';
@@ -53,6 +53,11 @@ export const __AutomationRunner_performNode: AutomationRunner['performNode'] = a
         }
         if (until.getTime() <= now.getTime()) return { kind: 'continue', output: { waitedUntil: until.toISOString() } };
         return { kind: 'wait', until, output: { waitedUntil: until.toISOString() } };
+      }
+      case 'approve': {
+        const config = approveConfigSchema.safeParse(node.config);
+        if (!config.success) throw new StepFailure('definition_invalid', false, 'the approve box is not configured');
+        return this.approvePaper(args, config.data);
       }
       case 'end':
         return { kind: 'continue', output: {} };

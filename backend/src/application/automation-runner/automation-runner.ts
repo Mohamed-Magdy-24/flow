@@ -1,3 +1,4 @@
+import { __AutomationRunner_approvePaper as __delegate_AutomationRunner_approvePaper } from './approve-node.js';
 import { __AutomationRunner_conditionWait as __delegate_AutomationRunner_conditionWait, type ConditionWaitConfig } from './condition-waits.js';
 import { __AutomationRunner_executeStep as __delegate_AutomationRunner_executeStep, __AutomationRunner_expandEvents as __delegate_AutomationRunner_expandEvents } from './step-execution.js';
 import { __AutomationRunner_performNode as __delegate_AutomationRunner_performNode, __AutomationRunner_nextPlan as __delegate_AutomationRunner_nextPlan, __AutomationRunner_recordFailure as __delegate_AutomationRunner_recordFailure } from './node-performance-and-failure.js';
@@ -115,6 +116,7 @@ async replay(p: Principal, stepId: string): Promise<void> {
     this.deps.log.info({ stepId, runId: step.runId, by: p.id, reasonCode: step.reasonCode }, 'automation step replayed');
   }
 
+  approvePaper(args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow }, config: { executorUserId?: string | null | undefined }): Promise<NodeResult> { return __delegate_AutomationRunner_approvePaper.call(this, args, config); }
   conditionWait(config: ConditionWaitConfig, args: { run: RunRow; event: EventRow; step: StepRow; context: AutomationContext }): NodeResult { return __delegate_AutomationRunner_conditionWait.call(this, config, args); }
   executeStep(stepId: string): Promise<'succeeded' | 'waiting' | 'failed' | 'dead' | 'skipped' | 'cancelled'> { return __delegate_AutomationRunner_executeStep.call(this, stepId); }
   expandEvents(limit?: number): Promise<number> { return __delegate_AutomationRunner_expandEvents.call(this, limit); }
