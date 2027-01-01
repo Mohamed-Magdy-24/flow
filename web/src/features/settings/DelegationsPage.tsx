@@ -5,7 +5,7 @@ import { Button, QueryError, SkeletonRows, useToast } from '../../design-system/
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useApiError } from '../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import { DelegationDialogs, DelegationsTable, type DelegationForm } from './DelegationsPageParts';
 
 interface DelegationsView { creating: boolean; asking: boolean; askNote: string; form: DelegationForm }
@@ -15,6 +15,7 @@ export function DelegationsPage() {
   const { profile, can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const canManageOthers = can('manageDelegations');
   const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations, enabled: canManageOthers });
@@ -73,6 +74,7 @@ export function DelegationsPage() {
         valid={valid}
         pendingAsk={ask.isPending}
         pendingCreate={create.isPending}
+        createFields={fieldErrors(create.error)}
         canManageOthers={canManageOthers}
         profileId={profile?.id}
         profileName={profile?.fullName ?? ''}

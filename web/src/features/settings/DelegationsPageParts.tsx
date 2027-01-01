@@ -36,7 +36,7 @@ export interface DelegationForm {
   endsAt: string;
 }
 
-export function DelegationDialogs({ asking, creating, askNote, form, reasons, valid, pendingAsk, pendingCreate, canManageOthers, profileId, profileName, users, contacts, t, onAskNote, onForm, onCloseAsk, onSendAsk, onCloseCreate, onCreate }: {
+export function DelegationDialogs({ asking, creating, askNote, form, reasons, valid, pendingAsk, pendingCreate, createFields, canManageOthers, profileId, profileName, users, contacts, t, onAskNote, onForm, onCloseAsk, onSendAsk, onCloseCreate, onCreate }: {
   asking: boolean;
   creating: boolean;
   askNote: string;
@@ -45,6 +45,8 @@ export function DelegationDialogs({ asking, creating, askNote, form, reasons, va
   valid: boolean;
   pendingAsk: boolean;
   pendingCreate: boolean;
+  /** The refusal's reasons, under the field each one belongs to. */
+  createFields: {[key: string]: string};
   canManageOthers: boolean;
   profileId?: string;
   profileName: string;
@@ -67,16 +69,16 @@ export function DelegationDialogs({ asking, creating, askNote, form, reasons, va
       {creating && <Dialog title={t('delegation.new')} onClose={onCloseCreate} actions={<><Button variant="ghost" onClick={onCloseCreate}>{t('common.cancel')}</Button><Button disabled={!valid} loading={pendingCreate} onClick={onCreate}>{t('delegation.create')}</Button></>}>
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           {!valid && <p className="field__hint" role="status" data-save-reasons="true">{t('delegation.reason.title')}: {reasons.join(' · ')}</p>}
-          {canManageOthers && <Select label={t('delegation.delegator')} required value={form.delegatorId} onChange={(event) => onForm({ ...form, delegatorId: event.target.value })}>
+          {canManageOthers && <Select label={t('delegation.delegator')} required error={createFields.delegatorId} value={form.delegatorId} onChange={(event) => onForm({ ...form, delegatorId: event.target.value })}>
             <option value="">{t('delegation.myself', { name: profileName })}</option>
             {users.filter((user) => user.id !== profileId).map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
           </Select>}
-          <Select label={t('delegation.delegate')} value={form.delegateId} onChange={(event) => onForm({ ...form, delegateId: event.target.value })} required>
+          <Select label={t('delegation.delegate')} value={form.delegateId} error={createFields.delegateId} onChange={(event) => onForm({ ...form, delegateId: event.target.value })} required>
             <option value="">{t('delegation.chooseDelegate')}</option>
             {contacts.filter((contact) => contact.id !== (form.delegatorId || profileId)).map((contact) => <option key={contact.id} value={contact.id}>{contact.full_name}</option>)}
           </Select>
-          <DateTimeField label={t('delegation.startsAt')} value={form.startsAt} onChange={(startsAt) => onForm({ ...form, startsAt })} required />
-          <DateTimeField label={t('delegation.endsAt')} value={form.endsAt} onChange={(endsAt) => onForm({ ...form, endsAt })} required />
+          <DateTimeField label={t('delegation.startsAt')} value={form.startsAt} error={createFields.startsAt} onChange={(startsAt) => onForm({ ...form, startsAt })} required />
+          <DateTimeField label={t('delegation.endsAt')} value={form.endsAt} error={createFields.endsAt} onChange={(endsAt) => onForm({ ...form, endsAt })} required />
         </div>
       </Dialog>}
     </>
