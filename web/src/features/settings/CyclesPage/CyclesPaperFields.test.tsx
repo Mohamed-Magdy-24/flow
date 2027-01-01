@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import '../../../i18n';
@@ -33,6 +33,13 @@ describe('the start card picks its paper from a list', () => {
   it('says what the chosen paper carries', () => {
     show({ config: { documentTypeCode: 'CDV' } });
     expect(screen.getByText(/Its roles: standard_user. Its form: 2 fields./)).toBeTruthy();
+  });
+
+  it('names the card after the paper it raises', () => {
+    const nodeUpdate = vi.fn();
+    render(<MemoryRouter><CyclesPaperFields node={node} types={types} i18n={{ language: 'en' }} nodeUpdate={nodeUpdate} /></MemoryRouter>);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'CDV' } });
+    expect(nodeUpdate).toHaveBeenCalledWith('n1', expect.objectContaining({ label: 'Cash Disbursement Voucher' }));
   });
 
   it('says a converted call-paper card uses only one side', () => {
