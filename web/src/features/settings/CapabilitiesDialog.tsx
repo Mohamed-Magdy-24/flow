@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useApiError } from '../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import { capabilityRefusalRows, type SentOverride } from './capabilityRefusalRows';
 import type { Site } from '../../shared/api/types';
 import { usePendingOutcomeNotice } from './usePendingChanges';
 
@@ -19,6 +20,10 @@ type CapabilityValuesByScope = { [scope: string]: { [capabilityKey: string]: Eff
 interface CapabilitiesView {
   scope: string; depts: Set<string>; expiry: Expiry;
   orig: CapabilityOrigins; values: CapabilityValuesByScope;
+  /** The overrides this save sent, so a refusal that names one by its place can be read back. */
+  sent: SentOverride[];
+  /** The sentences for the parts of the save the server refused, one line each. */
+  saveError: string[];
 }
 const SPECIFIC = 'departments.viewSpecific';
 
@@ -34,15 +39,17 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
   const { profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const noticePending = usePendingOutcomeNotice();
   const caps = (profile?.catalog?.capabilities ?? []).filter((c) => c.enforced);
   const current = useQuery({ queryKey: ['capabilities', user.id], queryFn: () => queries.userCapabilities(user.id) });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments });
   const { state, patch, setter } = useViewModelState<CapabilitiesView>(() => ({
-    scope: GLOBAL, depts: new Set(), expiry: 'none', orig: {}, values: {},
+    scope: GLOBAL, depts: new Set(), expiry: 'none', orig: {}, values: {}, sent: [], saveError: [],
   }));
-  const { scope, depts, expiry, orig, values } = state;
+  const { scope, depts, expiry, orig, values, sent, saveError } = state;
+  const setSent = setter('sent'); const setSaveError = setter('saveError');
   const setScope = setter('scope'); const setDepts = setter('depts'); const setExpiry = setter('expiry');
   const setValues = setter('values');
   useEffect(() => {
@@ -69,18 +76,36 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
     onSuccess: async (result) => { if (!(await noticePending(result))) toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
     onError: (e) => toast('error', apiError(e)),
   });
-  const save = useMutation({
-    mutationFn: () =>
-      queries.setUserCapabilities(user.id, [
+  const overridesToSend = () => [
             ...Object.entries(values).flatMap(([s, perScope]) =>
               Object.entries(perScope)
                 .filter(([k, v]) => v !== 'default' && k !== SPECIFIC)
                 .map(([key, effect]) => ({ key, effect, ...(s === GLOBAL ? {} : { siteId: s }), ...expiryFor(`${key}|${s}|`, effect) })),
             ),
             ...[...depts].map((departmentId) => ({ key: SPECIFIC, effect: 'allow' as const, departmentId, ...expiryFor(`${SPECIFIC}||${departmentId}`, 'allow') })),
-          ]),
+          ];
+  const save = useMutation({
+    mutationFn: () => {
+      // The list is kept so a refusal can name the capability the server meant, not its place.
+      const rows = overridesToSend();
+      setSent(rows.map((row) => {
+        const siteId = 'siteId' in row ? row.siteId : undefined;
+        return { key: row.key, ...(siteId ? { siteId } : {}) };
+      }));
+      setSaveError([]);
+      return queries.setUserCapabilities(user.id, rows);
+    },
     onSuccess: async (result) => { if (!(await noticePending(result))) toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
-    onError: (e) => toast('error', apiError(e)),
+    onError: (e) => {
+      setSaveError(capabilityRefusalRows(fieldErrors(e), sent,
+        (key) => t(`capabilities.name.${key}`, { defaultValue: key }),
+        (siteId) => {
+          const site = sites.find((s) => s.id === siteId);
+          if (!site) return siteId ?? t('topbar.allFactories');
+          return `${site.code} · ${i18n.language === 'ar' ? site.nameAr : site.nameEn}`;
+        }));
+      toast('error', apiError(e));
+    },
   });
   const byArea = new Map<string, typeof caps>();
   for (const c of caps) byArea.set(c.area, [...(byArea.get(c.area) ?? []), c]);
@@ -111,6 +136,11 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('capabilities.note')}</p>
+          {saveError.length > 0 && (
+            <ul role="alert" style={{ margin: 0, paddingInlineStart: 'var(--space-4)', color: 'var(--color-danger, #b42318)' }}>
+              {saveError.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          )}
           <Select label={t('capabilities.scope')} required value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value={GLOBAL}>{t('topbar.allFactories')}</option>
             {sites.map((s) => (
