@@ -50,6 +50,10 @@
   border-radius: var(--radius-lg, 20px);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
+  /* His words: the card has its own scroll, not a list that appears while the whole screen scrolls.
+     The head stays where it is and the fields scroll under it. */
+  max-height: min(100%, calc(100vh - 96px));
+  overflow: hidden;
 }
 
 .cboard__inspectorHead {
@@ -86,6 +90,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .cboard__fieldRow {
