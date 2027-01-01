@@ -13,6 +13,7 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
     <Card>
       <h3 className="card__title">{t('docadmin.steps')}</h3>
       {!creating && existing && existing.inFlight > 0 && <p className="field__hint docedit__note">{t('docadmin.newCycleNote', { count: existing.inFlight })}</p>}
+      <p className="field__hint docedit__note">{t('docadmin.stageKindHint')}</p>
       <ol className="docedit__list">
         {state.steps.map((s: AdminStep, i: number) => (
           <li key={i} className="docedit__row docedit__row--stage">
@@ -24,7 +25,9 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
               : <Select label={t('docadmin.role')} required value={s.roleCode ?? ''} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
             <Select label={t('docadmin.action')} required value={s.actionKind} onChange={(e) => setStep(i, { actionKind: e.target.value as AdminStep['actionKind'] })}><option value="approve">{t('docadmin.approve')}</option><option value="receive_and_approve">{t('docadmin.receiveApprove')}</option></Select>
             <Select label={t('docadmin.returnTo')} required value={s.returnTo} onChange={(e) => setStep(i, { returnTo: e.target.value as AdminStep['returnTo'] })}><option value="creator">{t('docadmin.returnCreator')}</option><option value="accounts_admin">{t('docadmin.returnAccountsAdmin')}</option></Select>
-            <label className="docedit__check docedit__check--stage"><input type="checkbox" checked={s.requiresSignature} onChange={(e) => setStep(i, { requiresSignature: e.target.checked })} />{t('docadmin.stageSignature')}</label>
+            <Select label={t('docadmin.stageKind')} required value={s.requiresSignature ? 'signs' : 'reviews'} onChange={(e) => setStep(i, { requiresSignature: e.target.value === 'signs' })}>
+              <option value="signs">{t('docadmin.stageSigns')}</option><option value="reviews">{t('docadmin.stageReviews')}</option>
+            </Select>
             <span className="docedit__tools">
               <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => setSteps(move(state.steps, i, -1))}><ArrowUp size={15} /></IconButton>
               <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => setSteps(move(state.steps, i, 1))}><ArrowDown size={15} /></IconButton>

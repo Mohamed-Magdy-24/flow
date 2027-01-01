@@ -64,7 +64,6 @@
     "stepsCount_other": "{{count}} stages",
     "requiresSignature": "Every approval needs a signature",
     "requiresSignatureHint": "When on, every stage of the cycle asks its approver for a signature.",
-    "stageSignature": "Signature needed",
     "returnTo": "A return goes to",
     "returnCreator": "The person who wrote it",
     "returnAccountsAdmin": "Accounts Admin, then the writer",
@@ -117,6 +116,10 @@
     "person": "Person",
     "choosePerson": "Choose a person",
     "standardCreatorHint": "The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above.",
-    "placementPersonKept": "named person (kept)"
+    "placementPersonKept": "named person (kept)",
+    "stageKind": "This stage",
+    "stageSigns": "Signs the paper",
+    "stageReviews": "Reviews it, no signature",
+    "stageKindHint": "A signing stage asks its holder for a signature; a review stage only asks for the decision."
   }
 }

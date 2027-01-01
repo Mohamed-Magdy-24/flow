@@ -64,7 +64,6 @@
     "stepsCount_other": "{{count}} مرحلة",
     "requiresSignature": "كل اعتماد محتاج توقيع",
     "requiresSignatureHint": "لو مفعّل، كل مرحلة في السايكل بتطلب توقيع اللي بيعتمدها.",
-    "stageSignature": "توقيع مطلوب",
     "returnTo": "الرجوع يروح لمين",
     "returnCreator": "اللي كتب الورقة",
     "returnAccountsAdmin": "الحسابات الأول، وبعدها اللي كتبها",
@@ -121,6 +120,10 @@
     "person": "الشخص",
     "choosePerson": "اختر شخصاً",
     "standardCreatorHint": "الدور القياسي وحده لا يمنح الإنشاء أبداً: امنح هذا النوع لكل حساب من شاشة الصلاحيات، أو سمِّ دوراً وظيفياً أعلاه.",
-    "placementPersonKept": "شخص مسمّى (محفوظ)"
+    "placementPersonKept": "شخص مسمّى (محفوظ)",
+    "stageKind": "هذه المرحلة",
+    "stageSigns": "يوقّع الورقة",
+    "stageReviews": "يراجعها من غير توقيع",
+    "stageKindHint": "مرحلة التوقيع تطلب من صاحبها توقيعًا، ومرحلة المراجعة تطلب القرار فقط."
   }
 }
