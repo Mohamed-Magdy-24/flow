@@ -177,6 +177,14 @@ try {
   await narrow.locator('.page-header__title').first().waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
   await narrow.waitForTimeout(800);
   const narrowHeading = (await narrow.locator('.page-header__title').first().textContent().catch(() => '')) ?? '';
+  if (!narrowHeading) {
+    const shape = await narrow.evaluate(() => ({
+      skeleton: document.querySelectorAll('.skeleton-stack').length,
+      empty: document.querySelectorAll('.empty-state, [role="alert"]').length,
+      text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 400),
+    }));
+    console.log('DIAG', JSON.stringify(shape));
+  }
   log(ARABIC.test(narrowHeading), 'the normal person opens monitoring in Arabic', narrowHeading.trim());
   const scopeLine = (await narrow.locator('.monitoring__note').first().textContent().catch(() => '')) ?? '';
   log(ARABIC.test(scopeLine), 'it says the list is his own department, in Arabic', scopeLine.trim().slice(0, 50));

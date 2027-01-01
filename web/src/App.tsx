@@ -136,7 +136,8 @@ export function App() {
         <Route path="portal" element={<Guard allowed={(a) => a.can('etaInvoice')}><PortalPage /></Guard>} />
         <Route path="navision/:integrationId/:sourceId" element={<Guard allowed={(a) => a.can('integrations.ownAccount') || a.can('admin.integrations') || a.can('archive')}><NavisionModulePage /></Guard>} />
         <Route path="budgets" element={<Guard allowed={(a) => a.can('budgets') || a.can('dashboards')}><BudgetsPage /></Guard>} />
-        <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
+        {/* The finance team's view, or the narrow one every signed-in person holds for his own department. */}
+        <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring') || a.can('monitoringDepartment')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="reports" element={<ProductivityPage />} />
         <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('integrations.ownAccount') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><AdminHubPage /></Guard>} />

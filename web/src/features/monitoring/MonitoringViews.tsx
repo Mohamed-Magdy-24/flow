@@ -74,10 +74,12 @@ export function monitoringColumns(t: TFunction, lang: string, narrow = false): C
     },
   ];
   if (narrow) {
+    // The header already says "Papers raised", so the cell is the number alone: the plural phrase beside
+    // it read "1 ورقة واحدة" in Arabic, which says one twice.
     columns.push({
       key: 'raised',
       header: t('monitoring.raised'),
-      render: (row) => <span className="monitoring__count">{t('monitoring.paperCount', { count: row.counts.raised })}</span>,
+      render: (row) => <span className="monitoring__count">{new Intl.NumberFormat(lang).format(row.counts.raised)}</span>,
     });
     return columns;
   }

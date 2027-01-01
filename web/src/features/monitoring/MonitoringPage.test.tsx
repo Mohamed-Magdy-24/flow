@@ -68,7 +68,9 @@ describe('the narrow monitoring view', () => {
     expect(await screen.findByText('Hana Employee')).toBeInTheDocument();
     expect(screen.getByText('You see the people of your own department, and how many papers each one raised.')).toBeInTheDocument();
     // The raised figure is there; the amount columns and the definitions of the finance view are not.
-    expect(screen.getByText('4 papers')).toBeInTheDocument();
+    // The header names the measure, so the cell is the number alone.
+    const row = screen.getByText('Hana Employee', { selector: '.monitoring__name' }).closest('tr') as HTMLElement;
+    expect(within(row).getByText('4')).toBeInTheDocument();
     expect(screen.queryByText(/EGP/)).toBeNull();
     // The narrow view offers the one module that answers his question, never the finance team's set.
     expect(screen.queryByText('Withdrawal')).toBeNull();
