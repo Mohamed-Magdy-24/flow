@@ -8,7 +8,7 @@ import type { PortalPaper } from '../../shared/api/types';
 import '../documents/DocumentListPage.css';
 
 export function PortalView({
-  profile: _profile, connections, selected, items, form, setForm, connect, disconnect, q, setQ, type, setType,
+  profile: _profile, canConnect, connections, selected, items, form, setForm, connect, disconnect, q, setQ, type, setType,
   from, setFrom, to, setTo, page: _page, setPage, setSelectedId, papers, data, openPdf, downloadPdf,
 }: PayloadDto) {
   const { t } = useTranslation();
@@ -31,10 +31,11 @@ export function PortalView({
     <>
       <p className="portal-note">{t('portal.liveNote')}</p>
       <Card title={t('portal.connectTitle')}>
+        {!canConnect && <p className="portal-note">{t('portal.connectByAdmin')}</p>}
         <form className="portal-grid" onSubmit={(event) => { event.preventDefault(); connect.mutate(); }}>
           <Input label={t('portal.username')} value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} dir="ltr" maxLength={200} required />
           <Input label={t('portal.password')} hint={t('portal.passwordHint')} type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} dir="ltr" required />
-          <Button type="submit" loading={connect.isPending}>{t('portal.connect')}</Button>
+          <Button type="submit" disabled={!canConnect} loading={connect.isPending}>{t('portal.connect')}</Button>
         </form>
       </Card>
       {connections.isLoading ? <SkeletonRows label={t('common.loading')} /> :

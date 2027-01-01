@@ -22,6 +22,14 @@ constructor(
  require(p: Principal): void {
     if (!can(p, 'documents.etaInvoice')) throw forbidden('The Portal is not open to your account');
   }
+  /**
+   * Signing the company's portal in, or signing it out, is administering an integration, not using one: the
+   * credential is the company's, so the account that may configure integrations is the account that may
+   * connect it. Whoever does it is named in the audit trail.
+   */
+  requireAdmin(p: Principal): void {
+    if (!can(p, 'admin.integrations')) throw forbidden('Connecting the company Portal is for an account that administers integrations');
+  }
  summary(row: ConnectionRow): PortalConnectionSummary {
     return {
       id: row.id,
@@ -41,7 +49,7 @@ async list(p: Principal): Promise<PortalConnectionSummary[]> {
     return r.rows.map((row) => this.summary(row));
   }
 async disconnect(p: Principal, id: string): Promise<void> {
-    this.require(p);
+    this.requireAdmin(p);
     const row = await this.loadOwn(p, id);
     this.tokens.delete(id);
     await withTransaction(this.pool, async (tx) => {
@@ -120,7 +128,7 @@ async paperPdf(p: Principal, id: string, uuid: string): Promise<{ bytes: Buffer;
 
 
 export const __PortalService_connect: PortalService['connect'] = async function(this: PortalService, p: Principal, input: PortalConnectInput) {
-    this.require(p);
+    this.requireAdmin(p);
     if (!this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a portal password cannot be stored safely', { password: 'no_key' });
     }

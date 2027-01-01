@@ -25,7 +25,7 @@ export function PortalPage() {
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const { profile } = useAuth();
+  const { profile, can } = useAuth();
   const connections = useQuery({ queryKey: ['portal-connections'], queryFn: queries.portalConnections });
   const { state, setter } = useViewModelState(INITIAL_PORTAL);
   const { selectedId, form, q, type, from, to, page } = state;
@@ -68,7 +68,7 @@ export function PortalPage() {
     <>
       <PageHeader title={t('portal.title')} subtitle={t('portal.subtitle')} />
       <PortalView
-        profile={profile} connections={connections} selected={selected} items={items}
+        profile={profile} canConnect={can('admin.integrations')} connections={connections} selected={selected} items={items}
         form={form} setForm={setForm} connect={connect} disconnect={disconnect}
         q={q} setQ={setQ} type={type} setType={setType} from={from} setFrom={setFrom}
         to={to} setTo={setTo} page={page} setPage={setPage} setSelectedId={setSelectedId}

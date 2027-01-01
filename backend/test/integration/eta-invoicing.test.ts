@@ -197,3 +197,44 @@ describe('the ETA e-invoice path', () => {
     }
   });
 });
+
+describe('the registration an invoice carries is the one of the paper it belongs to', () => {
+  it('uses each location\'s own ETA identity, and the paper\'s own site decides it', async () => {
+    const RIN_F1 = '113317713';
+    const RIN_F2 = '999888777';
+    for (const [siteId, rin] of [[h.sites.F1, RIN_F1], [h.sites.F2, RIN_F2]] as const) {
+      const profile = await h.call('PUT', `/eta/profile?siteId=${siteId}`, { token: tokens.cfo!, body: { ...PROFILE, rin, name: `Flow ${rin}` } });
+      expect(profile.status, JSON.stringify(profile.body)).toBe(204);
+      const code = await h.call('PUT', `/eta/tax-codes?siteId=${siteId}`, {
+        token: tokens.cfo!,
+        body: { code: 'T1', subtype: 'V009', nameEn: 'Value added tax', nameAr: 'ضريبة القيمة المضافة', rate: 14, active: true },
+      });
+      expect(code.status, JSON.stringify(code.body)).toBe(204);
+    }
+    const receiver = { type: 'B', id: '313717919', name: 'Buyer Company', address: { country: 'EG', governate: 'Giza', regionCity: 'Dokki', street: '4 Nile Street', buildingNumber: '4' } };
+    const invoiceFor = async (siteId: string, summary: string) => {
+      const created = await h.call('POST', '/documents', {
+        token: tokens.cfo!,
+        body: { typeCode: 'CDV', siteId, summary, amount: '1710.57', currency: 'EGP', payload: { payee: 'Delta Supplies', paymentMethod: 'transfer', purpose: 'Spare parts' } },
+      });
+      expect(created.status, JSON.stringify(created.body)).toBe(201);
+      const id = created.body.id as string;
+      const saved = await h.call('PUT', `/documents/${id}/eta`, {
+        token: tokens.cfo!,
+        body: { receiver, invoiceDate: '2026-12-10', lines: [{ description: 'Spares', itemType: 'EGS', itemCode: 'EG-1', unitType: 'EA', quantity: '1', unitPrice: '1500.50', taxCode: 'T1', taxSubtype: 'V009' }] },
+      });
+      expect(saved.status, JSON.stringify(saved.body)).toBe(204);
+      const generated = await h.call('POST', `/documents/${id}/eta/generate`, { token: tokens.cfo! });
+      expect(generated.status, JSON.stringify(generated.body)).toBe(200);
+      const row = await h.pool.query<{ payload: string }>('SELECT payload FROM eta_documents WHERE document_id = $1', [id]);
+      return { id, payload: row.rows[0]?.payload ?? '' };
+    };
+
+    const one = await invoiceFor(h.sites.F1, 'Invoice for the first location');
+    const two = await invoiceFor(h.sites.F2, 'Invoice for the second location');
+    expect(one.payload).toContain(RIN_F1);
+    expect(one.payload).not.toContain(RIN_F2);
+    expect(two.payload).toContain(RIN_F2);
+    expect(two.payload).not.toContain(RIN_F1);
+  }, 120_000);
+});

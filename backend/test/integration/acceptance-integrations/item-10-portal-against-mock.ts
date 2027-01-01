@@ -6,15 +6,15 @@ describe('item 10: the Portal against a mock ETA portal', () => {
 
   it('a refused sign-in stores nothing; a good one seals the password per person and company', async () => {
     const refused = await h.value.call('POST', '/portal/connections', {
-      token: tokens.accountant!,
+      token: tokens.cfo!,
       body: { username: 'portal.user', password: 'wrong' },
     });
     expect(refused.status).toBeGreaterThanOrEqual(400);
-    const empty = await h.value.call('GET', '/portal/connections', { token: tokens.accountant! });
+    const empty = await h.value.call('GET', '/portal/connections', { token: tokens.cfo! });
     expect(empty.body.items).toHaveLength(0);
 
     const made = await h.value.call('POST', '/portal/connections', {
-      token: tokens.accountant!,
+      token: tokens.cfo!,
       body: { username: 'portal.user', password: 'portal-password' },
     });
     expect(made.status, JSON.stringify(made.body)).toBe(201);
@@ -27,31 +27,31 @@ describe('item 10: the Portal against a mock ETA portal', () => {
   });
 
   it('lists the company papers with filters, and nobody else reads through it', async () => {
-    const all = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    const all = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.cfo! });
     expect(all.status).toBe(200);
     expect(all.body.total).toBe(3);
     expect(all.body.companyName).toBe('Factory Foods SAE');
-    const byType = await h.value.call('GET', `/portal/connections/${connectionId}/papers?type=c`, { token: tokens.accountant! });
+    const byType = await h.value.call('GET', `/portal/connections/${connectionId}/papers?type=c`, { token: tokens.cfo! });
     expect(byType.body.total).toBe(1);
-    const byDate = await h.value.call('GET', `/portal/connections/${connectionId}/papers?from=2026-01-01&to=2026-12-31`, { token: tokens.accountant! });
+    const byDate = await h.value.call('GET', `/portal/connections/${connectionId}/papers?from=2026-01-01&to=2026-12-31`, { token: tokens.cfo! });
     expect(byDate.body.total).toBe(2);
-    const byText = await h.value.call('GET', `/portal/connections/${connectionId}/papers?q=${encodeURIComponent('Buyer Two')}`, { token: tokens.accountant! });
+    const byText = await h.value.call('GET', `/portal/connections/${connectionId}/papers?q=${encodeURIComponent('Buyer Two')}`, { token: tokens.cfo! });
     expect(byText.body.total).toBe(1);
 
-    const other = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.cfo! });
+    const other = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
     expect(other.status).toBe(404);
-    const otherList = await h.value.call('GET', '/portal/connections', { token: tokens.cfo! });
+    const otherList = await h.value.call('GET', '/portal/connections', { token: tokens.accountant! });
     expect(otherList.body.items).toHaveLength(0);
   });
 
   it('opens the PDF inline for printing and as a download, audit-logged', async () => {
-    const inline = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.accountant!, raw: true });
+    const inline = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.cfo!, raw: true });
     expect(inline.status).toBe(200);
     expect(String(inline.body)).toContain('%PDF-');
     expect(String(inline.headers?.['content-disposition'])).toContain('inline');
-    const download = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf?download=1`, { token: tokens.accountant!, raw: true });
+    const download = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf?download=1`, { token: tokens.cfo!, raw: true });
     expect(String(download.headers?.['content-disposition'])).toContain('attachment');
-    const missing = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-9/pdf`, { token: tokens.accountant! });
+    const missing = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-9/pdf`, { token: tokens.cfo! });
     expect(missing.status).toBe(404);
 
     const audit = await h.value.pool.query(
@@ -62,6 +62,20 @@ describe('item 10: the Portal against a mock ETA portal', () => {
     expect(actions).toContain('portal_connect');
     expect(actions).toContain('portal_list_papers');
     expect(actions).toContain('portal_open_pdf');
+  });
+
+  it('is connected only by an account that administers integrations, and the audit names it', async () => {
+    const refused = await h.value.call('POST', '/portal/connections', {
+      token: tokens.accountant!,
+      body: { username: 'portal.user', password: 'portal-password' },
+    });
+    expect(refused.status, JSON.stringify(refused.body)).toBe(403);
+    const rows = await h.value.pool.query<{ actor_id: string; at: Date }>(
+      "SELECT actor_id, at FROM audit_log WHERE entity = 'portal_connection' AND action = 'portal_connect' ORDER BY at",
+    );
+    expect(rows.rows.length).toBeGreaterThan(0);
+    expect(rows.rows.every((row) => row.actor_id === h.value.ids['cfo'])).toBe(true);
+    expect(rows.rows[0]!.at).toBeInstanceOf(Date);
   });
 
   it('asks for a username and a password and nothing else', async () => {
@@ -82,12 +96,12 @@ describe('item 10: the Portal against a mock ETA portal', () => {
 
   it('reconnecting the same company updates the one connection instead of duplicating it', async () => {
     const again = await h.value.call('POST', '/portal/connections', {
-      token: tokens.accountant!,
+      token: tokens.cfo!,
       body: { username: 'portal.user', password: 'portal-password' },
     });
     expect(again.status, JSON.stringify(again.body)).toBe(201);
     expect(again.body.id).toBe(connectionId);
-    const list = await h.value.call('GET', '/portal/connections', { token: tokens.accountant! });
+    const list = await h.value.call('GET', '/portal/connections', { token: tokens.cfo! });
     expect(list.body.items).toHaveLength(1);
     expect(list.body.items[0].lastError).toBeNull();
     expect(list.body.items[0].lastCheckedAt).toBeTruthy();
@@ -96,13 +110,13 @@ describe('item 10: the Portal against a mock ETA portal', () => {
   it('a token that dies early is signed in again once, for the list and for the PDF', async () => {
     const loginsBefore = portalFaults.logins;
     portalFaults.documents401 = true;
-    const papers = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    const papers = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.cfo! });
     expect(papers.status).toBe(200);
     expect(papers.body.total).toBe(3);
     expect(portalFaults.logins).toBe(loginsBefore + 1);
 
     portalFaults.pdf401 = true;
-    const pdf = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.accountant!, raw: true });
+    const pdf = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.cfo!, raw: true });
     expect(pdf.status).toBe(200);
     expect(String(pdf.body)).toContain('%PDF-');
     expect(portalFaults.logins).toBe(loginsBefore + 2);
@@ -110,21 +124,21 @@ describe('item 10: the Portal against a mock ETA portal', () => {
 
   it('a portal failure that is not an expired sign-in is answered honestly, not retried into success', async () => {
     portalFaults.documents500 = true;
-    const papers = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    const papers = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.cfo! });
     expect(papers.status).toBe(409);
     portalFaults.pdf500 = true;
-    const pdf = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.accountant! });
+    const pdf = await h.value.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.cfo! });
     expect(pdf.status).toBe(409);
     // The connection itself survives a portal outage and reads again after it.
-    const after = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    const after = await h.value.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.cfo! });
     expect(after.status).toBe(200);
     expect(after.body.total).toBe(3);
   });
 
   it('disconnect removes the sealed password', async () => {
-    const gone = await h.value.call('DELETE', `/portal/connections/${connectionId}`, { token: tokens.accountant! });
+    const gone = await h.value.call('DELETE', `/portal/connections/${connectionId}`, { token: tokens.cfo! });
     expect(gone.status).toBe(204);
-    const list = await h.value.call('GET', '/portal/connections', { token: tokens.accountant! });
+    const list = await h.value.call('GET', '/portal/connections', { token: tokens.cfo! });
     expect(list.body.items).toHaveLength(0);
   });
 });

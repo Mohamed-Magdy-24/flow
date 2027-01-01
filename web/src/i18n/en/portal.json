@@ -32,6 +32,7 @@
     "download": "Download",
     "print": "Print",
     "empty": "No papers match.",
-    "selectConnection": "Company sign-in"
+    "selectConnection": "Company sign-in",
+    "connectByAdmin": "Connecting the company Portal is for an account that administers integrations."
   }
 }
