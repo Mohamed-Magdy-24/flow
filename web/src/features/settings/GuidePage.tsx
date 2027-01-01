@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
-import { Card, EmptyState, Input } from '../../design-system/components';
+import { EmptyState, Input } from '../../design-system/components';
 import { GuideGroups } from './GuideGroups';
 import { GuideWalk } from './GuideWalk';
+import { GuidePendingCard } from './GuidePendingCard';
 import { PageHeader } from '../../layout/PageHeader';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { splitGuideEntries, visibleGuideEntries } from '../onboarding/guide-catalog';
@@ -70,17 +70,7 @@ export function GuidePage() {
         subtitle={t('guide.subtitle')}
       />
       {pending && (
-        <Card className="guide__new">
-          <span className="guide__new-icon" aria-hidden="true"><Sparkles size={18} /></span>
-          <span className="guide__new-text">
-            <strong>{t('guide.newForYou')}</strong>
-            <span>{t('guide.newForYouHint')}</span>
-          </span>
-          <button type="button" className="btn btn--primary"
-            onClick={() => setWalk({ ids: pendingEntries, title: t('guide.walk.title') })}>
-            {t('guide.startTutorial')}
-          </button>
-        </Card>
+        <GuidePendingCard onStart={() => setWalk({ ids: pendingEntries, title: t('guide.walk.title') })} />
       )}
       <div className="guide__tools">
         <Input

@@ -1,37 +1,21 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useApiError } from '../../shared/hooks/useApiError';
 import { AnnouncementDialog } from './NotificationsContent';
 import { NotificationActDialog } from './NotificationActDialog';
 import { NotificationsHeaderActions } from './NotificationsHeaderActions';
 import { NotificationsInboxCard } from './NotificationsInboxCard';
 import { useNotificationAct } from './useNotificationAct';
-
-interface AnnounceState { open: boolean; siteId: string; departmentId: string; title: string; body: string }
-const closedAnnounce: AnnounceState = { open: false, siteId: '', departmentId: '', title: '', body: '' };
+import { useAnnouncement } from './useAnnouncement';
 
 export function NotificationsPage() {
   const { t, i18n } = useTranslation();
   const { can, profile } = useAuth();
-  const toast = useToast();
-  const apiError = useApiError();
-  const { state: announce, patch: patchAnnounce } = useViewModelState<AnnounceState>(closedAnnounce);
-  const sendAnnounce = useMutation({
-    mutationFn: () => queries.announce({
-      title: announce.title.trim(), body: announce.body.trim(),
-      ...(announce.siteId ? { siteIds: [announce.siteId] } : {}),
-      ...(announce.departmentId ? { departmentIds: [announce.departmentId] } : {}),
-    }),
-    onSuccess: (r) => { patchAnnounce(closedAnnounce); toast('success', t('granular.announced', { count: r.sent })); },
-    onError: (e) => toast('error', apiError(e)),
-  });
+  const { announce, patchAnnounce, sendAnnounce } = useAnnouncement();
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: announce.open && can('communication.announce') });
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
