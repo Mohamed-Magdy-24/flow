@@ -27,5 +27,10 @@ describe('what his Navision account can reach', () => {
     expect(listed.body.ok).toBe(false);
     expect(listed.body.modules).toEqual([]);
     expect(String(listed.body.message)).toMatch(/could not be reached/i);
+    // The sentence a person reads carries no socket words: no raw error, no errno, no stack.
+    const sentence = String(listed.body.message);
+    for (const leak of ['ECONNREFUSED', 'errno', 'Error:', '127.0.0.1', 'EAI_AGAIN', '\n    at ']) {
+      expect(sentence).not.toContain(leak);
+    }
   });
 });
