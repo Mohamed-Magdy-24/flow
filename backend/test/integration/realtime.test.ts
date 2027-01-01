@@ -8,7 +8,7 @@ let base = '';
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['employee', 'deptmanager']) tokens[key] = await h.login(key);
+  for (const key of ['employee', 'employee2', 'deptmanager']) tokens[key] = await h.login(key);
   await h.app.listen({ port: 0, host: '127.0.0.1' });
   const addr = h.app.server.address() as { port: number };
   base = `ws://127.0.0.1:${addr.port}/api/v1/ws`;
@@ -39,8 +39,13 @@ describe('realtime updates', () => {
   it('pushes an invalidate ping to a notified user and not to a stranger', async () => {
     const dept = new WebSocket(`${base}?ticket=${await ticketFor('deptmanager')}`);
     await new Promise((res) => dept.once('open', res));
-    const stranger = new WebSocket(`${base}?ticket=${await ticketFor('employee')}`);
+    // A person with no seat on this paper and no relation to it: the stranger in this test.
+    const stranger = new WebSocket(`${base}?ticket=${await ticketFor('employee2')}`);
     await new Promise((res) => stranger.once('open', res));
+    // The person who raised the paper: he hears about the stage it moved to (his cycle cases), so he is
+    // a recipient now, where before this rule he was not.
+    const creator = new WebSocket(`${base}?ticket=${await ticketFor('employee')}`);
+    await new Promise((res) => creator.once('open', res));
 
     // employee submits a PR: the dept manager gets an awaiting_action notification
     const r = await h.call('POST', '/documents', {
@@ -56,9 +61,12 @@ describe('realtime updates', () => {
     const msg = await waitPing;
     expect(msg.type).toBe('invalidate');
 
-    // the submitter is not a recipient of awaiting_action: no ping for them
+    // The creator is told the paper moved, so he is pinged; someone unrelated to it is not.
+    const creatorPing = await nextMessage(creator);
+    expect(creatorPing.type).toBe('invalidate');
     await expect(nextMessage(stranger, 1500)).rejects.toThrow('no realtime message');
     dept.close();
+    creator.close();
     stranger.close();
   });
 
