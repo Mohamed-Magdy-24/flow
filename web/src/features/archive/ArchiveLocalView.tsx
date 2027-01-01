@@ -27,9 +27,13 @@ export function ArchiveFilters({ params, profile, can, siteFilter, update, debou
           placeholder={can('archiveCrossSearch') ? t('archive.searchPlaceholderCross') : t('archive.searchPlaceholder')}
           maxLength={100} onChange={(event) => debouncedUpdate('q', event.target.value.trim())} />
       </div>
-      <Input label={t('common.type')} defaultValue={params.get('type') ?? ''}
-        placeholder={t('archive.typePlaceholder')} maxLength={40}
-        onChange={(event) => debouncedUpdate('type', event.target.value.trim())} />
+      {/* His words: the type is a choice from the types the administrator made, never free text, and
+          only those this account may use appear. profile.typeCodes is exactly that list. */}
+      <Select label={t('common.type')} value={params.get('type') ?? ''}
+        onChange={(event) => update('type', event.target.value)}>
+        <option value="">{t('archive.allTypes')}</option>
+        {(profile?.typeCodes ?? []).map((code) => <option key={code} value={code}>{t(`docTypes.${code}`, { defaultValue: code })}</option>)}
+      </Select>
       <Select label={t('common.factory')} value={siteFilter} onChange={(event) => update('site_id', event.target.value)}>
         <option value="">{t('topbar.allFactories')}</option>
         {(profile?.sites ?? []).map((site) => <option key={site.id} value={site.id}>{site.code}</option>)}

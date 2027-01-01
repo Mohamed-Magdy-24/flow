@@ -80,6 +80,7 @@
     "navTitle": "الورقة",
     "navType": "النوع",
     "navDate": "التاريخ",
-    "noFiles": "بدون ملفات"
+    "noFiles": "بدون ملفات",
+    "allTypes": "كل الأنواع"
   }
 }

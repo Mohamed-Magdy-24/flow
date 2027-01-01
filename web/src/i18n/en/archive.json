@@ -80,6 +80,7 @@
     "navTitle": "Paper",
     "navType": "Type",
     "navDate": "Date",
-    "noFiles": "Without files"
+    "noFiles": "Without files",
+    "allTypes": "All types"
   }
 }
