@@ -5814,63 +5814,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newHere => 'Set up this installation';
 
   @override
-  String get nameField => 'Name';
-
-  @override
-  String get errorsBadRequest =>
-      'The request could not be read. Nothing was saved; check the values and try again.';
-
-  @override
-  String get errorsPasswordChangeRequired =>
-      'Change your password before you continue.';
-
-  @override
-  String get errorsTooBusy =>
-      'The system is busy with another operation. Wait a moment and try again.';
-
-  @override
-  String get errorsFieldNoDigits => 'A name cannot contain numbers.';
-
-  @override
-  String get errorsFieldNoControl => 'Remove the hidden control characters.';
-
-  @override
-  String get errorsFieldEmailShape => 'Write the address as name@domain.';
-
-  @override
-  String get errorsFieldEmailDomain =>
-      'The address must be a company address ending in @flow.';
-
-  @override
-  String get errorsFieldNoLetters => 'This field takes numbers only.';
-
-  @override
-  String get errorsFieldNumberFormat =>
-      'Write the number with digits only, no letters or symbols.';
-
-  @override
-  String get errorsFieldInvalidChoice => 'Choose one of the listed values.';
-
-  @override
-  String get errorsFieldUnknownField =>
-      'This field is not part of this request.';
-
-  @override
-  String get errorsFieldDuplicate => 'Another record already uses this value.';
-
-  @override
-  String get errorsFieldUnknownReference =>
-      'This points at something that does not exist.';
-
-  @override
-  String get errorsDetailFieldNotWritableInState =>
-      'The paper is in a state this workflow may not change a field in.';
-
-  @override
-  String get errorsDetailFieldRefusedByRule =>
-      'A rule forbids this workflow from writing that field.';
-
-  @override
   String automationCanvasDraftOpen(Object version) {
     return 'version $version open as a draft';
   }
@@ -10492,6 +10435,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configTransferEntitiesDepartmentManager => 'Department managers';
+
+  @override
+  String get nameField => 'Name';
+
+  @override
+  String get errorsBadRequest =>
+      'The request could not be read. Nothing was saved; check the values and try again.';
+
+  @override
+  String get errorsPasswordChangeRequired =>
+      'Change your password before you continue.';
+
+  @override
+  String get errorsTooBusy =>
+      'The system is busy with another operation. Wait a moment and try again.';
+
+  @override
+  String get errorsFieldNoDigits => 'A name cannot contain numbers.';
+
+  @override
+  String get errorsFieldNoControl => 'Remove the hidden control characters.';
+
+  @override
+  String get errorsFieldEmailShape => 'Write the address as name@domain.';
+
+  @override
+  String get errorsFieldEmailDomain =>
+      'The address must be a company address ending in @flow.';
+
+  @override
+  String get errorsFieldNoLetters => 'This field takes numbers only.';
+
+  @override
+  String get errorsFieldNumberFormat =>
+      'Write the number with digits only, no letters or symbols.';
+
+  @override
+  String get errorsFieldInvalidChoice => 'Choose one of the listed values.';
+
+  @override
+  String get errorsFieldUnknownField =>
+      'This field is not part of this request.';
+
+  @override
+  String get errorsFieldDuplicate => 'Another record already uses this value.';
+
+  @override
+  String get errorsFieldUnknownReference =>
+      'This points at something that does not exist.';
+
+  @override
+  String get errorsDetailFieldNotWritableInState =>
+      'The paper is in a state this workflow may not change a field in.';
+
+  @override
+  String get errorsDetailFieldRefusedByRule =>
+      'A rule forbids this workflow from writing that field.';
 
   @override
   String get imapTitle => 'Papers mailbox';

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/documents/domain/field_reason_key.dart';
+import 'package:flow_mobile/core/error/field_reason_key.dart';
 
 /// A refusal under a field says what is wrong with that field, in the reader's language. The list of
 /// reasons the server can name lives beside the web's sentences

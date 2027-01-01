@@ -1,148 +1,21 @@
 {
-  "imapTitle": "صندوق بريد الأوراق",
-  "imapPolling": "فحص صندوق البريد مفعّل: يفحص Flow صندوق أوراق البريد كل {seconds} ثانية ويحوّل كل بريد موثّق من حساب صاحبه إلى مسودة ورقة له.",
-  "@imapPolling": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "imapConfiguredOff": "صندوق بريد الأوراق مُهيأ لكن الفحص متوقف. يفعّله المشغّل بضبط EMAIL_IMAP_ENABLED.",
-  "imapMissing": "فحص صندوق البريد غير مُهيأ. يضبط المشغّل: {missing}. لصق البريد الخام أعلاه ما زال يعمل.",
-  "@imapMissing": {
-    "placeholders": {
-      "missing": {
-        "type": "String"
-      }
-    }
-  },
-  "imapLastPoll": "آخر فحص لصندوق البريد: {at}",
-  "@imapLastPoll": {
-    "placeholders": {
-      "at": {
-        "type": "String"
-      }
-    }
-  },
-  "imapLastResult": "أنشأ آخر فحص {created} ورقة، وأعاد {replayed} منشأة من قبل، ورفض {failed} (يبقى البريد المرفوض غير مقروء).",
-  "@imapLastResult": {
-    "placeholders": {
-      "created": {
-        "type": "String"
-      },
-      "replayed": {
-        "type": "String"
-      },
-      "failed": {
-        "type": "String"
-      }
-    }
-  },
-  "imapLastError": "آخر مشكلة في صندوق البريد: {category}",
-  "@imapLastError": {
-    "placeholders": {
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "imapErrorConnect": "تعذّر الوصول إلى خادم البريد",
-  "imapErrorTls": "فشل الاتصال الآمن بصندوق البريد",
-  "imapErrorAuth": "رُفض تسجيل الدخول إلى صندوق البريد",
-  "imapErrorMailbox": "تعذّر فتح صندوق البريد لتعليم الرسائل كمقروءة",
-  "imapErrorProtocol": "ردّ خادم البريد بشكل غير متوقع",
-  "imapErrorTimeout": "لم يردّ خادم البريد في الوقت المحدد",
-  "imapErrorOversize": "كانت رسالة أكبر من الحد المضبوط",
-  "imapErrorUnreadable": "تعذّرت قراءة رسالة كورقة",
-  "imapErrorSenderUnknown": "مرسِل ليس حسابًا نشطًا في Flow",
-  "imapErrorSenderUnverified": "تعذّر التحقق من مرسِل (DMARC/DKIM)",
-  "imapErrorSenderMismatch": "مرسِل لا يطابق حسابه",
-  "imapErrorMissingType": "رسالة لم تسمِّ نوع الورقة، مثل [CDV] في العنوان",
-  "imapErrorMissingSite": "رسالة لم تسمِّ الموقع (سطر site:)",
-  "imapErrorRefused": "رُفضت ورقة بقواعد الإنشاء المعتادة",
-  "imapErrorMarkSeen": "أُنشئت ورقة لكن تعذّر تعليم الرسالة كمقروءة؛ ستُعاد بأمان",
-  "imapErrorUnknown": "مشكلة غير متوقعة؛ راجع سجل الخادم",
-  "rolesAdminTitle": "الأدوار",
-  "rolesAdminSubtitle": "الأدوار الوظيفية بيانات: أنشئ دورًا وحدد خصائصه وما يستطيع فعله افتراضيًا، فيعمل فورًا.",
-  "rolesAdminNewRole": "دور جديد",
-  "rolesAdminEditRole": "تعديل الدور — {name}",
-  "rolesAdminCodeHint": "حروف صغيرة وأرقام وشرطات سفلية. لا يتغير الرمز بعد الإنشاء.",
-  "rolesAdminFlags": "الخصائص",
-  "rolesAdminBundle": "الصلاحيات الافتراضية",
-  "rolesAdminHolders": "الحاملون",
-  "rolesAdminSystem": "نظامي",
-  "rolesAdminBundleHint": "ما يستطيع حامل هذا الدور فعله افتراضيًا. تظل الاستثناءات الفردية في شاشة الوصول سارية فوقه.",
-  "rolesAdminActiveHint": "الدور غير النشط لا يمكن إسناده ويتوقف عن الاحتساب لمن يحملونه.",
-  "rolesAdminClaimScope": "الاستحقاق",
-  "rolesAdminFlagAllSites": "كل المصانع",
-  "rolesAdminFlagSiteWideView": "رؤية شاملة للمصنع",
-  "rolesAdminFlagTopApprover": "معتمد أعلى",
-  "rolesAdminFlagAdminGrantOnly": "يمنحه المشرف العام فقط",
-  "rolesAdminFlagSignupOffered": "يُعرض عند التسجيل",
-  "rolesAdminFlagHintAllSites": "يصل حاملوه إلى كل مصنع، مُسندًا إليهم أم لا.",
-  "rolesAdminFlagHintSiteWideView": "يرى حاملوه كل مستندات المصانع التي يصلون إليها.",
-  "rolesAdminFlagHintTopApprover": "يعتمد حاملوه في أعلى سلسلة أي مصنع.",
-  "rolesAdminFlagHintAdminGrantOnly": "المشرف العام وحده يمنح هذا الدور؛ لا يستطيع من دونه.",
-  "rolesAdminFlagHintSignupOffered": "يظهر في نموذج التسجيل ما دام استحقاقه شاغرًا.",
-  "rolesAdminClaimNone": "يُحمل بحرية",
-  "rolesAdminClaimGlobal": "مرة واحدة على مستوى الشركة",
-  "rolesAdminClaimFactory": "مرة واحدة لكل مصنع",
-  "rolesAdminClaimDepartment": "مرة واحدة لكل قسم",
-  "navRoles": "الأدوار",
-  "etaFloor": "الطابق",
-  "etaRoom": "الغرفة",
-  "etaAdditionalInformation": "معلومات إضافية",
-  "adminDescGuide": "كيف يعمل كل شيء هنا لدورك: ماذا تفعل كل شاشة وأين تُنجز كل مهمة.",
-  "adminDescRoles": "الأدوار الوظيفية نفسها: خصائصها وما يستطيع كل دور فعله افتراضيًا.",
-  "adminDescCsvImport": "استيراد حسابات أو أوراق من ملف CSV، بعد فحص كل سطر أولًا.",
-  "cyclesEmpty": "لا توجد دورات اعتماد بعد. أنشئ نوع مستند وستظهر دورته هنا.",
-  "notifprefsEventPrivilegeChangeSubmitted": "تغيير صلاحية بانتظار مراجع",
-  "notifprefsEventPrivilegeChangeApproved": "الموافقة على تغيير صلاحية",
-  "notifprefsEventPrivilegeChangeRejected": "رفض تغيير صلاحية",
-  "notifprefsEventPrivilegeChangeCancelled": "إلغاء تغيير صلاحية",
-  "notifprefsEventPrivilegeChangeConflict": "تغيير صلاحية يحتاج إعادة تقديم",
-  "notificationsEventsPrivilegeChangeSubmitted": "يوجد تغيير صلاحية بانتظار مراجع",
-  "notificationsEventsPrivilegeChangeApproved": "تمت الموافقة على تغيير صلاحية",
-  "notificationsEventsPrivilegeChangeRejected": "تم رفض تغيير صلاحية",
-  "notificationsEventsPrivilegeChangeCancelled": "تم إلغاء تغيير صلاحية",
-  "notificationsEventsPrivilegeChangeConflict": "يحتاج تغيير صلاحية إلى إعادة تقديم",
-  "accountTwoFactor": "التحقق بخطوتين",
-  "accountTwoFactorHint": "خطوة ثانية عند الدخول: رمز من تطبيق المصادقة. وأكواد الاستعادة تغطي فقدان الهاتف.",
-  "accountTwoFactorOff": "التحقق بخطوتين متوقف.",
-  "accountTwoFactorOnNow": "التحقق بخطوتين مفعّل.",
-  "accountTwoFactorOn": "مفعّل منذ {at}",
-  "@accountTwoFactorOn": {
-    "placeholders": {
-      "at": {
-        "type": "String"
-      }
-    }
-  },
-  "accountTwoFactorCodesLeft": "أكواد الاستعادة المتبقية: {count}",
-  "@accountTwoFactorCodesLeft": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "accountTwoFactorEnable": "تفعيل",
-  "accountTwoFactorDisable": "إيقاف",
-  "accountTwoFactorRegenerate": "أكواد استعادة جديدة",
-  "accountTwoFactorCancel": "إلغاء",
-  "accountTwoFactorConfirm": "تأكيد",
-  "accountTwoFactorCode": "الرمز من التطبيق",
-  "accountTwoFactorPasswordHint": "اكتب كلمة المرور للبدء. لا يتغير شيء حتى تؤكد رمزًا.",
-  "accountTwoFactorScan": "امسح هذا بتطبيق المصادقة، ثم اكتب الرمز المكوّن من ستة أرقام.",
-  "accountTwoFactorSecret": "أو اكتب هذا المفتاح:",
-  "accountTwoFactorRecoveryTitle": "أكواد الاستعادة",
-  "accountTwoFactorRecoveryNote": "كل كود يعمل مرة واحدة. احتفظ بها في مكان آمن دون اتصال؛ تُعرض الآن فقط.",
-  "accountTwoFactorRecoveryDone": "تم",
-  "accountTwoFactorDisableHint": "اكتب كلمة المرور ورمزًا حاليًا لإيقافه.",
-  "accountTwoFactorRegenerateHint": "اكتب كلمة المرور ورمزًا حاليًا لاستبدال كل أكواد الاستعادة.",
-  "accountTwoFactorEnabled": "تم تفعيل التحقق بخطوتين",
-  "accountTwoFactorDisabled": "تم إيقاف التحقق بخطوتين",
-  "accountTwoFactorCodesIssued": "تم إصدار أكواد استعادة جديدة",
-  "accountTwoFactorUnavailable": "التحقق بخطوتين غير متاح على هذا التنصيب."
+  "nameField": "الاسم",
+  "errorsBadRequest": "تعذّرت قراءة الطلب. لم يُحفظ شيء؛ راجع القيم وحاول مرة أخرى.",
+  "errorsPasswordChangeRequired": "غيّر كلمة المرور قبل أن تكمل.",
+  "errorsTooBusy": "النظام مشغول بعملية أخرى. انتظر قليلًا وحاول مرة أخرى.",
+  "errorsFieldNoDigits": "الاسم لا يحتوي أرقامًا.",
+  "errorsFieldNoControl": "احذف محارف التحكم المخفية.",
+  "errorsFieldEmailShape": "اكتب العنوان بالشكل name@domain.",
+  "errorsFieldEmailDomain": "العنوان يجب أن يكون عنوان الشركة وينتهي بـ @flow.",
+  "errorsFieldNoLetters": "هذا الحقل أرقام فقط.",
+  "errorsFieldNumberFormat": "اكتب الرقم بأرقام فقط، بدون حروف أو رموز.",
+  "errorsFieldInvalidChoice": "اختر إحدى القيم المدرجة.",
+  "errorsFieldUnknownField": "هذا الحقل ليس جزءًا من هذا الطلب.",
+  "errorsFieldDuplicate": "قيمة مستخدمة بالفعل في سجل آخر.",
+  "errorsFieldUnknownReference": "هذا يشير إلى شيء غير موجود.",
+  "errorsDetailFieldNotWritableInState": "المستند في حالة لا يجوز لهذا المسار تغيير حقل فيها.",
+  "errorsDetailFieldRefusedByRule": "قاعدة تمنع هذا المسار من كتابة هذا الحقل.",
+  "errorsValidationFailed": "رُفضت بعض القيم. صحّحها وحاول مرة أخرى.",
+  "errorsUnknown": "حدث خطأ ولم يذكر الخادم سببه. لم يُحفظ شيء؛ حاول مرة أخرى.",
+  "failed": "رفض الخادم هذا الطلب دون ذكر السبب. لم يُحفظ شيء؛ حاول مرة أخرى."
 }

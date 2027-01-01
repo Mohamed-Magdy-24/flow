@@ -55,7 +55,7 @@ void main() {
     final admin = _FakeAdmin()..failVersions = true;
     await tester.pumpWidget(_panel(admin, 'en'));
     await tester.pumpAndSettle();
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('The server refused this request without saying why. Nothing was saved; try again.'), findsOneWidget);
     admin.failVersions = false;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
@@ -69,6 +69,6 @@ void main() {
     await tester.tap(find.text('Rollback'));
     await tester.pumpAndSettle();
     expect(admin.rollbacks, 1);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('The server refused this request without saying why. Nothing was saved; try again.'), findsOneWidget);
   });
 }

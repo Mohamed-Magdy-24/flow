@@ -10405,102 +10405,6 @@ abstract class AppLocalizations {
   /// **'Set up this installation'**
   String get newHere;
 
-  /// No description provided for @nameField.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get nameField;
-
-  /// No description provided for @errorsBadRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'The request could not be read. Nothing was saved; check the values and try again.'**
-  String get errorsBadRequest;
-
-  /// No description provided for @errorsPasswordChangeRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Change your password before you continue.'**
-  String get errorsPasswordChangeRequired;
-
-  /// No description provided for @errorsTooBusy.
-  ///
-  /// In en, this message translates to:
-  /// **'The system is busy with another operation. Wait a moment and try again.'**
-  String get errorsTooBusy;
-
-  /// No description provided for @errorsFieldNoDigits.
-  ///
-  /// In en, this message translates to:
-  /// **'A name cannot contain numbers.'**
-  String get errorsFieldNoDigits;
-
-  /// No description provided for @errorsFieldNoControl.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove the hidden control characters.'**
-  String get errorsFieldNoControl;
-
-  /// No description provided for @errorsFieldEmailShape.
-  ///
-  /// In en, this message translates to:
-  /// **'Write the address as name@domain.'**
-  String get errorsFieldEmailShape;
-
-  /// No description provided for @errorsFieldEmailDomain.
-  ///
-  /// In en, this message translates to:
-  /// **'The address must be a company address ending in @flow.'**
-  String get errorsFieldEmailDomain;
-
-  /// No description provided for @errorsFieldNoLetters.
-  ///
-  /// In en, this message translates to:
-  /// **'This field takes numbers only.'**
-  String get errorsFieldNoLetters;
-
-  /// No description provided for @errorsFieldNumberFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Write the number with digits only, no letters or symbols.'**
-  String get errorsFieldNumberFormat;
-
-  /// No description provided for @errorsFieldInvalidChoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose one of the listed values.'**
-  String get errorsFieldInvalidChoice;
-
-  /// No description provided for @errorsFieldUnknownField.
-  ///
-  /// In en, this message translates to:
-  /// **'This field is not part of this request.'**
-  String get errorsFieldUnknownField;
-
-  /// No description provided for @errorsFieldDuplicate.
-  ///
-  /// In en, this message translates to:
-  /// **'Another record already uses this value.'**
-  String get errorsFieldDuplicate;
-
-  /// No description provided for @errorsFieldUnknownReference.
-  ///
-  /// In en, this message translates to:
-  /// **'This points at something that does not exist.'**
-  String get errorsFieldUnknownReference;
-
-  /// No description provided for @errorsDetailFieldNotWritableInState.
-  ///
-  /// In en, this message translates to:
-  /// **'The paper is in a state this workflow may not change a field in.'**
-  String get errorsDetailFieldNotWritableInState;
-
-  /// No description provided for @errorsDetailFieldRefusedByRule.
-  ///
-  /// In en, this message translates to:
-  /// **'A rule forbids this workflow from writing that field.'**
-  String get errorsDetailFieldRefusedByRule;
-
   /// No description provided for @automationCanvasDraftOpen.
   ///
   /// In en, this message translates to:
@@ -18721,6 +18625,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Department managers'**
   String get configTransferEntitiesDepartmentManager;
+
+  /// No description provided for @nameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameField;
+
+  /// No description provided for @errorsBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be read. Nothing was saved; check the values and try again.'**
+  String get errorsBadRequest;
+
+  /// No description provided for @errorsPasswordChangeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your password before you continue.'**
+  String get errorsPasswordChangeRequired;
+
+  /// No description provided for @errorsTooBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The system is busy with another operation. Wait a moment and try again.'**
+  String get errorsTooBusy;
+
+  /// No description provided for @errorsFieldNoDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'A name cannot contain numbers.'**
+  String get errorsFieldNoDigits;
+
+  /// No description provided for @errorsFieldNoControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the hidden control characters.'**
+  String get errorsFieldNoControl;
+
+  /// No description provided for @errorsFieldEmailShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the address as name@domain.'**
+  String get errorsFieldEmailShape;
+
+  /// No description provided for @errorsFieldEmailDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'The address must be a company address ending in @flow.'**
+  String get errorsFieldEmailDomain;
+
+  /// No description provided for @errorsFieldNoLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'This field takes numbers only.'**
+  String get errorsFieldNoLetters;
+
+  /// No description provided for @errorsFieldNumberFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the number with digits only, no letters or symbols.'**
+  String get errorsFieldNumberFormat;
+
+  /// No description provided for @errorsFieldInvalidChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one of the listed values.'**
+  String get errorsFieldInvalidChoice;
+
+  /// No description provided for @errorsFieldUnknownField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is not part of this request.'**
+  String get errorsFieldUnknownField;
+
+  /// No description provided for @errorsFieldDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another record already uses this value.'**
+  String get errorsFieldDuplicate;
+
+  /// No description provided for @errorsFieldUnknownReference.
+  ///
+  /// In en, this message translates to:
+  /// **'This points at something that does not exist.'**
+  String get errorsFieldUnknownReference;
+
+  /// No description provided for @errorsDetailFieldNotWritableInState.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper is in a state this workflow may not change a field in.'**
+  String get errorsDetailFieldNotWritableInState;
+
+  /// No description provided for @errorsDetailFieldRefusedByRule.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule forbids this workflow from writing that field.'**
+  String get errorsDetailFieldRefusedByRule;
 
   /// No description provided for @imapTitle.
   ///

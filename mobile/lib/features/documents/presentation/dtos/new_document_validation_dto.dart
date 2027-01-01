@@ -1,5 +1,5 @@
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/features/documents/domain/field_reason_key.dart';
+import 'package:flow_mobile/core/error/field_reason_key.dart';
 import 'package:flow_mobile/core/utils/numerals.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 import 'package:flow_mobile/features/documents/domain/entities/field_values.dart';
