@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Input, SingleNameInput, Select, Table, type Column } from '../../../../design-system/components';
+import { Badge, Button, Card, EmptyState, SingleNameInput, Select, Table, type Column } from '../../../../design-system/components';
 import { PageHeader } from '../../../../layout/PageHeader';
 import { queries } from '../../../../shared/api/queries';
 import { WorkflowStatus, type AutomationWorkflow } from '../../../../shared/api/types';
