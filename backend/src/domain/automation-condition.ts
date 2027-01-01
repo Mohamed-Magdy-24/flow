@@ -157,3 +157,14 @@ export function renderJson(template: string, context: AutomationContext): {[key:
   // Parsed before any value is read, so a value can never break out of its field and shape the body.
   return renderJsonTemplate(template, (path) => resolvePath(context, path), { dropMissingExact: true });
 }
+
+/**
+ * Whether a condition reads the paper this run is about. A run started by an event that carried no paper
+ * has nothing to read, and the runner says so at once instead of waiting for a value that cannot arrive.
+ */
+export function readsRunPaper(condition: Condition | null | undefined): boolean {
+  if (!condition) return false;
+  if ('op' in condition && condition.op === 'not') return readsRunPaper(condition.item);
+  if ('op' in condition) return condition.items.some((item) => readsRunPaper(item));
+  return condition.field === 'paper' || condition.field.startsWith('paper.');
+}

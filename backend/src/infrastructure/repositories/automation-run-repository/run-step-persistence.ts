@@ -26,6 +26,16 @@ export const __AutomationRunRepository_attemptsOfStep: AutomationRunRepository['
     }));
   };
 
+export const __AutomationRunRepository_holdStep: AutomationRunRepository['holdStep'] = async function(this: AutomationRunRepository, db: Db, p: { id: string; nextLookAt: Date; output: {[key: string]: unknown} | null }) {
+    // A condition wait is not a sleep: the step stays ready and is looked at again on the next pass, so a
+    // state that changes is noticed without any deadline being set.
+    await db.query(
+      `UPDATE automation_steps SET status = 'pending', next_attempt_at = $2, locked_until = NULL, output = $3
+        WHERE id = $1`,
+      [p.id, p.nextLookAt, p.output],
+    );
+  };
+
 export const __AutomationRunRepository_readySteps: AutomationRunRepository['readySteps'] = async function(this: AutomationRunRepository, db: Db, limit: number) {
     const r = await db.query<{ id: string }>(
       `SELECT s.id
@@ -33,7 +43,7 @@ export const __AutomationRunRepository_readySteps: AutomationRunRepository['read
          JOIN automation_runs r ON r.id = s.run_id
         WHERE s.status IN ('pending','failed')
           AND (s.next_attempt_at IS NULL OR s.next_attempt_at <= now())
-          AND r.status IN ('queued','running')
+          AND r.status IN ('queued','running','waiting')
           AND r.cancel_requested_at IS NULL
         ORDER BY s.next_attempt_at NULLS FIRST, s.seq, s.created_at
         LIMIT $1`,

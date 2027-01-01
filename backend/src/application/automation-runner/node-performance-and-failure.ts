@@ -37,6 +37,9 @@ export const __AutomationRunner_performNode: AutomationRunner['performNode'] = a
         const config = waitConfigSchema.safeParse(node.config);
         if (!config.success) throw new StepFailure('definition_invalid', false, 'the wait is not configured');
         const now = this.now();
+        if (config.data.kind === 'condition') {
+          return this.conditionWait(config.data, args);
+        }
         let until: Date;
         if (config.data.kind === 'duration') {
           until = new Date(now.getTime() + (config.data.seconds ?? 0) * 1000);

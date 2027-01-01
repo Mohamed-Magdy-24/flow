@@ -14,6 +14,7 @@ export type AutomationEngineStore = Pick<
   | 'cancelOpenSteps'
   | 'cancelStep'
   | 'claimDueWaits'
+  | 'holdStep'
   | 'claimEvent'
   | 'claimStep'
   | 'closeEvent'

@@ -40,6 +40,13 @@ export const __AutomationRunner_executeStep: AutomationRunner['executeStep'] = a
       const result = await this.performNode({ node, run, workflow, version, principal, step, context, event });
 
       if (result.kind === 'wait') {
+        // A wait on a condition keeps the step ready and looks again on the next pass: no deadline, and a
+        // state that changes is noticed without waiting for a clock.
+        if (result.condition) {
+          await this.repo.holdStep(this.pool, { id: step.id, nextLookAt: result.until, output: result.output });
+          await this.repo.setRunStatus(this.pool, run.id, 'waiting');
+          return 'waiting';
+        }
         const durationMs = this.now().getTime() - startedAt.getTime();
         await this.repo.recordAttempt(this.pool, {
           stepId: step.id,

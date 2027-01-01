@@ -12,7 +12,7 @@ export type NodeResult =
       /** Keys a message left out of itself, so the record says which even when nothing left the building. */
       dropped?: readonly string[];
     }
-  | { kind: 'wait'; until: Date; output: {[key: string]: unknown} };
+  | { kind: 'wait'; until: Date; output: {[key: string]: unknown}; condition?: boolean };
 
 export class StepFailure extends Error {
   constructor(

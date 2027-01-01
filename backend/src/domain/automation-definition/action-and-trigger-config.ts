@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AUTOMATION_LIMITS, type AutomationReason } from '../automation-policy.js';
-import { templateText, createPaperConfig, setFieldConfig, assignStageConfig, decideConfig, webhookConfig, triggerConfigSchema } from './definition-schema.js';
+import { templateText, createPaperConfig, setFieldConfig, assignStageConfig, decideConfig, webhookConfig, triggerConfigSchema, conditionSchema } from './definition-schema.js';
 import type { AutomationDefinition, Condition, DefinitionIssue } from './definition-schema.js';
 
 export const notifyConfig = z
@@ -33,13 +33,26 @@ export const actionConfigSchema = z.discriminatedUnion('action', [
   startWorkflowConfig,
 ]);
 
-export const waitConfigSchema = z
+export const timedWaitConfig = z
   .object({
     kind: z.enum(['duration', 'until']),
     seconds: z.number().int().min(0).max(AUTOMATION_LIMITS.maxWaitSeconds).optional(),
     at: templateText.optional(),
   })
   .strict();
+
+// A condition wait is not a sleep: the run keeps looking at the condition until it holds. It has no
+// deadline of its own, only a bound on how long the engine will keep looking.
+export const conditionWaitConfig = z
+  .object({
+    kind: z.literal('condition'),
+    condition: conditionSchema,
+    pollSeconds: z.number().int().min(2).max(3600).optional(),
+    maxSeconds: z.number().int().min(1).max(AUTOMATION_LIMITS.maxWaitSeconds).optional(),
+  })
+  .strict();
+
+export const waitConfigSchema = z.union([timedWaitConfig, conditionWaitConfig]);
 
 export const loopConfigSchema = z
   .object({
