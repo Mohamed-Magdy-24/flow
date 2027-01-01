@@ -6293,6 +6293,18 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get configTransferExportTitle;
 
+  /// No description provided for @canvasKindSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get canvasKindSign;
+
+  /// No description provided for @canvasKindReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get canvasKindReview;
+
   /// No description provided for @configTransferExported.
   ///
   /// In en, this message translates to:

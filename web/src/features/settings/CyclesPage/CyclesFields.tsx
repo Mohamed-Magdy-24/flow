@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Select } from '../../../design-system/components';
 import { PersonMentionPicker } from '.././PersonMentionPicker';
 import { TypeMentionPicker } from '.././TypeMentionPicker';
+import { STAGE_KINDS } from './Kinds';
 
 export function CyclesSubflowFields({ node, board, types, i18n, active, labelOf, setBranchTarget, nodeUpdate }: PayloadDto) {
   const { t } = useTranslation();
@@ -39,7 +40,7 @@ export function CyclesOwnerFields({ node, people, roles, roleName, resolverFor, 
       ) : (
         <Select label={t('canvas.ownerRole')} optional value={node.ownerRole ?? ''} onChange={(e) => {
           const role = e.target.value || null;
-          nodeUpdate(node.id, { ownerRole: role, ownerKind: role ? 'role' : 'none', config: { ...node.config, ...(node.kind === 'approval' && role ? { resolver: resolverFor(role) } : {}) } });
+          nodeUpdate(node.id, { ownerRole: role, ownerKind: role ? 'role' : 'none', config: { ...node.config, ...(STAGE_KINDS.includes(node.kind) && role ? { resolver: resolverFor(role) } : {}) } });
         }}>
           <option value="">{t('canvas.noOwner')}</option>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}
         </Select>

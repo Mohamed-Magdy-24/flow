@@ -185,5 +185,7 @@
   "configTransferEntity": "Setting",
   "configTransferExportAction": "Export configuration",
   "configTransferExportBody": "Downloads one JSON file with every setting: factories, departments and their managers, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, the department budgets, the ETA tax codes, the role definitions with their capability bundles, the paper permissions each person holds, the live delegations, the manual access rules, the recurring papers, the saved filters, the outbound destinations (they land pending approval), the separation-of-duties rules and the notification quiet hours and mutes. It carries no passwords and no documents.",
-  "configTransferExportTitle": "Export"
+  "configTransferExportTitle": "Export",
+  "canvasKindSign": "Signature",
+  "canvasKindReview": "Review"
 }

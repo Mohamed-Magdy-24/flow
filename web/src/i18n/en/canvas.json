@@ -43,7 +43,9 @@
       "field_group": "Fields",
       "attachment": "Attachments",
       "cycle_link": "Cycle",
-      "subflow": "Invoke a paper"
+      "subflow": "Invoke a paper",
+      "sign": "Signature",
+      "review": "Review"
     },
     "triggerLabel": "Paper raised",
     "fieldsLabel": "Form fields",

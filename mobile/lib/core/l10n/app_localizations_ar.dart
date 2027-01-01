@@ -3426,6 +3426,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get configTransferExportTitle => 'التصدير';
 
   @override
+  String get canvasKindSign => 'توقيع';
+
+  @override
+  String get canvasKindReview => 'مراجعة';
+
+  @override
   String get configTransferExported => 'تم تصدير الإعدادات';
 
   @override

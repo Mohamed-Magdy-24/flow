@@ -35,7 +35,9 @@ export function CyclesApprovalFields({ node, board, types, people, roles, i18n, 
         ))}
         <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: [...spawnsOf(node), { typeCode: '', required: true }] } })}><Plus size={14} />{t('canvas.addSpawn')}</Button>
       </div>
-      <label className="cycles__check"><input type="checkbox" checked={node.config.requiresSignature === true} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, requiresSignature: e.target.checked } })} />{t('docadmin.stageSignature')}</label>
+      {/* On a signing or review card the kind is the answer, so the checkbox is only for a card
+          saved before the split, which still carries kind 'approval'. */}
+      {node.kind === 'approval' && <label className="cycles__check"><input type="checkbox" checked={node.config.requiresSignature === true} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, requiresSignature: e.target.checked } })} />{t('docadmin.stageSignature')}</label>}
       <Input label={t('canvas.quorum')} hint={t('canvas.quorumHint')} optional type="number" min={1} max={20} step={1}
         value={typeof node.config.approvalQuorum === 'number' ? node.config.approvalQuorum : 1}
         onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, approvalQuorum: Math.min(20, Math.max(1, Math.floor(Number(e.target.value) || 1))) } })} />

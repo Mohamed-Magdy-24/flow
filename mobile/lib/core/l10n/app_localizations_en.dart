@@ -3452,6 +3452,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configTransferExportTitle => 'Export';
 
   @override
+  String get canvasKindSign => 'Signature';
+
+  @override
+  String get canvasKindReview => 'Review';
+
+  @override
   String get configTransferExported => 'Configuration exported';
 
   @override

@@ -1,11 +1,14 @@
 /** Node kind icons, id minting and the empty-node factory. */
 import { BoardNode } from './boardTypes';
-import { Circle, GitBranch, ListTree, Paperclip, Play, UserCheck, Workflow, Zap } from 'lucide-react';
+import { Circle, Eye, GitBranch, ListTree, Paperclip, PenLine, Play, UserCheck, Workflow, Zap } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 export const KIND_ICON: { [kind: string]: ReactNode } = {
   trigger: <Play size={16} />,
   approval: <UserCheck size={16} />,
+  // The two cards that replaced the approval card: one is signed, one is only looked at.
+  sign: <PenLine size={16} />,
+  review: <Eye size={16} />,
   action: <Zap size={16} />,
   field_group: <ListTree size={16} />,
   attachment: <Paperclip size={16} />,

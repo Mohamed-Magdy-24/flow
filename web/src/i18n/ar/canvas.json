@@ -43,7 +43,9 @@
       "field_group": "الحقول",
       "attachment": "المرفقات",
       "cycle_link": "الدورة",
-      "subflow": "استدعاء ورقة"
+      "subflow": "استدعاء ورقة",
+      "sign": "توقيع",
+      "review": "مراجعة"
     },
     "triggerLabel": "تم رفع الورقة",
     "fieldsLabel": "حقول النموذج",
