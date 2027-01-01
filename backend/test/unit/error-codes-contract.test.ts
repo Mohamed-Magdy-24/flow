@@ -31,6 +31,20 @@ describe('every refusal the server emits is on the contract list', () => {
     expect([...emitted].filter((code) => !contract.codes.includes(code))).toEqual([]);
   });
 
+  it('names every refusal cause the server carries as a reason', () => {
+    const contract = JSON.parse(readFileSync(CONTRACT, 'utf8')) as { detailReasons: string[] };
+    const reasons = new Set<string>();
+    for (const file of filesUnder(SRC)) {
+      const text = readFileSync(file, 'utf8');
+      // Only the refusals that name their cause for a person. A field's own reason (a password that
+      // is too short, a phone that cannot be read) travels in its field map and is translated through
+      // the field-reason table, which has its own guard.
+      for (const match of text.matchAll(/forbiddenBecause\(\s*'([a-z_]+)'/g)) reasons.add(match[1] as string);
+    }
+    expect(reasons.size).toBeGreaterThan(0);
+    expect([...reasons].filter((reason) => !contract.detailReasons.includes(reason))).toEqual([]);
+  });
+
   it('names every code the error handler answers with', () => {
     const contract = JSON.parse(readFileSync(CONTRACT, 'utf8')) as { codes: string[] };
     const handler = readFileSync(resolve(SRC, 'interfaces/http/error-handler.ts'), 'utf8');

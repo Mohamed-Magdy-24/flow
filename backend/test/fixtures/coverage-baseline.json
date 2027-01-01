@@ -1,7 +1,7 @@
 {
-  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands below one of these numbers. Measured 2027-01-01 in CI: lines 93.01 / statements 89.14 / functions 93.03 / branches 78.5. Branch coverage on one and the same tree measures 78.5 to 78.55 between runs, so it is recorded at the lowest of those, which is a floor the suite always clears; recording the highest makes the guard fail on its own noise. Every other number is the measured value and each is a raise the change earned. A local run skips the two Chromium PDF tests, so CI measures at least this.",
+  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands more than 0.05 points below one of these numbers, so a measurement wobbling in hundredths between runs of the same tree is level while a real drop still fails. Measured 2027-01-01 in CI: lines 93.01 / statements 89.14 / functions 93.03 / branches 78.53, after the stage 2 error work. A local run skips the two Chromium PDF tests, so CI measures at least this. Raise these in the change that earns the raise.",
   "lines": 93.01,
   "statements": 89.14,
   "functions": 93.03,
-  "branches": 78.5
+  "branches": 78.53
 }

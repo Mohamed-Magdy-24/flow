@@ -1,4 +1,4 @@
-import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type pg from 'pg';
 import { canRelay, canView, deniedSiteIds, hasSiteAccess, siteScope, type Principal } from '../domain/authorization.js';
@@ -42,7 +42,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
         throw forbidden('You approved a stage of this document, so someone else has to record the payment');
       }
       if (!can(p, 'documents.pay', doc.siteId)) throw forbidden('Recording payment is not allowed for your account');
-      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
       if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
       await this.docs.applyTransition(tx, id, t);
       await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'pay', actorId: p.id, reason: ref });
@@ -67,7 +67,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
       if (!can(p, 'documents.purchase', doc.siteId, this.paperFacts(doc))) throw capabilityRefusal(p, 'documents.purchase', 'Only purchasing can mark purchased', doc.siteId);
-      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
       const t = state.purchase(toState(doc));
       await this.docs.applyTransition(tx, id, t);
       await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'purchase', actorId: p.id, reason: note?.trim() ? note.trim() : undefined });
@@ -95,7 +95,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
       if (!can(p, 'documents.cancel', doc.siteId, this.paperFacts(doc))) throw forbidden('Cancelling a document in review is not allowed for your account');
-      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
       const t = state.cancel(toState(doc));
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
       await this.deadlines.closeAllOpen(tx, id, 'superseded');

@@ -10494,6 +10494,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'A rule forbids this workflow from writing that field.';
 
   @override
+  String get errorsDetailNoLocationAccess =>
+      'Your account is not assigned to this location.';
+
+  @override
+  String get errorsDetailNoDocumentAccess =>
+      'This paper is outside what your account can see.';
+
+  @override
+  String get errorsDetailNotTheCreator =>
+      'Only the person who wrote the paper can do this.';
+
+  @override
+  String get errorsDetailOwnRequest =>
+      'You cannot answer your own access request.';
+
+  @override
+  String get errorsDetailOwnAccount =>
+      'You cannot change your own account this way.';
+
+  @override
+  String get errorsDetailTopRoleProtected =>
+      'A top approval role cannot be changed while it is the last active holder.';
+
+  @override
+  String get errorsDetailNeedsTopApprover =>
+      'Only a top approver can change an account that holds an approval role.';
+
+  @override
+  String get errorsDetailCannotCheckChange =>
+      'This change is not yours to check.';
+
+  @override
   String get imapTitle => 'Papers mailbox';
 
   @override

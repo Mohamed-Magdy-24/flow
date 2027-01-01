@@ -1,4 +1,4 @@
-import { forbidden, conflict, invalid } from '../shared/errors.js';
+import { conflict, forbiddenBecause, invalid } from '../shared/errors.js';
 import type { WorkflowDefinition, WorkflowStep } from './workflow.js';
 
 /** The states a paper moves through, as values: transitions name the state
@@ -56,7 +56,7 @@ export interface SubmitOptions {
 }
 
 export function submit(state: DocumentState, workflow: WorkflowDefinition, userId: string, options: SubmitOptions = {}): Transition {
-  if (state.creatorId !== userId) throw forbidden('Only the creator can submit');
+  if (state.creatorId !== userId) throw forbiddenBecause('not_the_creator', 'Only the creator can submit');
   if (!EDITABLE.includes(state.status)) throw conflict('Document cannot be submitted in its current state');
   const revision = state.status === DocumentStatus.Returned ? state.revision + 1 : state.revision;
   if (options.skipApproval === true) {
@@ -136,7 +136,7 @@ export function pay(state: DocumentState): Transition {
 }
 
 export function withdraw(state: DocumentState, userId: string): Transition {
-  if (state.creatorId !== userId) throw forbidden('Only the creator can withdraw');
+  if (state.creatorId !== userId) throw forbiddenBecause('not_the_creator', 'Only the creator can withdraw');
   if (!EDITABLE.includes(state.status)) throw conflict('Document cannot be withdrawn in its current state');
   return { status: DocumentStatus.Cancelled, currentStep: null, revision: state.revision, handoverKind: 'withdraw', fromStep: null };
 }

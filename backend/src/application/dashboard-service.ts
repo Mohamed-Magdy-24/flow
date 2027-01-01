@@ -1,6 +1,6 @@
 import { NO_MATCH_ID } from '../shared/constants.js';
 import type pg from 'pg';
-import { forbidden } from '../shared/errors.js';
+import { forbidden, forbiddenBecause } from '../shared/errors.js';
 import { hasAnyRole, hasRole, resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal, type SiteScope } from '../domain/authorization.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
@@ -65,7 +65,7 @@ export class DashboardService {
     // deny closes never reaches the aggregates. A named factory outside the
     // scope is refused here too, not only by the active-site header check.
     const vis = siteScope(p);
-    if (f.siteId && !scopeAllowsSite(vis, f.siteId)) throw forbidden('No access to this location');
+    if (f.siteId && !scopeAllowsSite(vis, f.siteId)) throw forbiddenBecause('no_location_access', 'No access to this location');
     const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && vis.kind === 'sites' ? p.managedDepartmentIds : null;
     const key = JSON.stringify({ s: vis, d: deptIds, f });
     const hit = this.cache.get(key);

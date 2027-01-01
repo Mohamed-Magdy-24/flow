@@ -2,7 +2,7 @@ import type { PaperFacts } from '../domain/rules/condition.js';
 import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import type { Readable } from 'node:stream';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import { uploadRefused, type UploadPolicy } from '../domain/upload-policy.js';
 import { peekHead } from '../shared/peek-stream.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -48,7 +48,7 @@ export class AttachmentService {
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.upload', doc.siteId, factsOf(doc))) throw forbidden('Uploading files is not allowed for your account');
-    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this document');
     // A file uploaded into a named slot must name a slot this paper type declares.
     const slotKey = file.slotKey ?? null;
     if (slotKey !== null) {
@@ -98,7 +98,7 @@ export class AttachmentService {
   async list(p: Principal, documentId: string): Promise<AttachmentRow[]> {
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
-    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this document');
     return this.attachments.listByDocument(this.pool, documentId, this.listCap);
   }
 
@@ -108,7 +108,7 @@ export class AttachmentService {
     const doc = await this.docs.detail(this.pool, row.documentId);
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.download', doc.siteId, factsOf(doc))) throw forbidden('Downloading files is not allowed for your account');
-    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this document');
     return { row, stream: this.store.openStream(row.storageKey) };
   }
 
@@ -118,7 +118,7 @@ export class AttachmentService {
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.downloadBulk', doc.siteId, factsOf(doc)) || !can(p, 'files.download', doc.siteId, factsOf(doc))) throw forbidden('Downloading all files is not allowed for your account');
-    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this document');
     // One row past the bulk limit is enough to refuse the download, so the query stays small.
     const rows = await this.attachments.listByDocument(this.pool, documentId, this.bulkZipLimits.maxEntries + 1);
     if (!rows.length) throw notFound('No files on this document');

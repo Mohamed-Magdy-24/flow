@@ -17,5 +17,13 @@
   "errorsDetailFieldRefusedByRule": "قاعدة تمنع هذا المسار من كتابة هذا الحقل.",
   "errorsValidationFailed": "رُفضت بعض القيم. صحّحها وحاول مرة أخرى.",
   "errorsUnknown": "حدث خطأ ولم يذكر الخادم سببه. لم يُحفظ شيء؛ حاول مرة أخرى.",
-  "failed": "رفض الخادم هذا الطلب دون ذكر السبب. لم يُحفظ شيء؛ حاول مرة أخرى."
+  "failed": "رفض الخادم هذا الطلب دون ذكر السبب. لم يُحفظ شيء؛ حاول مرة أخرى.",
+  "errorsDetailNoLocationAccess": "حسابك غير مُسنَد إلى هذا الموقع.",
+  "errorsDetailNoDocumentAccess": "هذا المستند خارج ما يستطيع حسابك رؤيته.",
+  "errorsDetailNotTheCreator": "الشخص الذي كتب المستند فقط هو من يستطيع ذلك.",
+  "errorsDetailOwnRequest": "لا يمكنك الرد على طلب وصولك أنت.",
+  "errorsDetailOwnAccount": "لا يمكنك تغيير حسابك بهذه الطريقة.",
+  "errorsDetailTopRoleProtected": "لا يمكن تغيير دور اعتماد أعلى ما دام آخر من يحمله.",
+  "errorsDetailNeedsTopApprover": "لا يغيّر حسابًا يحمل دور اعتماد إلا معتمد أعلى.",
+  "errorsDetailCannotCheckChange": "هذا التغيير ليس لك أن تفحصه."
 }

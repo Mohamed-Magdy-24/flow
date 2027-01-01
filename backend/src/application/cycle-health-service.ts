@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { NO_MATCH_ID } from '../shared/constants.js';
-import { forbidden } from '../shared/errors.js';
+import { forbidden, forbiddenBecause } from '../shared/errors.js';
 import {
   hasAnyRole,
   hasRole,
@@ -50,7 +50,7 @@ export class CycleHealthService {
   async list(p: Principal, siteId: string | undefined, months: number): Promise<{ items: CycleHealthRow[]; months: number }> {
     if (!can(p, 'reports.dashboards') || !can(p, 'reports.view.summary')) throw forbidden('No access to dashboards');
     const scope = siteScope(p);
-    if (siteId && !scopeAllowsSite(scope, siteId)) throw forbidden('No access to this location');
+    if (siteId && !scopeAllowsSite(scope, siteId)) throw forbiddenBecause('no_location_access', 'No access to this location');
     const deptIds =
       hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && scope.kind === 'sites'
         ? p.managedDepartmentIds

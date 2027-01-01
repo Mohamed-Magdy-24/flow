@@ -10,6 +10,17 @@ import { DelegationDialogs, DelegationsTable, type DelegationForm } from './Dele
 
 interface DelegationsView { creating: boolean; asking: boolean; askNote: string; form: DelegationForm }
 
+
+/** What a delegation still needs before it can be created, in the reader's words. */
+function missingFor(form: DelegationsView['form'], t: (key: string) => string): string[] {
+  const reasons: string[] = [];
+  if (!form.delegateId) reasons.push(t('delegation.reason.delegate'));
+  if (!form.startsAt) reasons.push(t('delegation.reason.start'));
+  if (!form.endsAt) reasons.push(t('delegation.reason.end'));
+  if (form.startsAt && form.endsAt && Date.parse(form.endsAt) <= Date.parse(form.startsAt)) reasons.push(t('delegation.reason.order'));
+  return reasons;
+}
+
 export function DelegationsPage() {
   const { t } = useTranslation();
   const { profile, can } = useAuth();
@@ -50,11 +61,7 @@ export function DelegationsPage() {
   });
   if (delegations.isLoading || contacts.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (delegations.isError) return <QueryError onRetry={() => { void delegations.refetch(); }} />;
-  const reasons: string[] = [];
-  if (!form.delegateId) reasons.push(t('delegation.reason.delegate'));
-  if (!form.startsAt) reasons.push(t('delegation.reason.start'));
-  if (!form.endsAt) reasons.push(t('delegation.reason.end'));
-  if (form.startsAt && form.endsAt && Date.parse(form.endsAt) <= Date.parse(form.startsAt)) reasons.push(t('delegation.reason.order'));
+  const reasons = missingFor(form, t);
   const valid = reasons.length === 0;
   const pageTitle = t('delegation.title');
 

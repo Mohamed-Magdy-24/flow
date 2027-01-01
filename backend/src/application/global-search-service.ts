@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { forbidden, invalid } from '../shared/errors.js';
+import { forbiddenBecause, invalid } from '../shared/errors.js';
 import { deniedSiteIds, hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { maySeeAmount } from '../domain/rules/fields.js';
@@ -55,7 +55,7 @@ export class GlobalSearchService {
   async search(p: Principal, rawQuery: string, limit: number, activeSiteId?: string): Promise<{ items: GlobalSearchItem[] }> {
     const q = rawQuery.trim();
     if (q.length < 2 || q.length > 80) throw invalid('Search needs 2 to 80 characters', { q: 'length' });
-    if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
+    if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
 
     const holderIds = (await this.docs.holderRows(this.pool, p, { activeSiteId })).map((row) => row.id);
     const params: unknown[] = [];

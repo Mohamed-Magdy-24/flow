@@ -2,7 +2,7 @@ import { __AccessRequestService_approve as __delegate_AccessRequestService_appro
 import { ACCESS_REQUESTS_REVIEW_LIMIT, MY_ACCESS_REQUESTS_LIMIT } from '../../shared/constants.js';
 import { AccessRequestStatuses } from '../../domain/account-status.js';
 import type pg from 'pg';
-import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
+import { conflict, forbidden, forbiddenBecause, invalid, notFound } from '../../shared/errors.js';
 import { can, CAPABILITIES } from '../../domain/capabilities.js';
 import { resolveScopeSiteIds, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertUserInScope } from '../user-scope.js';
@@ -134,7 +134,7 @@ async reject(p: Principal, id: string, note: string | undefined): Promise<void> 
     this.requireApprover(p);
     await withTransaction(this.pool, async (tx) => {
       const req = await this.loadPending(tx, p, id);
-      if (req.userId === p.id) throw forbidden('You cannot answer your own access request');
+      if (req.userId === p.id) throw forbiddenBecause('own_request', 'You cannot answer your own access request');
       await tx.query(`UPDATE access_requests SET status = 'rejected', decided_by = $2, decided_at = now(), decision_note = $3 WHERE id = $1`, [id, p.id, note ?? null]);
       await this.audit.append(tx, {
         actorId: p.id, entity: 'access_request', entityId: id, action: 'reject',
@@ -181,7 +181,7 @@ async reject(p: Principal, id: string, note: string | undefined): Promise<void> 
       apply: async (tx, maker, row) => {
         const payload = row.payload as { accessRequestId: string; grant: ComputedGrant['final']; note?: string | null };
         const req = await this.loadPending(tx, maker, payload.accessRequestId);
-        if (req.userId === maker.id) throw forbidden('You cannot answer your own access request');
+        if (req.userId === maker.id) throw forbiddenBecause('own_request', 'You cannot answer your own access request');
         await this.applyGrant(tx, maker, payload.accessRequestId, req, payload.grant, payload.note ?? undefined);
         return { accessRequestId: payload.accessRequestId, granted: payload.grant };
       },

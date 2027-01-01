@@ -1,4 +1,4 @@
-import { conflict, forbidden, invalid } from '../../shared/errors.js';
+import { conflict, forbidden, forbiddenBecause, invalid } from '../../shared/errors.js';
 import { GLOBAL_SITE } from '../../shared/constants.js';
 import { can, CAPABILITIES } from '../../domain/capabilities.js';
 import { type Principal } from '../../domain/authorization.js';
@@ -28,7 +28,7 @@ export const __AccessRequestService_approve: AccessRequestService['approve'] = a
     return withTransaction(this.pool, async (tx) => {
       const req = await this.loadPending(tx, p, id);
       // Maker-checker: the requester is the maker, so they can never be the checker.
-      if (req.userId === p.id) throw forbidden('You cannot approve your own access request');
+      if (req.userId === p.id) throw forbiddenBecause('own_request', 'You cannot approve your own access request');
       const computed = await this.computeGrant(tx, p, req, edit);
       const classification = classifyPrivilegeChange({
         kind: 'access-request', makerId: p.id, requesterId: req.userId,

@@ -1,4 +1,4 @@
-import { forbidden, invalid } from '../../shared/errors.js';
+import { forbidden, forbiddenBecause, invalid } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { hasSiteAccess, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
@@ -30,7 +30,7 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
     }
     const type = await this.requireType(input.typeCode);
     if (!this.creatable(p, type)) throw forbidden('Your account cannot create this document type');
-    if (!p.siteIds.includes(input.siteId) || !hasSiteAccess(p, input.siteId)) throw forbidden('No access to this factory');
+    if (!p.siteIds.includes(input.siteId) || !hasSiteAccess(p, input.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
     // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
     if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');
     // Who may create a paper in a factory is a paper right, set per person on the access screen.

@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can, capabilityRefusal, CAPABILITIES } from '../domain/capabilities.js';
@@ -108,7 +108,7 @@ export class AccountCapabilityService extends AccountCore {
   /** The override replace itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
   async applyCapabilityOverrides(tx: pg.PoolClient, p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<void> {
     if (!can(p, 'admin.userRoles')) throw capabilityRefusal(p, 'admin.userRoles', 'Only a top approver can manage capabilities');
-    if (userId === p.id) throw forbidden('You cannot change your own capabilities');
+    if (userId === p.id) throw forbiddenBecause('own_account', 'You cannot change your own capabilities');
     // users.delete belongs to the Administrator alone: it can never be handed out as an override.
     const NEVER_OVERRIDABLE = new Set(['users.delete']);
     const enforced = new Set(CAPABILITIES.filter((c) => c.enforced && !NEVER_OVERRIDABLE.has(c.key)).map((c) => c.key as string));
@@ -123,7 +123,7 @@ export class AccountCapabilityService extends AccountCore {
     await assertUserInScope(tx, p, userId);
     assertSitesInScope(p, overrides.map((o) => o.siteId).filter((x): x is string => Boolean(x)));
     const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
-    if (top.rows.length) throw forbidden('Top approver capabilities cannot be changed');
+    if (top.rows.length) throw forbiddenBecause('top_role_protected', 'Top approver capabilities cannot be changed');
     const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
     if (siteIds.length) {
       const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1)', [siteIds]);

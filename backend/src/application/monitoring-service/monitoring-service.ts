@@ -1,6 +1,6 @@
 import { __MonitoringService_papers as __delegate_MonitoringService_papers } from './paper-aggregates.js';
 import type pg from 'pg';
-import { forbidden } from '../../shared/errors.js';
+import { forbidden, forbiddenBecause } from '../../shared/errors.js';
 import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { MONITORING_PEOPLE_LIMIT, NO_MATCH_ID } from '../../shared/constants.js';
@@ -15,7 +15,7 @@ constructor( readonly pool: pg.Pool) {}
 async people(p: Principal, year: number, activeSiteId: string | undefined): Promise<PersonRow[]> {
     this.require(p);
     const vis = siteScope(p);
-    if (activeSiteId !== undefined && !scopeAllowsSite(vis, activeSiteId)) throw forbidden('No access to this location');
+    if (activeSiteId !== undefined && !scopeAllowsSite(vis, activeSiteId)) throw forbiddenBecause('no_location_access', 'No access to this location');
     const resolved = await resolveScopeSiteIds(this.pool, vis);
     const siteFilter = activeSiteId !== undefined ? [activeSiteId] : resolved === null ? null : resolved.length > 0 ? resolved : [NO_MATCH_ID];
     const [papers, steps, accounts] = await Promise.all([this.papers(year, siteFilter), this.steps(year, siteFilter), this.accounts(p)]);

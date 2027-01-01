@@ -10398,6 +10398,34 @@ class AppLocalizationsAr extends AppLocalizations {
       'قاعدة تمنع هذا المسار من كتابة هذا الحقل.';
 
   @override
+  String get errorsDetailNoLocationAccess => 'حسابك غير مُسنَد إلى هذا الموقع.';
+
+  @override
+  String get errorsDetailNoDocumentAccess =>
+      'هذا المستند خارج ما يستطيع حسابك رؤيته.';
+
+  @override
+  String get errorsDetailNotTheCreator =>
+      'الشخص الذي كتب المستند فقط هو من يستطيع ذلك.';
+
+  @override
+  String get errorsDetailOwnRequest => 'لا يمكنك الرد على طلب وصولك أنت.';
+
+  @override
+  String get errorsDetailOwnAccount => 'لا يمكنك تغيير حسابك بهذه الطريقة.';
+
+  @override
+  String get errorsDetailTopRoleProtected =>
+      'لا يمكن تغيير دور اعتماد أعلى ما دام آخر من يحمله.';
+
+  @override
+  String get errorsDetailNeedsTopApprover =>
+      'لا يغيّر حسابًا يحمل دور اعتماد إلا معتمد أعلى.';
+
+  @override
+  String get errorsDetailCannotCheckChange => 'هذا التغيير ليس لك أن تفحصه.';
+
+  @override
   String get imapTitle => 'صندوق بريد الأوراق';
 
   @override

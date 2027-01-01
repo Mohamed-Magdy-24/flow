@@ -1,6 +1,6 @@
 import { __DocumentReadService_detail as __delegate_DocumentReadService_detail } from './document-detail.js';
 import { __DocumentReadService_cycleGraph as __delegate_DocumentReadService_cycleGraph, __DocumentReadService_voucherData as __delegate_DocumentReadService_voucherData } from './cycle-graph-and-voucher.js';
-import { forbidden, invalid, notFound } from '../../shared/errors.js';
+import { forbidden, forbiddenBecause, invalid, notFound } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { canView, hasSiteAccess, type Principal } from '../../domain/authorization.js';
 import * as state from '../../domain/document-state.js';
@@ -35,8 +35,8 @@ async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
     return { ...(rest as T), fieldsLeftOut: ['amount'] };
   }
 list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
-    if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
-    if (f.siteId && !hasSiteAccess(p, f.siteId)) throw forbidden('No access to this factory');
+    if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
+    if (f.siteId && !hasSiteAccess(p, f.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
     // A filter is a question about the papers it matches, so it may not ask about what the
     // reader may not see: filtering by another creator or handler would name them through the
     // results, and an amount range would read amounts the field rules withhold, one bound at a
@@ -58,7 +58,7 @@ list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ ite
 inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     // Per-account switch for the approval queue; default shows exactly what the roles show.
     if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
-    if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
+    if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
     return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskFields(p, this.maskNames(p, i))) }));
   }
 async signatureImage(p: Principal, id: string, stepNo: number, revision: number | null): Promise<{ mime: string; bytes: Buffer }> {

@@ -18722,6 +18722,54 @@ abstract class AppLocalizations {
   /// **'A rule forbids this workflow from writing that field.'**
   String get errorsDetailFieldRefusedByRule;
 
+  /// No description provided for @errorsDetailNoLocationAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not assigned to this location.'**
+  String get errorsDetailNoLocationAccess;
+
+  /// No description provided for @errorsDetailNoDocumentAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper is outside what your account can see.'**
+  String get errorsDetailNoDocumentAccess;
+
+  /// No description provided for @errorsDetailNotTheCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the person who wrote the paper can do this.'**
+  String get errorsDetailNotTheCreator;
+
+  /// No description provided for @errorsDetailOwnRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot answer your own access request.'**
+  String get errorsDetailOwnRequest;
+
+  /// No description provided for @errorsDetailOwnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own account this way.'**
+  String get errorsDetailOwnAccount;
+
+  /// No description provided for @errorsDetailTopRoleProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'A top approval role cannot be changed while it is the last active holder.'**
+  String get errorsDetailTopRoleProtected;
+
+  /// No description provided for @errorsDetailNeedsTopApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a top approver can change an account that holds an approval role.'**
+  String get errorsDetailNeedsTopApprover;
+
+  /// No description provided for @errorsDetailCannotCheckChange.
+  ///
+  /// In en, this message translates to:
+  /// **'This change is not yours to check.'**
+  String get errorsDetailCannotCheckChange;
+
   /// No description provided for @imapTitle.
   ///
   /// In en, this message translates to:

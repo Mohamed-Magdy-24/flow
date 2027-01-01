@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { forbidden, passwordChangeRequired, unauthorized } from '../../shared/errors.js';
+import { forbidden, forbiddenBecause, passwordChangeRequired, unauthorized } from '../../shared/errors.js';
 import { hasSiteAccess, siteScope } from '../../domain/authorization.js';
 import { runAsSystem, runWithTenant, type TenantContext } from '../../shared/tenant-context.js';
 import { capabilityDecision, type CapabilityKey } from '../../domain/capabilities.js';
@@ -71,7 +71,7 @@ export function activeSite(req: FastifyRequest): string | undefined {
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (!value || value === 'ALL') return undefined;
   if (!UUID.test(value)) throw forbidden('Invalid active location');
-  if (!req.principal || !hasSiteAccess(req.principal, value)) throw forbidden('No access to this location');
+  if (!req.principal || !hasSiteAccess(req.principal, value)) throw forbiddenBecause('no_location_access', 'No access to this location');
   return value;
 }
 

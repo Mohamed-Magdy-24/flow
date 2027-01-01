@@ -41,6 +41,13 @@ export class AppError extends Error {
 export const unauthorized = (message = 'Authentication required') => new AppError('unauthorized', message);
 export const forbidden = (message = 'Not allowed', rule?: string, ruleReason?: 'rule' | 'hard-deny' | 'no-matching-rule') =>
   new AppError('forbidden', message, undefined, rule, ruleReason);
+/**
+ * A refusal that names its cause as a reason code the screens translate. "You are not allowed to do
+ * that" is what a person reads when the server knew exactly why and said nothing; this carries the
+ * why, so the sentence can name it in the reader's language.
+ */
+export const forbiddenBecause = (reason: string, message: string) => new AppError('forbidden', message, { reason });
+
 export const passwordChangeRequired = () =>
   new AppError('password_change_required', 'Change your password before you continue');
 export const notFound = (message = 'Not found') => new AppError('not_found', message);

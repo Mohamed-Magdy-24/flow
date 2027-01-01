@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { conflict, forbidden, notFound, AppError } from '../shared/errors.js';
+import { AppError, conflict, forbidden, forbiddenBecause, notFound } from '../shared/errors.js';
 import { can, type CapabilityKey } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
 import { PrivilegeChangeStatuses, hashSnapshot, type Classification, type PrivilegeChangeKind, type PrivilegeChangeKindMap, type SettledPrivilegeChangeStatus } from '../domain/privilege-change/classify.js';
@@ -142,7 +142,7 @@ export class PrivilegeChangeService {
       const applier = this.appliers[row.kind];
       if (!applier) throw conflict(`Checking ${row.kind} changes is not wired yet`);
       const caps = this.capsFor(row);
-      if (!caps.some((cap) => can(checker, cap))) throw forbidden('Checking this change is not open to your account');
+      if (!caps.some((cap) => can(checker, cap))) throw forbiddenBecause('cannot_check_change', 'Checking this change is not open to your account');
       await applier.assertChecker(tx, checker, row);
       const maker = await this.users.loadPrincipal(tx, row.makerId);
       const stale = async (why: string) => {
@@ -181,7 +181,7 @@ export class PrivilegeChangeService {
       if (row.makerId === p.id) throw forbidden('The maker cannot check their own change; cancel it instead');
       const checker = await this.fresh(tx, p.id);
       this.assertNotBeneficiary(checker, row);
-      if (!this.capsFor(row).some((cap) => can(checker, cap))) throw forbidden('Checking this change is not open to your account');
+      if (!this.capsFor(row).some((cap) => can(checker, cap))) throw forbiddenBecause('cannot_check_change', 'Checking this change is not open to your account');
       await this.settle(tx, checker.id, row, 'rejected', note ?? null);
       return toView((await this.repo.byId(tx, id))!);
     });

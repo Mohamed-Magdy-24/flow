@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { forbidden } from '../shared/errors.js';
+import { forbidden, forbiddenBecause } from '../shared/errors.js';
 import { can, type CapabilityKey } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
 import {
@@ -162,7 +162,7 @@ export function accountAccessPrivilegeApplier(
     assertChecker: async (tx, checker, row) => {
       const payload = payloadOf(row);
       const caps = checkerCaps(payload);
-      if (!caps.some((cap) => can(checker, cap))) throw forbidden('Checking this change is not open to your account');
+      if (!caps.some((cap) => can(checker, cap))) throw forbiddenBecause('cannot_check_change', 'Checking this change is not open to your account');
       if (!('createGrant' in payload)) await assertUserInScope(tx, checker, payload.userId);
       const siteIds = 'siteIds' in payload ? payload.siteIds
         : 'createGrant' in payload ? payload.createGrant.siteIds
@@ -176,7 +176,7 @@ export function accountAccessPrivilegeApplier(
           'SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND NOT r.is_default',
           [payload.userId],
         );
-        if (held.rows.length) throw forbidden('Only a top approver can check accounts that hold approval roles');
+        if (held.rows.length) throw forbiddenBecause('needs_top_approver', 'Only a top approver can check accounts that hold approval roles');
       }
     },
     currentBase: (tx, row) => accountAccessBase(tx, payloadOf(row).userId),

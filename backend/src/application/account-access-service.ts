@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
@@ -107,7 +107,7 @@ export class AccountAccessService extends AccountCore {
       if (!can(p, 'admin.userRoles')) {
         // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
         const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND NOT r.is_default`, [userId]);
-        if (held.rows.length) throw forbidden('Only a top approver can change accounts that hold approval roles');
+        if (held.rows.length) throw forbiddenBecause('needs_top_approver', 'Only a top approver can change accounts that hold approval roles');
       }
       const types = await tx.query('SELECT id, code FROM document_types WHERE code = ANY($1) AND enabled', [input.typeCodes]);
       if (types.rows.length !== new Set(input.typeCodes).size) throw invalid('Unknown document type', { typeCodes: 'unknown' });

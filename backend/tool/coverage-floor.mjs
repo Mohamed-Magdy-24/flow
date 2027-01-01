@@ -10,6 +10,11 @@ const read = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'ut
 const summary = read('../coverage/coverage-summary.json');
 const baseline = read('../test/fixtures/coverage-baseline.json');
 
+// A percentage measured from counts wobbles between runs of the same tree (branch coverage on one
+// tree measured 78.53% and 78.55%). Anything inside this tolerance is the same measurement, so it
+// counts as level and cannot fail a run on its own noise; anything beyond it still fails.
+const TOLERANCE = 0.05;
+
 const metrics = ['lines', 'statements', 'functions', 'branches'];
 let dropped = false;
 let raised = false;
@@ -17,16 +22,16 @@ let raised = false;
 for (const metric of metrics) {
   const now = summary.total[metric].pct;
   const floor = baseline[metric];
-  const state = now < floor ? 'DROPPED' : now > floor ? 'above' : 'level';
+  const state = now < floor - TOLERANCE ? 'DROPPED' : now > floor + TOLERANCE ? 'above' : 'level';
   if (state === 'DROPPED') dropped = true;
   if (state === 'above') raised = true;
-  console.log(`${metric.padEnd(10)} ${String(now).padStart(6)}%   baseline ${String(floor).padStart(6)}%   ${state}`);
+  console.log(`${metric.padEnd(10)} ${String(now).padStart(6)}%   baseline ${String(floor).padStart(6)}%   ${state}   (tolerance ${TOLERANCE} points)`);
 }
 
 if (dropped) {
-  console.error('\nCoverage moved down against the baseline. Add the tests; do not lower the baseline to pass.');
+  console.error(`\nCoverage moved down more than ${TOLERANCE} points against the baseline. Add the tests; do not lower the baseline to pass.`);
   process.exit(1);
 }
 if (raised) {
-  console.log('\nCoverage is above the baseline: raise backend/test/fixtures/coverage-baseline.json in this change so the floor follows it up.');
+  console.log(`\nCoverage is more than ${TOLERANCE} points above the baseline: raise backend/test/fixtures/coverage-baseline.json in this change so the floor follows it up.`);
 }

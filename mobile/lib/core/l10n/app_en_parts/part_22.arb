@@ -17,5 +17,13 @@
   "errorsDetailFieldRefusedByRule": "A rule forbids this workflow from writing that field.",
   "errorsValidationFailed": "Some values were refused. Fix them and try again.",
   "errorsUnknown": "Something went wrong and the server did not say why. Nothing was saved; try again.",
-  "failed": "The server refused this request without saying why. Nothing was saved; try again."
+  "failed": "The server refused this request without saying why. Nothing was saved; try again.",
+  "errorsDetailNoLocationAccess": "Your account is not assigned to this location.",
+  "errorsDetailNoDocumentAccess": "This paper is outside what your account can see.",
+  "errorsDetailNotTheCreator": "Only the person who wrote the paper can do this.",
+  "errorsDetailOwnRequest": "You cannot answer your own access request.",
+  "errorsDetailOwnAccount": "You cannot change your own account this way.",
+  "errorsDetailTopRoleProtected": "A top approval role cannot be changed while it is the last active holder.",
+  "errorsDetailNeedsTopApprover": "Only a top approver can change an account that holds an approval role.",
+  "errorsDetailCannotCheckChange": "This change is not yours to check."
 }
