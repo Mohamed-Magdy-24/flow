@@ -11,7 +11,6 @@ import 'package:flow_mobile/features/settings/presentation/views/cycle_board_scr
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_branch_fields.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_held_by_line.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_node_comments.dart';
-import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_stage_permissions_fields.dart';
 
 /// The form inside the sheet, in the web inspector's order.
 class CycleNodeEditorForm extends StatelessWidget {
@@ -134,12 +133,8 @@ class CycleApprovalEditorBlock extends StatelessWidget {
         options: data.options,
         onEdit: onEdit,
       ),
-      CycleStagePermissionsFields(
-        strings: strings,
-        node: node,
-        options: data.options,
-        onEdit: onEdit,
-      ),
+      // The stage matrix is off the card for now: the roles belong to the paper card, not the
+      // approval card. Stored values stay untouched, so no paper in flight gains or loses access.
     ],
   );
 }
