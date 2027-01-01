@@ -13,7 +13,9 @@ import { DetailDialog } from './DetailDialog';
 export function ArchivePage() {
   const { t } = useTranslation();
   const state = useArchivePage();
-  const filtered = ['q', 'type', 'year', 'month', 'day', 'date_from', 'date_to', 'mine', 'has_files']
+  // Year, month and day are gone: his words are that a date range says the same thing with less to
+  // read (a link with a year, a month and a day is three boxes that must agree). The range stays.
+  const filtered = ['q', 'type', 'date_from', 'date_to', 'mine', 'has_files']
     .some((key) => state.params.get(key)) || Boolean(state.siteFilter);
   return (
     <>

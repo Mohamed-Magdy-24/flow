@@ -18,7 +18,7 @@ type Props = {
   setParams: (params: URLSearchParams) => void;
 };
 
-function ArchiveFilters({ params, profile, can, siteFilter, update, debouncedUpdate }: Props) {
+export function ArchiveFilters({ params, profile, can, siteFilter, update, debouncedUpdate }: Props) {
   const { t } = useTranslation();
   return (
     <form className="docfilters" onSubmit={(event) => event.preventDefault()}>
@@ -34,15 +34,6 @@ function ArchiveFilters({ params, profile, can, siteFilter, update, debouncedUpd
         <option value="">{t('topbar.allFactories')}</option>
         {(profile?.sites ?? []).map((site) => <option key={site.id} value={site.id}>{site.code}</option>)}
       </Select>
-      <Input label={t('archive.year')} type="number" min={1900} max={2100}
-        placeholder={t('archive.year')} value={params.get('year') ?? ''}
-        onChange={(event) => update('year', event.target.value)} style={{ width: '6.5rem' }} />
-      <Input label={t('archive.month')} type="number" min={1} max={12}
-        placeholder={t('archive.month')} value={params.get('month') ?? ''}
-        onChange={(event) => update('month', event.target.value)} style={{ width: '5.5rem' }} />
-      <Input label={t('archive.day')} type="number" min={1} max={31}
-        placeholder={t('archive.day')} value={params.get('day') ?? ''}
-        onChange={(event) => update('day', event.target.value)} style={{ width: '5.5rem' }} />
       <DateField label={t('archive.dateFrom')} value={params.get('date_from') ?? ''}
         onChange={(value) => update('date_from', value)} />
       <DateField label={t('archive.dateTo')} value={params.get('date_to') ?? ''}
