@@ -93,15 +93,8 @@ export const __TrackingService_setPaper: TrackingService['setPaper'] = async fun
  * waited. Each one narrows the same list, and none of them widens what the person may see - the scope
  * below still decides that first.
  */
-export interface StuckOptions {
-  minHours: number;
-  siteId?: string | null;
-  typeCode?: string | null;
-  holder?: string | null;
-  /** Calendar days the paper reached the stage it is sitting in, inclusive. Whole UTC days, as every list filter reads dates. */
-  from?: string | null;
-  to?: string | null;
-}
+import type { StuckOptions } from './tracking-types.js';
+export type { StuckOptions };
 
 export const __TrackingService_stuck: TrackingService['stuck'] = async function(this: TrackingService, p: Principal, opts: StuckOptions) {
     const sites = await this.scope(p);
@@ -123,10 +116,13 @@ export const __TrackingService_stuck: TrackingService['stuck'] = async function(
          AND ($5::text IS NULL OR coalesce(ws.role_code, au.full_name, '') = $5)
          AND ($6::date IS NULL OR si.assigned_at >= $6::date)
          AND ($7::date IS NULL OR si.assigned_at < ($7::date + 1))
+         AND ($8::text IS NULL OR $8 = 'all'
+              OR ($8 = 'mine' AND d.creator_id = $9::uuid)
+              OR ($8 = 'department' AND d.department_id = $10::uuid))
        ORDER BY si.assigned_at ASC
        LIMIT ${STUCK_DOCUMENTS_LIMIT}`,
       [sites, opts.siteId ?? null, opts.minHours, opts.typeCode ?? null, opts.holder ?? null,
-        opts.from ?? null, opts.to ?? null],
+        opts.from ?? null, opts.to ?? null, opts.whose ?? null, p.id, p.departmentId],
     );
     return r.rows.map((x) => ({ ...x, hours: Math.floor(Number(x.hours)) })) as StuckRow[];
   };

@@ -29,14 +29,15 @@ export function TrackingPage() {
   const { t } = useTranslation();
   const { activeSite, profile } = useAuth();
   const waited = useWaited();
-  const { state, setter } = useViewModelState({ minHours: 24, type: '', holder: '', from: '', to: '' });
-  const { minHours, type, holder, from, to } = state;
+  const { state, setter } = useViewModelState({ minHours: 24, type: '', holder: '', from: '', to: '', whose: 'all' });
+  const { minHours, type, holder, from, to, whose } = state;
   const setMinHours = setter('minHours'); const setType = setter('type'); const setHolder = setter('holder');
-  const setFrom = setter('from'); const setTo = setter('to');
+  const setFrom = setter('from'); const setTo = setter('to'); const setWhose = setter('whose');
   const siteId = activeSite !== ALL_SITES ? activeSite : undefined;
   const stuck = useQuery({
-    queryKey: ['tracking-stuck', minHours, siteId, type, holder, from, to],
-    queryFn: () => queries.trackingStuck(minHours, siteId, type || undefined, holder || undefined, from || undefined, to || undefined),
+    queryKey: ['tracking-stuck', minHours, siteId, type, holder, from, to, whose],
+    queryFn: () => queries.trackingStuck(minHours, siteId, type || undefined, holder || undefined,
+      from || undefined, to || undefined, whose),
   });
   // Who can hold a paper: a role, or one named person. The list comes from the papers on screen, so a
   // value always means something the person can see, and the label is the role's name when it is a role.
@@ -70,6 +71,11 @@ export function TrackingPage() {
       <div className="docfilters docfilters--labelled">
         <Select label={t('tracking.waitingAtLeast')} value={String(minHours)} onChange={(e) => setMinHours(Number(e.target.value))}>
           {[4, 24, 48, 72, 168].map((h) => <option key={h} value={h}>{waited(h)}</option>)}
+        </Select>
+        <Select label={t('tracking.whose')} value={whose} onChange={(e) => setWhose(e.target.value)}>
+          <option value="all">{t('tracking.whoseAll')}</option>
+          <option value="mine">{t('tracking.whoseMine')}</option>
+          <option value="department">{t('tracking.whoseDepartment')}</option>
         </Select>
         <Select label={t('common.type')} value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">{t('archive.allTypes')}</option>

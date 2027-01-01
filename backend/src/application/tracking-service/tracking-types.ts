@@ -1,3 +1,19 @@
+/**
+ * What the stuck-paper list may be narrowed by. Every field narrows the same list: the scope that decides
+ * what a person may see at all runs first, so no filter can widen it.
+ */
+export interface StuckOptions {
+  minHours: number;
+  siteId?: string | null;
+  typeCode?: string | null;
+  holder?: string | null;
+  /** Calendar days the paper reached the stage it is sitting in, inclusive. Whole UTC days. */
+  from?: string | null;
+  to?: string | null;
+  /** Whose papers to show: everything in scope, the ones the viewer raised, or his department's. */
+  whose?: 'all' | 'mine' | 'department' | null;
+}
+
 export interface MovementTargets {
   currentSiteId: string;
   currentSiteCode: string;

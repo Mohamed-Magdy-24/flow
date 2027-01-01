@@ -66,6 +66,10 @@
     "paperFactory": "تبع مصنع",
     "holderFilter": "يحملها",
     "reachedStageFrom": "تنتظر من تاريخ",
-    "reachedStageTo": "تنتظر إلى تاريخ"
+    "reachedStageTo": "تنتظر إلى تاريخ",
+    "whose": "أوراق مين",
+    "whoseAll": "كل من في نطاقي",
+    "whoseMine": "أوراق أنا عملتها",
+    "whoseDepartment": "أوراق قسمي"
   }
 }

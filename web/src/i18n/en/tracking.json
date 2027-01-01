@@ -66,6 +66,10 @@
     "paperFactory": "It belongs to the factory",
     "holderFilter": "Held by",
     "reachedStageFrom": "Waiting since",
-    "reachedStageTo": "Waiting until"
+    "reachedStageTo": "Waiting until",
+    "whose": "Whose papers",
+    "whoseAll": "Everyone in my scope",
+    "whoseMine": "Papers I made",
+    "whoseDepartment": "My department's papers"
   }
 }

@@ -21,6 +21,8 @@ const stuckQuery = z.object({
   /** The days the paper reached the stage it is sitting in. */
   from: calendarDay.optional(),
   to: calendarDay.optional(),
+  /** Whose papers: everything the viewer may see, his own, or his department's. */
+  whose: z.enum(['all', 'mine', 'department']).optional(),
 }).refine((q) => !q.from || !q.to || q.from <= q.to, { message: 'The first date is after the last date', path: ['from'] });
 const loadQuery = z.object({ siteId: z.string().uuid().optional() });
 
@@ -30,7 +32,7 @@ export function trackingRoutes(app: FastifyInstance, s: Services): void {
     return {
       items: await s.tracking.stuck(requirePrincipal(req), {
         minHours: q.hours, siteId: q.siteId, typeCode: q.type ?? null, holder: q.holder ?? null,
-        from: q.from ?? null, to: q.to ?? null,
+        from: q.from ?? null, to: q.to ?? null, whose: q.whose ?? null,
       }),
     };
   });

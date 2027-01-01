@@ -12,18 +12,18 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'gm', 'employee', 'accountsadmin']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'employee2', 'accountsmanager']) tokens[key] = await h.login(key);
 }, 180_000);
 afterAll(async () => { await h?.stop(); });
 
-async function submitted(typeCode: string, summary: string, as = 'employee'): Promise<string> {
+async function submitted(typeCode: string, summary: string, as = 'employee', siteId?: string): Promise<string> {
   const c = await h.call('POST', '/documents', {
     token: tokens[as]!,
-    body: { typeCode, siteId: h.sites.F1, summary, amount: '10.00', currency: 'EGP', payload: { payee: 'Acme', paymentMethod: 'transfer', purpose: 'Filter' } },
+    body: { typeCode, siteId: siteId ?? h.sites.F1, summary, amount: '10.00', currency: 'EGP', payload: { payee: 'Acme', paymentMethod: 'transfer', purpose: 'Filter' } },
   });
   expect(c.status, `creating a ${typeCode} paper`).toBe(201);
   const sent = await h.call('POST', `/documents/${c.body.id}/submit`, { token: tokens[as]!, body: { version: c.body.version } });
-  expect(sent.status, `submitting a ${typeCode} paper`).toBe(204);
+  expect(sent.status, `submitting a ${typeCode} paper as ${as}: ${JSON.stringify(sent.body)}`).toBe(204);
   return c.body.id as string;
 }
 
@@ -79,6 +79,43 @@ describe('the tracking list answers its filters', () => {
 
     expect((await h.call('GET', '/tracking/stuck?hours=0&from=2026-03-10&to=2026-03-01', { token: tokens.cfo! })).status).toBe(422);
     expect((await h.call('GET', '/tracking/stuck?hours=0&from=2026-02-30', { token: tokens.cfo! })).status).toBe(422);
+  });
+
+  it('narrows to the papers the viewer made, and to his department, without widening his scope', async () => {
+    const paperA = await submitted('CDV', 'Raised inside the department');
+    const paperB = await submitted('CDV', 'Raised by the finance lead');
+    // The two facts the filter reads are placed where they have to be found: who raised each paper, and
+    // which department it belongs to. Nothing else about the papers changes.
+    await h.pool.query(
+      `UPDATE documents SET creator_id = (SELECT id FROM users WHERE full_name = 'Hana Employee'),
+              department_id = (SELECT department_id FROM users WHERE full_name = 'Hana Employee') WHERE id = $1`,
+      [paperA],
+    );
+    await h.pool.query(
+      `UPDATE documents SET creator_id = (SELECT u.id FROM users u JOIN user_roles ur ON ur.user_id = u.id
+                                             JOIN roles r ON r.id = ur.role_id WHERE r.code = 'cfo' LIMIT 1),
+              department_id = (SELECT department_id FROM users WHERE full_name = 'Omar Employee') WHERE id = $1`,
+      [paperB],
+    );
+
+    const cfoMine = await h.call('GET', '/tracking/stuck?hours=0&whose=mine', { token: tokens.cfo! });
+    expect(cfoMine.status).toBe(200);
+    const cfoMineIds = ids(cfoMine.body).map((i) => i.id);
+    expect(cfoMineIds).toContain(paperB);
+    expect(cfoMineIds).not.toContain(paperA);
+
+    // The accounts manager holds the tracking capability; his department is placed on him so the
+    // department filter has something to answer with.
+    await h.pool.query(
+      `UPDATE users SET department_id = (SELECT department_id FROM users WHERE full_name = 'Hana Employee')
+        WHERE id = (SELECT u.id FROM users u JOIN user_roles ur ON ur.user_id = u.id JOIN roles r ON r.id = ur.role_id WHERE r.code = 'accounts_manager' LIMIT 1)`,
+    );
+    const department = await h.call('GET', '/tracking/stuck?hours=0&whose=department', { token: tokens.accountsmanager! });
+    expect(department.status).toBe(200);
+    expect(ids(department.body).map((i) => i.id)).toContain(paperA);
+    expect(ids(department.body).map((i) => i.id)).not.toContain(paperB);
+
+    expect((await h.call('GET', '/tracking/stuck?hours=0&whose=everyone', { token: tokens.accountsmanager! })).status).toBe(422);
   });
 
   it('still refuses the whole screen to a person without the capability, filters or not', async () => {
