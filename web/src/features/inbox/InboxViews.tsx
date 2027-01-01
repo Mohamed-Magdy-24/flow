@@ -3,12 +3,14 @@ import type { useInboxPage } from './useInboxPage';
 
 type InboxState = ReturnType<typeof useInboxPage>;
 import { useRef } from 'react';
-import { Archive, FileText, Pin, Search, Send, X } from 'lucide-react';
+import { Archive, FileText, Pin, Search, X } from 'lucide-react';
 import { InboxPaperPicker } from './InboxPaperPicker';
+import { InboxComposer } from './InboxComposer';
+import { InboxMessage } from './InboxMessage';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
+import { Avatar, EmptyState, SkeletonRows } from '../../design-system/components';
 export function InboxPicker({ state }: { state: InboxState }) {
   const { t } = useTranslation();
   const overlay = useRef<HTMLDivElement>(null);
@@ -134,54 +136,24 @@ export function InboxDetail({ state }: { state: InboxState }) {
       </header>
       <div className="inbox__messages">
         {state.messages.isLoading ? <SkeletonRows label={t('common.loading')} /> :
-          (state.messages.data?.items ?? []).map((message) => {
-            const own = message.sender_id === state.profile?.id;
-            return (
-              <div key={message.id} className={`inbox__msg${own ? ' inbox__msg--own' : ''}`}>
-                <div className="inbox__bubble">
-                  {!own && <div className="inbox__sender">{message.sender_name}</div>}
-                  {message.document_id && (
-                    <Link to={`/documents/${message.document_id}`} className="inbox__doclink">
-                      <FileText size={14} aria-hidden="true" />
-                      {message.document_number ?? message.document_summary ?? message.document_id}
-                    </Link>
-                  )}
-                  {message.body && <div className="inbox__body">{message.body}</div>}
-                  <div className="inbox__msgtime">{state.fmtTime(message.created_at)}</div>
-                </div>
-              </div>
-            );
-          })}
+          (state.messages.data?.items ?? []).map((message) => (
+            <InboxMessage key={message.id} message={message} own={message.sender_id === state.profile?.id}
+              time={state.fmtTime(message.created_at)} />
+          ))}
         <div ref={state.bottomRef} />
       </div>
       {state.paperOpen && (
         <InboxPaperPicker onClose={() => state.setPaperOpen(false)}
           onPick={(paperId) => {
             state.setPaperOpen(false);
-            const body = state.draft.trim();
-            state.send.mutate({ id: active.id, body, documentId: paperId });
+            state.send.mutate({ id: active.id, body: state.draft.trim(), documentId: paperId });
             state.setDraft('');
           }} />
       )}
-      {can('communication.dm') && <footer className="inbox__composer">
-        <textarea value={state.draft} onChange={(event) => state.setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              const body = state.draft.trim();
-              if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
-            }
-          }} placeholder={t('inbox.composer')} rows={1}
-          maxLength={4000} aria-label={t('inbox.composer')} />
-        <Button variant="secondary" onClick={() => state.setPaperOpen(true)} aria-label={t('inbox.sendPaper')}>
-          <FileText size={15} />
-        </Button>
-        <Button variant="primary" onClick={() => {
-          const body = state.draft.trim();
-          if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
-        }} disabled={!state.draft.trim() || state.send.isPending}
-          aria-label={t('inbox.send')}><Send size={15} /></Button>
-      </footer>}
+      {can('communication.dm') && <InboxComposer state={{
+        activeId: active.id, draft: state.draft, setDraft: state.setDraft, setPaperOpen: state.setPaperOpen,
+        send: state.send, attach: state.attach,
+      }} />}
     </section>
   );
 }

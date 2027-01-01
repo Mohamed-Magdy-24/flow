@@ -59,6 +59,11 @@ export interface DmMessage {
   document_id?: string | null;
   document_number?: string | null;
   document_summary?: string | null;
+  /** A photo or document sent with the message. */
+  attachment_id?: string | null;
+  attachment_name?: string | null;
+  attachment_mime?: string | null;
+  attachment_size?: number | null;
 }
 
 export interface DmContact {

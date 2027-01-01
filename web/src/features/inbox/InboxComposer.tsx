@@ -1,0 +1,42 @@
+import { useTranslation } from 'react-i18next';
+import { FileText, Paperclip, Send } from 'lucide-react';
+import { Button } from '../../design-system/components';
+
+/**
+ * Writing into a chat: words, a photo or document, or a paper. His section 14 asks for all three in a
+ * normal chat, so all three sit in one row under the thread.
+ */
+export function InboxComposer({ state }: { state: {
+  activeId: string; draft: string; setDraft: (value: string) => void; setPaperOpen: (open: boolean) => void;
+  send: { mutate: (v: { id: string; body: string }) => void; isPending: boolean };
+  attach: { mutate: (v: { id: string; file: File }) => void };
+} }) {
+  const { t } = useTranslation();
+  const submit = () => {
+    const body = state.draft.trim();
+    if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
+  };
+  return (
+    <footer className="inbox__composer">
+      <textarea value={state.draft} onChange={(event) => state.setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submit(); }
+        }}
+        placeholder={t('inbox.composer')} rows={1} maxLength={4000} aria-label={t('inbox.composer')} />
+      <label className="inbox__attach" aria-label={t('inbox.attachFile')} title={t('inbox.attachFile')}>
+        <Paperclip size={15} aria-hidden="true" />
+        <input type="file" hidden aria-label={t('inbox.attachFile')}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file && state.activeId) state.attach.mutate({ id: state.activeId, file });
+            event.target.value = '';
+          }} />
+      </label>
+      <Button variant="secondary" onClick={() => state.setPaperOpen(true)} aria-label={t('inbox.sendPaper')}>
+        <FileText size={15} />
+      </Button>
+      <Button variant="primary" onClick={submit} disabled={!state.draft.trim() || state.send.isPending}
+        aria-label={t('inbox.send')}><Send size={15} /></Button>
+    </footer>
+  );
+}

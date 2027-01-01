@@ -19,6 +19,7 @@
     "archive": "Archive the chat with {{name}}",
     "unarchive": "Unarchive the chat with {{name}}",
     "sendPaper": "Send a paper",
-    "searchPaper": "Number or summary of the paper"
+    "searchPaper": "Number or summary of the paper",
+    "attachFile": "Attach a photo or a document"
   }
 }

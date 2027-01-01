@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { useInboxArrange } from './useInboxArrange';
 export const formatInboxTime = (iso: string, locale: string) => {
   const date = new Date(iso);
   const today = new Date();
@@ -30,6 +31,7 @@ export function useInboxPage() {
   const setPickerTerm = setter('pickerTerm');
   const setDraft = setter('draft');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const { arrange, attach } = useInboxArrange(activeId);
   const list = useQuery({ queryKey: ['dm-list', showArchived], queryFn: () => queries.dmList(showArchived), refetchInterval: 15_000 });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: () => queries.dmContacts(), enabled: pickerOpen });
   const openConv = useMutation({
@@ -55,12 +57,6 @@ export function useInboxPage() {
       void queryClient.invalidateQueries({ queryKey: ['dm-count'] });
     },
   });
-  // Pin and archive belong to this person's list (his section 14).
-  const arrange = useMutation({
-    mutationFn: ({ id, pinned, archived }: { id: string; pinned?: boolean; archived?: boolean }) =>
-      (archived === undefined ? queries.dmPin(id, pinned!) : queries.dmArchive(id, archived)),
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['dm-list'] }); void queryClient.invalidateQueries({ queryKey: ['dm-count'] }); },
-  });
   const send = useMutation({
     mutationFn: ({ id, body, documentId }: { id: string; body: string; documentId?: string }) => queries.dmSend(id, body, documentId),
     onSuccess: () => {
@@ -85,7 +81,7 @@ export function useInboxPage() {
   return {
     t, profile, params, setParams, activeId, term, setTerm, pickerOpen, setPickerOpen,
     pickerTerm, setPickerTerm, draft, setDraft, bottomRef, list, contacts, openConv,
-    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange, paperOpen, setPaperOpen,
+    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange, paperOpen, setPaperOpen, attach,
     fmtTime: (iso: string) => formatInboxTime(iso, i18n.language),
   };
 }

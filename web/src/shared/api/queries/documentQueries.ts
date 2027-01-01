@@ -1,4 +1,6 @@
 import { siteOf } from './SiteOf';
+import { uploadFile } from '../client';
+import { fetchBlobUrl } from '../client';
 import { api } from '.././client';
 import type { AttachmentItem, ChatMessage, CycleHealthRow, DashboardSummary, DecisionTimeReport, GlobalSearchItem, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, MySignature, NotificationItem, OpenReceipt, Paged, SavedFilter } from '.././types';
 
@@ -36,8 +38,15 @@ export const documentQueries = {
   dmContacts: () => api<{ items: DmContact[] }>('/dm/contacts'),
   dmOpen: (userId: string, documentId?: string) => api<{ id: string; reused: boolean }>('/dm/conversations', { method: 'POST', body: { userId, ...(documentId ? { documentId } : {}) } }),
   dmMessages: (id: string) => api<{ items: DmMessage[] }>(`/dm/conversations/${id}/messages`),
-  dmSend: (id: string, body: string, documentId?: string) =>
-    api<DmMessage>(`/dm/conversations/${id}/messages`, { method: 'POST', body: { body, ...(documentId ? { documentId } : {}) } }),
+  dmSend: (id: string, body: string, documentId?: string, attachmentId?: string) =>
+    api<DmMessage>(`/dm/conversations/${id}/messages`, {
+      method: 'POST',
+      body: { body, ...(documentId ? { documentId } : {}), ...(attachmentId ? { attachmentId } : {}) },
+    }),
+  /** A photo or a document into a chat: the file belongs to the conversation (his section 14). */
+  dmUpload: (id: string, file: File) =>
+    uploadFile<{ id: string; fileName: string; mimeType: string; byteSize: number }>(`/dm/conversations/${id}/attachments`, file),
+  dmAttachmentUrl: (attachmentId: string) => fetchBlobUrl(`/dm/attachments/${attachmentId}/download`),
   dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
   savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
   savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),
