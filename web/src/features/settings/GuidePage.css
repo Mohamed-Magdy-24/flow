@@ -81,3 +81,17 @@
   font-size: var(--text-sm);
   color: var(--color-text-subtle);
 }
+/* The administrator's own steps lead the page; the A-to-Z list follows under its own heading. */
+.guide__group { margin-block-start: var(--space-5); }
+.guide__group-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-block-end: var(--space-1);
+}
+.guide__group-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-block-end: var(--space-3);
+  max-width: 70ch;
+}

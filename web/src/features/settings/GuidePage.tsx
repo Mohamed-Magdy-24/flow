@@ -2,11 +2,12 @@ import { useMemo } from 'react';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 import { Card, EmptyState, Input } from '../../design-system/components';
+import { GuideGroups } from './GuideGroups';
 import { PageHeader } from '../../layout/PageHeader';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { visibleGuideEntries } from '../onboarding/guide-catalog';
+import { splitGuideEntries, visibleGuideEntries } from '../onboarding/guide-catalog';
 import { readPendingGrant } from '../onboarding/role-grant';
 import './GuidePage.css';
 
@@ -35,6 +36,9 @@ export function GuidePage() {
     const q = term.trim().toLowerCase();
     return q ? titled.filter((e) => `${e.title} ${e.body}`.toLowerCase().includes(q)) : titled;
   }, [can, profile?.integrations?.usable, t, i18n.language, term]);
+
+  // The administrator's own steps come first, in the order he takes them; the rest stays A to Z.
+  const { setup, rest } = useMemo(() => splitGuideEntries(entries), [entries]);
 
   const pending =
     (profile ? readPendingGrant(profile.id) : null) ??
@@ -75,18 +79,7 @@ export function GuidePage() {
       {entries.length === 0 ? (
         <EmptyState title={t('guide.empty')} />
       ) : (
-        <div className="guide__grid">
-          {entries.map((e) => (
-            <Card key={e.id} className="guide__card">
-              <span className="guide__icon" aria-hidden="true"><BookOpen size={18} /></span>
-              <h2 className="guide__name">{e.title}</h2>
-              <p className="guide__body">{e.body}</p>
-              <Link className="btn btn--secondary guide__action" to={e.route}>
-                {e.action} <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-            </Card>
-          ))}
-        </div>
+        <GuideGroups setup={setup} rest={rest} />
       )}
       <p className="guide__replay-hint">{t('guide.replayHint')}</p>
     </>

@@ -15,6 +15,9 @@ export const guideEn = {
     newForYou: 'New for you',
     newForYouHint: 'Your role changed. Start the short tutorial for what you can do now, step by step.',
     startTutorial: 'Start the new-role tutorial',
+    setupFirst: 'Start here, in this order',
+    setupHint: 'A paper type first: nothing else means anything until there is a paper to raise. Then its cycle, the roles and rules that decide who may touch it, and the people who hold them.',
+    allFeatures: 'Everything else, A to Z',
     entry: {
       account: { title: 'Account settings', body: 'Your name, photo, language, theme and what your account may do. Your Flow ID lives here too.', action: 'Open account settings' },
       accountSecurity: { title: 'Account security', body: 'Protect your own sign-in: set a strong password you use nowhere else, turn on two-step sign-in with an authenticator app, review your active sessions, and sign out any device you do not recognise. Do this first, before anything else, so nobody can act in your name.', action: 'Open account security' },

@@ -102,6 +102,33 @@ export function visibleGuideEntries(audience: GuideAudience): GuideEntry[] {
   return GUIDE_ENTRIES.filter((e) => guideEntryVisible(e, audience));
 }
 
+/**
+ * The order an administrator sets an installation up in, and the order the Guide shows first.
+ *
+ * The software is paper-based (his line 322): a paper type comes before the cycle that moves it, the
+ * cycle before the roles and rules that decide who may touch it, and the people last. Everything else
+ * stays A to Z below. A person who may not configure a step never sees it: the list is filtered by the
+ * same capabilities the routes check, and this order is applied only to what is left.
+ */
+export const GUIDE_SETUP_ORDER: readonly string[] = [
+  'documentTypes',
+  'cycles',
+  'automation',
+  'roles',
+  'access',
+  'rules',
+  'paperPermissions',
+  'users',
+  'locations',
+];
+
+/** Splits what a person may read into the setup steps, in build order, and everything else. */
+export function splitGuideEntries<T extends { id: string }>(entries: readonly T[]): { setup: T[]; rest: T[] } {
+  const rank = (id: string) => GUIDE_SETUP_ORDER.indexOf(id);
+  const setup = entries.filter((e) => rank(e.id) >= 0).sort((a, b) => rank(a.id) - rank(b.id));
+  return { setup, rest: entries.filter((e) => rank(e.id) < 0) };
+}
+
 /** One screen of the first-login flow: welcome screens, then setup steps in build order. */
 export interface OnboardingStep {
   id: string;
