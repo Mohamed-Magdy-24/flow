@@ -27,9 +27,9 @@ export const __CanvasService_writeCanvas: CanvasService['writeCanvas'] = async f
         const values = [
           node.kind, node.label, node.icon, node.posX, node.posY,
           // A subflow stage is held by nobody, whatever the client sent as its owner.
-          node.kind === 'subflow' ? 'none' : node.ownerKind,
-          node.kind === 'subflow' ? null : (node.ownerUserId ?? null),
-          node.kind === 'subflow' ? null : (node.ownerRole ?? null),
+          node.kind === 'subflow' || node.kind === 'paper' ? 'none' : node.ownerKind,
+          node.kind === 'subflow' || node.kind === 'paper' ? null : (node.ownerUserId ?? null),
+          node.kind === 'subflow' || node.kind === 'paper' ? null : (node.ownerRole ?? null),
           node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
           // The papers a stage raises live in their own column: that is the one the engine reads
           // when the stage is approved, so the panel and the engine share one source of truth.

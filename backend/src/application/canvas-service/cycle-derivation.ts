@@ -77,6 +77,12 @@ export const __CanvasService_deriveSteps: CanvasService['deriveSteps'] = async f
     await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [workflowId]);
     for (const [index, node] of order.entries()) {
       const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string; approvalQuorum?: unknown; stagePermissions?: unknown };
+      if (node.kind === 'paper') {
+        // A paper card marks where a paper is raised: nothing waits there, so no step is derived and
+        // the card is not numbered. Its two sides stay as drawn.
+        await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE id = $1', [node.id]);
+        continue;
+      }
       if (node.kind === 'subflow') {
         // Held by nobody: the step exists so the paper has somewhere to wait, and its outcome
         // arrives from the linked paper, never from a person deciding this stage.

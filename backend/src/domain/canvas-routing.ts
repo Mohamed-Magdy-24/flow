@@ -20,6 +20,8 @@ export interface RoutingEdge {
 
 /** The cards a paper stops at: an approval card saved before the split, and the two that replaced it. */
 const STAGE_KINDS = new Set(['approval', 'sign', 'review', 'subflow']);
+/** A paper card marks where a paper is raised; it is not a stage and nothing waits on it. */
+const PAPER_KIND = 'paper';
 
 /** Why this canvas cannot be a route, in words the editor can show; null when it can. */
 export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonly RoutingEdge[]): string | null {
@@ -56,6 +58,10 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
       if (sides.filter((e) => e.branch === 'true').length !== 1 || sides.filter((e) => e.branch === 'false').length !== 1) {
         return 'A condition stage needs one true connection and one false connection';
       }
+    } else if (node.kind === PAPER_KIND) {
+      // A paper card that came from a call-paper card keeps both sides it was drawn with, so nothing
+      // moves under a paper; only the true side is used, and the card says so in its own text.
+      if (outgoing.length > 2) return 'A paper card keeps at most the two sides it was drawn with';
     } else if (outgoing.some((e) => e.branch)) {
       // A decision stage's own outcome is its branch: approved goes on, returned goes back to
       // whoever the false side names. It needs no field condition to have those two sides, which is

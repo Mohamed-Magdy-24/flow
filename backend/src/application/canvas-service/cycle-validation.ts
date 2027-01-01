@@ -71,7 +71,7 @@ export async function checkCycleReferences(tx: pg.PoolClient, workflowId: string
   // The start card names the paper it raises, picked from the types that exist - never a name typed
   // in. A code that is gone or switched off would leave a card that raises nothing.
   const paperCodes = [...new Set(input.nodes
-    .filter((n) => n.kind === 'trigger')
+    .filter((n) => n.kind === 'trigger' || n.kind === 'paper')
     .map((n) => (n.config as { documentTypeCode?: unknown }).documentTypeCode)
     .filter((code): code is string => typeof code === 'string' && code.length > 0))];
   if (paperCodes.length > 0) {
