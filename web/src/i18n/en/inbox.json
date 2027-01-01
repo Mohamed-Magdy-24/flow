@@ -22,6 +22,11 @@
     "searchPaper": "Number or summary of the paper",
     "attachFile": "Attach a photo or a document",
     "recordVoice": "Record a voice message",
-    "stopRecording": "Stop and send the recording"
+    "stopRecording": "Stop and send the recording",
+    "stickers": "Stickers",
+    "sendSticker": "Send a sticker",
+    "newSticker": "New sticker from a picture",
+    "deleteSticker": "Remove sticker",
+    "noStickers": "No stickers yet. Make one from a picture."
   }
 }

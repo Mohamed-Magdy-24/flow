@@ -6,6 +6,7 @@ import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { invalid } from '../../../shared/errors.js';
 import { setDownloadHeaders } from '../download-headers.js';
+import { dmStickerRoutes } from './dm-sticker-routes.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const openBody = z.object({ userId: z.string().uuid(), documentId: z.string().uuid().optional() }).strict();
@@ -19,6 +20,7 @@ const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).defa
 
 export function dmRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
+  dmStickerRoutes(app, s);
 
   app.get('/dm/contacts', guard, async (req) => {
     return { items: await s.dms.contacts(requirePrincipal(req)) };

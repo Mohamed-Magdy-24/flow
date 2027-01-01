@@ -8,9 +8,7 @@ import type { NotificationRepository } from '../infrastructure/repositories/noti
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import { canOpenDocument } from './document-visibility.js';
-
-/** Characters of a DM shown in the notification preview. */
-const NOTIFICATION_EXCERPT_MAX = 120;
+import { notifyDmMessage } from './dm-notify.js';
 
 
 export class DmService {
@@ -107,21 +105,10 @@ export class DmService {
       throw invalid('That file does not belong to this conversation', { attachmentId: 'unknown' });
     }
     const row = await this.dms.insertMessage(this.pool, conversationId, p.id, text, documentId ?? null, attachmentId ?? null);
-    const others = await this.dms.otherParticipants(this.pool, conversationId, p.id);
-    if (others.length > 0) {
-      await this.notifications.insertMany(
-        this.pool,
-        others.map((userId) => ({
-          userId,
-          documentId: null,
-          event: 'dm_message',
-          payload: {
-            conversationId, senderName: row.sender_name,
-            excerpt: (text || row.document_number || row.attachment_name || '').slice(0, NOTIFICATION_EXCERPT_MAX),
-          },
-        })),
-      );
-    }
+    await notifyDmMessage(
+      { pool: this.pool, dms: this.dms, notifications: this.notifications },
+      { conversationId, senderId: p.id, senderName: row.sender_name, excerpt: text || row.document_number || row.attachment_name || '' },
+    );
     return row;
   }
 

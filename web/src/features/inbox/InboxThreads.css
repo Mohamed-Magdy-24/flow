@@ -180,3 +180,17 @@
   color: var(--color-chip-text);
   border-color: transparent;
 }
+/* A sticker sits on the chat itself, with no bubble behind it, the way a sticker does. */
+.inbox__bubble--sticker,
+.inbox__msg--own .inbox__bubble--sticker {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+.inbox__sticker {
+  width: 8rem;
+  height: 8rem;
+  object-fit: contain;
+  display: block;
+}

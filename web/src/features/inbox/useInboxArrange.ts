@@ -25,5 +25,12 @@ export function useInboxArrange(activeId: string | null) {
       void queryClient.invalidateQueries({ queryKey: ['dm-list'] });
     },
   });
-  return { arrange, attach };
+  const sticker = useMutation({
+    mutationFn: ({ id, stickerId }: { id: string; stickerId: string }) => queries.dmSendSticker(id, stickerId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['dm-messages', activeId] });
+      void queryClient.invalidateQueries({ queryKey: ['dm-list'] });
+    },
+  });
+  return { arrange, attach, sticker };
 }

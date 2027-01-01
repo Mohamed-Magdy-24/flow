@@ -31,7 +31,7 @@ export function useInboxPage() {
   const setPickerTerm = setter('pickerTerm');
   const setDraft = setter('draft');
   const bottomRef = useRef<HTMLDivElement>(null);
-  const { arrange, attach } = useInboxArrange(activeId);
+  const { arrange, attach, sticker } = useInboxArrange(activeId);
   const list = useQuery({ queryKey: ['dm-list', showArchived], queryFn: () => queries.dmList(showArchived), refetchInterval: 15_000 });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: () => queries.dmContacts(), enabled: pickerOpen });
   const openConv = useMutation({
@@ -81,7 +81,7 @@ export function useInboxPage() {
   return {
     t, profile, params, setParams, activeId, term, setTerm, pickerOpen, setPickerOpen,
     pickerTerm, setPickerTerm, draft, setDraft, bottomRef, list, contacts, openConv,
-    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange, paperOpen, setPaperOpen, attach,
+    conversations, active, messages, send, filtered, showArchived, setShowArchived, arrange, paperOpen, setPaperOpen, attach, sticker,
     fmtTime: (iso: string) => formatInboxTime(iso, i18n.language),
   };
 }

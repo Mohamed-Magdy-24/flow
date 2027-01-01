@@ -7,7 +7,7 @@ import { OidcClient } from '../application/oidc/oidc-client.js'; import { OidcSe
 import { ArchiveService } from '../application/archive-service.js';
 import { AttachmentService } from '../application/attachment-service.js';
 import { ChatService } from '../application/chat-service.js';
-import { DmService } from '../application/dm-service.js';
+import { DmService } from '../application/dm-service.js'; import { DmStickerService } from '../application/dm-sticker-service.js'; import { DmStickerRepository } from '../infrastructure/repositories/dm-sticker-repository.js';
 import { SlaService } from '../application/sla-service.js';
 import { DeadlineService } from '../application/deadline-service.js';
 import { RetentionService } from '../application/retention-service.js';
@@ -102,7 +102,7 @@ siteSvc = new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims, not
 /* eslint-enable prefer-const */
 // Email-to-paper (#55): one pipeline for the paste endpoint and the mailbox
 // poller; the poller is inert until the operator enables and configures it.
-const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads, new DmRepository());
+const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads, new DmRepository()); const stickers = new DmStickerService(pool, new DmStickerRepository(), archiveStore, uploads, new DmRepository(), notifications);
 const emailPaper = new EmailPaperService({ pool, users, documentLifecycle, attachments });
 const imapPoller = new ImapPoller(config.imap, new NodeImapTransport(), (raw) => emailPaper.ingestFromMailbox(raw, config.imap));
 const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets, new NotificationRepository());
@@ -181,7 +181,7 @@ return {
     privilegeChanges,
     sites: siteSvc,
     roles: rolesSvc,
-    attachments, emailPaper, imapPoller,
+    attachments, stickers, emailPaper, imapPoller,
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, users, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),

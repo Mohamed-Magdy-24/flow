@@ -18,6 +18,7 @@
   color: color-mix(in srgb, currentColor 60%, transparent);
 }
 .inbox__composer {
+  position: relative;
   display: flex;
   gap: var(--space-2);
   align-items: flex-end;
@@ -102,4 +103,55 @@
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* The sticker set, opened from the composer (his section 14: "create stickers"). */
+.inbox__stickers {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  bottom: 100%;
+  margin-bottom: var(--space-2);
+  width: min(22rem, 90%);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  z-index: 20;
+}
+.inbox__stickershead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+}
+.inbox__stickersempty {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+.inbox__stickersgrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.inbox__stickersgrid li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.inbox__stickerbtn {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.inbox__stickerbtn img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
 }

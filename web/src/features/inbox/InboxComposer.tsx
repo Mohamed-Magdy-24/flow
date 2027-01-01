@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, Mic, Paperclip, Send, Square } from 'lucide-react';
+import { FileText, Mic, Paperclip, Send, Smile, Square } from 'lucide-react';
 import { Button } from '../../design-system/components';
 import { useVoiceRecorder } from './useVoiceRecorder';
+import { InboxStickerPicker } from './InboxStickerPicker';
 
 /**
  * Writing into a chat: words, a photo or document, or a paper. His section 14 asks for all three in a
@@ -11,8 +13,10 @@ export function InboxComposer({ state }: { state: {
   activeId: string; draft: string; setDraft: (value: string) => void; setPaperOpen: (open: boolean) => void;
   send: { mutate: (v: { id: string; body: string }) => void; isPending: boolean };
   attach: { mutate: (v: { id: string; file: File }) => void };
+  sendSticker: { mutate: (v: { id: string; stickerId: string }) => void };
 } }) {
   const { t } = useTranslation();
+  const [stickersOpen, setStickersOpen] = useState(false);
   const voice = useVoiceRecorder((file) => state.attach.mutate({ id: state.activeId, file }));
   const submit = () => {
     const body = state.draft.trim();
@@ -20,6 +24,13 @@ export function InboxComposer({ state }: { state: {
   };
   return (
     <footer className="inbox__composer">
+      {stickersOpen && (
+        <InboxStickerPicker onClose={() => setStickersOpen(false)}
+          onPick={(stickerId) => {
+            setStickersOpen(false);
+            if (state.activeId) state.sendSticker.mutate({ id: state.activeId, stickerId });
+          }} />
+      )}
       <textarea value={state.draft} onChange={(event) => state.setDraft(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submit(); }
@@ -41,6 +52,10 @@ export function InboxComposer({ state }: { state: {
           {voice.recording ? <Square size={15} /> : <Mic size={15} />}
         </Button>
       )}
+      <Button variant="secondary" aria-pressed={stickersOpen} aria-label={t('inbox.sendSticker')}
+        onClick={() => setStickersOpen((open) => !open)}>
+        <Smile size={15} />
+      </Button>
       <Button variant="secondary" onClick={() => state.setPaperOpen(true)} aria-label={t('inbox.sendPaper')}>
         <FileText size={15} />
       </Button>

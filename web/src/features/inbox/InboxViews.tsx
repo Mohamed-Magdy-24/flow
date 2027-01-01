@@ -152,7 +152,7 @@ export function InboxDetail({ state }: { state: InboxState }) {
       )}
       {can('communication.dm') && <InboxComposer state={{
         activeId: active.id, draft: state.draft, setDraft: state.setDraft, setPaperOpen: state.setPaperOpen,
-        send: state.send, attach: state.attach,
+        send: state.send, attach: state.attach, sendSticker: state.sticker,
       }} />}
     </section>
   );

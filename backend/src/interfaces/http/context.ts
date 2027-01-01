@@ -12,7 +12,7 @@ import type { AttachmentService } from '../../application/attachment-service.js'
 import type { ArchiveService } from '../../application/archive-service.js';
 import type { ChatService } from '../../application/chat-service.js';
 import type { DelegationService } from '../../application/delegation-service.js';
-import type { DmService } from '../../application/dm-service.js';
+import type { DmService } from '../../application/dm-service.js'; import type { DmStickerService } from '../../application/dm-sticker-service.js';
 import type { SlaService } from '../../application/sla-service.js';
 import type { DeadlineService } from '../../application/deadline-service.js';
 import type { RetentionService } from '../../application/retention-service.js';
@@ -82,6 +82,7 @@ export interface Services {
   sites: SiteService;
   roles: RoleService;
   attachments: AttachmentService;
+  stickers: DmStickerService;
   archive: ArchiveService;
   chat: ChatService;
   delegations: DelegationService;

@@ -22,6 +22,11 @@
     "searchPaper": "رقم الورقة أو ملخصها",
     "attachFile": "أرفق صورة أو مستندًا",
     "recordVoice": "سجّل رسالة صوتية",
-    "stopRecording": "أوقف وأرسل التسجيل"
+    "stopRecording": "أوقف وأرسل التسجيل",
+    "stickers": "الملصقات",
+    "sendSticker": "أرسل ملصقًا",
+    "newSticker": "ملصق جديد من صورة",
+    "deleteSticker": "حذف الملصق",
+    "noStickers": "لا توجد ملصقات بعد. اصنع واحدًا من صورة."
   }
 }

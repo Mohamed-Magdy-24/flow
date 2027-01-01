@@ -64,6 +64,9 @@ export interface DmMessage {
   attachment_name?: string | null;
   attachment_mime?: string | null;
   attachment_size?: number | null;
+  /** A sticker sent with the message (his section 14). */
+  sticker_id?: string | null;
+  sticker_label?: string | null;
 }
 
 export interface DmContact {

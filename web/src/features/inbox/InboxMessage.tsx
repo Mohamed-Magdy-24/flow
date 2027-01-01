@@ -16,9 +16,15 @@ export function InboxMessage({ message, own, time }: { message: DmMessage; own: 
     staleTime: 5 * 60_000,
   });
   const image = Boolean(message.attachment_mime?.startsWith('image/'));
+  const sticker = useQuery({
+    queryKey: ['dm-sticker', message.sticker_id],
+    queryFn: () => queries.dmStickerUrl(message.sticker_id!),
+    enabled: Boolean(message.sticker_id),
+    staleTime: 5 * 60_000,
+  });
   return (
     <div className={`inbox__msg${own ? ' inbox__msg--own' : ''}`}>
-      <div className="inbox__bubble">
+      <div className={`inbox__bubble${message.sticker_id ? ' inbox__bubble--sticker' : ''}`}>
         {!own && <div className="inbox__sender">{message.sender_name}</div>}
         {message.document_id && (
           <Link to={`/documents/${message.document_id}`} className="inbox__doclink">
@@ -38,6 +44,9 @@ export function InboxMessage({ message, own, time }: { message: DmMessage; own: 
                 <FileText size={14} aria-hidden="true" /> {message.attachment_name}
                 {message.attachment_size ? ` · ${Math.max(1, Math.round(message.attachment_size / 1024))} KB` : ''}
               </a>
+        )}
+        {message.sticker_id && sticker.data && (
+          <img className="inbox__sticker" src={sticker.data} alt={message.sticker_label ?? ''} />
         )}
         {message.body && <div className="inbox__body">{message.body}</div>}
         <div className="inbox__msgtime">{time}</div>

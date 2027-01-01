@@ -2,7 +2,7 @@ import { siteOf } from './SiteOf';
 import { uploadFile } from '../client';
 import { fetchBlobUrl } from '../client';
 import { api } from '.././client';
-import type { AttachmentItem, ChatMessage, CycleHealthRow, DashboardSummary, DecisionTimeReport, GlobalSearchItem, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, MySignature, NotificationItem, OpenReceipt, Paged, SavedFilter } from '.././types';
+import type { AttachmentItem, ChatMessage, CycleHealthRow, DashboardSummary, DecisionTimeReport, GlobalSearchItem, DmContact, DmConversation, DmMessage, DmSticker, DocumentDetail, DocumentListItem, MySignature, NotificationItem, OpenReceipt, Paged, SavedFilter } from '.././types';
 
 /** documentQueries — one domain slice of the queries object. */
 export const documentQueries = {
@@ -47,6 +47,13 @@ export const documentQueries = {
   dmUpload: (id: string, file: File) =>
     uploadFile<{ id: string; fileName: string; mimeType: string; byteSize: number }>(`/dm/conversations/${id}/attachments`, file),
   dmAttachmentUrl: (attachmentId: string) => fetchBlobUrl(`/dm/attachments/${attachmentId}/download`),
+  /** A person's own stickers, and making one from a picture (his section 14). */
+  dmStickers: () => api<{ items: DmSticker[] }>('/dm/stickers'),
+  dmStickerCreate: (file: File) => uploadFile<DmSticker>('/dm/stickers', file),
+  dmStickerRemove: (id: string) => api<void>(`/dm/stickers/${id}`, { method: 'DELETE' }),
+  dmStickerUrl: (id: string) => fetchBlobUrl(`/dm/stickers/${id}/file`),
+  dmSendSticker: (id: string, stickerId: string) =>
+    api<DmMessage>(`/dm/conversations/${id}/stickers`, { method: 'POST', body: { stickerId } }),
   dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
   savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
   savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),

@@ -44,7 +44,7 @@ export interface DmMessageRow {
   attachment_id: string | null;
   attachment_name: string | null;
   attachment_mime: string | null;
-  attachment_size: number | null;
+  attachment_size: number | null; sticker_id: string | null; sticker_label: string | null;
 }
 
 export class DmRepository {
@@ -127,10 +127,10 @@ export class DmRepository {
     const r = await db.query(
       `SELECT m.id, m.conversation_id, m.sender_id, u.full_name AS sender_name, m.body, m.created_at,
               m.document_id, d.number AS document_number, d.summary AS document_summary,
-              m.attachment_id, a.file_name AS attachment_name, a.mime_type AS attachment_mime, a.byte_size AS attachment_size
+              m.attachment_id, a.file_name AS attachment_name, a.mime_type AS attachment_mime, a.byte_size AS attachment_size, m.sticker_id, st.label AS sticker_label
        FROM dm_messages m JOIN users u ON u.id = m.sender_id
        LEFT JOIN documents d ON d.id = m.document_id
-       LEFT JOIN dm_attachments a ON a.id = m.attachment_id
+       LEFT JOIN dm_attachments a ON a.id = m.attachment_id LEFT JOIN dm_stickers st ON st.id = m.sticker_id
        WHERE m.conversation_id = $1 ORDER BY m.created_at DESC LIMIT $2`,
       [conversationId, limit],
     );
@@ -139,12 +139,12 @@ export class DmRepository {
 
   async insertMessage(
     db: Db, conversationId: string, senderId: string, body: string,
-    documentId: string | null = null, attachmentId: string | null = null,
+    documentId: string | null = null, attachmentId: string | null = null, stickerId: string | null = null,
   ): Promise<DmMessageRow> {
     const r = await db.query(
-      `INSERT INTO dm_messages (conversation_id, sender_id, body, document_id, attachment_id) VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, conversation_id, sender_id, body, created_at, document_id, attachment_id`,
-      [conversationId, senderId, body, documentId, attachmentId],
+      `INSERT INTO dm_messages (conversation_id, sender_id, body, document_id, attachment_id, sticker_id) VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, conversation_id, sender_id, body, created_at, document_id, attachment_id, sticker_id`,
+      [conversationId, senderId, body, documentId, attachmentId, stickerId],
     );
     const row = r.rows[0] as DmMessageRow & { sender_name?: string };
     const u = await db.query('SELECT full_name FROM users WHERE id = $1', [senderId]);
