@@ -6,6 +6,7 @@ import { CyclesApprovalFields } from './CyclesApprovalFields';
 import { CyclesOwnerFields, CyclesSubflowFields } from './CyclesFields';
 import { propertyName, refusedElsewhere } from './canvasRefusalFields';
 import { CyclesPaperFields } from './CyclesPaperFields';
+import { CyclesPaperRoles } from './CyclesPaperRoles';
 import { STAGE_KINDS } from './Kinds';
 
 export function CyclesInspector({
@@ -18,6 +19,7 @@ export function CyclesInspector({
       {node.kind === 'paper' && <>
         <CyclesPaperFields node={node} types={types} i18n={i18n} nodeUpdate={nodeUpdate} />
         {node.config?.unusedSide && <p className="cboard__hint" role="status">{t('canvas.paperUnusedSide')}</p>}
+        <CyclesPaperRoles node={node} board={board} people={people} roles={roles} roleName={roleName} nodeUpdate={nodeUpdate} />
       </>}
       {STAGE_KINDS.includes(node.kind) && <p className="cboard__hint">{t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link></p>}
       <Input label={t('canvas.label')} required value={labelOf(node)} maxLength={80} error={refusal?.label}

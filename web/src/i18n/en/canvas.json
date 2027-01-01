@@ -192,6 +192,8 @@
     "paperNoRoles": "nobody yet",
     "noPapers": "You have not made a paper type yet, so there is nothing to raise.",
     "noPapersAction": "Make one",
-    "paperUnusedSide": "This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn."
+    "paperUnusedSide": "This card came from a call-paper card: only the approved side is used, and the other line is left as it was drawn.",
+    "paperRolesOwn": "These are the roles of the paper: they apply to every stage of it.",
+    "paperRolesMixed": "The stages of this board carry different roles, so each stage keeps its own; this card does not replace them."
   }
 }
