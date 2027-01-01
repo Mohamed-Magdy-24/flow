@@ -158,5 +158,11 @@ export const __AutomationActionHandlers_createPaper: AutomationActionHandlers['c
         }
       }
     }
-    return { kind: 'continue', output: { paperId: documentId, submitted: config.submit }, vars: { createdPaperId: documentId } };
+    // Remembered under the node that raised it as well, so a later node can reference "the paper this
+    // node produced" and not only "the paper this run created".
+    return {
+      kind: 'continue',
+      output: { paperId: documentId, submitted: config.submit },
+      vars: { createdPaperId: documentId, papers: { [args.step.nodeId]: documentId } },
+    };
   };

@@ -3,6 +3,7 @@ import type { Principal } from '../../domain/authorization.js';
 import { hasSiteAccess } from '../../domain/authorization.js';
 import { stepIdempotencyKey, type AutomationReason, type RetryPolicy } from '../../domain/automation-policy.js';
 import { type TriggerConfig } from '../../domain/automation-definition.js';
+import type { PaperRef } from '../../domain/automation-definition/definition-schema.js';
 import { evaluateCondition, type AutomationContext } from '../../domain/automation-condition.js';
 import { automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../../domain/rules/fields.js';
 import type { EventRow, RunCursor, RunRow, VersionRow, WorkflowRow } from '../../infrastructure/repositories/automation-repository.js';
@@ -89,12 +90,24 @@ constructor( readonly deps: AutomationEngineDeps) {
     });
   }
  async paperFor(
-    target: 'trigger_paper' | 'created_paper',
+    target: 'trigger_paper' | 'created_paper' | PaperRef,
     args: { run: RunRow; event: EventRow; context: AutomationContext },
     tx?: pg.PoolClient,
   ) {
-    const id = target === 'created_paper' ? String(args.run.cursor.vars?.createdPaperId ?? '') : String(args.event.documentId ?? '');
-    if (!id) throw new StepFailure('paper_not_found', false, target === 'created_paper' ? 'no paper has been created by this run yet' : 'the trigger carried no paper');
+    // His template model: the paper in THIS run by default, an upstream node's output, or a fixed paper
+    // the config labels as fixed. The two old strings keep their meaning for boards already saved.
+    const vars = (args.run.cursor.vars ?? {}) as { createdPaperId?: string; papers?: Record<string, string> };
+    const id = typeof target === 'string'
+      ? (target === 'created_paper' ? String(vars.createdPaperId ?? '') : String(args.run.documentId ?? args.event.documentId ?? ''))
+      : target.ref === 'run_paper'
+        ? String(args.run.documentId ?? args.event.documentId ?? '')
+        : target.ref === 'node'
+          ? String(vars.papers?.[target.nodeId] ?? '')
+          : target.documentId;
+    const why = typeof target === 'string'
+      ? (target === 'created_paper' ? 'no paper has been created by this run yet' : 'the trigger carried no paper')
+      : target.ref === 'node' ? `the node ${target.nodeId} has produced no paper in this run` : 'there is no paper in this run';
+    if (!id) throw new StepFailure('paper_not_found', false, why);
     const doc = await this.repo.documentById(tx ?? this.pool, id, !!tx);
     if (!doc) throw new StepFailure('paper_not_found', false, `paper ${id} does not exist`);
     return doc;

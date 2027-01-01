@@ -141,10 +141,26 @@ export const createPaperConfig = z
   })
   .strict();
 
+
+/**
+ * Which paper an action works on. His template model: the canvas belongs to a paper TYPE, so a
+ * reference is instance-relative by default - the paper in this run - or an upstream node's output.
+ * A hand-picked paper survives only as an explicit `fixed` reference, and it says so in the config.
+ */
+export const paperRefSchema = z.discriminatedUnion('ref', [
+  z.object({ ref: z.literal('run_paper') }).strict(),
+  z.object({ ref: z.literal('node'), nodeId: z.string().min(1).max(40) }).strict(),
+  z.object({ ref: z.literal('fixed'), documentId: z.string().uuid() }).strict(),
+]);
+
+/** A target as a saved definition may carry it: the old two strings, or a reference. */
+const targetSchema = z.union([z.enum(['trigger_paper', 'created_paper']), paperRefSchema]);
+
+export type PaperRef = z.infer<typeof paperRefSchema>;
 export const setFieldConfig = z
   .object({
     action: z.literal('set_field'),
-    target: z.enum(['trigger_paper', 'created_paper']),
+    target: targetSchema,
     field: z.string().min(1).max(120),
     value: templateText,
   })
@@ -153,7 +169,7 @@ export const setFieldConfig = z
 export const assignStageConfig = z
   .object({
     action: z.literal('assign_stage'),
-    target: z.enum(['trigger_paper', 'created_paper']),
+    target: targetSchema,
     toUserId: z.string().uuid().nullable().optional(),
     toRole: z.string().max(60).nullable().optional(),
   })
@@ -162,7 +178,7 @@ export const assignStageConfig = z
 export const decideConfig = z
   .object({
     action: z.literal('decide'),
-    target: z.enum(['trigger_paper', 'created_paper']),
+    target: targetSchema,
     decision: z.enum(['approve', 'return']),
     comment: templateText.optional(),
   })
