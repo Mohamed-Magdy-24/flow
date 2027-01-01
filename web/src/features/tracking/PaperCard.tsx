@@ -9,14 +9,22 @@ import { iso } from '../../shared/bidi';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { PersonSelect } from '../documents/PersonSelect';
-import { useApiError } from '../../shared/hooks/useApiError';
-interface PaperCardView { open: boolean; xfer: string | null; holder: string; location: string }
-const INITIAL_PAPER_CARD: PaperCardView = { open: false, xfer: null, holder: '', location: '' };
-export function PaperCard({ documentId }: { documentId: string }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const { state, setter } = useViewModelState(INITIAL_PAPER_CARD); const { open, xfer, holder, location } = state; const setOpen = setter('open'); const setXfer = setter('xfer'); const setHolder = setter('holder'); const setLocation = setter('location'); const query = useQuery({ queryKey: ['tracking-paper', documentId], queryFn: () => queries.trackingPaper(documentId) }); const paper = query.data; const close = useCallback(() => setOpen(false), [setOpen]); const save = useMutation({ mutationFn: () => queries.trackingSetPaper(documentId, { holder: holder.trim() || null, location: location.trim() || null }), onSuccess: async () => { setOpen(false); toast('success', t('tracking.paperSaved')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); }, onError: (e) => toast('error', apiError(e)), });
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+interface PaperCardView {
+  open: boolean; xfer: string | null; holder: string; location: string;
+  /** The sentences for the parts of the paper's own record the server refused. */
+  saveError: { [field: string]: string } | null;
+}
+const INITIAL_PAPER_CARD: PaperCardView = { open: false, xfer: null, holder: '', location: '', saveError: null };
+export function PaperCard({ documentId }: { documentId: string }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const fieldErrors = useFieldErrors(); const queryClient = useQueryClient(); const { state, setter } = useViewModelState(INITIAL_PAPER_CARD); const { open, xfer, holder, location, saveError } = state; const setSaveError = setter('saveError'); const setOpen = setter('open'); const setXfer = setter('xfer'); const setHolder = setter('holder'); const setLocation = setter('location'); const query = useQuery({ queryKey: ['tracking-paper', documentId], queryFn: () => queries.trackingPaper(documentId) }); const paper = query.data; const close = useCallback(() => setOpen(false), [setOpen]); const save = useMutation({ mutationFn: () => queries.trackingSetPaper(documentId, { holder: holder.trim() || null, location: location.trim() || null }), onSuccess: async () => { setOpen(false); toast('success', t('tracking.paperSaved')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); }, onError: (e) => toast('error', apiError(e)), });
   const transfer = useMutation({
     mutationFn: () => queries.trackingTransfer(documentId, xfer),
     onSuccess: async () => { setXfer(null); toast('success', t('granular.transferred')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); await queryClient.invalidateQueries({ queryKey: ['tracking-trail', documentId] }); },
-    onError: (e) => toast('error', apiError(e)),
+    onError: (e) => {
+      // The refused value keeps its own sentence; the banner says nothing was recorded.
+      setSaveError(fieldErrors(e));
+      toast('error', apiError(e));
+    },
   });
   const remind = useMutation({
     mutationFn: () => queries.trackingRemind(documentId),
@@ -85,8 +93,8 @@ export function PaperCard({ documentId }: { documentId: string }) { const { t } 
             </>
           }
         >
-          <Input label={t('tracking.paperHolder')} value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={120} optional />
-          <Input label={t('tracking.paperLocation')} value={location} onChange={(e) => setLocation(e.target.value)} maxLength={120} optional />
+          <Input label={t('tracking.paperHolder')} value={holder} error={saveError?.holder} onChange={(e) => { setHolder(e.target.value); setSaveError(null); }} maxLength={120} optional />
+          <Input label={t('tracking.paperLocation')} value={location} error={saveError?.location} onChange={(e) => { setLocation(e.target.value); setSaveError(null); }} maxLength={120} optional />
         </Dialog>
       )}
     </Card>
