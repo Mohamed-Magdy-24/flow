@@ -19,6 +19,15 @@
   padding: var(--space-4);
   background: var(--color-surface);
 }
+.dash-kpi--link {
+  text-decoration: none;
+  color: inherit;
+}
+.dash-kpi--link:hover .dash-kpi__label,
+.dash-kpi--link:focus-visible .dash-kpi__label {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
 .dash-kpi__top {
   display: flex;
   align-items: center;

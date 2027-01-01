@@ -1,21 +1,37 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { BarChart, Card, ColumnChart, EmptyState, PieChart, Tabs } from '../../design-system/components';
 
-export function DashboardKpis({ items }: { items: { icon: React.ReactNode; label: string; value: string; note: string }[] }) {
+/** One counter on the panel. When it names a page, the whole plate is the way there. */
+export interface DashboardKpi {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  note: string;
+  to?: string;
+}
+
+export function DashboardKpis({ items }: { items: DashboardKpi[] }) {
   return (
     <div className="dash-kpis">
-      {items.map((item) => (
-        <div key={item.label} className="dash-kpi">
-          <div className="dash-kpi__top">
-            <span className="dash-kpi__icon" aria-hidden="true">{item.icon}</span>
-            <span className="dash-kpi__label">{item.label}</span>
-          </div>
-          <span className="dash-kpi__value">{item.value}</span>
-          <span className="dash-kpi__note">{item.note}</span>
-        </div>
-      ))}
+      {items.map((item) => <DashboardKpiPlate key={item.label} item={item} />)}
     </div>
   );
+}
+
+function DashboardKpiPlate({ item }: { item: DashboardKpi }) {
+  const body = (
+    <>
+      <div className="dash-kpi__top">
+        <span className="dash-kpi__icon" aria-hidden="true">{item.icon}</span>
+        <span className="dash-kpi__label">{item.label}</span>
+      </div>
+      <span className="dash-kpi__value">{item.value}</span>
+      <span className="dash-kpi__note">{item.note}</span>
+    </>
+  );
+  if (!item.to) return <div className="dash-kpi">{body}</div>;
+  return <Link to={item.to} className="dash-kpi dash-kpi--link">{body}</Link>;
 }
 
 export function DashboardCharts({

@@ -106,6 +106,7 @@ const REVIEWED: Record<string, string> = {
   'features/documents/PaperProgressBlocker.tsx': "the waiting-reason control is drawn from the paper's own answer, doc.actions.waitingReason",
   'features/documents/SignaturePad/SignaturePad.tsx': 'the pad appears only inside an approve dialog, which opens from a button the server allowed on that paper',
   'features/eta/EtaSettingsSections.tsx': 'rendered only inside EtaSettingsPage, whose route is guarded by etaSettings',
+  'features/dashboards/DashboardParts.tsx': 'the counter plates render only inside DashboardsPage, whose route is guarded by dashboards, and each one opens the paper list, which every signed-in person may open and whose rows the server scopes to that person',
   'features/home/HomePage/HomePageView.tsx': 'links only: to the approvals queue, whose route is guarded, and to the create form, which the server refuses without a type',
   'features/navision/NavisionParts.tsx': 'rendered only inside NavisionModulePage, whose route is guarded',
   'features/notifications/NotificationsContent.tsx': "the approve and return buttons are drawn per notification from the server's own answer",

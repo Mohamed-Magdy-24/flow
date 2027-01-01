@@ -1,6 +1,6 @@
 {
   "dashboard": {
-    "subtitle": "Documents across your scope, aggregated every five minutes.",
+    "subtitle": "Every number here counts the papers in your scope. Export gives the same numbers as one Excel file.",
     "byDepartment": "By department",
     "pendingByStage": "Pending by stage",
     "byMonth": "Submitted per month",
@@ -18,8 +18,6 @@
     "kpi.totalNote": "across your scope",
     "kpi.pending": "Waiting for a decision",
     "kpi.pendingNote": "across all stages",
-    "kpi.submitted": "Submitted",
-    "kpi.submittedNote": "last 6 months",
     "kpi.returned": "Returned rate",
     "kpi.returnedNote": "of submitted documents",
     "avgByStage": "Avg approval time by stage",
@@ -28,7 +26,6 @@
     "kpi.avgDecisionNote": "per step, decided steps",
     "lessThanHour": "<1h",
     "cycleHealth": "Cycle health",
-    "cycleHealthHint": "Last 6 months, plus papers still waiting. Score needs a decided stage.",
     "healthScore": "Score",
     "healthNoScore": "No decided stage yet",
     "healthReturnRate": "Return rate",
@@ -38,6 +35,8 @@
     "healthPending": "{{count}} waiting",
     "healthOldest": "oldest {{hours}}h",
     "healthSubmitted": "{{count}} submitted",
-    "healthDecided": "{{count}} decided"
+    "healthDecided": "{{count}} decided",
+    "kpi.accepted": "Finished and accepted",
+    "kpi.acceptedNote": "every approved or paid paper, all time"
   }
 }

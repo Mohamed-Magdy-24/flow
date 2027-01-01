@@ -1,6 +1,6 @@
 {
   "dashboard": {
-    "subtitle": "المستندات في نطاقك، مجمّعة كل خمس دقائق.",
+    "subtitle": "كل رقم هنا يحسب الأوراق داخل نطاقك. والتصدير يعطي نفس الأرقام في ملف إكسل واحد.",
     "byDepartment": "حسب القسم",
     "pendingByStage": "المعلّق حسب المرحلة",
     "byMonth": "المقدَّم شهريًا",
@@ -18,8 +18,6 @@
     "kpi.totalNote": "في نطاق صلاحياتك",
     "kpi.pending": "بانتظار قرار",
     "kpi.pendingNote": "عبر كل المراحل",
-    "kpi.submitted": "المُقدَّمة",
-    "kpi.submittedNote": "آخر ٦ شهور",
     "kpi.returned": "معدل الإرجاع",
     "kpi.returnedNote": "من المستندات المُقدَّمة",
     "avgByStage": "متوسط وقت الاعتماد حسب المرحلة",
@@ -28,7 +26,6 @@
     "kpi.avgDecisionNote": "لكل مرحلة، للخطوات المنتهية",
     "lessThanHour": "أقل من ساعة",
     "cycleHealth": "صحة الدورة",
-    "cycleHealthHint": "آخر ٦ شهور، إضافة إلى الأوراق التي ما زالت تنتظر. تحتاج الدرجة إلى مرحلة منتهية.",
     "healthScore": "الدرجة",
     "healthNoScore": "لا توجد مرحلة منتهية بعد",
     "healthReturnRate": "معدل الإرجاع",
@@ -38,6 +35,8 @@
     "healthPending": "{{count}} تنتظر",
     "healthOldest": "الأقدم {{hours}} ساعة",
     "healthSubmitted": "{{count}} مُقدَّمة",
-    "healthDecided": "{{count}} منتهية"
+    "healthDecided": "{{count}} منتهية",
+    "kpi.accepted": "منتهية ومعتمدة",
+    "kpi.acceptedNote": "كل ورقة اعتمدت أو صُرفت، من كل الفترات"
   }
 }

@@ -41,6 +41,7 @@ const summary: DashboardSummary = {
   ],
   byMonth: [],
   returnedRate: { submitted: 10, returned: 2 },
+  accepted: 7,
   avgApprovalByStage: [{ stepNo: 1, roleCode: 'cfo', avgHours: 5, count: 4 }],
   avgDecisionHours: 5,
 };
@@ -80,7 +81,7 @@ describe('DashboardsPage', () => {
 
     expect(kpiValue('Total documents')).toHaveTextContent('5'); // 3 + 2 across departments
     expect(kpiValue('Waiting for a decision')).toHaveTextContent('4'); // pending by stage
-    expect(kpiValue('Submitted')).toHaveTextContent('10');
+    expect(kpiValue('Finished and accepted')).toHaveTextContent('7');
     expect(kpiValue('Returned rate')).toHaveTextContent('20%'); // 2 of 10
     expect(kpiValue('Avg decision time')).toHaveTextContent('5h');
   });

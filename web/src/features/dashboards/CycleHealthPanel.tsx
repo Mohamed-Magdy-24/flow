@@ -25,7 +25,6 @@ export function CycleHealthPanel() {
     <Card>
       <div className="dashboards-card-head">
         <h3 className="card__title">{t('dashboard.cycleHealth')}</h3>
-        <span className="cycle-health__hint">{t('dashboard.cycleHealthHint')}</span>
       </div>
       {health.isLoading ? (
         <p className="cycle-health__hint">{t('common.loading')}</p>

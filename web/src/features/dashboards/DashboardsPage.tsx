@@ -4,7 +4,8 @@ import { Button, EmptyState, SkeletonRows } from '../../design-system/components
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { DEFAULT_CURRENCY, formatAmount } from '../../shared/format';
-import { DashboardCharts, DashboardKpis } from './DashboardParts';
+import { DocumentStatus } from '../../shared/api/types';
+import { DashboardCharts, DashboardKpis, type DashboardKpi } from './DashboardParts';
 import { useDashboardsPage } from './useDashboardsPage';
 import { CycleHealthPanel } from './CycleHealthPanel';
 import './DashboardsPage.css';
@@ -18,11 +19,11 @@ export function DashboardsPage() {
   const data = state.data;
   const totalDocs = data.byDepartment.reduce((sum, row) => sum + row.count, 0);
   const pendingDocs = data.pendingByStage.reduce((sum, row) => sum + row.count, 0);
-  const kpis = [
-    { icon: <FileText size={15} />, label: t('dashboard.kpi.total'), value: state.figure(totalDocs), note: t('dashboard.kpi.totalNote') },
-    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: state.figure(pendingDocs), note: t('dashboard.kpi.pendingNote') },
-    { icon: <Send size={15} />, label: t('dashboard.kpi.submitted'), value: state.figure(data.returnedRate.submitted), note: t('dashboard.kpi.submittedNote') },
-    { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${state.figure(state.rate)}%`, note: t('dashboard.kpi.returnedNote') },
+  const kpis: DashboardKpi[] = [
+    { icon: <FileText size={15} />, label: t('dashboard.kpi.total'), value: state.figure(totalDocs), note: t('dashboard.kpi.totalNote'), to: '/documents/all' },
+    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: state.figure(pendingDocs), note: t('dashboard.kpi.pendingNote'), to: `/documents/all?status=${DocumentStatus.InReview}` },
+    { icon: <Send size={15} />, label: t('dashboard.kpi.accepted'), value: state.figure(data.accepted), note: t('dashboard.kpi.acceptedNote'), to: `/documents/all?status=${DocumentStatus.Approved}` },
+    { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${state.figure(state.rate)}%`, note: t('dashboard.kpi.returnedNote'), to: `/documents/all?status=${DocumentStatus.Returned}` },
     { icon: <Hourglass size={15} />, label: t('dashboard.kpi.avgDecision'), value: data.avgDecisionHours === null ? '—' : state.fmtHours(data.avgDecisionHours), note: t('dashboard.kpi.avgDecisionNote') },
   ];
   const avgRows = data.avgApprovalByStage.map((row) => ({

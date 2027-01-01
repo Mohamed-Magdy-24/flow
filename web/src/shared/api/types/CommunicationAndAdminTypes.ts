@@ -23,6 +23,8 @@ export interface DashboardSummary {
   byTypeMonth: { month: string; typeCode: string; count: number }[];
   byMonth: { month: string; submitted: number; approved: number }[];
   returnedRate: { submitted: number; returned: number };
+  /** Finished and accepted (approved or paid), all time. */
+  accepted: number;
   avgApprovalByStage: { stepNo: number; roleCode: string; avgHours: number; count: number }[];
   avgDecisionHours: number | null;
 }

@@ -19,6 +19,8 @@ export interface DashboardSummary {
   byTypeMonth: { month: string; typeCode: string; count: number }[];
   byMonth: { month: string; submitted: number; approved: number }[];
   returnedRate: { submitted: number; returned: number };
+  /** Papers that finished and were accepted, all time: approved or paid, never windowed by months. */
+  accepted: number;
   avgApprovalByStage: { stepNo: number; roleCode: string; avgHours: number; count: number }[];
   avgDecisionHours: number | null;
 }
@@ -135,7 +137,8 @@ export class DashboardService {
       ),
       this.pool.query(
         `SELECT count(*) FILTER (WHERE d.submitted_at IS NOT NULL)::int AS submitted,
-                count(*) FILTER (WHERE d.status IN ('RETURNED', 'RETURNED_TO_ADMIN') OR d.revision > 1)::int AS returned
+                count(*) FILTER (WHERE d.status IN ('RETURNED', 'RETURNED_TO_ADMIN') OR d.revision > 1)::int AS returned,
+                count(*) FILTER (WHERE d.status IN ('APPROVED', 'PAID'))::int AS accepted
          FROM documents d WHERE ${cond}`,
         params,
       ),
@@ -157,15 +160,17 @@ export class DashboardService {
     const totalN = stageRows.reduce((a, r) => a + r.count, 0);
     const avgDecisionHours = totalN === 0 ? null : Math.round((stageRows.reduce((a, r) => a + r.avgHours * r.count, 0) / totalN) * 10) / 10;
 
-    const value: DashboardSummary = {
+    const counts = (returned.rows[0] ?? { submitted: 0, returned: 0, accepted: 0 }) as
+      { submitted: number; returned: number; accepted: number };
+    return {
       byDepartment: byDepartment.rows,
       pendingByStage: pendingByStage.rows,
       byTypeMonth: byTypeMonth.rows,
       byMonth: byMonth.rows,
-      returnedRate: returned.rows[0] ?? { submitted: 0, returned: 0 },
+      returnedRate: { submitted: counts.submitted, returned: counts.returned },
+      accepted: counts.accepted,
       avgApprovalByStage: stageRows,
       avgDecisionHours,
     };
-    return value;
   }
 }
