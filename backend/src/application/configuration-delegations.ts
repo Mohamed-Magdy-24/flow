@@ -122,8 +122,10 @@ export async function applyDelegations(
       continue;
     }
     await tx.query(
-      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, origin)
-       VALUES ($1, $2, $3, $4, $5, $6, 'manual')`,
+      // A copied delegation was accepted where it came from; landing it pending would ask the delegate
+      // to accept something they already accepted, and leave the copied installation without a deputy.
+      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, origin, accepted_at)
+       VALUES ($1, $2, $3, $4, $5, $6, 'manual', now())`,
       [delegatorId, delegateId, delegation.startsAt, delegation.endsAt, typeIds ?? null, createdBy],
     );
     if (Date.parse(delegation.startsAt) <= now) {

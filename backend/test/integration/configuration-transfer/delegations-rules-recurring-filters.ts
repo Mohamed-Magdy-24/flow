@@ -18,9 +18,10 @@ describe('configuration delegations, rules, recurring papers and saved filters (
     // ended delegation, an escalation transfer scoped to one paper, a
     // manual rule about one named paper and a generated rule.
     await h.value.pool.query(
-      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, origin)
-       VALUES ($1, $2, $3, $4, ARRAY[$5]::uuid[], $6, 'manual'),
-              ($1, $2, '2000-01-01', '2000-02-01', NULL, $6, 'manual')`,
+      // Accepted, because only an accepted delegation is in force and only in-force ones are carried.
+      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, origin, accepted_at)
+       VALUES ($1, $2, $3, $4, ARRAY[$5]::uuid[], $6, 'manual', now()),
+              ($1, $2, '2000-01-01', '2000-02-01', NULL, $6, 'manual', now())`,
       [deptManager, employee, FUTURE, FUTURE_END, cdv, cfo],
     );
     await h.value.pool.query(

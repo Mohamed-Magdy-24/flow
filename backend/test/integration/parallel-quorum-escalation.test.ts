@@ -158,6 +158,8 @@ describe('time escalation (#13) with deputy (#14)', () => {
       },
     });
     expect(create.status).toBe(201);
+    // A delegation is in force only once the delegate accepts it.
+    expect((await h.call('POST', `/delegations/${(create.body as { id: string }).id}/accept`, { token: tokens.accountant! })).status).toBe(200);
     const id = await submitted('Deputy transfer paper');
     await h.pool.query(
       `UPDATE step_instances SET assigned_at = now() - interval '50 hours' WHERE document_id = $1`,

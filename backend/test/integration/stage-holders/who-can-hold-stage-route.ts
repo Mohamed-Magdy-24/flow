@@ -113,6 +113,9 @@ describe('who can hold a stage, as the route check asks it', () => {
       body: { delegateId: h.value.ids['deptmanager'], startsAt: new Date(Date.now() - 60_000).toISOString(), endsAt: new Date(Date.now() + day).toISOString() },
     });
     expect(delegation.status, JSON.stringify(delegation.body)).toBe(201);
+    // The delegate's acceptance is what puts it in force (his section 32).
+    const accepted = await h.value.call('POST', `/delegations/${(delegation.body as { id: string }).id}/accept`, { token: tok.deptmanager! });
+    expect(accepted.status, JSON.stringify(accepted.body)).toBe(200);
 
     const submitted = await draftAndSubmit(code);
     expect(submitted.submitted.status, JSON.stringify(submitted.submitted.body)).toBe(204);

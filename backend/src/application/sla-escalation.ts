@@ -113,8 +113,9 @@ export async function transferStage(
     const deputyIds = new Set(deputies.rows.map((r) => r.delegate_id));
     const delegatorId = info.holderIds.find((id) => !deputyIds.has(id)) ?? info.holderIds[0]!;
     const made = await tx.query<{ id: string }>(
-      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, document_id, origin)
-       VALUES ($1, $2, now(), now() + ($3::float8 * interval '1 hour'), ARRAY[$4]::uuid[], $1, $5, 'escalation')
+      // An automatic transfer is the system's, not a person's: it is in force at once, with no one to accept it.
+      `INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, doc_type_ids, created_by, document_id, origin, accepted_at)
+       VALUES ($1, $2, now(), now() + ($3::float8 * interval '1 hour'), ARRAY[$4]::uuid[], $1, $5, 'escalation', now())
        RETURNING id`,
       [delegatorId, targetId, escalateAfterHours, info.doc.docTypeId, row.document_id],
     );
