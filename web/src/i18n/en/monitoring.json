@@ -47,7 +47,7 @@
     "closeModule": "Close",
     "paper": "Paper",
     "amount": "Amount",
-    "matrixTitle": "Each person, by the types he raised",
+    "matrixTitle": "Each person, by paper type",
     "typeColumn": "Type",
     "short": {
       "raised": "Raised",

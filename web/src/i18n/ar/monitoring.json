@@ -47,7 +47,7 @@
     "closeModule": "إغلاق",
     "paper": "الورقة",
     "amount": "المبلغ",
-    "matrixTitle": "كل شخص، حسب الأنواع التي رفعها",
+    "matrixTitle": "كل شخص حسب نوع الورقة",
     "typeColumn": "النوع",
     "short": {
       "raised": "مرفوعة",
