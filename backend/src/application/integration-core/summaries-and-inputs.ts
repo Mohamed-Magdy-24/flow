@@ -112,7 +112,7 @@ export const endpointInput = z
     url: z.string().url().max(2000).nullable().optional().superRefine((value, ctx) => {
       if (!value) return;
       const verdict = judgeOutboundUrl(value);
-      if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.reason });
+      if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.code });
     }),
     method: z.enum(['POST', 'PUT', 'PATCH']).default('POST'),
     headers: z.record(z.string(), z.string().max(1000)).default({}),

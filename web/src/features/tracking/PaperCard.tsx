@@ -20,11 +20,7 @@ export function PaperCard({ documentId }: { documentId: string }) { const { t } 
   const transfer = useMutation({
     mutationFn: () => queries.trackingTransfer(documentId, xfer),
     onSuccess: async () => { setXfer(null); toast('success', t('granular.transferred')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); await queryClient.invalidateQueries({ queryKey: ['tracking-trail', documentId] }); },
-    onError: (e) => {
-      // The refused value keeps its own sentence; the banner says nothing was recorded.
-      setSaveError(fieldErrors(e));
-      toast('error', apiError(e));
-    },
+    onError: (e) => { setSaveError(fieldErrors(e)); toast('error', apiError(e)); },
   });
   const remind = useMutation({
     mutationFn: () => queries.trackingRemind(documentId),

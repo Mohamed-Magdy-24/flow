@@ -48,5 +48,9 @@
   "errorsDetailCannotReassign": "إعادة إسناد مرحلة غير متاحة لحسابك.",
   "errorsDetailCannotViewDirectory": "دليل الموظفين غير متاح لحسابك.",
   "errorsDetailCannotViewDelivery": "حالة تسليم الرسائل غير متاحة لحسابك.",
-  "errorsDetailCannotViewMailbox": "حالة سحب البريد غير متاحة لحسابك."
+  "errorsDetailCannotViewMailbox": "حالة سحب البريد غير متاحة لحسابك.",
+  "errorsFieldAddressShape": "ده مش عنوان. اكتب العنوان كامل زي المثال اللي في الخانة.",
+  "errorsFieldAddressScheme": "العنوان لازم يبدأ ببروتوكول الويب (إتش تي تي بي) أو البروتوكول الآمن (إتش تي تي بي إس).",
+  "errorsFieldAddressCredentials": "متحطش اسم مستخدم أو كلمة سر في العنوان؛ السر له خانته.",
+  "errorsFieldAddressMetadata": "العنوان ده بتاع بيانات السيرفر السحابي، وأي مصدر ممنوع يروح له."
 }

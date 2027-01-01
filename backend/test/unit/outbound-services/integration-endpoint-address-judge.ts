@@ -69,11 +69,12 @@ describe('the integration endpoint address judge', () => {
   it('refuses non-http schemes and credentials embedded in the address', () => {
     const ftp = endpointInput.safeParse({ direction: 'outbound', url: 'ftp://files.example.com/hook' });
     expect(ftp.success).toBe(false);
-    if (!ftp.success) expect(ftp.error.issues.map((i) => i.message).join(' ')).toContain('http:// or https://');
+    // The refusal names its cause as a code the screens translate, not as an English sentence.
+    if (!ftp.success) expect(ftp.error.issues.map((i) => i.message)).toContain('outbound_scheme');
 
     const credentialed = endpointInput.safeParse({ direction: 'outbound', url: 'https://user:secret@hooks.example.com/flow' });
     expect(credentialed.success).toBe(false);
-    if (!credentialed.success) expect(credentialed.error.issues.map((i) => i.message).join(' ')).toContain('secret has its own field');
+    if (!credentialed.success) expect(credentialed.error.issues.map((i) => i.message)).toContain('outbound_credentials');
   });
 
   it('refuses an address that is not a URL', () => {

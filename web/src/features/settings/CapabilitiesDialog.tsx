@@ -6,6 +6,7 @@ import { Button, Dialog, Select, SkeletonRows, useToast } from '../../design-sys
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import './refusedNotice.css';
 import { capabilityRefusalRows, type SentOverride } from './capabilityRefusalRows';
 import type { Site } from '../../shared/api/types';
 import { usePendingOutcomeNotice } from './usePendingChanges';
@@ -26,7 +27,6 @@ interface CapabilitiesView {
   saveError: string[];
 }
 const SPECIFIC = 'departments.viewSpecific';
-
 /** Scope key for the values map: '' is the global override, otherwise a site id. */
 const GLOBAL = '';
 
@@ -136,11 +136,7 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('capabilities.note')}</p>
-          {saveError.length > 0 && (
-            <ul role="alert" style={{ margin: 0, paddingInlineStart: 'var(--space-4)', color: 'var(--color-danger, #b42318)' }}>
-              {saveError.map((line) => <li key={line}>{line}</li>)}
-            </ul>
-          )}
+          {saveError.length > 0 && <ul role="alert" className="cycles__refused">{saveError.map((line) => <li key={line}>{line}</li>)}</ul>}
           <Select label={t('capabilities.scope')} required value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value={GLOBAL}>{t('topbar.allFactories')}</option>
             {sites.map((s) => (

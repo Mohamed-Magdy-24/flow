@@ -50,6 +50,11 @@ export const FIELD_REASONS: { readonly [code: string]: string } = {
   unrecognized_keys: 'errors.field.unknownField',
   // Raised by the database itself and described by the handler: a value somebody else already uses,
   // and a reference that points at nothing.
+  // An outbound address our own rule refused: each cause says what to change about the address.
+  outbound_not_url: 'errors.field.addressShape',
+  outbound_scheme: 'errors.field.addressScheme',
+  outbound_credentials: 'errors.field.addressCredentials',
+  outbound_metadata: 'errors.field.addressMetadata',
   duplicate: 'errors.field.duplicate',
   unknown_reference: 'errors.field.unknownReference',
 };

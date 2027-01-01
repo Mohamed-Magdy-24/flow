@@ -3910,6 +3910,10 @@
   "errorsDetailCannotViewDirectory": "The staff directory is not open to your account.",
   "errorsDetailCannotViewDelivery": "Message delivery status is not open to your account.",
   "errorsDetailCannotViewMailbox": "Mailbox polling status is not open to your account.",
+  "errorsFieldAddressShape": "This is not an address. Write it in full, like https://erp.example.com/odata.",
+  "errorsFieldAddressScheme": "An address starts with http:// or https://.",
+  "errorsFieldAddressCredentials": "Do not put a user name or password in the address; the secret has its own field.",
+  "errorsFieldAddressMetadata": "This address is the cloud metadata endpoint, which no source may point at.",
   "imapTitle": "Papers mailbox",
   "imapPolling": "Mailbox polling is on: Flow checks the papers mailbox every {seconds} seconds and turns each verified email from a person's own account into their draft paper.",
   "@imapPolling": {

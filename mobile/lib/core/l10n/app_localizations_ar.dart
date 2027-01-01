@@ -10510,6 +10510,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'حالة سحب البريد غير متاحة لحسابك.';
 
   @override
+  String get errorsFieldAddressShape =>
+      'ده مش عنوان. اكتب العنوان كامل زي المثال اللي في الخانة.';
+
+  @override
+  String get errorsFieldAddressScheme =>
+      'العنوان لازم يبدأ ببروتوكول الويب (إتش تي تي بي) أو البروتوكول الآمن (إتش تي تي بي إس).';
+
+  @override
+  String get errorsFieldAddressCredentials =>
+      'متحطش اسم مستخدم أو كلمة سر في العنوان؛ السر له خانته.';
+
+  @override
+  String get errorsFieldAddressMetadata =>
+      'العنوان ده بتاع بيانات السيرفر السحابي، وأي مصدر ممنوع يروح له.';
+
+  @override
   String get imapTitle => 'صندوق بريد الأوراق';
 
   @override

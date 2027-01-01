@@ -46,7 +46,7 @@ export const destinationRequestInput = z
   .object({
     url: z.string().url().max(2000).superRefine((value, ctx) => {
       const verdict = judgeOutboundUrl(value);
-      if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.reason });
+      if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.code });
     }),
     purpose: z.enum(['odata_source', 'integration_endpoint', 'automation_webhook', 'manual']).default('manual'),
     note: z.string().trim().max(500).nullable().optional(),

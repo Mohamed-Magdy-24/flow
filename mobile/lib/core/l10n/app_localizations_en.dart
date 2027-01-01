@@ -10617,6 +10617,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mailbox polling status is not open to your account.';
 
   @override
+  String get errorsFieldAddressShape =>
+      'This is not an address. Write it in full, like https://erp.example.com/odata.';
+
+  @override
+  String get errorsFieldAddressScheme =>
+      'An address starts with http:// or https://.';
+
+  @override
+  String get errorsFieldAddressCredentials =>
+      'Do not put a user name or password in the address; the secret has its own field.';
+
+  @override
+  String get errorsFieldAddressMetadata =>
+      'This address is the cloud metadata endpoint, which no source may point at.';
+
+  @override
   String get imapTitle => 'Papers mailbox';
 
   @override

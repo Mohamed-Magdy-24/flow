@@ -1,0 +1,11 @@
+/* A refused board save says which stage it means; the strip carries what belongs to the board. */
+.cycles__refused {
+  border: 1px solid var(--danger, #b42318);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-block-end: 8px;
+  background: var(--danger-soft, #fef3f2);
+}
+.cycles__refusedHead { margin: 0 0 4px; font-weight: 600; }
+.cycles__refused ul { margin: 0; padding-inline-start: 18px; }
+

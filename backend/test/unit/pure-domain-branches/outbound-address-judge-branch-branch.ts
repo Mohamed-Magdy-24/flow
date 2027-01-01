@@ -84,18 +84,25 @@ describe('the outbound-address judge, branch by branch', () => {
   ])('refuses the metadata address %s by name', (url) => {
     const verdict = judgeOutboundUrl(url);
     expect(verdict.ok).toBe(false);
-    if (!verdict.ok) expect(verdict.reason).toContain('cloud metadata endpoint');
+    if (!verdict.ok) {
+      expect(verdict.code).toBe('outbound_metadata');
+      expect(verdict.reason).toContain('cloud metadata endpoint');
+    }
   });
 
   it.each(['', 'not a url', 'http://', '//erp.example.com/OData', 'erp.example.com'])('refuses %j as not an address', (raw) => {
     const verdict = judgeOutboundUrl(raw);
-    expect(verdict).toEqual({ ok: false, reason: 'This is not a valid address' });
+    // The refusal carries a code a screen can translate as well as the sentence a log reads.
+    expect(verdict).toEqual({ ok: false, code: 'outbound_not_url', reason: 'This is not a valid address' });
   });
 
   it.each(['ws://erp.example.com/', 'file:///etc/passwd', 'javascript:alert(1)'])('refuses the scheme in %s', (url) => {
     const verdict = judgeOutboundUrl(url);
     expect(verdict.ok).toBe(false);
-    if (!verdict.ok) expect(verdict.reason).toContain('must start with http:// or https://');
+    if (!verdict.ok) {
+      expect(verdict.code).toBe('outbound_scheme');
+      expect(verdict.reason).toContain('must start with http:// or https://');
+    }
   });
 
   it.each(['https://user@erp.example.com/', 'https://:secret@erp.example.com/', 'https://user:secret@erp.example.com/'])(
@@ -103,7 +110,10 @@ describe('the outbound-address judge, branch by branch', () => {
     (url) => {
       const verdict = judgeOutboundUrl(url);
       expect(verdict.ok).toBe(false);
-      if (!verdict.ok) expect(verdict.reason).toContain('secret has its own field');
+      if (!verdict.ok) {
+        expect(verdict.code).toBe('outbound_credentials');
+        expect(verdict.reason).toContain('secret has its own field');
+      }
     },
   );
 

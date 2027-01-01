@@ -34,7 +34,11 @@
     "unrecognized_key",
     "unrecognized_keys",
     "duplicate",
-    "unknown_reference"
+    "unknown_reference",
+    "outbound_not_url",
+    "outbound_scheme",
+    "outbound_credentials",
+    "outbound_metadata"
   ],
   "detailReasons": [
     "account_unknown",

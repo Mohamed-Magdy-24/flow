@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Select, useToast } from '../../../design-system/components';
-import { useApiError } from '../../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { OUTBOUND_DESTINATIONS_KEY, destinationApi } from './destinationApi';
 import { DESTINATION_PURPOSES, DestinationPurpose } from './destinationDto';
 import { DestinationBlockedReason, DestinationStatusBadge } from './DestinationStatusBadge';
@@ -19,7 +20,10 @@ export function DestinationRequestForm({
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
+  const { state: { refusal }, setter } = useViewModelState<{ refusal: { [field: string]: string } }>(() => ({ refusal: {} }));
+  const setRefusal = setter('refusal');
   // The fields are read once, on submit, and the answer is the mutation's
   // own result — no field needs a re-render while it is being typed.
   const request = useMutation({
@@ -33,7 +37,7 @@ export function DestinationRequestForm({
       toast('success', t(`destinations.requested.${destination.status}`));
       await queryClient.invalidateQueries({ queryKey: OUTBOUND_DESTINATIONS_KEY });
     },
-    onError: (error) => toast('error', apiError(error)),
+    onError: (error) => { setRefusal(fieldErrors(error)); toast('error', apiError(error)); },
   });
 
   return (
@@ -41,7 +45,7 @@ export function DestinationRequestForm({
       className="integrations__grid"
       onSubmit={(event) => {
         event.preventDefault();
-        request.mutate(new FormData(event.currentTarget));
+        setRefusal({}); request.mutate(new FormData(event.currentTarget));
       }}
     >
       <Input
@@ -52,6 +56,7 @@ export function DestinationRequestForm({
         dir="ltr"
         maxLength={2000}
         required
+        error={refusal.url}
       />
       <Select
         label={t('destinations.purpose')}
@@ -71,6 +76,7 @@ export function DestinationRequestForm({
         defaultValue=""
         maxLength={500}
         optional
+        error={refusal.note}
       />
       <Button type="submit" loading={request.isPending}>
         {t('destinations.request')}

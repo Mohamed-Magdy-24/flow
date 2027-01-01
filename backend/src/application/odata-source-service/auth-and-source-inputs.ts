@@ -74,7 +74,7 @@ export const sourceInput = z
       .max(2000)
       .superRefine((value, ctx) => {
         const verdict = judgeOutboundUrl(value);
-        if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.reason });
+        if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.code });
       }),
     // A NAV record set may carry its company: Company('CRONUS')/Purchase_Invoice.
     entitySet: z.string().trim().max(200).regex(ENTITY_SET_PATTERN),

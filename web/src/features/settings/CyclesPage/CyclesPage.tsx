@@ -14,6 +14,7 @@ import { resolverFor } from './ResolverFor';
 import { useCyclesEditor } from './useCyclesEditor';
 import { CyclesInspector } from './CyclesInspector';
 import { CyclesAutobuild } from './CyclesAutobuild';
+import '../refusedNotice.css';
 
 export function CyclesPage() {
   const { t, i18n } = useTranslation();

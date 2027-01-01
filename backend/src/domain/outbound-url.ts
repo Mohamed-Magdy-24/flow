@@ -23,7 +23,7 @@
 
 export type OutboundUrlVerdict =
   | { readonly ok: true; readonly url: URL; readonly warning: string | null }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: string; readonly code: string };
 
 /** Hostnames that exist only to serve instance metadata. A trailing dot is stripped before lookup. */
 const METADATA_HOSTNAMES = new Set([
@@ -124,17 +124,17 @@ export function judgeOutboundUrl(raw: string): OutboundUrlVerdict {
   try {
     url = new URL(raw);
   } catch {
-    return { ok: false, reason: 'This is not a valid address' };
+    return { ok: false, code: 'outbound_not_url', reason: 'This is not a valid address' };
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return { ok: false, reason: 'A source address must start with http:// or https://' };
+    return { ok: false, code: 'outbound_scheme', reason: 'A source address must start with http:// or https://' };
   }
   if (url.username || url.password) {
-    return { ok: false, reason: 'Do not put a user name or password in the address; the secret has its own field' };
+    return { ok: false, code: 'outbound_credentials', reason: 'Do not put a user name or password in the address; the secret has its own field' };
   }
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   if (METADATA_HOSTNAMES.has(host) || isBlockedAddress(host)) {
-    return { ok: false, reason: 'This address is a cloud metadata endpoint, which no source may point at' };
+    return { ok: false, code: 'outbound_metadata', reason: 'This address is a cloud metadata endpoint, which no source may point at' };
   }
   const warnings: string[] = [];
   // Private is not refused here: saving an address only registers a pending

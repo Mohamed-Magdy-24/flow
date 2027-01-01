@@ -18908,6 +18908,30 @@ abstract class AppLocalizations {
   /// **'Mailbox polling status is not open to your account.'**
   String get errorsDetailCannotViewMailbox;
 
+  /// No description provided for @errorsFieldAddressShape.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an address. Write it in full, like https://erp.example.com/odata.'**
+  String get errorsFieldAddressShape;
+
+  /// No description provided for @errorsFieldAddressScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'An address starts with http:// or https://.'**
+  String get errorsFieldAddressScheme;
+
+  /// No description provided for @errorsFieldAddressCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not put a user name or password in the address; the secret has its own field.'**
+  String get errorsFieldAddressCredentials;
+
+  /// No description provided for @errorsFieldAddressMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is the cloud metadata endpoint, which no source may point at.'**
+  String get errorsFieldAddressMetadata;
+
   /// No description provided for @imapTitle.
   ///
   /// In en, this message translates to:

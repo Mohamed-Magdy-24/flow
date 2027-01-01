@@ -7,6 +7,7 @@ import { TypeCanvasInspector } from './TypeCanvasFields';
 import type { FieldDraft } from './TypeCanvasFields';
 import { useTypeCanvasPage } from './useTypeCanvasPage';
 import './CyclesPage.css';
+import './refusedNotice.css';
 
 const KINDS = ['field_group', 'attachment', 'cycle_link'];
 
