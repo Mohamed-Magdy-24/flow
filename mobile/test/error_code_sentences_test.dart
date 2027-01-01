@@ -13,6 +13,7 @@ void main() {
       jsonDecode(File('../web/src/i18n/backend-error-codes.json').readAsStringSync())
           as Map<String, dynamic>;
   final codes = (contract['codes'] as List).cast<String>();
+  final detailReasons = (contract['detailReasons'] as List).cast<String>();
 
   test('the contract lists the codes the server sends', () {
     expect(codes.length, greaterThan(5));
@@ -24,6 +25,14 @@ void main() {
   });
 
   for (final language in ['en', 'ar']) {
+    test('every detail reason has a $language sentence', () {
+      final t = Strings(language);
+      for (final reason in detailReasons) {
+        final key = 'errors.detail.$reason';
+        expect(t(key), isNot(key), reason: '$language has no sentence for $reason');
+      }
+    });
+
     test('every server code has a $language sentence', () {
       final t = Strings(language);
       for (final code in codes) {

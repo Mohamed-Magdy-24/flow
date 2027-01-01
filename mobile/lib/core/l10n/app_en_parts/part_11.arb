@@ -207,5 +207,7 @@
   "errorsFieldUnknownReference": "This points at something that does not exist.",
   "errorsValidationFailed": "Some fields need fixing. Each one below says what is wrong.",
   "errorsUnknown": "Something went wrong and the server did not say why. Nothing was saved; try again.",
-  "failed": "The server refused this request without saying why. Nothing was saved; try again."
+  "failed": "The server refused this request without saying why. Nothing was saved; try again.",
+  "errorsDetailFieldNotWritableInState": "The paper is in a state this workflow may not change a field in.",
+  "errorsDetailFieldRefusedByRule": "A rule forbids this workflow from writing that field."
 }

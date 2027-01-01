@@ -5815,6 +5815,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorsFieldUnknownReference => 'هذا يشير إلى شيء غير موجود.';
 
   @override
+  String get errorsDetailFieldNotWritableInState =>
+      'المستند في حالة لا يجوز لهذا المسار تغيير حقل فيها.';
+
+  @override
+  String get errorsDetailFieldRefusedByRule =>
+      'قاعدة تمنع هذا المسار من كتابة هذا الحقل.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'الإصدار $version مفتوح كمسودة';
   }

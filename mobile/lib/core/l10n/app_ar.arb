@@ -2242,6 +2242,8 @@
   "errorsFieldUnknownField": "هذا الحقل ليس جزءًا من هذا الطلب.",
   "errorsFieldDuplicate": "قيمة مستخدمة بالفعل في سجل آخر.",
   "errorsFieldUnknownReference": "هذا يشير إلى شيء غير موجود.",
+  "errorsDetailFieldNotWritableInState": "المستند في حالة لا يجوز لهذا المسار تغيير حقل فيها.",
+  "errorsDetailFieldRefusedByRule": "قاعدة تمنع هذا المسار من كتابة هذا الحقل.",
   "automationCanvasDraftOpen": "الإصدار {version} مفتوح كمسودة",
   "automationCanvasEveryMinutes": "كل عدد من الدقائق",
   "automationCanvasField": "الحقل",

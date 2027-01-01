@@ -5863,6 +5863,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This points at something that does not exist.';
 
   @override
+  String get errorsDetailFieldNotWritableInState =>
+      'The paper is in a state this workflow may not change a field in.';
+
+  @override
+  String get errorsDetailFieldRefusedByRule =>
+      'A rule forbids this workflow from writing that field.';
+
+  @override
   String automationCanvasDraftOpen(Object version) {
     return 'version $version open as a draft';
   }

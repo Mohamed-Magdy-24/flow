@@ -2242,6 +2242,8 @@
   "errorsFieldUnknownField": "This field is not part of this request.",
   "errorsFieldDuplicate": "Another record already uses this value.",
   "errorsFieldUnknownReference": "This points at something that does not exist.",
+  "errorsDetailFieldNotWritableInState": "The paper is in a state this workflow may not change a field in.",
+  "errorsDetailFieldRefusedByRule": "A rule forbids this workflow from writing that field.",
   "automationCanvasDraftOpen": "version {version} open as a draft",
   "automationCanvasEveryMinutes": "Every so many minutes",
   "automationCanvasField": "Field",

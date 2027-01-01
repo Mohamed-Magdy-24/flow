@@ -10489,6 +10489,18 @@ abstract class AppLocalizations {
   /// **'This points at something that does not exist.'**
   String get errorsFieldUnknownReference;
 
+  /// No description provided for @errorsDetailFieldNotWritableInState.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper is in a state this workflow may not change a field in.'**
+  String get errorsDetailFieldNotWritableInState;
+
+  /// No description provided for @errorsDetailFieldRefusedByRule.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule forbids this workflow from writing that field.'**
+  String get errorsDetailFieldRefusedByRule;
+
   /// No description provided for @automationCanvasDraftOpen.
   ///
   /// In en, this message translates to:
