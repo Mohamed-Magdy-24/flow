@@ -56,14 +56,16 @@ describe('realtime updates', () => {
     const d = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
     const version = (d.body as { version: number }).version;
 
+    // Both listeners are attached before the paper moves: a ping that arrives while nobody is listening
+    // is not buffered, and the creator's ping lands in the same instant as the manager's.
     const waitPing = nextMessage(dept);
+    const creatorPing = nextMessage(creator);
     await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version } });
     const msg = await waitPing;
     expect(msg.type).toBe('invalidate');
 
     // The creator is told the paper moved, so he is pinged; someone unrelated to it is not.
-    const creatorPing = await nextMessage(creator);
-    expect(creatorPing.type).toBe('invalidate');
+    expect((await creatorPing).type).toBe('invalidate');
     await expect(nextMessage(stranger, 1500)).rejects.toThrow('no realtime message');
     dept.close();
     creator.close();
