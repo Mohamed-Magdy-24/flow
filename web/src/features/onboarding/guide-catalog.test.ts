@@ -37,6 +37,15 @@ describe('guide catalogue', () => {
     expect(visibleGuideEntries(admin)).toHaveLength(GUIDE_ENTRIES.length);
   });
 
+  it('the start-here card teaches inside the Guide instead of leaving for the onboarding screen', () => {
+    // His words: '"Start here: your first day from start to finish" on the Guide screen goes to the
+    // onboarding screen, and that is completely wrong.'
+    const start = GUIDE_ENTRIES.find((e) => e.id === 'startHere');
+    expect(start?.route).toBe('/settings/guide');
+    expect(start?.walk).toBe('setup');
+    expect(GUIDE_ENTRIES.filter((e) => e.walk).map((e) => e.id)).toEqual(['startHere']);
+  });
+
   it('filters by capability, not role name', () => {
     const ids = visibleGuideEntries(only('documents.approve', 'archive')).map((e) => e.id);
     expect(ids).toContain('approvals');
@@ -74,7 +83,7 @@ describe('guide catalogue', () => {
     expect(byRoute.get('/settings/integrations')).toEqual(['integrations', 'navisionLink']);
     expect(byRoute.get('/documents/new')).toEqual(['newDocument', 'resilience']);
     expect(byRoute.get('/settings/audit')).toEqual(['audit', 'productionOps', 'securityReference']);
-    expect(byRoute.get('/?onboarding=replay')).toEqual(['startHere']);
+    expect(byRoute.get('/settings/guide')).toEqual(['startHere']);
     expect(byRoute.get('/reports')).toEqual(['emailPaper', 'whatsapp']);
   });
 });

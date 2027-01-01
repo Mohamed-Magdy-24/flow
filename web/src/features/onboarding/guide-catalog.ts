@@ -26,13 +26,23 @@ export interface GuideEntry {
   anyOf: readonly string[];
   /** Also visible when the person has a usable integration connection. */
   orUsableIntegration?: boolean;
+  /**
+   * The entry's button starts the step-by-step walk inside the Guide page instead of navigating.
+   * `setup` walks the administrator's own order. His section 6: "Start here ... goes to the
+   * onboarding screen, and that is completely wrong. It must open the Guide page itself."
+   */
+  walk?: 'setup';
 }
 
-const entry = (id: string, route: string, anyOf: readonly string[] = [], orUsableIntegration = false): GuideEntry => ({
+const entry = (
+  id: string, route: string, anyOf: readonly string[] = [],
+  orUsableIntegration = false, walk?: 'setup',
+): GuideEntry => ({
   id,
   route,
   anyOf,
   ...(orUsableIntegration ? { orUsableIntegration } : {}),
+  ...(walk ? { walk } : {}),
 });
 
 const USER_ADMIN = ['manageUserRoles', 'users.suspend', 'users.resetPassword', 'security.sessions', 'security.resetTwoFactor'] as const;
@@ -83,7 +93,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('securityReference', '/settings/audit', ['viewAudit']),
   entry('signatures', '/settings/signatures'),
   entry('sso', '/settings/account', USER_ADMIN),
-  entry('startHere', '/?onboarding=replay'),
+  entry('startHere', '/settings/guide', [], false, 'setup'),
   entry('subflowNode', '/settings/cycles', ['manageDocuments']),
   entry('tracking', '/tracking', ['tracking']),
   entry('transferPaper', '/documents'),
