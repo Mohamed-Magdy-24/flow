@@ -47,7 +47,12 @@ export function DocTypesPage() {
   return (
     <>
       <PageHeader title={t('docadmin.title')} subtitle={t('docadmin.subtitle')} actions={<Button onClick={() => navigate('/settings/document-types/new')}>{t('docadmin.new')}</Button>} />
-      <Card><Table columns={columns} rows={list.data!.items} rowKey={(d) => d.id} /></Card>
+      {list.data!.items.length === 0 ? (
+        <EmptyState title={t('docadmin.emptyTitle')} body={t('docadmin.emptyBody')}
+          action={<Button onClick={() => navigate('/settings/document-types/new')}>{t('docadmin.new')}</Button>} />
+      ) : (
+        <Card><Table columns={columns} rows={list.data!.items} rowKey={(d) => d.id} /></Card>
+      )}
     </>
   );
 }

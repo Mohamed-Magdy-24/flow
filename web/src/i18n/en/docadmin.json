@@ -120,6 +120,8 @@
     "stageReviews": "Reviews it, no signature",
     "stageKindHint": "A signing stage asks its holder for a signature; a review stage only asks for the decision.",
     "holderRoleOnly": "A stage here is held by a role. To name one person, set the holder on the cycle canvas; a stage already named for one person keeps that person.",
-    "holderKeptPerson": "Held by {{name}}, named on the cycle canvas."
+    "holderKeptPerson": "Held by {{name}}, named on the cycle canvas.",
+    "emptyTitle": "No paper type yet, and nothing else works without one",
+    "emptyBody": "A paper type is the paper itself: the fields it carries, the files it needs, the stages it passes through and who signs at each one. Make the first one, then its cycle and the people who work on it."
   }
 }
