@@ -2,7 +2,7 @@ import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { Readable } from 'node:stream';
 import type { TextExtractor, ZipReader } from './ports.js';
-import { conflict, forbidden, notFound } from '../shared/errors.js';
+import { conflict, forbiddenBecause, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow } from '../infrastructure/repositories/archive-repository.js';
@@ -115,7 +115,7 @@ export abstract class ArchiveCore {
     return all.filter((id) => can(p, 'archive.view', id));
   }
   async createItem(p: Principal, input: NewArchiveItem): Promise<ArchiveItemRow> {
-    if (!can(p, 'archive.upload', input.siteId) || !scopeAllowsSite(siteScope(p), input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+    if (!can(p, 'archive.upload', input.siteId) || !scopeAllowsSite(siteScope(p), input.siteId)) throw forbiddenBecause('cannot_upload_archive', 'Uploading to the archive is not allowed for your account');
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
     if (!site.rows[0]) throw notFound('Factory not found');
     const id = await withTransaction(this.pool, async (tx) => {

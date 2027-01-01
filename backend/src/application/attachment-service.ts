@@ -107,7 +107,7 @@ export class AttachmentService {
     if (!row) throw notFound('Attachment not found');
     const doc = await this.docs.detail(this.pool, row.documentId);
     if (!doc) throw notFound('Document not found');
-    if (!can(p, 'files.download', doc.siteId, factsOf(doc))) throw forbidden('Downloading files is not allowed for your account');
+    if (!can(p, 'files.download', doc.siteId, factsOf(doc))) throw forbiddenBecause('cannot_download_archive', 'Downloading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbiddenBecause('no_document_access', 'No access to this document');
     return { row, stream: this.store.openStream(row.storageKey) };
   }

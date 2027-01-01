@@ -2,7 +2,7 @@ import { __DocumentLifecycleService_approve as __delegate_DocumentLifecycleServi
 import { __DocumentLifecycleService_createDraftOnce as __delegate_DocumentLifecycleService_createDraftOnce } from './draft-creation.js';
 import { __DocumentLifecycleService_submit as __delegate_DocumentLifecycleService_submit, __DocumentLifecycleService_updateDraft as __delegate_DocumentLifecycleService_updateDraft } from './submission-and-draft-update.js';
 import { __DocumentLifecycleService_returnDocument as __delegate_DocumentLifecycleService_returnDocument, __DocumentLifecycleService_spawnFromNode as __delegate_DocumentLifecycleService_spawnFromNode } from './return-and-spawn.js';
-import { AppError, conflict, forbidden, forbiddenBecause } from '../../shared/errors.js';
+import { AppError, conflict, forbiddenBecause } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { type Principal } from '../../domain/authorization.js';
 import * as state from '../../domain/document-state.js';
@@ -98,7 +98,7 @@ async deleteDraft(p: Principal, id: string, version: number): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
       if (doc.creatorId !== p.id || doc.status !== state.DocumentStatus.Draft) throw forbiddenBecause('not_your_draft', 'Only your own draft can be deleted');
-      if (!can(p, 'documents.deleteDraft', doc.siteId)) throw forbidden('Deleting drafts is not allowed for your account');
+      if (!can(p, 'documents.deleteDraft', doc.siteId)) throw forbiddenBecause('cannot_delete_draft', 'Deleting drafts is not allowed for your account');
       // A paper raised by another paper already carries its own number; deleting it would leave a gap
       // in the series, so it is withdrawn instead.
       if (await this.links.hasParent(tx, id)) throw conflict('This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.', { document: 'has_parent' });
@@ -107,7 +107,7 @@ async deleteDraft(p: Principal, id: string, version: number): Promise<void> {
     });
   }
 async bulkApprove(p: Principal, items: { id: string; version: number }[]): Promise<BulkApprovalResult[]> {
-    if (!can(p, 'approvals.bulkApprove')) throw forbidden('Bulk approval is not allowed for your account');
+    if (!can(p, 'approvals.bulkApprove')) throw forbiddenBecause('cannot_bulk_approve', 'Bulk approval is not allowed for your account');
     const out: BulkApprovalResult[] = [];
     for (const it of items) {
       try {

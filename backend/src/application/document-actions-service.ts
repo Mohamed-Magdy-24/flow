@@ -1,4 +1,4 @@
-import { conflict, forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type pg from 'pg';
 import { canRelay, canView, deniedSiteIds, hasSiteAccess, siteScope, type Principal } from '../domain/authorization.js';
@@ -41,7 +41,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       if (!type.allowSelfPayment && (await this.docs.priorApproverIds(tx, id, doc.revision)).includes(p.id)) {
         throw forbiddenBecause('approved_it_yourself', 'You approved a stage of this document, so someone else has to record the payment');
       }
-      if (!can(p, 'documents.pay', doc.siteId)) throw forbidden('Recording payment is not allowed for your account');
+      if (!can(p, 'documents.pay', doc.siteId)) throw forbiddenBecause('cannot_pay', 'Recording payment is not allowed for your account');
       if (!hasSiteAccess(p, doc.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
       if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
       await this.docs.applyTransition(tx, id, t);
@@ -94,7 +94,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!can(p, 'documents.cancel', doc.siteId, this.paperFacts(doc))) throw forbidden('Cancelling a document in review is not allowed for your account');
+      if (!can(p, 'documents.cancel', doc.siteId, this.paperFacts(doc))) throw forbiddenBecause('cannot_cancel', 'Cancelling a document in review is not allowed for your account');
       if (!hasSiteAccess(p, doc.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
       const t = state.cancel(toState(doc));
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
@@ -138,7 +138,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.docs.detail(tx, id);
       if (!doc) throw notFound('Document not found');
-      if (!can(p, 'documents.forward', doc.siteId)) throw forbidden('Forwarding documents is not allowed for your account');
+      if (!can(p, 'documents.forward', doc.siteId)) throw forbiddenBecause('cannot_forward', 'Forwarding documents is not allowed for your account');
       if (doc.status === state.DocumentStatus.Draft) throw forbiddenBecause('draft_not_forwardable', 'Drafts cannot be forwarded');
       if (!(await canOpenDocument(tx, this.docs, p, doc))) throw notFound('Document not found');
       const target = await this.users.loadPrincipal(tx, toUserId);
@@ -175,7 +175,7 @@ export class DocumentActionsService extends DocumentSubflowCore {
       // itself to change. It is the target that has to be legitimate, not the mover.
       const holdsStage = await this.holdsStage(tx, p, doc, step);
       const hasRight = can(p, 'approvals.reassign', doc.siteId);
-      if (!holdsStage && !hasRight) throw forbidden('Reassigning is not allowed for your account');
+      if (!holdsStage && !hasRight) throw forbiddenBecause('cannot_reassign', 'Reassigning is not allowed for your account');
       const holders = await this.currentStepHolderIds(tx, id, { ignoreAssignee: true });
       if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
       // The step moves first. Until the record says the paper is theirs, an audit line and a notice

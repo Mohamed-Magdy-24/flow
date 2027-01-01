@@ -1,6 +1,6 @@
 import { can } from '../domain/capabilities.js';
 import { Readable } from 'node:stream';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
@@ -17,7 +17,7 @@ export class ArchiveItemService extends ArchiveCore {
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
-    if (!can(p, 'archive.upload', item.siteId) || !scopeAllowsSite(siteScope(p), item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+    if (!can(p, 'archive.upload', item.siteId) || !scopeAllowsSite(siteScope(p), item.siteId)) throw forbiddenBecause('cannot_upload_archive', 'Uploading to the archive is not allowed for your account');
     const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
     // Staged first so the content can be checked for an existing copy before anything is kept.
@@ -61,14 +61,14 @@ export class ArchiveItemService extends ArchiveCore {
     if (!can(p, 'archive.view', row.itemSiteId) || !(await this.readableSiteIds(p)).includes(row.itemSiteId)) {
       throw forbidden('No access to this archive record');
     }
-    if (!can(p, 'files.download', row.itemSiteId) || !can(p, 'archive.download', row.itemSiteId)) throw forbidden('Downloading files is not allowed for your account');
+    if (!can(p, 'files.download', row.itemSiteId) || !can(p, 'archive.download', row.itemSiteId)) throw forbiddenBecause('cannot_download_archive', 'Downloading files is not allowed for your account');
     return { row, stream: this.store.openStream(row.storageKey) };
   }
 
   async remove(p: Principal, id: string): Promise<void> {
     const item = await this.repo.findItem(this.pool, id);
     if (!item) throw notFound('Archive record not found');
-    if (!can(p, 'archive.delete', item.siteId) || !scopeAllowsSite(siteScope(p), item.siteId)) throw forbidden('Deleting archive records is not allowed for your account');
+    if (!can(p, 'archive.delete', item.siteId) || !scopeAllowsSite(siteScope(p), item.siteId)) throw forbiddenBecause('cannot_delete_archive', 'Deleting archive records is not allowed for your account');
     await withTransaction(this.pool, async (tx) => {
       await this.repo.softDelete(tx, id, p.id);
       await this.audit.append(tx, {

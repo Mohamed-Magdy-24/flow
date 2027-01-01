@@ -6,7 +6,7 @@ import { authenticate } from '../auth-hooks.js';
 import { pageParams, parse } from '../validation.js';
 import { can } from '../../../domain/capabilities.js';
 import { siteScope } from '../../../domain/authorization.js';
-import { forbidden } from '../../../shared/errors.js';
+import { forbiddenBecause } from '../../../shared/errors.js';
 
 const listQuery = z
   .object({
@@ -20,7 +20,7 @@ export function auditRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/audit-log', guard, async (req) => {
     const p = requirePrincipal(req);
-    if (!can(p, 'admin.audit')) throw forbidden('Your account cannot view the audit log');
+    if (!can(p, 'admin.audit')) throw forbiddenBecause('cannot_view_audit', 'Your account cannot view the audit log');
     const q = parse(listQuery, req.query);
     const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.audit.list(s.pool, { user: q.user, document: q.document, scope: siteScope(p) }, page);

@@ -5,7 +5,7 @@ import { requirePrincipal } from '../context.js';
 import type { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { can } from '../../../domain/capabilities.js';
-import { forbidden } from '../../../shared/errors.js';
+import { forbiddenBecause } from '../../../shared/errors.js';
 import { runAsSystem } from '../../../shared/tenant-context.js';
 import { whatsAppConfigFromEnv } from '../../../application/productivity/whatsapp.js';
 import {
@@ -37,7 +37,7 @@ export function whatsAppDeliveryRoutes(
   app.get('/productivity/whatsapp/deliveries', guard, async (req) => {
     const p = requirePrincipal(req);
     if (!can(p, 'communication.announce')) {
-      throw forbidden('Delivery status is for announcement senders');
+      throw forbiddenBecause('cannot_view_delivery', 'Delivery status is for announcement senders');
     }
     return { items: await deliveries.list() };
   });

@@ -1,5 +1,5 @@
 import { can } from '../domain/capabilities.js';
-import { conflict, forbidden, notFound } from '../shared/errors.js';
+import { conflict, forbiddenBecause, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import { ArchiveCore, type LinkedDocument } from './archive-core.js';
@@ -25,7 +25,7 @@ export class ArchiveLinkService extends ArchiveCore {
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId) || !(await this.readableSiteIds(p)).includes(item.siteId)) {
-      throw forbidden('Linking archive records is not allowed for your account');
+      throw forbiddenBecause('cannot_link_archive', 'Linking archive records is not allowed for your account');
     }
     const doc = await this.pool.query('SELECT id, site_id FROM documents WHERE number = $1', [documentNumber.trim()]);
     const row = doc.rows[0] as { id: string; site_id: string } | undefined;
@@ -47,7 +47,7 @@ export class ArchiveLinkService extends ArchiveCore {
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId) || !(await this.readableSiteIds(p)).includes(item.siteId)) {
-      throw forbidden('Linking archive records is not allowed for your account');
+      throw forbiddenBecause('cannot_link_archive', 'Linking archive records is not allowed for your account');
     }
     await withTransaction(this.pool, async (tx) => {
       const del = await tx.query('DELETE FROM archive_item_documents WHERE archive_item_id = $1 AND document_id = $2', [itemId, documentId]);

@@ -1,4 +1,4 @@
-import { forbidden } from '../shared/errors.js';
+import { forbidden, forbiddenBecause } from '../shared/errors.js';
 import { siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
@@ -10,7 +10,7 @@ import { AccountCore } from './account-core.js';
 export class AccountCommunicationService extends AccountCore {
   /** Announcement to one factory (your own or one you can see) or, with an unrestricted site scope, everyone. A denied factory closes the everyone form. */
   async announce(p: Principal, input: { siteId?: string | undefined; title: string; body: string }): Promise<{ sent: number }> {
-    if (!can(p, 'communication.announce', input.siteId)) throw forbidden('Announcements are not allowed for your account');
+    if (!can(p, 'communication.announce', input.siteId)) throw forbiddenBecause('cannot_announce', 'Announcements are not allowed for your account');
     if (input.siteId) assertSitesInScope(p, [input.siteId]);
     else if (siteScope(p).kind !== 'all') throw forbidden('Choose a factory');
     return withTransaction(this.pool, async (tx) => {

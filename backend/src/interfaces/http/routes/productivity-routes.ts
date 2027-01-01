@@ -7,7 +7,7 @@ import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { can } from '../../../domain/capabilities.js';
 import { siteScope } from '../../../domain/authorization.js';
-import { forbidden, notFound } from '../../../shared/errors.js';
+import { forbiddenBecause, notFound } from '../../../shared/errors.js';
 import { actOnNotification, notificationActions, pushActionPayload } from '../../../application/productivity/notification-action.js';
 import { evaluateSetup } from '../../../application/productivity/setup-assistant.js';
 import { ReportsService } from '../../../application/productivity/reports-service.js';
@@ -70,7 +70,7 @@ export function productivityRoutes(app: FastifyInstance, s: Services): void {
    */
   app.get('/productivity/email-imap/status', guard, async (req) => {
     const p = requirePrincipal(req);
-    if (!can(p, 'admin.integrations')) throw forbidden('Your account cannot see mailbox polling status');
+    if (!can(p, 'admin.integrations')) throw forbiddenBecause('cannot_view_mailbox', 'Your account cannot see mailbox polling status');
     return s.imapPoller.status();
   });
 
@@ -95,7 +95,7 @@ export function productivityRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/audit-log/export', guard, async (req, reply) => {
     const p = requirePrincipal(req);
-    if (!can(p, 'admin.audit')) throw forbidden('Your account cannot export the audit log');
+    if (!can(p, 'admin.audit')) throw forbiddenBecause('cannot_view_audit', 'Your account cannot export the audit log');
     const { format } = parse(formatQuery, req.query);
     const rows: (string | number | null)[][] = [];
     const cap = 5000;
@@ -120,7 +120,7 @@ export function productivityRoutes(app: FastifyInstance, s: Services): void {
   ] as const) {
     app.get(path, guard, async (req, reply) => {
       const p = requirePrincipal(req);
-      if (!can(p, 'reports.download.summary')) throw forbidden('Downloading this report is not allowed for your account');
+      if (!can(p, 'reports.download.summary')) throw forbiddenBecause('cannot_download_report', 'Downloading this report is not allowed for your account');
       return sendTable(reply, await load(p), parse(formatQuery, req.query).format, stem);
     });
   }

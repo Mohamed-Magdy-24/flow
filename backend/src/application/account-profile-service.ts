@@ -1,4 +1,4 @@
-import { forbidden, invalid } from '../shared/errors.js';
+import { forbiddenBecause, invalid } from '../shared/errors.js';
 import { resolveScopeSiteIds, siteScope, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -133,7 +133,7 @@ export class AccountProfileService extends AccountCore {
 
   /** What other users may see: ID, name, photo flag. Never email or roles. Only people of the caller's own locations (all locations with visibility.otherFactories). */
   async directory(p: Principal): Promise<{ id: string; publicId: string; fullName: string; hasAvatar: boolean }[]> {
-    if (!can(p, 'users.viewDirectory')) throw forbidden('The staff directory is disabled for this account');
+    if (!can(p, 'users.viewDirectory')) throw forbiddenBecause('cannot_view_directory', 'The staff directory is disabled for this account');
     const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
     const r = await this.pool.query(
       `SELECT u.id, u.public_id, u.full_name, u.avatar IS NOT NULL AS has_avatar FROM users u

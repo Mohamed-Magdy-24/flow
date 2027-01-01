@@ -1,5 +1,5 @@
 import { can } from '../../../../domain/capabilities.js';
-import { forbidden, invalid } from '../../../../shared/errors.js';
+import { forbiddenBecause, invalid } from '../../../../shared/errors.js';
 import { isValidIdempotencyKey } from '../../../../domain/idempotency.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -15,7 +15,7 @@ const guard = { preHandler: authenticate(s) };
 app.get('/document-types', guard, async (req) => ({ items: await s.documentReads.listTypes(requirePrincipal(req)) }));
 app.get('/documents', guard, async (req) => {
     const q = parse(listQuery, req.query);
-    if ((req.query as {[key: string]: unknown}).export === '1' && !can(requirePrincipal(req), 'reports.export', activeSite(req) ?? undefined)) throw forbidden('Exporting is not allowed for your account');
+    if ((req.query as {[key: string]: unknown}).export === '1' && !can(requirePrincipal(req), 'reports.export', activeSite(req) ?? undefined)) throw forbiddenBecause('cannot_export', 'Exporting is not allowed for your account');
     const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.documentReads.list(
       requirePrincipal(req),

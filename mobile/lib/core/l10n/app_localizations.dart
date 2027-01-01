@@ -18800,6 +18800,114 @@ abstract class AppLocalizations {
   /// **'Your account has not been given this paper type.'**
   String get errorsDetailTypeNotGranted;
 
+  /// No description provided for @errorsDetailCannotPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording a payment is not open to your account.'**
+  String get errorsDetailCannotPay;
+
+  /// No description provided for @errorsDetailCannotCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling a paper in review is not open to your account.'**
+  String get errorsDetailCannotCancel;
+
+  /// No description provided for @errorsDetailCannotForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarding papers is not open to your account.'**
+  String get errorsDetailCannotForward;
+
+  /// No description provided for @errorsDetailCannotDeleteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting drafts is not open to your account.'**
+  String get errorsDetailCannotDeleteDraft;
+
+  /// No description provided for @errorsDetailCannotBulkApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving in bulk is not open to your account.'**
+  String get errorsDetailCannotBulkApprove;
+
+  /// No description provided for @errorsDetailCannotCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating papers is not open to your account.'**
+  String get errorsDetailCannotCreate;
+
+  /// No description provided for @errorsDetailCannotExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting is not open to your account.'**
+  String get errorsDetailCannotExport;
+
+  /// No description provided for @errorsDetailCannotViewAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the audit log is not open to your account.'**
+  String get errorsDetailCannotViewAudit;
+
+  /// No description provided for @errorsDetailCannotDownloadReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading reports is not open to your account.'**
+  String get errorsDetailCannotDownloadReport;
+
+  /// No description provided for @errorsDetailCannotUploadArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding to the archive is not open to your account.'**
+  String get errorsDetailCannotUploadArchive;
+
+  /// No description provided for @errorsDetailCannotDownloadArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading from the archive is not open to your account.'**
+  String get errorsDetailCannotDownloadArchive;
+
+  /// No description provided for @errorsDetailCannotDeleteArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting from the archive is not open to your account.'**
+  String get errorsDetailCannotDeleteArchive;
+
+  /// No description provided for @errorsDetailCannotLinkArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking archive records is not open to your account.'**
+  String get errorsDetailCannotLinkArchive;
+
+  /// No description provided for @errorsDetailCannotAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending an announcement is not open to your account.'**
+  String get errorsDetailCannotAnnounce;
+
+  /// No description provided for @errorsDetailCannotReassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassigning a step is not open to your account.'**
+  String get errorsDetailCannotReassign;
+
+  /// No description provided for @errorsDetailCannotViewDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff directory is not open to your account.'**
+  String get errorsDetailCannotViewDirectory;
+
+  /// No description provided for @errorsDetailCannotViewDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Message delivery status is not open to your account.'**
+  String get errorsDetailCannotViewDelivery;
+
+  /// No description provided for @errorsDetailCannotViewMailbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox polling status is not open to your account.'**
+  String get errorsDetailCannotViewMailbox;
+
   /// No description provided for @imapTitle.
   ///
   /// In en, this message translates to:

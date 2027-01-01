@@ -10545,6 +10545,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account has not been given this paper type.';
 
   @override
+  String get errorsDetailCannotPay =>
+      'Recording a payment is not open to your account.';
+
+  @override
+  String get errorsDetailCannotCancel =>
+      'Cancelling a paper in review is not open to your account.';
+
+  @override
+  String get errorsDetailCannotForward =>
+      'Forwarding papers is not open to your account.';
+
+  @override
+  String get errorsDetailCannotDeleteDraft =>
+      'Deleting drafts is not open to your account.';
+
+  @override
+  String get errorsDetailCannotBulkApprove =>
+      'Approving in bulk is not open to your account.';
+
+  @override
+  String get errorsDetailCannotCreate =>
+      'Creating papers is not open to your account.';
+
+  @override
+  String get errorsDetailCannotExport =>
+      'Exporting is not open to your account.';
+
+  @override
+  String get errorsDetailCannotViewAudit =>
+      'Reading the audit log is not open to your account.';
+
+  @override
+  String get errorsDetailCannotDownloadReport =>
+      'Downloading reports is not open to your account.';
+
+  @override
+  String get errorsDetailCannotUploadArchive =>
+      'Adding to the archive is not open to your account.';
+
+  @override
+  String get errorsDetailCannotDownloadArchive =>
+      'Downloading from the archive is not open to your account.';
+
+  @override
+  String get errorsDetailCannotDeleteArchive =>
+      'Deleting from the archive is not open to your account.';
+
+  @override
+  String get errorsDetailCannotLinkArchive =>
+      'Linking archive records is not open to your account.';
+
+  @override
+  String get errorsDetailCannotAnnounce =>
+      'Sending an announcement is not open to your account.';
+
+  @override
+  String get errorsDetailCannotReassign =>
+      'Reassigning a step is not open to your account.';
+
+  @override
+  String get errorsDetailCannotViewDirectory =>
+      'The staff directory is not open to your account.';
+
+  @override
+  String get errorsDetailCannotViewDelivery =>
+      'Message delivery status is not open to your account.';
+
+  @override
+  String get errorsDetailCannotViewMailbox =>
+      'Mailbox polling status is not open to your account.';
+
+  @override
   String get imapTitle => 'Papers mailbox';
 
   @override

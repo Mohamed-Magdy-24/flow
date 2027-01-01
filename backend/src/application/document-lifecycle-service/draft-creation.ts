@@ -32,9 +32,9 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
     if (!this.creatable(p, type)) throw forbiddenBecause('type_not_granted', 'Your account cannot create this document type');
     if (!p.siteIds.includes(input.siteId) || !hasSiteAccess(p, input.siteId)) throw forbiddenBecause('no_location_access', 'No access to this factory');
     // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
-    if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');
+    if (!can(p, 'documents.create', input.siteId)) throw forbiddenBecause('cannot_create', 'Creating documents is disabled for this account');
     // Who may create a paper in a factory is a paper right, set per person on the access screen.
-    if (!holdsPaperRight(p, PAPER_PERMISSION.create, input.siteId)) throw forbidden('Creating papers in this factory is not allowed for your account');
+    if (!holdsPaperRight(p, PAPER_PERMISSION.create, input.siteId)) throw forbiddenBecause('cannot_create', 'Creating papers in this factory is not allowed for your account');
     const payload = this.validatePayload(type, input.payload);
     let owner: Principal = p;
     if (input.onBehalfOfId && input.onBehalfOfId !== p.id) {

@@ -10444,6 +10444,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorsDetailTypeNotGranted => 'لم يُمنح حسابك هذا النوع من الورق.';
 
   @override
+  String get errorsDetailCannotPay => 'تسجيل الدفع غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotCancel =>
+      'إلغاء مستند قيد المراجعة غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotForward => 'تمرير المستندات غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotDeleteDraft => 'حذف المسودات غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotBulkApprove =>
+      'الاعتماد الجماعي غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotCreate => 'إنشاء المستندات غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotExport => 'التصدير غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotViewAudit =>
+      'قراءة سجل التدقيق غير متاحة لحسابك.';
+
+  @override
+  String get errorsDetailCannotDownloadReport =>
+      'تنزيل التقارير غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotUploadArchive =>
+      'الإضافة إلى الأرشيف غير متاحة لحسابك.';
+
+  @override
+  String get errorsDetailCannotDownloadArchive =>
+      'التنزيل من الأرشيف غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotDeleteArchive =>
+      'الحذف من الأرشيف غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotLinkArchive =>
+      'ربط سجلات الأرشيف غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotAnnounce => 'إرسال تعميم غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotReassign =>
+      'إعادة إسناد مرحلة غير متاحة لحسابك.';
+
+  @override
+  String get errorsDetailCannotViewDirectory =>
+      'دليل الموظفين غير متاح لحسابك.';
+
+  @override
+  String get errorsDetailCannotViewDelivery =>
+      'حالة تسليم الرسائل غير متاحة لحسابك.';
+
+  @override
+  String get errorsDetailCannotViewMailbox =>
+      'حالة سحب البريد غير متاحة لحسابك.';
+
+  @override
   String get imapTitle => 'صندوق بريد الأوراق';
 
   @override

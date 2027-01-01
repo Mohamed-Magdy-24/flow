@@ -1,8 +1,8 @@
-import { AppError } from '../shared/errors.js';
+import { AppError, forbiddenBecause } from '../shared/errors.js';
 import { can } from '../domain/capabilities.js';
 import { Readable } from 'node:stream';
 import { ZipError, type ZipArchive } from './ports.js';
-import { forbidden, invalid, notFound, tooBusy } from '../shared/errors.js';
+import { invalid, notFound, tooBusy } from '../shared/errors.js';
 import { scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import type { StagedFile } from '../infrastructure/storage/local-attachment-store.js';
 import { extensionOf, uploadRefused } from '../domain/upload-policy.js';
@@ -33,7 +33,7 @@ export class ArchiveImportService extends ArchiveCore {
     // Refused requests drain the upload, so the connection is not left waiting on an unread body.
     if (!can(p, 'archive.upload', input.siteId) || !scopeAllowsSite(siteScope(p), input.siteId)) {
       input.zip.resume();
-      throw forbidden('Uploading to the archive is not allowed for your account');
+      throw forbiddenBecause('cannot_upload_archive', 'Uploading to the archive is not allowed for your account');
     }
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
     if (!site.rows[0]) {
