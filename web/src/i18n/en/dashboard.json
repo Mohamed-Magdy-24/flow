@@ -37,6 +37,22 @@
     "healthSubmitted": "{{count}} submitted",
     "healthDecided": "{{count}} decided",
     "kpi.accepted": "Finished and accepted",
-    "kpi.acceptedNote": "every approved or paid paper, all time"
+    "kpi.acceptedNote": "every approved or paid paper, all time",
+    "decisionTime": {
+      "title": "Average decision time",
+      "subtitle": "How long each person held a paper before deciding it, from the moment it reached him to the moment he decided.",
+      "perType": "Average per paper type",
+      "papers": "Papers he decided",
+      "held": "held {{hours}}h",
+      "from": "From",
+      "to": "To",
+      "nowHeldBy": "Now with",
+      "noPapers": "No decided paper yet",
+      "empty": "No one has decided a paper yet.",
+      "truncated": "Showing the newest papers per person.",
+      "export": "Average Decision Time (Excel)",
+      "slowest": "Slowest",
+      "open": "Open the paper"
+    }
   }
 }

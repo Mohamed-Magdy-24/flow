@@ -21,6 +21,7 @@ import type { PushService } from '../../application/push-service.js';
 import type { EmailPaperService } from '../../application/productivity/email-paper-service.js';
 import type { ImapPoller } from '../../application/productivity/imap-poller.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
+import type { DecisionTimeService } from '../../application/decision-time-service.js';
 import type { GlobalSearchService } from '../../application/global-search-service.js';
 import type { CycleHealthService } from '../../application/cycle-health-service.js';
 import type { AccountService } from '../../application/account-service.js';
@@ -86,6 +87,7 @@ export interface Services {
   delegations: DelegationService;
   dms: DmService;
   dashboards: DashboardService;
+  decisionTime: DecisionTimeService;
   globalSearch: GlobalSearchService;
   cycleHealth: CycleHealthService;
   tracking: TrackingService;

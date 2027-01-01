@@ -24,7 +24,7 @@ export function DashboardsPage() {
     { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: state.figure(pendingDocs), note: t('dashboard.kpi.pendingNote'), to: `/documents/all?status=${DocumentStatus.InReview}` },
     { icon: <Send size={15} />, label: t('dashboard.kpi.accepted'), value: state.figure(data.accepted), note: t('dashboard.kpi.acceptedNote'), to: `/documents/all?status=${DocumentStatus.Approved}` },
     { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${state.figure(state.rate)}%`, note: t('dashboard.kpi.returnedNote'), to: `/documents/all?status=${DocumentStatus.Returned}` },
-    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.avgDecision'), value: data.avgDecisionHours === null ? '—' : state.fmtHours(data.avgDecisionHours), note: t('dashboard.kpi.avgDecisionNote') },
+    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.avgDecision'), value: data.avgDecisionHours === null ? '—' : state.fmtHours(data.avgDecisionHours), note: t('dashboard.kpi.avgDecisionNote'), to: '/dashboards/decision-time' },
   ];
   const avgRows = data.avgApprovalByStage.map((row) => ({
     label: `${t('dashboard.stage')} ${row.stepNo} · ${t(`roles.${row.roleCode}`)} · ${state.fmtHours(row.avgHours)}`,

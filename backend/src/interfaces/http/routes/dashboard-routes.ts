@@ -21,6 +21,11 @@ export function dashboardRoutes(app: FastifyInstance, s: Services): void {
     if (q.download && !can(requirePrincipal(req), 'reports.download.summary')) throw forbiddenBecause('cannot_download_report', 'Downloading this report is not allowed for your account');
     return s.dashboards.summary(requirePrincipal(req), { siteId, months: q.months, timeZone: q.tz });
   });
+  // His average-decision report: a card per person, with the papers and the hours the server recorded.
+  app.get('/dashboards/decision-time', { preHandler: authenticate(s) }, async (req) => {
+    parse(query, req.query);
+    return s.decisionTime.report(requirePrincipal(req), activeSite(req));
+  });
   // Per-cycle health (#46): same scope and capability as the summary.
   app.get('/dashboards/cycle-health', { preHandler: authenticate(s) }, async (req) => {
     const q = parse(query, req.query);

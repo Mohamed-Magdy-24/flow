@@ -12,7 +12,7 @@ import { SlaService } from '../application/sla-service.js';
 import { DeadlineService } from '../application/deadline-service.js';
 import { RetentionService } from '../application/retention-service.js';
 import { TrackingService } from '../application/tracking-service.js';
-import { DashboardService } from '../application/dashboard-service.js';
+import { DashboardService } from '../application/dashboard-service.js'; import { DecisionTimeService } from '../application/decision-time-service.js';
 import { GlobalSearchService } from '../application/global-search-service.js';
 import { CycleHealthService } from '../application/cycle-health-service.js';
 import { DelegationService } from '../application/delegation-service.js';
@@ -185,7 +185,7 @@ return {
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, users, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
-    dashboards: new DashboardService(pool),
+    dashboards: new DashboardService(pool), decisionTime: new DecisionTimeService(pool),
     globalSearch: new GlobalSearchService(pool, documentsRepo),
     cycleHealth: new CycleHealthService(pool),
     rateLimitCounter,

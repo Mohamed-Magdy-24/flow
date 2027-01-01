@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
+import { DecisionTimePage } from './features/dashboards/DecisionTimePage';
 import { EmptyState, LoadingMark } from './design-system/components';
 import { useTranslation } from 'react-i18next';
 import { useRequiredFieldReport } from './shared/forms/useRequiredFieldReport';
@@ -129,6 +130,7 @@ export function App() {
         <Route path="approvals" element={<Guard allowed={canApprove}><ApprovalsPage /></Guard>} />
         <Route path="inbox" element={<InboxPage />} />
         <Route path="dashboards" element={<Guard allowed={(a) => a.can('dashboards')}><DashboardsPage /></Guard>} />
+        <Route path="dashboards/decision-time" element={<Guard allowed={(a) => a.can('dashboards')}><DecisionTimePage /></Guard>} />
         <Route path="tracking" element={<Guard allowed={(a) => a.can('tracking')}><TrackingPage /></Guard>} />
         <Route path="archive" element={<Guard allowed={(a) => a.can('archive')}><ArchivePage /></Guard>} />
         <Route path="portal" element={<Guard allowed={(a) => a.can('etaInvoice')}><PortalPage /></Guard>} />
