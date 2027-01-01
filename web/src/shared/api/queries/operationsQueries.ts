@@ -3,11 +3,13 @@ import type { ArchiveFile, ArchiveImportReport, ArchiveItem, ArchiveLink, Archiv
 
 /** operationsQueries — one domain slice of the queries object. */
 export const operationsQueries = {
-  trackingStuck: (hours: number, siteId?: string, type?: string, holder?: string) => {
+  trackingStuck: (hours: number, siteId?: string, type?: string, holder?: string, from?: string, to?: string) => {
     const q = new URLSearchParams({ hours: String(hours) });
     if (siteId) q.set('siteId', siteId);
     if (type) q.set('type', type);
     if (holder) q.set('holder', holder);
+    if (from) q.set('from', from);
+    if (to) q.set('to', to);
     return api<{ items: StuckDocument[] }>(`/tracking/stuck?${q.toString()}`);
   },
   trackingWorkload: (siteId?: string) => api<{ holders: HolderLoad[] }>(`/tracking/workload${siteId ? `?siteId=${siteId}` : ''}`),

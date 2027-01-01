@@ -5,13 +5,23 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 
+/** A calendar day, the same shape every list filter reads: YYYY-MM-DD, and a real day. */
+const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-12-15').refine((v) => {
+  const [y, m, d] = v.split('-').map(Number) as [number, number, number];
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d;
+}, 'That is not a real calendar date');
+
 const stuckQuery = z.object({
   hours: z.coerce.number().min(0).max(24 * 365).default(24),
   siteId: z.string().uuid().optional(),
   // His filter row: the paper type, who is holding it, and how long it has waited.
   type: z.string().max(40).optional(),
   holder: z.string().max(120).optional(),
-});
+  /** The days the paper reached the stage it is sitting in. */
+  from: calendarDay.optional(),
+  to: calendarDay.optional(),
+}).refine((q) => !q.from || !q.to || q.from <= q.to, { message: 'The first date is after the last date', path: ['from'] });
 const loadQuery = z.object({ siteId: z.string().uuid().optional() });
 
 export function trackingRoutes(app: FastifyInstance, s: Services): void {
@@ -20,6 +30,7 @@ export function trackingRoutes(app: FastifyInstance, s: Services): void {
     return {
       items: await s.tracking.stuck(requirePrincipal(req), {
         minHours: q.hours, siteId: q.siteId, typeCode: q.type ?? null, holder: q.holder ?? null,
+        from: q.from ?? null, to: q.to ?? null,
       }),
     };
   });

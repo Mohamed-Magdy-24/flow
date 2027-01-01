@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Card, EmptyState, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { Card, EmptyState, Input, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
@@ -28,13 +28,14 @@ export function TrackingPage() {
   const { t } = useTranslation();
   const { activeSite, profile } = useAuth();
   const waited = useWaited();
-  const { state, setter } = useViewModelState({ minHours: 24, type: '', holder: '' });
-  const { minHours, type, holder } = state;
+  const { state, setter } = useViewModelState({ minHours: 24, type: '', holder: '', from: '', to: '' });
+  const { minHours, type, holder, from, to } = state;
   const setMinHours = setter('minHours'); const setType = setter('type'); const setHolder = setter('holder');
+  const setFrom = setter('from'); const setTo = setter('to');
   const siteId = activeSite !== ALL_SITES ? activeSite : undefined;
   const stuck = useQuery({
-    queryKey: ['tracking-stuck', minHours, siteId, type, holder],
-    queryFn: () => queries.trackingStuck(minHours, siteId, type || undefined, holder || undefined),
+    queryKey: ['tracking-stuck', minHours, siteId, type, holder, from, to],
+    queryFn: () => queries.trackingStuck(minHours, siteId, type || undefined, holder || undefined, from || undefined, to || undefined),
   });
   // Who can hold a paper: a role, or one named person. The list comes from the papers on screen, so a
   // value always means something the person can see, and the label is the role's name when it is a role.
@@ -77,6 +78,8 @@ export function TrackingPage() {
           <option value="">{t('common.all')}</option>
           {holderOptions.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
         </Select>
+        <Input label={t('tracking.reachedStageFrom')} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Input label={t('tracking.reachedStageTo')} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
       </div>
       <Card flush>
         {stuck.isLoading ? <SkeletonRows label={t('common.loading')} /> : (stuck.data?.items.length ?? 0) === 0 ? <EmptyState title={t('tracking.noneStuck')} /> : <Table columns={stuckCols} rows={stuck.data!.items} rowKey={(r) => r.id} />}

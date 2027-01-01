@@ -60,6 +60,27 @@ describe('the tracking list answers its filters', () => {
     expect(ids(nobody.body)).toEqual([]);
   });
 
+  it('narrows by the days the paper has been sitting there, and refuses a range that crosses', async () => {
+    const cdv = await submitted('CDV', 'Sitting since a known day');
+    // The day it reached the stage is placed exactly where the filter has to find it.
+    await h.pool.query(
+      `UPDATE step_instances SET assigned_at = '2026-03-10T09:00:00Z'
+        WHERE document_id = $1 AND decided_at IS NULL`,
+      [cdv],
+    );
+    const inside = await h.call('GET', '/tracking/stuck?hours=0&from=2026-03-10&to=2026-03-10', { token: tokens.cfo! });
+    expect(inside.status).toBe(200);
+    expect(ids(inside.body).map((i) => i.id)).toContain(cdv);
+
+    const before = await h.call('GET', '/tracking/stuck?hours=0&to=2026-03-09', { token: tokens.cfo! });
+    expect(ids(before.body).map((i) => i.id)).not.toContain(cdv);
+    const after = await h.call('GET', '/tracking/stuck?hours=0&from=2026-03-11', { token: tokens.cfo! });
+    expect(ids(after.body).map((i) => i.id)).not.toContain(cdv);
+
+    expect((await h.call('GET', '/tracking/stuck?hours=0&from=2026-03-10&to=2026-03-01', { token: tokens.cfo! })).status).toBe(422);
+    expect((await h.call('GET', '/tracking/stuck?hours=0&from=2026-02-30', { token: tokens.cfo! })).status).toBe(422);
+  });
+
   it('still refuses the whole screen to a person without the capability, filters or not', async () => {
     expect((await h.call('GET', '/tracking/stuck?hours=0&type=CDV', { token: tokens.employee! })).status).toBe(403);
   });

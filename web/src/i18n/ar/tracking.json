@@ -64,6 +64,8 @@
     "daysWaited_other": "{{count}} أيام",
     "fromFactory": "من {{code}}",
     "paperFactory": "تبع مصنع",
-    "holderFilter": "يحملها"
+    "holderFilter": "يحملها",
+    "reachedStageFrom": "تنتظر من تاريخ",
+    "reachedStageTo": "تنتظر إلى تاريخ"
   }
 }
