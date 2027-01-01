@@ -72,3 +72,20 @@ describe('sidebar collapse control', () => {
     expect(onToggleCollapsed).toHaveBeenCalledTimes(1);
   });
 });
+
+/**
+ * The rail answers with the same capabilities the routes check. This mock holds no capability at
+ * all, which is the narrow-role case his rules are about: the rail shows the person's own work and
+ * offers no door to administration he could not open.
+ */
+describe('a person with no capability is offered no administration', () => {
+  it('shows his own work and no settings door at all', () => {
+    const { container } = renderSidebar(false);
+    expect(screen.getByRole('link', { name: /Home/ })).toBeTruthy();
+    expect(container.querySelector('a[href="/settings"]')).toBeNull();
+    expect(container.querySelector('a[href="/settings/document-types"]')).toBeNull();
+    expect(container.querySelector('a[href="/settings/users"]')).toBeNull();
+    expect(container.querySelector('a[href="/settings/roles"]')).toBeNull();
+    expect(screen.queryByText('nav.administration')).toBeNull();
+  });
+});
