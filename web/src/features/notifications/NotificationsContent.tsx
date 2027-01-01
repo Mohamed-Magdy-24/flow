@@ -6,8 +6,17 @@ import { DateText } from '../../shared/DateText';
 import { NotificationNotice } from './NotificationNotice';
 interface Announcement {
   siteId: string;
+  /** Empty means every department in the chosen location(s). */
+  departmentId: string;
   title: string;
   body: string;
+}
+
+interface DepartmentOption {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  siteId: string;
 }
 
 interface SiteOption {
@@ -19,6 +28,7 @@ interface SiteOption {
 export function AnnouncementDialog({
   value,
   sites,
+  departments,
   canChooseAll,
   pending,
   t,
@@ -29,6 +39,7 @@ export function AnnouncementDialog({
 }: {
   value: Announcement;
   sites: SiteOption[];
+  departments: DepartmentOption[];
   canChooseAll: boolean;
   pending: boolean;
   t: TFunction;
@@ -43,6 +54,14 @@ export function AnnouncementDialog({
         <Select label={t('granular.audience')} optional value={value.siteId} onChange={(event) => onChange({ ...value, siteId: event.target.value })}>
           {canChooseAll && <option value="">{t('granular.allCompany')}</option>}
           {sites.map((site) => <option key={site.id} value={site.id}>{language === 'ar' ? site.nameAr : site.nameEn}</option>)}
+        </Select>
+        {/* His section 21: a specific department or all departments, inside a location or all of them. */}
+        <Select label={t('granular.audienceDepartment')} optional value={value.departmentId}
+          onChange={(event) => onChange({ ...value, departmentId: event.target.value })}>
+          <option value="">{t('granular.allDepartments')}</option>
+          {departments
+            .filter((d) => !value.siteId || d.siteId === value.siteId)
+            .map((d) => <option key={d.id} value={d.id}>{language === 'ar' ? d.nameAr : d.nameEn}</option>)}
         </Select>
         <Input label={t('granular.announceSubject')} value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} maxLength={120} required />
         <Textarea label={t('granular.note')} value={value.body} onChange={(event) => onChange({ ...value, body: event.target.value })} maxLength={2000} required />

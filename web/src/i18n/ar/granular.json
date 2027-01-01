@@ -67,6 +67,8 @@
     "activitySubtitle": "ما فعلته في النظام. أفعالك أنت فقط.",
     "tempPasswordTitle": "كلمة مرور مؤقتة",
     "tempPasswordNote": "أعطها للشخص الآن. تظهر مرة واحدة فقط.",
-    "deleteAccount": "حذف الحساب"
+    "deleteAccount": "حذف الحساب",
+    "audienceDepartment": "الإدارة",
+    "allDepartments": "كل الإدارات"
   }
 }

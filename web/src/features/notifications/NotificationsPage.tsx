@@ -14,8 +14,8 @@ import { NotificationsHeaderActions } from './NotificationsHeaderActions';
 import { NotificationsInboxCard } from './NotificationsInboxCard';
 import { useNotificationAct } from './useNotificationAct';
 
-interface AnnounceState { open: boolean; siteId: string; title: string; body: string }
-const closedAnnounce: AnnounceState = { open: false, siteId: '', title: '', body: '' };
+interface AnnounceState { open: boolean; siteId: string; departmentId: string; title: string; body: string }
+const closedAnnounce: AnnounceState = { open: false, siteId: '', departmentId: '', title: '', body: '' };
 
 export function NotificationsPage() {
   const { t, i18n } = useTranslation();
@@ -24,10 +24,15 @@ export function NotificationsPage() {
   const apiError = useApiError();
   const { state: announce, patch: patchAnnounce } = useViewModelState<AnnounceState>(closedAnnounce);
   const sendAnnounce = useMutation({
-    mutationFn: () => queries.announce({ title: announce.title.trim(), body: announce.body.trim(), ...(announce.siteId ? { siteId: announce.siteId } : {}) }),
+    mutationFn: () => queries.announce({
+      title: announce.title.trim(), body: announce.body.trim(),
+      ...(announce.siteId ? { siteIds: [announce.siteId] } : {}),
+      ...(announce.departmentId ? { departmentIds: [announce.departmentId] } : {}),
+    }),
     onSuccess: (r) => { patchAnnounce(closedAnnounce); toast('success', t('granular.announced', { count: r.sent })); },
     onError: (e) => toast('error', apiError(e)),
   });
+  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: announce.open && can('communication.announce') });
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   // A notification button whose paper path was not trusted lands here with
@@ -64,6 +69,7 @@ export function NotificationsPage() {
       {announce.open && <AnnouncementDialog
         value={announce}
         sites={profile?.sites ?? []}
+        departments={departments.data?.items ?? []}
         canChooseAll={can('visibility.otherFactories')}
         pending={sendAnnounce.isPending}
         t={t}
