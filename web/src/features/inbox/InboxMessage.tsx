@@ -26,7 +26,10 @@ export function InboxMessage({ message, own, time }: { message: DmMessage; own: 
             {message.document_number ?? message.document_summary ?? message.document_id}
           </Link>
         )}
-        {message.attachment_id && file.data && (
+        {message.attachment_id && file.data && message.attachment_mime?.startsWith('audio/') && (
+          <audio className="inbox__voice" controls src={file.data} aria-label={message.attachment_name ?? ''} />
+        )}
+        {message.attachment_id && file.data && !message.attachment_mime?.startsWith('audio/') && (
           image
             ? <a className="inbox__photo" href={file.data} target="_blank" rel="noreferrer">
                 <img src={file.data} alt={message.attachment_name ?? ''} />

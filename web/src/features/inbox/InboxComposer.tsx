@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { FileText, Paperclip, Send } from 'lucide-react';
+import { FileText, Mic, Paperclip, Send, Square } from 'lucide-react';
 import { Button } from '../../design-system/components';
+import { useVoiceRecorder } from './useVoiceRecorder';
 
 /**
  * Writing into a chat: words, a photo or document, or a paper. His section 14 asks for all three in a
@@ -12,6 +13,7 @@ export function InboxComposer({ state }: { state: {
   attach: { mutate: (v: { id: string; file: File }) => void };
 } }) {
   const { t } = useTranslation();
+  const voice = useVoiceRecorder((file) => state.attach.mutate({ id: state.activeId, file }));
   const submit = () => {
     const body = state.draft.trim();
     if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
@@ -32,6 +34,13 @@ export function InboxComposer({ state }: { state: {
             event.target.value = '';
           }} />
       </label>
+      {voice.supported && (
+        <Button variant={voice.recording ? 'danger' : 'secondary'} aria-pressed={voice.recording}
+          aria-label={voice.recording ? t('inbox.stopRecording') : t('inbox.recordVoice')}
+          onClick={() => { if (voice.recording) voice.stop(); else void voice.start(); }}>
+          {voice.recording ? <Square size={15} /> : <Mic size={15} />}
+        </Button>
+      )}
       <Button variant="secondary" onClick={() => state.setPaperOpen(true)} aria-label={t('inbox.sendPaper')}>
         <FileText size={15} />
       </Button>

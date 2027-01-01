@@ -20,6 +20,8 @@
     "unarchive": "أخرِج المحادثة مع {{name}} من الأرشيف",
     "sendPaper": "أرسل ورقة",
     "searchPaper": "رقم الورقة أو ملخصها",
-    "attachFile": "أرفق صورة أو مستندًا"
+    "attachFile": "أرفق صورة أو مستندًا",
+    "recordVoice": "سجّل رسالة صوتية",
+    "stopRecording": "أوقف وأرسل التسجيل"
   }
 }

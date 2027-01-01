@@ -20,6 +20,8 @@
     "unarchive": "Unarchive the chat with {{name}}",
     "sendPaper": "Send a paper",
     "searchPaper": "Number or summary of the paper",
-    "attachFile": "Attach a photo or a document"
+    "attachFile": "Attach a photo or a document",
+    "recordVoice": "Record a voice message",
+    "stopRecording": "Stop and send the recording"
   }
 }
