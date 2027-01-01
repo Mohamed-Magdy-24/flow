@@ -73,16 +73,20 @@ export const __PortalService_papers: PortalService['papers'] = async function(th
     return { ...result, companyName: row.company_name, taxRegistrationNo: row.tax_registration_no };
   };
 
+// His section 31: the Tax Portal is signed into with a username and a password, nothing else. No location
+// and no environment are asked for; the portal knows which company the account belongs to, and it is the
+// account's own answer that says so.
 export const portalConnectInput = z
   .object({
     username: z.string().trim().min(1).max(200),
     password: z.string().min(1).max(4000),
-    environment: z.enum(['preproduction', 'production']).default('production'),
-    siteId: z.string().uuid().nullable().optional(),
   })
   .strict();
 
 export type PortalConnectInput = z.infer<typeof portalConnectInput>;
+
+/** The portal this installation signs into. A person is not asked which one: his account is the answer. */
+export const PORTAL_ENVIRONMENT: PortalEnvironment = 'production';
 
 export const portalActionInput = z
   .object({

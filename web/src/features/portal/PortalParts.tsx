@@ -8,7 +8,7 @@ import type { PortalPaper } from '../../shared/api/types';
 import '../documents/DocumentListPage.css';
 
 export function PortalView({
-  profile, connections, selected, items, form, setForm, connect, disconnect, q, setQ, type, setType,
+  profile: _profile, connections, selected, items, form, setForm, connect, disconnect, q, setQ, type, setType,
   from, setFrom, to, setTo, page: _page, setPage, setSelectedId, papers, data, openPdf, downloadPdf,
 }: PayloadDto) {
   const { t } = useTranslation();
@@ -34,12 +34,6 @@ export function PortalView({
         <form className="portal-grid" onSubmit={(event) => { event.preventDefault(); connect.mutate(); }}>
           <Input label={t('portal.username')} value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} dir="ltr" maxLength={200} required />
           <Input label={t('portal.password')} hint={t('portal.passwordHint')} type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} dir="ltr" required />
-          <Select label={t('portal.environment')} required value={form.environment} onChange={(event) => setForm({ ...form, environment: event.target.value })}>
-            <option value="production">{t('portal.production')}</option><option value="preproduction">{t('portal.preproduction')}</option>
-          </Select>
-          <Select label={t('portal.factory')} optional value={form.siteId} onChange={(event) => setForm({ ...form, siteId: event.target.value })}>
-            <option value="">{t('portal.noFactory')}</option>{(profile?.sites ?? []).map((site: PayloadDto) => <option key={site.id} value={site.id}>{site.code}</option>)}
-          </Select>
           <Button type="submit" loading={connect.isPending}>{t('portal.connect')}</Button>
         </form>
       </Card>

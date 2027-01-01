@@ -1,6 +1,6 @@
 import { __PortalService_act as __delegate_PortalService_act, __PortalService_papers as __delegate_PortalService_papers } from './actions-and-papers.js';
 import type pg from 'pg';
-import { hasSiteAccess, type Principal } from '../../domain/authorization.js';
+import { type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { conflict, forbidden, invalid, notFound } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
@@ -8,7 +8,7 @@ import type { AuditRepository } from '../../infrastructure/repositories/audit-re
 import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
 import { EtaPortalClient, PortalRefused, type PortalAction, type PortalPaper, type PortalSearch } from '../../infrastructure/eta/portal-client.js';
 import { SELECT } from './actions-and-papers.js';
-import type { ConnectionRow, PortalConnectionSummary, PortalConnectInput, PortalActionInput } from './actions-and-papers.js';
+import { PORTAL_ENVIRONMENT, type ConnectionRow, type PortalConnectionSummary, type PortalConnectInput, type PortalActionInput } from './actions-and-papers.js';
 
 export class PortalService {
   /** Portal tokens, in memory only, until shortly before they expire. */
@@ -124,12 +124,9 @@ export const __PortalService_connect: PortalService['connect'] = async function(
     if (!this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a portal password cannot be stored safely', { password: 'no_key' });
     }
-    if (input.siteId && !hasSiteAccess(p, input.siteId)) {
-      throw forbidden('That factory is not yours to connect for');
-    }
     let session: Awaited<ReturnType<EtaPortalClient['login']>>;
     try {
-      session = await this.client.login(input.environment, input.username, input.password);
+      session = await this.client.login(PORTAL_ENVIRONMENT, input.username, input.password);
     } catch (err) {
       if (err instanceof PortalRefused) throw invalid(err.message, { username: 'refused' });
       throw err;
@@ -144,8 +141,8 @@ export const __PortalService_connect: PortalService['connect'] = async function(
          RETURNING id, owner_user_id, site_id, environment, username, company_name, tax_registration_no, last_checked_at, last_error, created_at`,
         [
           p.id,
-          input.siteId ?? null,
-          input.environment,
+          null,
+          PORTAL_ENVIRONMENT,
           input.username,
           this.secrets.seal(input.password),
           session.company.name,
@@ -160,11 +157,10 @@ export const __PortalService_connect: PortalService['connect'] = async function(
         action: 'portal_connect',
         before: null,
         after: {
-          environment: input.environment,
+          environment: PORTAL_ENVIRONMENT,
           username: input.username,
           companyName: session.company.name,
           taxRegistrationNo: session.company.taxRegistrationNumber,
-          siteId: input.siteId ?? null,
         },
       });
       return saved;

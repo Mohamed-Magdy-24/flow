@@ -7,7 +7,7 @@ describe('item 10: the Portal against a mock ETA portal', () => {
   it('a refused sign-in stores nothing; a good one seals the password per person and company', async () => {
     const refused = await h.value.call('POST', '/portal/connections', {
       token: tokens.accountant!,
-      body: { username: 'portal.user', password: 'wrong', environment: 'preproduction' },
+      body: { username: 'portal.user', password: 'wrong' },
     });
     expect(refused.status).toBeGreaterThanOrEqual(400);
     const empty = await h.value.call('GET', '/portal/connections', { token: tokens.accountant! });
@@ -15,7 +15,7 @@ describe('item 10: the Portal against a mock ETA portal', () => {
 
     const made = await h.value.call('POST', '/portal/connections', {
       token: tokens.accountant!,
-      body: { username: 'portal.user', password: 'portal-password', environment: 'preproduction', siteId: h.value.sites.F1 },
+      body: { username: 'portal.user', password: 'portal-password' },
     });
     expect(made.status, JSON.stringify(made.body)).toBe(201);
     expect(made.body).toMatchObject({ companyName: 'Factory Foods SAE', taxRegistrationNo: '123-456-789', username: 'portal.user' });
@@ -64,15 +64,17 @@ describe('item 10: the Portal against a mock ETA portal', () => {
     expect(actions).toContain('portal_open_pdf');
   });
 
-  it('a factory that is not yours cannot be connected for', async () => {
-    // The employee belongs to BNF only; connecting for RNF is refused before
-    // any sign-in is attempted, so no password is sent or stored.
+  it('asks for a username and a password and nothing else', async () => {
+    // His section 31: no location and no environment. A body that carries either is refused before any
+    // sign-in is attempted, so nothing is sent and nothing is stored.
     const loginsBefore = portalFaults.logins;
-    const refused = await h.value.call('POST', '/portal/connections', {
-      token: tokens.employee!,
-      body: { username: 'portal.user', password: 'portal-password', environment: 'preproduction', siteId: h.value.sites.F2 },
-    });
-    expect(refused.status).toBe(403);
+    for (const extra of [{ environment: 'preproduction' }, { siteId: h.value.sites.F2 }]) {
+      const refused = await h.value.call('POST', '/portal/connections', {
+        token: tokens.employee!,
+        body: { username: 'portal.user', password: 'portal-password', ...extra },
+      });
+      expect(refused.status, JSON.stringify(refused.body)).toBe(422);
+    }
     expect(portalFaults.logins).toBe(loginsBefore);
     const list = await h.value.call('GET', '/portal/connections', { token: tokens.employee! });
     expect(list.body.items).toHaveLength(0);
@@ -81,7 +83,7 @@ describe('item 10: the Portal against a mock ETA portal', () => {
   it('reconnecting the same company updates the one connection instead of duplicating it', async () => {
     const again = await h.value.call('POST', '/portal/connections', {
       token: tokens.accountant!,
-      body: { username: 'portal.user', password: 'portal-password', environment: 'preproduction', siteId: h.value.sites.F1 },
+      body: { username: 'portal.user', password: 'portal-password' },
     });
     expect(again.status, JSON.stringify(again.body)).toBe(201);
     expect(again.body.id).toBe(connectionId);

@@ -70,7 +70,7 @@ export const adminQueries = {
     body: { action: 'create' | 'update' | 'delete'; key?: string; values?: {[key: string]: string} },
   ) => api<{ ok: boolean; status: number; body: string; latencyMs: number }>(`/navision/modules/${integrationId}/${sourceId}/records`, { method: 'POST', body }),
   portalConnections: () => api<{ items: PortalConnection[] }>('/portal/connections'),
-  portalConnect: (body: { username: string; password: string; environment: 'preproduction' | 'production'; siteId: string | null }) =>
+  portalConnect: (body: { username: string; password: string }) =>
     api<PortalConnection>('/portal/connections', { method: 'POST', body }),
   portalDisconnect: (id: string) => api<void>(`/portal/connections/${id}`, { method: 'DELETE' }),
   portalPapers: (id: string, params: URLSearchParams) =>

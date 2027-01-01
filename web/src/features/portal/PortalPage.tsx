@@ -10,13 +10,13 @@ import { useToast } from '../../design-system/components';
 import { PortalView } from './PortalParts';
 import './PortalPage.css';
 
-interface PortalConnectForm { username: string; password: string; environment: 'preproduction' | 'production'; siteId: string }
+interface PortalConnectForm { username: string; password: string }
 interface PortalViewState {
   selectedId: string; form: PortalConnectForm; q: string; type: string;
   from: string; to: string; page: number;
 }
 const INITIAL_PORTAL: PortalViewState = {
-  selectedId: '', form: { username: '', password: '', environment: 'production', siteId: '' },
+  selectedId: '', form: { username: '', password: '' },
   q: '', type: '', from: '', to: '', page: 1,
 };
 
@@ -45,7 +45,7 @@ export function PortalPage() {
     enabled: Boolean(selected),
   });
   const connect = useMutation({
-    mutationFn: () => queries.portalConnect({ username: form.username.trim(), password: form.password, environment: form.environment, siteId: form.siteId || null }),
+    mutationFn: () => queries.portalConnect({ username: form.username.trim(), password: form.password }),
     onSuccess: async (saved) => { setForm({ ...form, password: '' }); setSelectedId(saved.id); toast('success', t('portal.connected')); await queryClient.invalidateQueries({ queryKey: ['portal-connections'] }); },
     onError: (error) => toast('error', apiError(error)),
   });
