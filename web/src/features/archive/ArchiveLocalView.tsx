@@ -69,7 +69,10 @@ function ArchiveResults(props: Props) {
   const { params, query, filtered, setOpenId, setParams } = props;
   const columns: Column<ArchiveItem>[] = [
     { key: 'date', header: t('archive.date'), render: (row) => <DateFieldValue value={row.docDate} /> },
-    { key: 'type', header: t('common.type'), render: (row) => row.typeCode },
+    // His words: "There is a small letter/mark next to the document that is not understood - remove it or
+    // clarify it." The column printed the raw code (CDV), which reads as a mark unless you know the
+    // catalogue. It prints the paper's name, and falls back to the code only when the name is unknown.
+    { key: 'type', header: t('common.type'), render: (row) => t(`docTypes.${row.typeCode}`, { defaultValue: row.typeCode }) },
     { key: 'title', header: t('archive.fieldTitle'), render: (row) => row.title },
     { key: 'ref', header: t('archive.reference'), render: (row) => row.referenceNo ?? '' },
     { key: 'factory', header: t('common.factory'), render: (row) => row.siteCode },
