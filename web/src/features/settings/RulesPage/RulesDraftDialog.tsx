@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Input, Select } from '../../../design-system/components';
 import { DateTimeField } from '../../../shared/DateTimeField';
 import { ROLE_CODES, SUBJECT_KINDS, FACTS, OPS, NO_VALUE_OPS, RESOURCE_KINDS } from './ruleCatalog';
+import { ruleRefusalRows } from './ruleRefusalRows';
 
 export function RulesDraftDialog({ c, catalog, users, sites, departments, types, stages, ar }: PayloadDto) {
   const { t } = useTranslation();
+  // A refused rule says which part it refused; the note and the priority carry their own sentence.
+  const refusal = ruleRefusalRows(c.saveError ?? {}, (key: string, fallback: string) => t(key, { defaultValue: fallback }));
   if (!c.draft) return null;
   const draft = c.draft;
   const setDraft = c.setDraft;
@@ -14,6 +17,12 @@ export function RulesDraftDialog({ c, catalog, users, sites, departments, types,
     <Dialog title={c.editingId ? t('rules.edit') : t('rules.new')} onClose={() => { c.setDraft(null); c.setEditingId(null); }}
       actions={<><Button variant="ghost" onClick={() => { c.setDraft(null); c.setEditingId(null); }}>{t('common.cancel')}</Button><Button variant="primary" disabled={c.save.isPending} onClick={() => c.save.mutate()}>{t('common.save')}</Button></>}>
       <div className="rules__form">
+        {refusal.filter((row) => row.path !== 'note' && row.path !== 'priority').length > 0 && (
+          <ul role="alert" style={{ margin: 0, paddingInlineStart: 'var(--space-4)' }}>
+            {refusal.filter((row) => row.path !== 'note' && row.path !== 'priority')
+              .map((row) => <li key={row.path}>{t('rules.refusedPart', { field: row.label, reason: row.reason })}</li>)}
+          </ul>
+        )}
         <Select label={t('rules.field.subject')} required value={draft.subject.kind} onChange={(e) => setDraft({ ...draft, subject: { kind: e.target.value } })}>{SUBJECT_KINDS.map((k) => <option key={k} value={k}>{t(`rules.subject.${k}`)}</option>)}</Select>
         {draft.subject.kind === 'person' && <Select label={t('rules.field.person')} required value={draft.subject.userId ?? ''} onChange={(e) => setDraft({ ...draft, subject: { ...draft.subject, userId: e.target.value } })}><option value="">{t('rules.choose')}</option>{(users.data?.items ?? []).map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>}
         {draft.subject.kind === 'role' && <Select label={t('rules.field.role')} required value={draft.subject.roleCode ?? ''} onChange={(e) => setDraft({ ...draft, subject: { ...draft.subject, roleCode: e.target.value } })}><option value="">{t('rules.choose')}</option>{ROLE_CODES.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}</Select>}
@@ -38,8 +47,8 @@ export function RulesDraftDialog({ c, catalog, users, sites, departments, types,
           </div>
         ))}<Button variant="secondary" onClick={() => c.setCondition({ ...c.condition, terms: [...c.condition.terms, { fact: 'paper.amount', op: 'gt', value: '' }] })}>{t('rules.condition.add')}</Button></div>
         <DateTimeField label={t('rules.field.expiry')} optional value={draft.expiresAt ?? ''} onChange={(iso) => setDraft({ ...draft, expiresAt: iso })} />
-        <Input label={t('rules.field.priority')} optional type="number" value={String(draft.priority ?? 0)} onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) })} />
-        <Input label={t('rules.field.note')} optional value={draft.note ?? ''} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+        <Input label={t('rules.field.priority')} optional type="number" value={String(draft.priority ?? 0)} error={c.saveError?.priority} onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) })} />
+        <Input label={t('rules.field.note')} optional value={draft.note ?? ''} error={c.saveError?.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
       </div>
     </Dialog>
   );

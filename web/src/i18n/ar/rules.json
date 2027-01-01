@@ -182,6 +182,7 @@
       "step": "مرحلة من دورة"
     },
     "codeLabel": "رمز القاعدة",
-    "stageNo": "المرحلة {{n}}"
+    "stageNo": "المرحلة {{n}}",
+    "refusedPart": "{{field}}: {{reason}}"
   }
 }

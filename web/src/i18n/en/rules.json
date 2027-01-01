@@ -182,6 +182,7 @@
       "step": "a stage of a cycle"
     },
     "codeLabel": "Rule code",
-    "stageNo": "stage {{n}}"
+    "stageNo": "stage {{n}}",
+    "refusedPart": "{{field}}: {{reason}}"
   }
 }
