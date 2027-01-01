@@ -4044,7 +4044,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorsValidationFailed =>
-      'Some fields need fixing. Each one below says what is wrong.';
+      'Some values were refused. Fix them and try again.';
 
   @override
   String get flowAmount => 'Amount';

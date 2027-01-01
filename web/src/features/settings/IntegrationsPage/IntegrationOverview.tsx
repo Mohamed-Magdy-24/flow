@@ -19,6 +19,7 @@ export function IntegrationOverview({
   form,
   setForm,
   create,
+  createFields,
   sites,
   selectedId,
   setSelectedId,
@@ -34,6 +35,8 @@ export function IntegrationOverview({
   form: { code: string; nameEn: string; nameAr: string; siteId: string };
   setForm: (next: typeof form) => void;
   create: PayloadDto;
+  /** The refusal's reasons, under the field each one belongs to. */
+  createFields: {[key: string]: string};
   sites: PayloadDto[];
   selectedId: string | null;
   setSelectedId: (id: string) => void;
@@ -48,9 +51,9 @@ export function IntegrationOverview({
         <Card title={t('integrations.connectOwn')}>
           <p className="integrations__hint">{t('integrations.connectOwnHint')}</p>
           <form className="integrations__grid" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
-            <Input label={t('common.code')} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} maxLength={24} required />
-            <SingleNameInput label={t('common.name')} value={form} onChange={(next) => setForm({ ...form, ...next })} maxLength={120} required />
-            <Select label={t('integrations.factory')} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required={!isAdmin} optional={isAdmin}>
+            <Input label={t('common.code')} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} maxLength={24} required error={createFields.code} />
+            <SingleNameInput label={t('common.name')} value={form} onChange={(next) => setForm({ ...form, ...next })} maxLength={120} required error={createFields.nameEn ?? createFields.nameAr} />
+            <Select label={t('integrations.factory')} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required={!isAdmin} optional={isAdmin} error={createFields.siteId}>
               {isAdmin && <option value="">{t('integrations.companyConnection')}</option>}
               {sites.map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
             </Select>

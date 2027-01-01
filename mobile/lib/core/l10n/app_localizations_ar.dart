@@ -4015,7 +4015,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorsValidationFailed =>
-      'بعض الحقول تحتاج تصحيحًا. كل حقل بالأسفل يقول ما الخطأ.';
+      'رُفضت بعض القيم. صحّحها وحاول مرة أخرى.';
 
   @override
   String get flowAmount => 'المبلغ';

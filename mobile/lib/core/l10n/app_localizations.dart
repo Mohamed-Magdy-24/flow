@@ -7326,7 +7326,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorsValidationFailed.
   ///
   /// In en, this message translates to:
-  /// **'Some fields need fixing. Each one below says what is wrong.'**
+  /// **'Some values were refused. Fix them and try again.'**
   String get errorsValidationFailed;
 
   /// No description provided for @flowAmount.

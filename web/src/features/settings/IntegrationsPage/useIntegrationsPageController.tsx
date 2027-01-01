@@ -6,7 +6,7 @@ import { useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
 import type { IntegrationDetail } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { useApiError } from '../../../shared/hooks/useApiError';
+import { useApiError, useFieldErrors } from '../../../shared/hooks/useApiError';
 import '.././IntegrationsPage.css';
 import { useIntegrationConnectionActions, useIntegrationMappingActions, useIntegrationShareActions } from './useIntegrationActions';
 
@@ -34,6 +34,7 @@ export function useIntegrationsPageController() {
   const { can, profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const ar = i18n.language === 'ar';
   const isAdmin = can('admin.integrations');
@@ -69,5 +70,5 @@ export function useIntegrationsPageController() {
   const detailData = detail.data as IntegrationDetail | undefined;
   const mappingActions = useIntegrationMappingActions(selectedId, detailData, isAdmin, profile?.id, mapping, setMapping, refresh);
   const shareActions = useIntegrationShareActions(selectedId, shareForm, setShareForm, refresh);
-  return { t, ar, isAdmin, canConnect, name, connections, users, sites, cycles, mappingTypes, selectedId, setSelectedId, detail, filter, setFilter, log, form, setForm, endpoint, setEndpoint, issuedToken, setIssuedToken, testResult, setTestResult, shareForm, setShareForm, mapping, setMapping, openCall, setOpenCall, confirmRevoke, setConfirmRevoke, create, connectionActions, detailData, mappingActions, shareActions, profile };
+  return { t, ar, isAdmin, canConnect, name, connections, users, sites, cycles, mappingTypes, selectedId, setSelectedId, detail, filter, setFilter, log, form, setForm, endpoint, setEndpoint, issuedToken, setIssuedToken, testResult, setTestResult, shareForm, setShareForm, mapping, setMapping, openCall, setOpenCall, confirmRevoke, setConfirmRevoke, create, createFields: fieldErrors(create.error), connectionActions, detailData, mappingActions, shareActions, profile };
 }

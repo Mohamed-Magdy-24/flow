@@ -4,7 +4,7 @@
     "forbidden": "You are not allowed to do that.",
     "not_found": "This item was not found.",
     "conflict": "This document changed while you were looking at it. Reloaded the latest version.",
-    "validation_failed": "Some fields need fixing. Each one below says what is wrong.",
+    "validation_failed": "Some values were refused. Fix them and try again.",
     "locked": "Too many attempts. Try again later.",
     "rate_limited": "Too many requests. Wait a moment.",
     "internal": "Something went wrong on our side.",

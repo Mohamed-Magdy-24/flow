@@ -9,7 +9,7 @@ import { useIntegrationsPageController } from './useIntegrationsPageController';
 
 export function IntegrationsPage() {
   const c = useIntegrationsPageController();
-  const { t, ar, isAdmin, canConnect, name, connections, users, sites, cycles, mappingTypes, selectedId, setSelectedId, filter, setFilter, log, form, setForm, endpoint, setEndpoint, issuedToken, setIssuedToken, testResult, setTestResult, shareForm, setShareForm, mapping, setMapping, openCall, setOpenCall, confirmRevoke, setConfirmRevoke, create, connectionActions, detailData, mappingActions, shareActions, profile } = c;
+  const { t, ar, isAdmin, canConnect, name, connections, users, sites, cycles, mappingTypes, selectedId, setSelectedId, filter, setFilter, log, form, setForm, endpoint, setEndpoint, issuedToken, setIssuedToken, testResult, setTestResult, shareForm, setShareForm, mapping, setMapping, openCall, setOpenCall, confirmRevoke, setConfirmRevoke, create, createFields, connectionActions, detailData, mappingActions, shareActions, profile } = c;
   if (connections.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (connections.isError) return <QueryError onRetry={() => { void connections.refetch(); }} />;
   const rows = connections.data!.items;
@@ -21,7 +21,7 @@ export function IntegrationsPage() {
   return (
     <>
       <IntegrationOverview mine={mine} shared={shared} others={others} name={name} ar={ar} canConnect={canConnect} isAdmin={isAdmin}
-        profile={profile} form={form} setForm={setForm} create={create} sites={sites.data?.items ?? []}
+        profile={profile} form={form} setForm={setForm} create={create} createFields={createFields} sites={sites.data?.items ?? []}
         selectedId={selectedId} setSelectedId={(id) => { setSelectedId(id); setIssuedToken(null); setTestResult(null); }} />
       {canConnect && <OutboundDestinationsCard isAdmin={isAdmin} />}
       {selectedId && detailData && detailData.full && (

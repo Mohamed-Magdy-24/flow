@@ -1715,7 +1715,7 @@
   "errorsRateLimited": "طلبات كثيرة. انتظر قليلًا.",
   "errorsUnauthorized": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
   "errorsUnknown": "حدث خطأ ولم يذكر الخادم سببه. لم يُحفظ شيء؛ حاول مرة أخرى.",
-  "errorsValidationFailed": "بعض الحقول تحتاج تصحيحًا. كل حقل بالأسفل يقول ما الخطأ.",
+  "errorsValidationFailed": "رُفضت بعض القيم. صحّحها وحاول مرة أخرى.",
   "flowAmount": "المبلغ",
   "flowApprovedBy": "اعتمدها {name}",
   "flowApprovers": "مين اعتمد",

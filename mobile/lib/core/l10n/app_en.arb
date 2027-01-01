@@ -1715,7 +1715,7 @@
   "errorsRateLimited": "Too many requests. Wait a moment.",
   "errorsUnauthorized": "Your session ended. Sign in again.",
   "errorsUnknown": "Something went wrong and the server did not say why. Nothing was saved; try again.",
-  "errorsValidationFailed": "Some fields need fixing. Each one below says what is wrong.",
+  "errorsValidationFailed": "Some values were refused. Fix them and try again.",
   "flowAmount": "Amount",
   "flowApprovedBy": "Approved by {name}",
   "flowApprovers": "Who has approved",
