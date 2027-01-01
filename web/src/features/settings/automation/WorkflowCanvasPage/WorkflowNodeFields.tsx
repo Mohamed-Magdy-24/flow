@@ -52,6 +52,13 @@ export function WorkflowWaitFields({ cfg, setConfig, conditionEditor, t }: Paylo
   </>;
 }
 
+export function WorkflowApproveFields({ cfg, setConfig, people, t }: PayloadDto) {
+  return <>
+    <PersonMentionPicker label={t('automation.canvas.executor')} people={people} value={typeof cfg.executorUserId === 'string' ? cfg.executorUserId : null} valueName={null} onSelect={(person: MentionPerson | null) => setConfig({ executorUserId: person?.id ?? null })} />
+    <p className="automation__hint">{t('automation.canvas.approveHint')}</p>
+  </>;
+}
+
 export function WorkflowLoopFields({ cfg, setConfig, t }: PayloadDto) {
   return <><Input label={t('automation.canvas.loopItems')} required value={String(cfg.items ?? '')} onChange={(e) => setConfig({ items: e.target.value })} /><Input label={t('automation.canvas.loopMax')} required value={String(cfg.maxIterations ?? 10)} onChange={(e) => setConfig({ maxIterations: Number(e.target.value) || 1 })} /><p className="automation__hint">{t('automation.canvas.loopHint')}</p></>;
 }
