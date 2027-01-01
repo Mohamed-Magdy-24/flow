@@ -55,6 +55,6 @@ export const ACTION_CAPABILITY: { readonly [action: string]: CapabilityKey } = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations', budgets: 'admin.budgets',
-  monitoring: 'reports.monitoring', rulesView: 'access.rules.view', rulesManage: 'access.rules.manage', configTransfer: 'admin.configTransfer', tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
+  monitoring: 'reports.monitoring', monitoringDepartment: 'reports.monitoring.department', rulesView: 'access.rules.view', rulesManage: 'access.rules.manage', configTransfer: 'admin.configTransfer', tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
   etaSettings: 'admin.eta', etaInvoice: 'documents.etaInvoice', etaSubmit: 'documents.etaSubmit',
 };

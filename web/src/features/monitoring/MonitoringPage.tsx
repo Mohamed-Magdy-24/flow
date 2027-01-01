@@ -21,7 +21,9 @@ export function MonitoringPage() {
   const lang = appLocale(i18n.language);
   const { state, setter } = useViewModelState(() => ({ year: new Date().getFullYear() }));
   const { year } = state; const setYear = setter('year');
-  const allowed = can('monitoring');
+  // The finance team's view, or the narrow one every signed-in person holds for his own department.
+  const narrow = !can('monitoring');
+  const allowed = !narrow || can('monitoringDepartment');
 
   const people = useQuery({
     queryKey: ['monitoring', year, activeSite],
@@ -36,14 +38,15 @@ export function MonitoringPage() {
   // People with nothing to show this year are left out: an empty row tells the reader nothing and
   // pushes the people who did raise papers off the screen.
   const rows = (people.data?.items ?? []).filter((row) => row.counts.raised > 0 || row.waitingOnThem > 0);
-  const columns = monitoringColumns(t, lang);
+  const columns = monitoringColumns(t, lang, narrow);
 
   return (
     <>
       <FactoryScope />
       <PageHeader title={t('monitoring.title')} subtitle={t('monitoring.subtitle')} />
       <MonitoringYearPicker year={year} onYear={setYear} t={t} />
-      <MonitoringDefinitions t={t} />
+      {narrow && <p className="monitoring__note">{t('monitoring.departmentScope')}</p>}
+      {!narrow && <MonitoringDefinitions t={t} />}
       {rows.length === 0 ? (
         <EmptyState title={t('monitoring.empty')} body={t('monitoring.emptyHint')} />
       ) : (

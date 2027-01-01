@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MonitoringService } from './monitoring-service.js';
 
-export const __MonitoringService_papers: MonitoringService['papers'] = async function(this: MonitoringService, year: number, siteIds: readonly string[] | null) {
+export const __MonitoringService_papers: MonitoringService['papers'] = async function(this: MonitoringService, year: number, siteIds: readonly string[] | null, deptIds: readonly string[] | null = null) {
     const r = await this.pool.query(
       `SELECT d.creator_id, d.doc_type_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar,
               COALESCE(d.currency, '') AS currency,
@@ -20,8 +20,9 @@ export const __MonitoringService_papers: MonitoringService['papers'] = async fun
        WHERE d.created_at >= make_timestamptz($1::int, 1, 1, 0, 0, 0) AND d.created_at < make_timestamptz($1::int + 1, 1, 1, 0, 0, 0)
          AND d.status <> 'DRAFT'
          AND ($2::uuid[] IS NULL OR d.site_id = ANY($2::uuid[]))
+         AND ($3::uuid[] IS NULL OR d.department_id = ANY($3::uuid[]))
        GROUP BY 1, 2, 3, 4, 5, 6`,
-      [year, siteIds],
+      [year, siteIds, deptIds],
     );
     const out = new Map<string, { types: Map<string, PersonTypeRow> }>();
     for (const x of r.rows) {

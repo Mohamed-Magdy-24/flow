@@ -37,6 +37,7 @@
     "previousYear": "Previous year",
     "nextYear": "Next year",
     "empty": "No papers for this year yet",
-    "emptyHint": "Once papers are raised, each person's figures appear here."
+    "emptyHint": "Once papers are raised, each person's figures appear here.",
+    "departmentScope": "You see the people of your own department, and how many papers each one raised."
   }
 }

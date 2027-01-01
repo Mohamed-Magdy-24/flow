@@ -49,8 +49,13 @@ function DecisionCell({ hours, lang, t }: { hours: number | null; lang: string; 
   return <span className="monitoring__count">{t('monitoring.decisionHours', { value })}</span>;
 }
 
-export function monitoringColumns(t: TFunction, lang: string): Column<PersonMonitoring>[] {
-  return [
+/**
+ * His words: "the normal user sees only who made papers in his department". So the narrow view is the
+ * person and what he raised: no amounts, no withdrawal or spending columns, nothing that belongs to the
+ * finance team's question.
+ */
+export function monitoringColumns(t: TFunction, lang: string, narrow = false): Column<PersonMonitoring>[] {
+  const columns: Column<PersonMonitoring>[] = [
     {
       key: 'person',
       header: t('monitoring.person'),
@@ -65,6 +70,16 @@ export function monitoringColumns(t: TFunction, lang: string): Column<PersonMoni
         </span>
       ),
     },
+  ];
+  if (narrow) {
+    columns.push({
+      key: 'raised',
+      header: t('monitoring.raised'),
+      render: (row) => <span className="monitoring__count">{t('monitoring.paperCount', { count: row.counts.raised })}</span>,
+    });
+    return columns;
+  }
+  columns.push(
     ...MEASURES.map((measure) => ({
       key: measure,
       header: <MeasureHeader label={t(`monitoring.${measure}`)} hint={t(`monitoring.${measure}Hint`)} />,
@@ -85,7 +100,8 @@ export function monitoringColumns(t: TFunction, lang: string): Column<PersonMoni
       header: <MeasureHeader label={t('monitoring.decision')} hint={t('monitoring.decisionHint')} />,
       render: (row) => <DecisionCell hours={row.avgDecisionHours} lang={lang} t={t} />,
     },
-  ];
+  );
+  return columns;
 }
 
 export function MonitoringYearPicker({ year, onYear, t }: { year: number; onYear: Dispatch<SetStateAction<number>>; t: TFunction }) {

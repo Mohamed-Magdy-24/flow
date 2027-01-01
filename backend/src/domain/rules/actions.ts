@@ -72,6 +72,7 @@ const CAPABILITY_VERB: { readonly [capability: string]: ActionVerb } = {
   'reports.view.summary': 'view',
   'reports.download.summary': 'download',
   'reports.monitoring': 'view',
+  'reports.monitoring.department': 'view',
   'communication.chat': 'send',
   'communication.dm': 'send',
   'communication.dmAnyone': 'send',

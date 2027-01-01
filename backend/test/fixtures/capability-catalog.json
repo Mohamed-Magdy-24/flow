@@ -54,6 +54,7 @@
   "reports.download.summary",
   "reports.export",
   "reports.monitoring",
+  "reports.monitoring.department",
   "reports.view.summary",
   "security.breakGlass",
   "security.ownAudit",

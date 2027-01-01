@@ -39,7 +39,7 @@ export const operationsActionQueries = {
   }) => api('/budgets', { method: 'PUT', body }),
   dashboardDownloadProbe: () => api('/dashboards/summary?months=1&download=1'),
   monitoringPeople: (year: number, siteId: string) =>
-    api<{ year: number; items: PersonMonitoring[] }>(`/monitoring/people?year=${year}`, { siteId }),
+    api<{ year: number; scope: 'all' | 'department'; items: PersonMonitoring[] }>(`/monitoring/people?year=${year}`, { siteId }),
   announce: (body: WriteBody) => api<{ sent: number }>('/announce', { method: 'POST', body }),
   notificationsReadAll: () => api('/notifications/read-all', { method: 'POST' }),
   notificationRead: (id: string) => api(`/notifications/${id}/read`, { method: 'POST' }),

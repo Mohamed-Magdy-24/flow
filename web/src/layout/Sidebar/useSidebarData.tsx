@@ -68,7 +68,7 @@ function createSidebarEntries(
   const insight: NavEntry[] = [
     ...(can('dashboards') && can('reports.view.summary') ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }] : []),
     ...(can('budgets') || can('dashboards') ? [{ to: '/budgets', label: t('nav.budgets'), icon: <PieIcon size={ICON} /> }] : []),
-    ...(can('monitoring') ? [{ to: '/monitoring', label: t('nav.monitoring'), icon: <Users size={ICON} /> }] : []),
+    ...(can('monitoring') || can('monitoringDepartment') ? [{ to: '/monitoring', label: t('nav.monitoring'), icon: <Users size={ICON} /> }] : []),
   ];
   const administration = buildAdministration(t, can, badges.pendingChanges);
   const accountLevel: NavEntry[] = [

@@ -65,7 +65,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('integrations', '/settings/integrations', ['admin.integrations', 'integrations.ownAccount'], true),
   entry('liveGraph', '/documents'),
   entry('locations', '/settings/locations', ['manageSites']),
-  entry('monitoring', '/monitoring', ['monitoring']),
+  entry('monitoring', '/monitoring', ['monitoring', 'monitoringDepartment']),
   entry('myActivity', '/settings/my-activity', ['security.ownAudit']),
   entry('myDocuments', '/documents'),
   entry('navisionLink', '/settings/integrations', ['admin.integrations', 'integrations.ownAccount'], true),

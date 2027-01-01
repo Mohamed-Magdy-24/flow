@@ -126,6 +126,10 @@ const CATALOGUE = [
   { key: 'delegations.selfRequest', area: 'delegations', roles: [], description: 'Ask for a delegation to be set up (an approver still creates it).', enforced: true, everyone: true },
   // Per-person monitoring and moving the whole configuration between installations
   { key: 'reports.monitoring', area: 'reports', roles: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See what each person raised, withdrew, spent and bought, read from the documents themselves.', enforced: true },
+  // His words: "the normal user sees only who made papers in his department". That is a different
+  // question from the finance team's, so it is a different capability: it shows the people of the
+  // viewer's own department and what they raised, never another department's and never the money.
+  { key: 'reports.monitoring.department', area: 'reports', roles: [], everyone: true, description: 'See who raised papers in your own department, and how many each person raised.', enforced: true },
   // The rules screen is itself a permission: reading it, and changing what it says.
   { key: 'access.rules.view', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Open the rules screen, the why panel and the who-can-do-what views.', enforced: true },
   { key: 'access.rules.manage', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Create, edit, disable and order rules, and read the change log.', enforced: true },

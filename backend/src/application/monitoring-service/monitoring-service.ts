@@ -9,16 +9,25 @@ import type { PersonRow, MoneyTotals, PersonTypeRow } from './paper-aggregates.j
 
 export class MonitoringService {
 constructor( readonly pool: pg.Pool) {}
- require(p: Principal): void {
-    if (!can(p, 'reports.monitoring')) throw forbidden('Per-person monitoring is for the finance team');
+ /**
+   * The finance team reads every person it may see. Every other signed-in person reads the people of his
+   * own department, which is what he asked for: "the normal user sees only who made papers in his
+   * department". Null means no narrowing.
+   */
+  require(p: Principal): readonly string[] | null {
+    if (can(p, 'reports.monitoring')) return null;
+    if (can(p, 'reports.monitoring.department')) return p.departmentId ? [p.departmentId] : [];
+    throw forbidden('Per-person monitoring is for the finance team');
   }
-async people(p: Principal, year: number, activeSiteId: string | undefined): Promise<PersonRow[]> {
-    this.require(p);
+async people(p: Principal, year: number, activeSiteId: string | undefined): Promise<{ scope: 'all' | 'department'; items: PersonRow[] }> {
+    const deptIds = this.require(p);
     const vis = siteScope(p);
     if (activeSiteId !== undefined && !scopeAllowsSite(vis, activeSiteId)) throw forbiddenBecause('no_location_access', 'No access to this location');
     const resolved = await resolveScopeSiteIds(this.pool, vis);
     const siteFilter = activeSiteId !== undefined ? [activeSiteId] : resolved === null ? null : resolved.length > 0 ? resolved : [NO_MATCH_ID];
-    const [papers, steps, accounts] = await Promise.all([this.papers(year, siteFilter), this.steps(year, siteFilter), this.accounts(p)]);
+    const [papers, steps, accounts] = await Promise.all([
+      this.papers(year, siteFilter, deptIds), this.steps(year, siteFilter, deptIds), this.accounts(p, deptIds),
+    ]);
     const rows: PersonRow[] = [];
     for (const account of accounts) {
       const own = papers.get(account.userId);
@@ -57,9 +66,10 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
       }
       rows.push(row);
     }
-    return rows.sort((a, b) => b.counts.raised - a.counts.raised || a.fullName.localeCompare(b.fullName)).slice(0, MONITORING_PEOPLE_LIMIT);
+    const items = rows.sort((a, b) => b.counts.raised - a.counts.raised || a.fullName.localeCompare(b.fullName)).slice(0, MONITORING_PEOPLE_LIMIT);
+    return { scope: deptIds === null ? 'all' : 'department', items };
   }
- async steps(year: number, siteIds: readonly string[] | null): Promise<Map<string, { waiting: number; avgDecisionHours: number | null }>> {
+ async steps(year: number, siteIds: readonly string[] | null, deptIds: readonly string[] | null = null): Promise<Map<string, { waiting: number; avgDecisionHours: number | null }>> {
     const r = await this.pool.query(
       `WITH open_step AS (
          SELECT d.id AS document_id, d.site_id, ws.role_code, ws.resolver, dep.manager_user_id
@@ -69,6 +79,7 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
          WHERE d.status = 'IN_REVIEW'
            AND d.created_at >= make_timestamptz($1::int, 1, 1, 0, 0, 0) AND d.created_at < make_timestamptz($1::int + 1, 1, 1, 0, 0, 0)
            AND ($2::uuid[] IS NULL OR d.site_id = ANY($2::uuid[]))
+           AND ($3::uuid[] IS NULL OR d.department_id = ANY($3::uuid[]))
        ), holders AS (
          SELECT o.manager_user_id AS user_id, o.document_id
          FROM open_step o WHERE o.resolver = 'creator_department_manager' AND o.manager_user_id IS NOT NULL
@@ -89,11 +100,12 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
          WHERE si.decided_at IS NOT NULL
            AND d.created_at >= make_timestamptz($1::int, 1, 1, 0, 0, 0) AND d.created_at < make_timestamptz($1::int + 1, 1, 1, 0, 0, 0)
            AND ($2::uuid[] IS NULL OR d.site_id = ANY($2::uuid[]))
+           AND ($3::uuid[] IS NULL OR d.department_id = ANY($3::uuid[]))
          GROUP BY 1
        )
        SELECT COALESCE(w.user_id, dec.user_id) AS user_id, COALESCE(w.waiting, 0) AS waiting, dec.avg_hours
        FROM waiting w FULL JOIN decided dec ON dec.user_id = w.user_id`,
-      [year, siteIds],
+      [year, siteIds, deptIds],
     );
     const out = new Map<string, { waiting: number; avgDecisionHours: number | null }>();
     for (const x of r.rows) {
@@ -105,7 +117,7 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
     }
     return out;
   }
- async accounts(p: Principal): Promise<
+ async accounts(p: Principal, deptIds: readonly string[] | null = null): Promise<
     { userId: string; publicId: string; fullName: string; departmentNameEn: string | null; departmentNameAr: string | null; siteCodes: string[]; siteIds: string[]; departmentSiteId: string | null }[]
   > {
     const vis = siteScope(p);
@@ -116,7 +128,9 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
        FROM users u
        LEFT JOIN departments dep ON dep.id = u.department_id
        WHERE u.status = 'active'
+         AND ($1::uuid[] IS NULL OR u.department_id = ANY($1::uuid[]) OR u.id = $2)
        ORDER BY u.full_name`,
+      [deptIds, p.id],
     );
     return r.rows
       .map((x) => ({
@@ -137,6 +151,6 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
       });
   }
 
-  papers(year: number, siteIds: readonly string[] | null): Promise<Map<string, { types: Map<string, PersonTypeRow> }>> { return __delegate_MonitoringService_papers.call(this, year, siteIds); }
+  papers(year: number, siteIds: readonly string[] | null, deptIds: readonly string[] | null = null): Promise<Map<string, { types: Map<string, PersonTypeRow> }>> { return __delegate_MonitoringService_papers.call(this, year, siteIds, deptIds); }
 }
 
