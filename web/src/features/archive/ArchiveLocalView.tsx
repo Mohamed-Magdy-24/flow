@@ -24,7 +24,7 @@ type Props = {
 export function ArchiveFilters({ params, profile, can, siteFilter, update, debouncedUpdate, setParams }: Props) {
   const { t } = useTranslation();
   return (
-    <form className="docfilters" onSubmit={(event) => event.preventDefault()}>
+    <form className="docfilters docfilters--labelled" onSubmit={(event) => event.preventDefault()}>
       <div className="docfilters__search">
         <Input label={t('common.search')} defaultValue={params.get('q') ?? ''}
           placeholder={can('archiveCrossSearch') ? t('archive.searchPlaceholderCross') : t('archive.searchPlaceholder')}
