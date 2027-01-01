@@ -18,7 +18,8 @@ export function dmRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.get('/dm/conversations', guard, async (req) => {
-    return s.dms.list(requirePrincipal(req));
+    const q = parse(z.object({ includeArchived: z.enum(['1', '0']).optional() }).strict(), req.query);
+    return s.dms.list(requirePrincipal(req), q.includeArchived === '1');
   });
 
   app.post('/dm/conversations', guard, async (req, reply) => {
@@ -37,6 +38,21 @@ export function dmRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(idParam, req.params);
     const b = parse(messageBody, req.body);
     return reply.status(201).send(await s.dms.post(requirePrincipal(req), id, b.body));
+  });
+
+  // Pin and archive are this person's own view of the chat.
+  app.post('/dm/conversations/:id/pin', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const b = parse(z.object({ pinned: z.boolean() }).strict(), req.body);
+    await s.dms.pin(requirePrincipal(req), id, b.pinned);
+    return reply.status(204).send();
+  });
+
+  app.post('/dm/conversations/:id/archive', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const b = parse(z.object({ archived: z.boolean() }).strict(), req.body);
+    await s.dms.archive(requirePrincipal(req), id, b.archived);
+    return reply.status(204).send();
   });
 
   app.post('/dm/conversations/:id/read', guard, async (req, reply) => {

@@ -14,6 +14,9 @@ export interface DmConversationRow {
   last_sender_id: string | null;
   last_at: string | null;
   unread: number;
+  /** Pinned and archived belong to this participant, not to the conversation. */
+  pinned_at: string | null;
+  archived_at: string | null;
 }
 
 export interface DmContactRow {
@@ -63,9 +66,9 @@ export class DmRepository {
     return r.rowCount === 1;
   }
 
-  async listForUser(db: Db, userId: string): Promise<DmConversationRow[]> {
+  async listForUser(db: Db, userId: string, includeArchived = false): Promise<DmConversationRow[]> {
     const r = await db.query(
-      `SELECT c.id, c.document_id, c.created_at,
+      `SELECT c.id, c.document_id, c.created_at, me.pinned_at, me.archived_at,
               peer.id AS peer_id, peer.full_name AS peer_name, peer.public_id AS peer_public_id, (peer.avatar IS NOT NULL) AS peer_has_avatar,
               COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = peer.id), '{}') AS peer_roles,
               doc.number AS document_number,
@@ -82,10 +85,26 @@ export class DmRepository {
          SELECT m.body, m.sender_id, m.created_at FROM dm_messages m
          WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1
        ) lm ON true
-       ORDER BY lm.created_at DESC NULLS LAST, c.created_at DESC`,
-      [userId],
+       WHERE ($2::bool OR me.archived_at IS NULL)
+       ORDER BY (me.pinned_at IS NOT NULL) DESC, me.pinned_at DESC NULLS LAST, lm.created_at DESC NULLS LAST, c.created_at DESC`,
+      [userId, includeArchived],
     );
     return r.rows as DmConversationRow[];
+  }
+
+  /** Pinning and archiving are one participant's own view of the chat. */
+  async setPinned(db: Db, conversationId: string, userId: string, pinned: boolean): Promise<void> {
+    await db.query(
+      'UPDATE dm_participants SET pinned_at = CASE WHEN $3 THEN now() ELSE NULL END WHERE conversation_id = $1 AND user_id = $2',
+      [conversationId, userId, pinned],
+    );
+  }
+
+  async setArchived(db: Db, conversationId: string, userId: string, archived: boolean): Promise<void> {
+    await db.query(
+      'UPDATE dm_participants SET archived_at = CASE WHEN $3 THEN now() ELSE NULL END WHERE conversation_id = $1 AND user_id = $2',
+      [conversationId, userId, archived],
+    );
   }
 
   async listMessages(db: Db, conversationId: string, limit: number): Promise<DmMessageRow[]> {

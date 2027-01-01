@@ -32,9 +32,23 @@ export class DmService {
     return rows.filter((r) => r.roles.some((role) => managerRoles.has(role)));
   }
 
-  async list(p: Principal): Promise<{ items: DmConversationRow[]; unreadTotal: number }> {
-    const [items, unreadTotal] = await Promise.all([this.dms.listForUser(this.pool, p.id), this.dms.unreadTotal(this.pool, p.id)]);
+  async list(p: Principal, includeArchived = false): Promise<{ items: DmConversationRow[]; unreadTotal: number }> {
+    const [items, unreadTotal] = await Promise.all([
+      this.dms.listForUser(this.pool, p.id, includeArchived),
+      this.dms.unreadTotal(this.pool, p.id),
+    ]);
     return { items, unreadTotal };
+  }
+
+  /** Pin or archive a chat for this person only (his section 14: exactly like WhatsApp). */
+  async pin(p: Principal, conversationId: string, pinned: boolean): Promise<void> {
+    if (!(await this.dms.isParticipant(this.pool, conversationId, p.id))) throw notFound('Conversation not found');
+    await this.dms.setPinned(this.pool, conversationId, p.id, pinned);
+  }
+
+  async archive(p: Principal, conversationId: string, archived: boolean): Promise<void> {
+    if (!(await this.dms.isParticipant(this.pool, conversationId, p.id))) throw notFound('Conversation not found');
+    await this.dms.setArchived(this.pool, conversationId, p.id, archived);
   }
 
   /** Open (or reuse) the 1:1 conversation with another user, optionally anchored to a document. */
