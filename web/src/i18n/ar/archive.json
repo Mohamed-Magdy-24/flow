@@ -81,6 +81,9 @@
     "navType": "النوع",
     "navDate": "التاريخ",
     "noFiles": "بدون ملفات",
-    "allTypes": "كل الأنواع"
+    "allTypes": "كل الأنواع",
+    "whose": "سجلات مين",
+    "whoseMine": "سجلاتي",
+    "whoseDepartment": "سجلات قسمي"
   }
 }

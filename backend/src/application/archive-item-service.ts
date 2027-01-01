@@ -1,3 +1,4 @@
+import { NO_MATCH_ID } from '../shared/constants.js';
 import { can } from '../domain/capabilities.js';
 import { Readable } from 'node:stream';
 import { forbidden, forbiddenBecause, invalid, notFound } from '../shared/errors.js';
@@ -32,7 +33,7 @@ export class ArchiveItemService extends ArchiveCore {
 
   async search(
     p: Principal,
-    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; dateFrom?: string; dateTo?: string; createdFrom?: string; createdTo?: string; creatorId?: string; mine?: boolean; hasFiles?: boolean; sort?: 'docDate' | 'created' | 'title'; limit: number; offset: number; totalCap: number },
+    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; dateFrom?: string; dateTo?: string; createdFrom?: string; createdTo?: string; creatorId?: string; mine?: boolean; whose?: 'mine' | 'department'; hasFiles?: boolean; sort?: 'docDate' | 'created' | 'title'; limit: number; offset: number; totalCap: number },
   ): Promise<{ items: ArchiveItemRow[]; total: number; totalCapped: boolean }> {
     const siteIds = await this.readableSiteIds(p);
     if (siteIds.length === 0) return { items: [], total: 0, totalCapped: false };
@@ -42,8 +43,18 @@ export class ArchiveItemService extends ArchiveCore {
       const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
       linkedSiteIds = resolved ?? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string);
     }
-    const { mine, ...rest } = f;
-    return this.repo.search(this.pool, { ...rest, ...(mine ? { creatorId: p.id } : {}), siteIds, ...(linkedSiteIds ? { linkedSiteIds } : {}) });
+    const { mine, whose, ...rest } = f;
+    // "Mine" and "my department's" narrow the same list. A person with no department has no department
+    // list to show, so it is empty rather than everything.
+    const mineOnly = mine || whose === 'mine';
+    const department = whose === 'department';
+    return this.repo.search(this.pool, {
+      ...rest,
+      ...(mineOnly ? { creatorId: p.id } : {}),
+      ...(department ? { creatorDepartmentId: p.departmentId ?? NO_MATCH_ID } : {}),
+      siteIds,
+      ...(linkedSiteIds ? { linkedSiteIds } : {}),
+    });
   }
 
   async detail(p: Principal, id: string): Promise<{ item: ArchiveItemRow; files: ArchiveFileRow[]; links: LinkedDocument[] }> {

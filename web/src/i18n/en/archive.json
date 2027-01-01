@@ -81,6 +81,9 @@
     "navType": "Type",
     "navDate": "Date",
     "noFiles": "Without files",
-    "allTypes": "All types"
+    "allTypes": "All types",
+    "whose": "Whose records",
+    "whoseMine": "Mine",
+    "whoseDepartment": "My department's"
   }
 }

@@ -34,6 +34,8 @@ export const searchQuery = z
     created_to: calendarDay.optional(),
     creator_id: z.string().uuid().optional(),
     mine: z.enum(['0', '1']).optional(),
+    /** Whose records: mine, or my department's. Empty means everything the account may see. */
+    whose: z.enum(['mine', 'department']).optional(),
     has_files: z.enum(['0', '1']).optional(),
     sort: z.enum(['docDate', 'created', 'title']).optional(),
   })

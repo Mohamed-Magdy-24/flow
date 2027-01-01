@@ -21,7 +21,7 @@ type Props = {
   setParams: (params: URLSearchParams) => void;
 };
 
-export function ArchiveFilters({ params, profile, can, siteFilter, update, debouncedUpdate }: Props) {
+export function ArchiveFilters({ params, profile, can, siteFilter, update, debouncedUpdate, setParams }: Props) {
   const { t } = useTranslation();
   return (
     <form className="docfilters" onSubmit={(event) => event.preventDefault()}>
@@ -45,9 +45,19 @@ export function ArchiveFilters({ params, profile, can, siteFilter, update, debou
         onChange={(value) => update('date_from', value)} />
       <DateField label={t('archive.dateTo')} value={params.get('date_to') ?? ''}
         onChange={(value) => update('date_to', value)} />
-      <Select label={t('archive.mineOnly')} value={params.get('mine') ?? ''}
-        onChange={(event) => update('mine', event.target.value)}>
-        <option value="">{t('common.all')}</option><option value="1">{t('archive.mineOnly')}</option>
+      {/* His words: the finished papers of mine and of my department both have to appear. */}
+      <Select label={t('archive.whose')} value={params.get('whose') ?? (params.get('mine') === '1' ? 'mine' : '')}
+        onChange={(event) => {
+          // One change, so the old mine-only flag cannot survive beside the new choice.
+          const next = new URLSearchParams(params);
+          next.delete('mine');
+          next.delete('page');
+          if (event.target.value) next.set('whose', event.target.value); else next.delete('whose');
+          setParams(next);
+        }}>
+        <option value="">{t('common.all')}</option>
+        <option value="mine">{t('archive.whoseMine')}</option>
+        <option value="department">{t('archive.whoseDepartment')}</option>
       </Select>
       <Select label={t('archive.hasFiles')} value={params.get('has_files') ?? ''}
         onChange={(event) => update('has_files', event.target.value)}>

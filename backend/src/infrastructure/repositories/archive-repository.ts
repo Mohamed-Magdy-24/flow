@@ -61,6 +61,8 @@ export interface ArchiveSearch {
   createdFrom?: string;
   createdTo?: string;
   creatorId?: string;
+  /** Every record filed by a person of this department, whoever he is. */
+  creatorDepartmentId?: string;
   hasFiles?: boolean;
   sort?: 'docDate' | 'created' | 'title';
   limit: number;
@@ -156,6 +158,10 @@ export class ArchiveRepository {
     if (s.createdFrom) { params.push(s.createdFrom); where.push(`i.created_at >= $${params.length}::date`); }
     if (s.createdTo) { params.push(s.createdTo); where.push(`i.created_at < ($${params.length}::date + interval '1 day')`); }
     if (s.creatorId) { params.push(s.creatorId); where.push(`i.created_by = $${params.length}`); }
+    if (s.creatorDepartmentId) {
+      params.push(s.creatorDepartmentId);
+      where.push(`i.created_by IN (SELECT du.id FROM users du WHERE du.department_id = $${params.length})`);
+    }
     if (s.hasFiles !== undefined) {
       where.push(`${s.hasFiles ? 'EXISTS' : 'NOT EXISTS'} (SELECT 1 FROM archive_files hf WHERE hf.item_id = i.id)`);
     }

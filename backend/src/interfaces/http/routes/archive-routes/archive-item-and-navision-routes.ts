@@ -50,6 +50,7 @@ app.get('/archive/items', guard, async (req) => {
       createdTo: q.created_to,
       creatorId: q.creator_id,
       mine: q.mine === '1',
+      whose: q.whose,
       hasFiles: q.has_files === undefined ? undefined : q.has_files === '1',
       sort: q.sort,
       limit: page.limit,
