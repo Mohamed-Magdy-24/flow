@@ -9,12 +9,14 @@ export const __DocumentRepository_detail: DocumentRepository['detail'] = async f
     const r = await db.query(
       `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, s.name_en AS site_name_en, s.name_ar AS site_name_ar,
               dep.name_en AS department_name_en, dep.name_ar AS department_name_ar,
-              u.full_name AS creator_name, u.public_id AS creator_public_id, (u.avatar IS NOT NULL) AS creator_has_avatar, ws.role_code AS step_role
+              u.full_name AS creator_name, u.public_id AS creator_public_id, (u.avatar IS NOT NULL) AS creator_has_avatar, ws.role_code AS step_role,
+              ch.full_name AS custody_holder_name
        FROM documents d
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN sites s ON s.id = d.site_id
        LEFT JOIN departments dep ON dep.id = d.department_id
        JOIN users u ON u.id = d.creator_id
+       LEFT JOIN users ch ON ch.id = d.custody_holder_id
        LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
        WHERE d.id = $1`,
       [id],
@@ -34,6 +36,7 @@ export const __DocumentRepository_detail: DocumentRepository['detail'] = async f
           creatorHasAvatar: row.creator_has_avatar,
           stepRole: row.step_role,
           createdAt: row.created_at,
+          custodyHolderName: row.custody_holder_name ?? null,
         }
       : null;
   };

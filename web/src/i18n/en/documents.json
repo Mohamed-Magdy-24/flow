@@ -46,6 +46,13 @@
     "filterShared": "Filter shared",
     "filterUnshared": "Share removed",
     "noShares": "Not shared with anyone yet.",
-    "shareHint": "They can apply this filter. It gives them no document access of their own."
+    "shareHint": "They can apply this filter. It gives them no document access of their own.",
+    "custody": {
+      "label": "Custody on a person (عهدة), not a charge on the department budget",
+      "hint": "Tick this when the money is on somebody who must settle it, even if the paper is administrative or an advance that is not custody. The department budget is then left alone.",
+      "row": "Paid from",
+      "on": "Custody on {{name}}: he settles it",
+      "fromBudget": "The department budget"
+    }
   }
 }

@@ -21,6 +21,8 @@ type SaveInput = {
   summary: string;
   amount: string;
   currency: string;
+  /** His 17.7: chosen at upload, so it rides only the create body. */
+  custody: boolean;
   fields: FormField[];
   values: Values;
   typeCode: string;
@@ -68,7 +70,7 @@ export function useDocumentFormSave(input: SaveInput, setErrors: Dispatch<SetSta
         await queries.patchDocument(input.id, { ...body, version });
         version += 1;
       } else {
-        const createBody = { ...body, typeCode: input.typeCode, siteId: input.siteId, ...(input.onBehalf ? { onBehalfOfId: input.onBehalf } : {}) };
+        const createBody = { ...body, typeCode: input.typeCode, siteId: input.siteId, ...(input.onBehalf ? { onBehalfOfId: input.onBehalf } : {}), ...(input.custody ? { custody: true } : {}) };
         const fingerprint = JSON.stringify(createBody);
         if (createKey.current?.body !== fingerprint) createKey.current = { body: fingerprint, key: newIdempotencyKey() };
         const created = await queries.createDocument(createBody, createKey.current.key);

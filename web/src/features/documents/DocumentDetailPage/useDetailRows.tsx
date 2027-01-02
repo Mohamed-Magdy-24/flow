@@ -20,6 +20,10 @@ export function useDetailRows(doc: DocumentDetail, lang: string, fields: FieldDe
     [t('common.summary'), doc.summary],
     [t('common.amount'), formatAmount(doc.amount, doc.currency, appLocale(lang))],
     [t('common.factory'), doc.siteCode],
+    // His 17.7: the paper says, where its figures are, what pays for it.
+    [t('documents.custody.row'), doc.custody === true
+      ? t('documents.custody.on', { name: doc.custodyHolderName ?? doc.creatorName })
+      : t('documents.custody.fromBudget')],
     ...(doc.payment
       ? [
           [t('detail.kind.pay'), doc.payment.reference] as [string, ReactNode],

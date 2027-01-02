@@ -25,6 +25,7 @@ export function DocumentFormPage() {
     summary={form.summary}
     amount={form.amount}
     currency={form.currency}
+    custody={form.custody}
     values={form.values}
     errors={form.errors}
     draftRestored={form.draftRestored}
@@ -35,6 +36,7 @@ export function DocumentFormPage() {
     setOnBehalf={setter('onBehalf')}
     setSummary={setter('summary')}
     setAmount={setter('amount')}
+    setCustody={setter('custody')}
     setCurrency={setter('currency')}
     setValues={setter('values')}
     setErrors={setter('errors')}

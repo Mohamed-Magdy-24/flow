@@ -37,6 +37,9 @@ export interface DocumentDetail {
   departmentNameAr: string | null;
   siteId: string;
   creatorName: string;
+  /** His 17.7: custody on a person, chosen at upload; the holder is who settles it. */
+  custody?: boolean;
+  custodyHolderName?: string | null;
   creatorId?: string;
   creatorPublicId?: string;
   creatorHasAvatar?: boolean;

@@ -29,6 +29,17 @@ function DocumentTypeFields({ editing, typeCode, onTypeChange, siteId, setSiteId
   </>;
 }
 
+function CustodyChoice({ custody, setCustody }: { custody: boolean; setCustody: (value: boolean) => void }) {
+  const { t } = useTranslation();
+  return <div>
+    <label style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)' }}>
+      <input type="checkbox" checked={custody} onChange={(event) => setCustody(event.target.checked)} />
+      {t('documents.custody.label')}
+    </label>
+    <div className="field__hint">{t('documents.custody.hint')}</div>
+  </div>;
+}
+
 function DocumentAnswerFields({ type, fields, summary, setSummary, amount, setAmount, currency, setCurrency, values, setValues, errors, setErrors }: {
   type: DocumentType; fields: FormField[]; summary: string; setSummary: (value: string) => void; amount: string; setAmount: (value: string) => void;
   currency: string; setCurrency: (value: string) => void; values: Values; setValues: Dispatch<SetStateAction<Values>>;
@@ -60,9 +71,9 @@ function DocumentAnswerFields({ type, fields, summary, setSummary, amount, setAm
 
 export function DocumentFormContent(props: {
   editing: boolean; typeCode: string; siteId: string; onBehalf: string; types: DocumentType[]; type?: DocumentType; profile: Profile | null;
-  summary: string; amount: string; currency: string; values: Values; errors: Errors; draftRestored: boolean; savePending: boolean;
+  summary: string; amount: string; currency: string; custody: boolean; values: Values; errors: Errors; draftRestored: boolean; savePending: boolean;
   onTypeChange: (value: string) => void; setSiteId: (value: string) => void; setOnBehalf: (value: string) => void; setSummary: (value: string) => void;
-  setAmount: (value: string) => void; setCurrency: (value: string) => void; setValues: Dispatch<SetStateAction<Values>>; setErrors: Dispatch<SetStateAction<Errors>>;
+  setAmount: (value: string) => void; setCurrency: (value: string) => void; setCustody: (value: boolean) => void; setValues: Dispatch<SetStateAction<Values>>; setErrors: Dispatch<SetStateAction<Errors>>;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void; onSubmitDocument: () => void; canCreateOnBehalf: boolean; fields: FormField[];
 }) {
   const { t } = useTranslation();
@@ -73,6 +84,8 @@ export function DocumentFormContent(props: {
       <DocumentTypeFields editing={editing} typeCode={typeCode} onTypeChange={props.onTypeChange} siteId={siteId} setSiteId={props.setSiteId} onBehalf={onBehalf} setOnBehalf={props.setOnBehalf} types={types} profile={profile} draftRestored={draftRestored} canCreateOnBehalf={props.canCreateOnBehalf} />
       {type && <>
         <DocumentAnswerFields type={type} fields={props.fields} summary={summary} setSummary={props.setSummary} amount={amount} setAmount={props.setAmount} currency={currency} setCurrency={props.setCurrency} values={values} setValues={props.setValues} errors={errors} setErrors={props.setErrors} />
+        {/* His 17.7: the choice is made here, on upload, and only for a paper that carries money. */}
+        {!editing && type.formSchema.amountRequired && <CustodyChoice custody={props.custody} setCustody={props.setCustody} />}
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
           <Button type="submit" variant="secondary" loading={savePending}>{t('documents.saveDraft')}</Button>
           <Button type="button" loading={savePending} onClick={props.onSubmitDocument}>{t('documents.saveAndSubmit')}</Button>

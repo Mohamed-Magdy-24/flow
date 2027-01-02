@@ -77,6 +77,8 @@ export interface DetailNames {
   creatorHasAvatar: boolean;
   stepRole: string | null;
   createdAt: Date;
+  /** His 17.7: whose custody the paper is on, when the uploader chose custody. */
+  custodyHolderName: string | null;
 }
 
 export function mapType(r: pg.QueryResultRow): DocumentTypeRow {

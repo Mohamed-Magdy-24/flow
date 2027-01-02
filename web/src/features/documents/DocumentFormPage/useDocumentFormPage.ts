@@ -12,7 +12,7 @@ import type { Values } from './Values';
 
 export interface DocumentFormState {
   typeCode: string; onBehalf: string; siteId: string; summary: string; amount: string;
-  currency: string; values: Values; errors: { [key: string]: string };
+  currency: string; custody: boolean; values: Values; errors: { [key: string]: string };
   hydrated: boolean; draftRestored: boolean;
 }
 
@@ -30,7 +30,7 @@ export function useDocumentFormPage() {
   const { state: form, patch, setter } = useViewModelState<DocumentFormState>(() => ({
     typeCode: '', onBehalf: '',
     siteId: activeSite !== ALL_SITES ? activeSite : (profile?.sites.find((s) => s.isDefault)?.id ?? profile?.sites[0]?.id ?? ''),
-    summary: '', amount: '', currency: DEFAULT_CURRENCY, values: {}, errors: {},
+    summary: '', amount: '', currency: DEFAULT_CURRENCY, custody: false, values: {}, errors: {},
     hydrated: false, draftRestored: false,
   }));
   const { typeCode, onBehalf, siteId, summary, amount, currency, values, hydrated, draftRestored } = form;
@@ -53,7 +53,7 @@ export function useDocumentFormPage() {
     typeCode, siteId, currency, values, patch,
   });
 
-  const saveInput = { id, version: detail?.version, editing, profile, draftFormId: DOCUMENT_DRAFT_FORM_ID, summary, amount, currency, fields, values, typeCode, siteId, onBehalf, type };
+  const saveInput = { id, version: detail?.version, editing, profile, draftFormId: DOCUMENT_DRAFT_FORM_ID, summary, amount, currency, custody: form.custody, fields, values, typeCode, siteId, onBehalf, type };
   const { save, guardedSave } = useDocumentFormSave(saveInput, setter('errors'));
   const onTypeChange = (value: string) => patch({ typeCode: value, values: {} });
   const onSubmit = (e: FormEvent) => { e.preventDefault(); guardedSave(false); };
