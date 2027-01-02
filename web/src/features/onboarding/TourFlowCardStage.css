@@ -108,6 +108,15 @@
 .tour__corner--skip { inset-inline-end: var(--space-3); }
 .tour__corner--back { inset-inline-start: var(--space-3); }
 
+/* His line: the document sits slightly above the middle of its orbit, so it reads as floating
+   between Locations, Live and Approved instead of sinking between them. The mark itself does not
+   drift up or down; only the chips float, and only by a hair. */
+.tour__mark {
+  display: grid;
+  place-items: center;
+  transform: translateY(calc(var(--space-2) * -1));
+}
+
 /* The stage: the animated document and its orbit, large, on an aurora wash. */
 .tour__stage {
   position: relative;

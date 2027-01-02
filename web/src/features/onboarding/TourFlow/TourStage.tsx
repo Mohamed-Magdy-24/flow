@@ -8,7 +8,9 @@ export function TourStage({ stepId, index }: { stepId: string; index: number }) 
     <div className="tour__stage" aria-hidden="true">
       <span className="tour__ring tour__ring--outer" />
       <span className="tour__ring tour__ring--inner" />
-      <LoadingMark size={176} />
+      <span className="tour__mark">
+        <LoadingMark size={176} />
+      </span>
       {chipsFor(stepId, index).map((chip, i) => {
         const ChipIcon = CHIP_ICON[chip];
         return (
