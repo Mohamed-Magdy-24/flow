@@ -75,7 +75,9 @@ describe('guide catalogue', () => {
     for (const e of GUIDE_ENTRIES) byRoute.set(e.route, [...(byRoute.get(e.route) ?? []), e.id]);
     // Shared screens: several entries explain different features of one screen.
     expect(byRoute.get('/settings/locations')).toEqual(['departments', 'locations']);
-    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'liveGraph', 'myDocuments', 'paperTools']);
+    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'liveGraph', 'myDocuments']);
+    // His 25.1: Paper Tools opens the list of every paper the person may see, not an empty My Documents.
+    expect(byRoute.get('/documents/all')).toEqual(['allDocuments', 'paperTools']);
     expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity']);
     expect(byRoute.get('/settings/cycles')).toEqual(['canvas', 'cycles', 'subflowNode']);
     expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm']);

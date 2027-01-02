@@ -81,7 +81,9 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('notificationPrefs', '/settings/notifications'),
   entry('notifications', '/notifications'),
   entry('paperPermissions', '/settings/paper-permissions', ['manageAccess']),
-  entry('paperTools', '/documents'),
+  // His 25.1: Paper Tools opened My Documents, which is empty for anybody who has not created one.
+  // The paper list it explains is every paper the person may see.
+  entry('paperTools', '/documents/all'),
   entry('pdfForm', '/settings/document-types', ['manageDocuments']),
   entry('portal', '/portal', ['etaInvoice']),
   entry('productionOps', '/settings/audit', ['viewAudit']),
