@@ -24,7 +24,7 @@ const usersCsv = [
 ].join('\n');
 
 describe('csv import (#60)', () => {
-  it('previews users without writing, then commits disabled standard accounts only', async () => {
+  it('previews users without writing, then commits active standard accounts on the default password', async () => {
     const preview = await h.call('POST', '/csv-import', { token: cfo, body: { kind: 'users', csv: usersCsv, dryRun: true } });
     expect(preview.status).toBe(200);
     expect(preview.body).toMatchObject({ total: 3, ready: 1, created: 0, failed: 2 });
@@ -41,7 +41,7 @@ describe('csv import (#60)', () => {
               (SELECT count(*)::int FROM user_type_grants g WHERE g.user_id = u.id) AS grants
        FROM users u WHERE u.email = 'imported.one@flow.test'`,
     );
-    expect(created.rows[0]).toMatchObject({ status: 'disabled', has_department: true, roles: ['standard_user'], sites: 0, grants: 0 });
+    expect(created.rows[0]).toMatchObject({ status: 'active', has_department: true, roles: ['standard_user'], sites: 0, grants: 0 });
     const audit = await h.pool.query("SELECT count(*)::int AS n FROM audit_log WHERE entity = 'csv_import' AND action = 'import'");
     expect(audit.rows[0].n).toBe(1);
 
@@ -94,7 +94,7 @@ describe('csv import (#60)', () => {
     const created = await h.pool.query(
       "SELECT status FROM users WHERE email = 'imported.xlsx@flow.test'",
     );
-    expect(created.rows[0].status).toBe('disabled');
+    expect(created.rows[0].status).toBe('active');
     const audit = await h.pool.query(
       "SELECT after->>'format' AS format FROM audit_log WHERE entity = 'csv_import' AND action = 'import' ORDER BY seq DESC LIMIT 1",
     );
@@ -151,5 +151,44 @@ describe('csv import (#60)', () => {
       body: { kind: 'users', pdfBase64: Buffer.from('not a pdf').toString('base64'), dryRun: true },
     });
     expect(gated.status).toBe(403);
+  });
+});
+
+describe('the default password an imported account starts with', () => {
+  it('signs in with fl-123, is forced to change it, and the default stops working after', async () => {
+    const csv = ['email,full_name,job_title,locale,site_code,department_name',
+      'imported.default@flow.test,Default Password,Accountant,en,BNF,Production'].join('\n');
+    const commit = await h.call('POST', '/csv-import', { token: cfo, body: { kind: 'users', csv, dryRun: false } });
+    expect(commit.body).toMatchObject({ created: 1 });
+
+    // The imported account exists on the default password and nothing else.
+    const first = await h.call('POST', '/auth/login', { body: { email: 'imported.default@flow.test', password: 'fl-123' } });
+    expect(first.status).toBe(200);
+    const token = String(first.body.accessToken);
+
+    // The forced change is a gate, not a suggestion: everything else is refused until it is done.
+    const blocked = await h.call('GET', '/me/sessions', { token });
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.error?.code).toBe('password_change_required');
+    expect((await h.call('GET', '/documents', { token })).status).toBe(403);
+
+    // Changing it works while the gate is on, and the session it hands back is a real one.
+    const changed = await h.call('POST', '/me/password', { token, body: { currentPassword: 'fl-123', newPassword: 'Chosen-By-The-Person-9' } });
+    expect(changed.status).toBe(200);
+    const after = String(changed.body.accessToken);
+    expect((await h.call('GET', '/me/sessions', { token: after })).status).toBe(200);
+
+    // The default is dead the moment the change is saved.
+    expect((await h.call('POST', '/auth/login', { body: { email: 'imported.default@flow.test', password: 'fl-123' } })).status).toBe(401);
+    expect((await h.call('POST', '/auth/login', { body: { email: 'imported.default@flow.test', password: 'Chosen-By-The-Person-9' } })).status).toBe(200);
+
+    // The audit says the account was created with a default password.
+    const row = await h.pool.query(
+      "SELECT after->>'defaultPassword' AS d, after->>'mustChangePassword' AS m FROM audit_log WHERE action = 'csv_import_create' ORDER BY seq DESC LIMIT 1",
+    );
+    expect(row.rows[0]).toEqual({ d: 'true', m: 'true' });
+    // And the stored value is a hash, never the default in the clear.
+    const stored = await h.pool.query("SELECT password_hash FROM users WHERE email = 'imported.default@flow.test'");
+    expect(String(stored.rows[0].password_hash)).not.toContain('fl-123');
   });
 });
