@@ -8,9 +8,10 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { ODataSourceService } from './odata-source-service.js';
 import type { SourceInput, SourceAuthMode } from './auth-and-source-inputs.js';
 import { headerWriteError, sealHeadersForStorage } from '../../domain/sealed-headers.js';
+import { assertNavisionLinkShape } from './navision-link-rules.js';
 
 export const __ODataSourceService_add: ODataSourceService['add'] = async function(this: ODataSourceService, p: Principal, integrationId: string, input: SourceInput) {
-    await this.integrations.assertOwnerOf(p, integrationId);
+    const { siteId } = await this.integrations.assertOwnerOf(p, integrationId);
     // Judged again here, not only in the input schema: this service is the boundary, and a caller
     // that skips the schema must not be able to save an address the policy refuses.
     const verdict = judgeOutboundUrl(input.serviceUrl);
@@ -19,6 +20,7 @@ export const __ODataSourceService_add: ODataSourceService['add'] = async functio
     // the internet readable. On the LAN it is how NAV is usually reached, so it
     // is warned about (the urlWarning), not refused.
     const authMode: SourceAuthMode = input.authMode ?? (input.secret ? 'bearer' : 'none');
+    await assertNavisionLinkShape(this.destinations, p, input, authMode, siteId);
     if ((authMode === 'basic' || authMode === 'ntlm') && verdict.url.protocol === 'http:') {
       const host = verdict.url.hostname.replace(/^\[|\]$/g, '');
       const local = host === 'localhost' || !host.includes('.') || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(host);

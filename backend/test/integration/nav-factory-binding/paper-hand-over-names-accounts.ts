@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundConnection, h, tokens, navBase } from './setup.js';
+import { boundConnection, h, tokens, setCompanyAddress } from './setup.js';
 
 describe('a factory-bound connection is a personal link', () => {
 it('the push queue never queues the other factory\u2019s paper on a bound connection', async () => {
@@ -33,10 +33,11 @@ it('the push queue never queues the other factory\u2019s paper on a bound connec
     expect(mapping.rows[0].id).toBeTruthy();
   });
 it('the owner pulls through their own link into its factory', async () => {
+    const approved = await setCompanyAddress();
     const id = await boundConnection(h.value.sites.F1, tokens.employee!);
     const source = await h.value.call('POST', `/integrations/${id}/sources`, {
       token: tokens.employee!,
-      body: { kind: 'odata', name: 'Invoices', serviceUrl: navBase.value, entitySet: "Company('BNF')/Purchase_Invoice", top: 10, keyField: 'No', headers: {} },
+      body: { kind: 'odata', name: 'Invoices', serviceUrl: approved, entitySet: "Company('BNF')/Purchase_Invoice", top: 10, keyField: 'No', headers: {}, authMode: 'basic', authUsername: 'employee.nav', secret: 'own-key' },
     });
     expect(source.status, JSON.stringify(source.body)).toBe(201);
     const sourceId = source.body.id as string;

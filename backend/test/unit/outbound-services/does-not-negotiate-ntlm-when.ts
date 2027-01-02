@@ -109,11 +109,13 @@ it('judges a saved source again at the service boundary, before any database wor
       {} as never,
       {} as never,
       { available: false, open: () => null, seal: () => 'sealed' } as never,
-      { assertOwnerOf: async () => undefined } as never,
+      { assertOwnerOf: async () => ({ siteId: null }) } as never,
       { destinations: approvingGate },
     );
     const add = (input: Record<string, unknown>) =>
-      service.add({} as never, 'integration-1', input as never);
+      // A principal with no rules: the boundary judges the address before it ever
+      // asks who the caller is, so the refusal names the address, not a capability.
+      service.add({ id: 'user-1', rules: [] } as never, 'integration-1', input as never);
     const base = { kind: 'odata', name: 'NAV', entitySet: 'Purchase_Invoice', top: 10, keyField: 'id', headers: {} };
 
     // A caller that skipped the input schema still cannot save a metadata address.

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { boundConnection, h, tokens, navBase, code } from './setup.js';
+import { boundConnection, h, tokens, navBase, code, setCompanyAddress } from './setup.js';
 
 describe('a factory-bound connection is a personal link', () => {
 it('each person links their own account per factory they reach, and no other', async () => {
+    // The company address is set once by an administrator before anyone links their own account.
+    await setCompanyAddress();
     // The BNF-only employee links their own NAV user to BNF without being an
     // integration administrator, adds its source and tests it themselves.
     const mine = await boundConnection(h.value.sites.F1, tokens.employee!);
@@ -33,10 +35,11 @@ it('each person links their own account per factory they reach, and no other', a
     await boundConnection(h.value.sites.F2, tokens.accountant!);
   });
 it('a personal link cannot be shared, listed or used by anybody else', async () => {
+    await setCompanyAddress();
     const id = await boundConnection(h.value.sites.F1, tokens.employee!);
     const source = await h.value.call('POST', `/integrations/${id}/sources`, {
       token: tokens.employee!,
-      body: { kind: 'odata', name: 'Invoices', serviceUrl: navBase.value, entitySet: "Company('BNF')/Purchase_Invoice", top: 10, keyField: 'No', headers: {} },
+      body: { kind: 'odata', name: 'Invoices', serviceUrl: navBase.value, entitySet: "Company('BNF')/Purchase_Invoice", top: 10, keyField: 'No', headers: {}, authMode: 'basic', authUsername: 'employee.nav', secret: 'own-key' },
     });
     expect(source.status).toBe(201);
     for (const body of [

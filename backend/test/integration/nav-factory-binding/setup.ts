@@ -36,3 +36,30 @@ export async function boundConnection(siteId: string, token = tokens.cfo!): Prom
   expect(r.status, JSON.stringify(r.body)).toBe(201);
   return r.body.id as string;
 }
+
+export const companyAddress: { value: string | null } = { value: null };
+
+/**
+ * The Navision server address is company-level: an integration administrator sets it once on a
+ * company connection, with the connection test beside it, and the address is cleared through the
+ * outbound registry (the fixture approves it, with a second administrator). Every other user's
+ * personal link may only use that address.
+ */
+export async function setCompanyAddress(): Promise<string> {
+  if (companyAddress.value) return companyAddress.value;
+  const company = await h.value.call('POST', '/integrations', {
+    token: tokens.cfo!,
+    body: { code: code(), nameEn: 'Navision server', nameAr: 'خادم نافيجن', enabled: true },
+  });
+  expect(company.status, JSON.stringify(company.body)).toBe(201);
+  const source = await h.value.call('POST', `/integrations/${company.body.id}/sources`, {
+    token: tokens.cfo!,
+    body: { kind: 'odata', name: 'Company server', serviceUrl: navBase.value, entitySet: "Company('BNF')/Purchase_Invoice", top: 10, keyField: 'No', headers: {}, authMode: 'basic', authUsername: 'flow.admin', secret: 'admin-key' },
+  });
+  expect(source.status, JSON.stringify(source.body)).toBe(201);
+  // Maker-checker: the administrator who set the address is never the one who clears it.
+  const cleared = await h.value.call('POST', `/outbound-destinations/${source.body.destination.id}/approve`, { token: tokens.gm!, body: {} });
+  expect(cleared.status, JSON.stringify(cleared.body)).toBe(200);
+  companyAddress.value = navBase.value;
+  return navBase.value;
+}
