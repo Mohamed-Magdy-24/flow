@@ -7,7 +7,7 @@ import { createPool } from '../../src/infrastructure/db/pool.js';
 import { runMigrations } from '../../src/infrastructure/db/migrate.js';
 import { runAsSystem, runWithTenant } from '../../src/shared/tenant-context.js';
 import { PushRepository } from '../../src/infrastructure/repositories/push-repository.js';
-import { TotpRepository } from '../../src/infrastructure/repositories/totp-repository.js';
+import { PinRepository } from '../../src/infrastructure/repositories/pin-repository.js';
 import { UserRepository } from '../../src/infrastructure/repositories/user-repository.js';
 
 /**
@@ -34,10 +34,8 @@ const RESTRICTED: [string, string][] = [
   ['users', 'password_hash'],
   ['refresh_tokens', 'token_hash'],
   ['setup_code', 'code_hash'],
-  ['user_totp', 'secret_sealed'],
-  ['user_totp', 'pending_secret_sealed'],
-  ['totp_recovery_codes', 'code_hash'],
-  ['totp_login_challenges', 'token_hash'],
+  ['user_pins', 'pin_hash'],
+  ['pin_login_challenges', 'token_hash'],
   ['automation_webhook_tokens', 'token_hash'],
   ['push_subscriptions', 'sealed'],
   ['push_deliveries', 'lease_token'],
@@ -71,12 +69,9 @@ beforeAll(async () => {
     `INSERT INTO refresh_tokens (user_id, family_id, token_hash, expires_at)
      VALUES ($1, gen_random_uuid(), 'refresh-hash', now() + interval '1 day')`, [USER_A]);
   await owner.query(`INSERT INTO setup_code (id, code_hash) VALUES (true, 'setup-hash')`);
+  await owner.query(`INSERT INTO user_pins (user_id, pin_hash) VALUES ($1, 'pin-hash-a')`, [USER_A]);
   await owner.query(
-    `INSERT INTO user_totp (user_id, pending_secret_sealed, pending_expires_at)
-     VALUES ($1, 'pending-sealed', now() + interval '5 minutes')`, [USER_A]);
-  await owner.query('INSERT INTO totp_recovery_codes (user_id, code_hash) VALUES ($1, $2)', [USER_A, 'recovery-hash']);
-  await owner.query(
-    `INSERT INTO totp_login_challenges (token_hash, user_id, expires_at)
+    `INSERT INTO pin_login_challenges (token_hash, user_id, expires_at)
      VALUES ('challenge-hash', $1, now() + interval '5 minutes')`, [USER_A]);
   await owner.query(
     `INSERT INTO eta_issuer_profiles (site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code,
@@ -183,28 +178,15 @@ describe('definer accessors enforce the pinned context', () => {
     expect(await users.passwordHashFor(app, USER_A)).toBeNull(); // no context fails closed
   });
 
-  it('totp record, confirm, recovery spend and challenge are context-checked', async () => {
-    const totp = new TotpRepository();
-    const mine = await runWithTenant({ userId: USER_A, siteIds: [SITE_A] }, () => totp.find(app, USER_A));
-    expect(mine?.pendingSecretSealed).toBe('pending-sealed');
-    const theirs = await runWithTenant({ userId: USER_B, siteIds: [SITE_A] }, () => totp.find(app, USER_A));
+  it('the PIN hash and its challenges are context-checked', async () => {
+    const pin = new PinRepository();
+    const mine = await runWithTenant({ userId: USER_A, siteIds: [SITE_A] }, () => pin.find(app, USER_A));
+    expect(mine?.pinHash).toBe('pin-hash-a');
+    const theirs = await runWithTenant({ userId: USER_B, siteIds: [SITE_A] }, () => pin.find(app, USER_A));
     expect(theirs).toBeNull();
-    await expect(runWithTenant({ userId: USER_B, siteIds: [SITE_A] }, () => totp.confirm(app, USER_A, 7)))
+    await expect(runWithTenant({ userId: USER_B, siteIds: [SITE_A] }, () => pin.clear(app, USER_A)))
       .rejects.toThrow(/refused/);
-    await runWithTenant({ userId: USER_A, siteIds: [SITE_A] }, () => totp.confirm(app, USER_A, 7));
-    const after = await runAsSystem(() => totp.find(app, USER_A));
-    expect(after).toMatchObject({ secretSealed: 'pending-sealed', pendingSecretSealed: null, lastCounter: 7 });
-    expect(await runWithTenant({ userId: USER_B, siteIds: [SITE_A] },
-      () => totp.spendRecoveryCode(app, USER_A, 'recovery-hash'))).toBe(false);
-    expect(await runWithTenant({ userId: USER_A, siteIds: [SITE_A] },
-      () => totp.spendRecoveryCode(app, USER_A, 'recovery-hash'))).toBe(true);
-    const challenge = await runAsSystem(() => totp.findChallenge(app, 'challenge-hash'));
-    expect(challenge?.userId).toBe(USER_A);
-    expect(await runWithTenant({ userId: USER_A, siteIds: [SITE_A] },
-      () => totp.findChallenge(app, 'challenge-hash'))).toBeNull();
-    expect(await runAsSystem(() => totp.registerChallengeFailure(app, 'challenge-hash'))).toBe(1);
-    await runAsSystem(() => totp.deleteChallenge(app, 'challenge-hash'));
-    expect(await runAsSystem(() => totp.findChallenge(app, 'challenge-hash'))).toBeNull();
+    expect(await pin.find(app, USER_A)).toBeNull(); // no context fails closed
   });
 
   it('the ETA secret follows the pinned site scope', async () => {

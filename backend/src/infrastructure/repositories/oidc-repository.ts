@@ -18,7 +18,7 @@ export interface OidcTransactionRow {
 export interface OidcClaimRow {
   status: OidcStatus;
   userId: string | null;
-  outcome: 'session' | 'two_factor' | null;
+  outcome: 'session' | 'pin' | null;
   rememberMe: boolean;
 }
 
@@ -62,7 +62,7 @@ export class OidcRepository {
   async finishTransaction(db: Db, stateHash: string, finish: {
     status: OidcFinishedStatus;
     userId: string | null;
-    outcome: 'session' | 'two_factor' | null;
+    outcome: 'session' | 'pin' | null;
     expiresAt: Date;
   }): Promise<boolean> {
     const r = await db.query<{ ok: boolean }>(

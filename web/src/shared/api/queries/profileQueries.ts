@@ -6,15 +6,14 @@ export interface MePatch {
   theme?: 'light' | 'dark' | 'reference'; accent?: 'steel' | 'cobalt' | 'clay';
 }
 export interface SessionRowDto { id: string; startedAt: string; lastActiveAt: string; current: boolean }
-export interface TotpStatusDto { enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number; enrollmentPending: boolean }
-export interface TotpEnrollmentDto { secret: string; otpauthUri: string; qrModules: string[]; expiresInSeconds: number }
+export interface PinStatusDto { enabled: boolean; lockedUntil: string | null }
 export interface DirectoryPersonDto { id: string; fullName: string }
 export interface MyAuditRowDto { id: string; action: string; entity: string; entityId: string | null; at: string }
 export interface OidcStatusDto { enabled: boolean; label: string | null }
 /** Sign-up offers one thing now: whether the administrator account still has to be made. */
 export interface RegistrationOptionsDto { administratorAvailable: boolean }
 
-/** profileQueries — the signed-in account, its sessions, 2FA and sign-in reads. */
+/** profileQueries — the signed-in account, its sessions, the sign-in PIN and sign-in reads. */
 export const profileQueries = {
   me: () => api<Profile>('/me'),
   updateMe: (body: MePatch) => api('/me', { method: 'PATCH', body }),
@@ -34,14 +33,10 @@ export const profileQueries = {
     api<{ accessToken: string }>('/me/password', { method: 'POST', withCookies: true, body: { currentPassword, newPassword } }),
   endSession: (id: string) => api(`/me/sessions/${id}`, { method: 'DELETE' }),
   endOtherSessions: () => api('/me/sessions/revoke-others', { method: 'POST' }),
-  totpStatus: () => api<TotpStatusDto>('/me/totp'),
-  totpEnroll: (password: string) => api<TotpEnrollmentDto>('/me/totp/enroll', { method: 'POST', body: { password } }),
-  totpConfirm: (code: string) =>
-    api<{ recoveryCodes: string[] }>('/me/totp/confirm', { method: 'POST', body: { code } }),
-  totpDisable: (password: string, code: string) =>
-    api('/me/totp/disable', { method: 'POST', withCookies: true, body: { password, code } }),
-  totpRecoveryCodes: (password: string, code: string) =>
-    api<{ recoveryCodes: string[] }>('/me/totp/recovery-codes', { method: 'POST', body: { password, code } }),
+  pinStatus: () => api<PinStatusDto>('/me/pin'),
+  setPin: (password: string, pin: string) => api<{ enabled: boolean }>('/me/pin', { method: 'POST', body: { password, pin } }),
+  changePin: (currentPin: string, pin: string) =>
+    api<{ enabled: boolean }>('/me/pin', { method: 'PUT', body: { currentPin, pin } }),
   oidcStatus: () => api<OidcStatusDto>('/auth/oidc/status', { anonymous: true }),
   oidcStart: (rememberMe: boolean) =>
     api<{ authorizationUrl: string }>('/auth/oidc/start', {

@@ -23,9 +23,9 @@ abstract interface class AuthRepository {
     required Future<bool> Function(String authorizationUrl) openBrowser,
   });
 
-  Future<void> verifyTwoFactor({
+  Future<void> verifyPin({
     required String challengeToken,
-    required String code,
+    required String pin,
     required bool rememberMe,
   });
 

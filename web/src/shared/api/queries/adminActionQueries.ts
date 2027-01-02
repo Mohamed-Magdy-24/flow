@@ -86,7 +86,7 @@ export const adminActionQueries = {
   resetUserPassword: (id: string) =>
     api<{ temporaryPassword: string }>(`/access/users/${id}/password-reset`, { method: 'POST' }),
   deleteAccessUser: (id: string) => api(`/access/users/${id}`, { method: 'DELETE' }),
-  resetUserTotp: (id: string) => api(`/access/users/${id}/totp-reset`, { method: 'POST' }),
+  resetUserPin: (id: string) => api(`/access/users/${id}/pin-reset`, { method: 'POST' }),
   endUserSessions: (id: string) => api(`/access/users/${id}/sessions`, { method: 'DELETE' }),
   createAccessRequest: (body: WriteBody) => api('/access-requests', { method: 'POST', body }),
   cancelAccessRequest: (id: string) => api(`/access-requests/${id}/cancel`, { method: 'POST' }),

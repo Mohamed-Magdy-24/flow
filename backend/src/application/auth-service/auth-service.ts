@@ -1,8 +1,9 @@
-import { __AuthService_login as __delegate_AuthService_login, __AuthService_refresh as __delegate_AuthService_refresh, __AuthService_beginTotpEnrollment as __delegate_AuthService_beginTotpEnrollment, __AuthService_spendCode as __delegate_AuthService_spendCode, __AuthService_confirmTotpEnrollment as __delegate_AuthService_confirmTotpEnrollment, __AuthService_adminResetTwoFactor as __delegate_AuthService_adminResetTwoFactor, __AuthService_issue as __delegate_AuthService_issue } from './login-and-totp-enrollment.js';
-import { __AuthService_changePassword as __delegate_AuthService_changePassword, __AuthService_adminResetPassword as __delegate_AuthService_adminResetPassword, __AuthService_provePasswordAndCode as __delegate_AuthService_provePasswordAndCode, __AuthService_disableTotp as __delegate_AuthService_disableTotp, __AuthService_regenerateRecoveryCodes as __delegate_AuthService_regenerateRecoveryCodes, __AuthService_totpStatus as __delegate_AuthService_totpStatus, __AuthService_issueRecoveryCodes as __delegate_AuthService_issueRecoveryCodes } from './password-and-recovery.js';
+import { __AuthService_login as __delegate_AuthService_login, __AuthService_refresh as __delegate_AuthService_refresh, __AuthService_verifyPin as __delegate_AuthService_verifyPin, __AuthService_issue as __delegate_AuthService_issue } from './login-and-pin.js';
+import { __AuthService_changePassword as __delegate_AuthService_changePassword, __AuthService_adminResetPassword as __delegate_AuthService_adminResetPassword } from './password-and-recovery.js';
+import { __AuthService_setPin as __delegate_AuthService_setPin, __AuthService_changePin as __delegate_AuthService_changePin, __AuthService_pinStatus as __delegate_AuthService_pinStatus, __AuthService_adminResetPin as __delegate_AuthService_adminResetPin } from './pin-enrollment.js';
 import type pg from 'pg';
 import type { AppConfig } from '../../config/env.js';
-import { forbidden, unauthorized } from '../../shared/errors.js';
+import { forbidden } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { AccessTokenSigner, PasswordHasher, RefreshTokenCodec } from '../ports.js';
 import type { Principal } from '../../domain/authorization.js';
@@ -13,10 +14,8 @@ import { randomUUID } from 'node:crypto';
 import { can } from '../../domain/capabilities.js';
 import { assertUserInScope } from '../user-scope.js';
 import { runAsSystem } from '../../shared/tenant-context.js';
-import { normalizeEmail } from '../../domain/identity-text.js';
 import { MS_PER_SECOND } from '../../shared/constants.js';
-import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
-import type { TotpRepository, TotpRecord } from '../../infrastructure/repositories/totp-repository.js';
+import type { PinRepository } from '../../infrastructure/repositories/pin-repository.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 
 import type { TokenPair, LoginOutcome } from './password-and-recovery.js';
@@ -31,9 +30,7 @@ constructor(
      readonly audit: AuditRepository,
      readonly hasher: PasswordHasher,
      readonly refreshCodec: RefreshTokenCodec,
-     readonly totp: TotpRepository,
-    /** Seals TOTP secrets the way integration secrets are sealed: AES-256-GCM under the installation key. */
-     readonly secrets: IntegrationSecret,
+     readonly pin: PinRepository,
     /** Security notices to the account an administrator just changed. */
      readonly notifications: NotificationRepository,
   ) {}
@@ -117,71 +114,14 @@ async logout(refreshToken: string): Promise<void> {
     });
   }
 
-  verifyTwoFactor(challengeToken: string, code: string, clientAddress: string): Promise<TokenPair> { return __AuthService_verifyTwoFactor.call(this, challengeToken, code, clientAddress); }
+  verifyPin(challengeToken: string, pin: string, clientAddress: string): Promise<TokenPair> { return __delegate_AuthService_verifyPin.call(this, challengeToken, pin, clientAddress); }
   login(email: string, password: string, clientAddress: string): Promise<LoginOutcome> { return __delegate_AuthService_login.call(this, email, password, clientAddress); }
   refresh(refreshToken: string): Promise<TokenPair> { return __delegate_AuthService_refresh.call(this, refreshToken); }
-  beginTotpEnrollment(userId: string, password: string): Promise<{ secret: string; otpauthUri: string; qrModules: string[]; expiresInSeconds: number }> { return __delegate_AuthService_beginTotpEnrollment.call(this, userId, password); }
-  spendCode(tx: pg.PoolClient, userId: string, second: TotpRecord, code: string): Promise<'totp' | 'recovery' | null> { return __delegate_AuthService_spendCode.call(this, tx, userId, second, code); }
-  confirmTotpEnrollment(userId: string, code: string): Promise<{ recoveryCodes: string[] }> { return __delegate_AuthService_confirmTotpEnrollment.call(this, userId, code); }
-  adminResetTwoFactor(p: Principal, userId: string): Promise<{ wasEnabled: boolean }> { return __delegate_AuthService_adminResetTwoFactor.call(this, p, userId); }
+  setPin(userId: string, password: string, pin: string): Promise<{ enabled: boolean }> { return __delegate_AuthService_setPin.call(this, userId, password, pin); }
+  changePin(userId: string, currentPin: string, newPin: string): Promise<{ enabled: boolean }> { return __delegate_AuthService_changePin.call(this, userId, currentPin, newPin); }
+  pinStatus(userId: string): Promise<{ enabled: boolean; lockedUntil: string | null }> { return __delegate_AuthService_pinStatus.call(this, userId); }
+  adminResetPin(p: Principal, userId: string): Promise<{ wasEnabled: boolean }> { return __delegate_AuthService_adminResetPin.call(this, p, userId); }
   issue(userId: string, familyId: string, db?: pg.Pool | pg.PoolClient): Promise<TokenPair> { return __delegate_AuthService_issue.call(this, userId, familyId, db); }
   changePassword(userId: string, currentPassword: string, newPassword: string): Promise<TokenPair> { return __delegate_AuthService_changePassword.call(this, userId, currentPassword, newPassword); }
   adminResetPassword(p: Principal, userId: string): Promise<{ temporaryPassword: string }> { return __delegate_AuthService_adminResetPassword.call(this, p, userId); }
-  provePasswordAndCode(tx: pg.PoolClient, userId: string, password: string, code: string): Promise<TotpRecord> { return __delegate_AuthService_provePasswordAndCode.call(this, tx, userId, password, code); }
-  disableTotp(userId: string, password: string, code: string, currentRefreshToken: string | null): Promise<void> { return __delegate_AuthService_disableTotp.call(this, userId, password, code, currentRefreshToken); }
-  regenerateRecoveryCodes(userId: string, password: string, code: string): Promise<{ recoveryCodes: string[] }> { return __delegate_AuthService_regenerateRecoveryCodes.call(this, userId, password, code); }
-  totpStatus(userId: string): Promise<{ enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number; enrollmentPending: boolean }> { return __delegate_AuthService_totpStatus.call(this, userId); }
-  issueRecoveryCodes(tx: pg.PoolClient, userId: string): Promise<string[]> { return __delegate_AuthService_issueRecoveryCodes.call(this, tx, userId); }
 }
-
-
-export const __AuthService_verifyTwoFactor: AuthService['verifyTwoFactor'] = async function(this: AuthService, challengeToken: string, code: string, clientAddress: string) {
-    const tokenHash = this.refreshCodec.digest(challengeToken);
-    const challenge = await this.totp.findChallenge(this.pool, tokenHash);
-    if (!challenge || challenge.expiresAt < new Date()) {
-      if (challenge) await this.totp.deleteChallenge(this.pool, tokenHash);
-      throw unauthorized('Invalid credentials');
-    }
-    const ctx = await this.users.policyContext(this.pool, challenge.userId);
-    const scopes = this.loginScopes(normalizeEmail(ctx?.email ?? ''), clientAddress);
-    const locked = await this.users.lockedAttemptKeys(this.pool, scopes.map((s) => s.key));
-    const outcome = await withTransaction(this.pool, async (tx): Promise<TokenPair | 'refused'> => {
-      // Locked inside the transaction, so the same challenge presented twice at once is spent once.
-      const live = await this.totp.findChallengeForUpdate(tx, tokenHash);
-      if (!live || live.expiresAt < new Date()) {
-        if (live) await this.totp.deleteChallenge(tx, tokenHash);
-        return 'refused';
-      }
-      const principal = await this.users.loadPrincipal(tx, challenge.userId);
-      const second = principal ? await this.totp.find(tx, challenge.userId) : null;
-      const method =
-        principal && second?.enabledAt && !scopes.some((s) => locked.has(s.key))
-          ? await this.spendCode(tx, challenge.userId, second, code)
-          : null;
-      if (!method) {
-        const attempts = await this.totp.registerChallengeFailure(tx, tokenHash);
-        for (const s of scopes) {
-          if (!locked.has(s.key)) await this.users.registerFailure(tx, s.key, s.max, this.config.loginLockMinutes);
-        }
-        if (attempts >= this.config.totp.challengeMaxAttempts) {
-          await this.totp.deleteChallenge(tx, tokenHash);
-          await this.audit.append(tx, {
-            actorId: challenge.userId, entity: 'user', entityId: challenge.userId,
-            action: 'totp_challenge_exhausted', before: null, after: { attempts },
-          });
-        }
-        return 'refused';
-      }
-      await this.totp.deleteChallenge(tx, tokenHash);
-      if (method === 'recovery') {
-        await this.audit.append(tx, {
-          actorId: challenge.userId, entity: 'user', entityId: challenge.userId,
-          action: 'totp_recovery_code_used', before: null,
-          after: { recoveryCodesLeft: await this.totp.recoveryCodesLeft(tx, challenge.userId) },
-        });
-      }
-      return this.issue(challenge.userId, randomUUID(), tx);
-    });
-    if (outcome === 'refused') throw unauthorized('Invalid credentials');
-    return outcome;
-  };

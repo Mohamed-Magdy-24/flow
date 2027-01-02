@@ -9,7 +9,7 @@ const auth = vi.hoisted(() => ({
   value: {
     profile: null as null | { id: string },
     signIn: vi.fn(),
-    verifyTwoFactor: vi.fn(),
+    verifyPin: vi.fn(),
     register: vi.fn(),
   },
 }));
@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   window.history.replaceState(null, '', '/login');
   auth.value.signIn.mockResolvedValue(null);
-  auth.value.verifyTwoFactor.mockResolvedValue(undefined);
+  auth.value.verifyPin.mockResolvedValue(undefined);
 });
 
 describe('LoginPage single sign-on (#58)', () => {
@@ -71,11 +71,11 @@ describe('LoginPage single sign-on (#58)', () => {
     ));
   });
 
-  it('lands a two-step challenge from the fragment and scrubs it', async () => {
+  it('lands a PIN challenge from the fragment and scrubs it', async () => {
     apiMock.mockResolvedValue({ enabled: true, label: null });
     window.history.replaceState(null, '', '/login#oidcChallenge=challenge-1');
     renderLogin('/login#oidcChallenge=challenge-1');
-    expect(await screen.findByRole('heading', { name: 'Two-step verification' }))
+    expect(await screen.findByRole('heading', { name: 'Your PIN' }))
       .toBeInTheDocument();
     expect(window.location.hash).toBe('');
   });

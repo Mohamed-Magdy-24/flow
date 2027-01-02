@@ -55,3 +55,5 @@ export const conflict = (message: string, fields?: {[key: string]: string}) => n
 export const invalid = (message: string, fields?: {[key: string]: string}) =>
   new AppError('validation_failed', message, fields);
 export const tooBusy = (message: string) => new AppError('too_busy', message);
+/** A temporary lock: the refusal names how long it lasts, so the screen can say "in 15 minutes". */
+export const locked = (message: string, fields?: {[key: string]: string}) => new AppError('locked', message, fields);

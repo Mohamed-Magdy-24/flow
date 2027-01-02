@@ -12,7 +12,7 @@ const auth = vi.hoisted(() => ({
     loading: false,
     restoring: false,
     signIn: vi.fn(),
-    verifyTwoFactor: vi.fn(),
+    verifyPin: vi.fn(),
     register: vi.fn(),
     signOut: vi.fn(),
     hasRole: () => false,

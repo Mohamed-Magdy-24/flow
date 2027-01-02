@@ -10,7 +10,8 @@
     "rate_limited",
     "too_busy",
     "unauthorized",
-    "validation_failed"
+    "validation_failed",
+    "locked"
   ],
   "fieldReasons": [
     "required",

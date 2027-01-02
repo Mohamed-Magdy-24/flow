@@ -19,8 +19,8 @@ it.each([
     [{ TRUST_PROXY_HOPS: '6' }, 'TRUST_PROXY_HOPS'],
     [{ AUTOMATION_TICK_MS: '999' }, 'AUTOMATION_TICK_MS'],
     [{ AUTOMATION_BATCH: '201' }, 'AUTOMATION_BATCH'],
-    [{ TOTP_DIGITS: '5' }, 'TOTP_DIGITS'],
-    [{ TOTP_DIGITS: '9' }, 'TOTP_DIGITS'],
+    [{ PIN_MAX_ATTEMPTS: '0' }, 'PIN_MAX_ATTEMPTS'],
+    [{ PIN_LOCK_MINUTES: '0' }, 'PIN_LOCK_MINUTES'],
     [{ ETA_SIGNING_BRIDGE_TOKEN: 'short' }, 'ETA_SIGNING_BRIDGE_TOKEN'],
     [{ INTEGRATION_SECRET_KEY: 'short' }, 'INTEGRATION_SECRET_KEY'],
     [{ RATE_LIMIT_KEY_PREFIX: 'x'.repeat(65) }, 'RATE_LIMIT_KEY_PREFIX'],
@@ -55,7 +55,7 @@ it('fills every default a fresh installation relies on', () => {
       apiBaseUrl: null,
       portalBaseUrl: null,
     });
-    expect(c.totp).toMatchObject({ issuer: 'Flow', digits: 6, periodSeconds: 30, windowSteps: 1 });
+    expect(c.pin).toMatchObject({ maxAttempts: 5, lockMinutes: 15, challengeTtlSeconds: 300 });
     expect(c.realtimeTicket).toEqual({ ttlMs: 30_000, maxPending: 10_000, maxPerUser: 5 });
     expect(c.deadlineWindow).toEqual({ resubmitHours: 72, remindHours: 12 });
     expect(c.uploads.blockedExtensions).toContain('exe');
@@ -99,7 +99,7 @@ it('maps explicit values, trimming and converting where the shape changes', () =
     expect(c.uploads).toEqual({ blockedMimeTypes: ['text/html', 'application/zip'], blockedExtensions: ['html', 'zip'] });
     expect(c.eta.signingBridgeUrl).toBe('http://127.0.0.1:8791');
     expect(c.eta.requestTimeoutMs).toBe(45_000);
-    expect(c.totp.issuer).toBe('Factory Flow');
+    expect(c.pin.maxAttempts).toBe(5);
     expect(c.realtime.requireOrigin).toBe(true);
     expect(c.realtimeTicket.ttlMs).toBe(45_000);
     expect(c.deadlineWindow).toEqual({ resubmitHours: 48, remindHours: 0 });

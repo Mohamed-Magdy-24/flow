@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Bell, BellOff, Pause, Play, Printer, Repeat, Trash2 } from 'lucide-react';
 import { Button, Card, Select } from '../../design-system/components';
-import { QrCode } from '../account/TwoFactorCard/QrCode';
+import { QrCode } from '../../shared/QrCode';
 import './PaperExtrasPanel.css';
 import { usePaperExtras } from './usePaperExtras';
 

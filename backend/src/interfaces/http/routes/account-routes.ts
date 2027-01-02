@@ -120,8 +120,8 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
   app.post('/access/users/:id/password-reset', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) =>
     s.auth.adminResetPassword(requirePrincipal(req), parse(idParam, req.params).id),
   );
-  app.post('/access/users/:id/totp-reset', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) =>
-    s.auth.adminResetTwoFactor(requirePrincipal(req), parse(idParam, req.params).id),
+  app.post('/access/users/:id/pin-reset', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) =>
+    s.auth.adminResetPin(requirePrincipal(req), parse(idParam, req.params).id),
   );
   app.delete('/access/users/:id/sessions', guard, async (req, reply) => {
     await s.auth.adminEndSessions(requirePrincipal(req), parse(idParam, req.params).id);

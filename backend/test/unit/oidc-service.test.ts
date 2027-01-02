@@ -101,7 +101,7 @@ function harness(over: {
   } as unknown as pg.Pool;
   const service = new OidcService({
     pool,
-    config: { oidc: buildOidcConfig(env), totp: { challengeTtlSeconds: 300 } } as unknown as AppConfig,
+    config: { oidc: buildOidcConfig(env), pin: { challengeTtlSeconds: 300 } } as unknown as AppConfig,
     client: client as unknown as OidcClient,
     repo: repo as never,
     users: {
@@ -111,8 +111,8 @@ function harness(over: {
       loadPrincipal: async (_db: unknown, id: string) =>
         account && account.id === id && account.status === 'active' ? { id } : null,
     } as never,
-    totp: {
-      find: async () => (over.totpEnabled ? { enabledAt: new Date() } : null),
+    pin: {
+      find: async () => (over.totpEnabled ? { pinHash: 'hash', failedAttempts: 0, lockedUntil: null } : null),
       createChallenge: async (...args: unknown[]) => { challenges.push(args); },
     } as never,
     audit: {
@@ -190,11 +190,11 @@ describe('OIDC sign-in service (#58)', () => {
     expect(h.audits.map((a) => a.action)).toEqual(['oidc_login_refused']);
   });
 
-  it('two-step accounts still owe a code after SSO', async () => {
+  it('accounts with a PIN still owe it after SSO', async () => {
     const h = harness({ totpEnabled: true });
     const { start, state } = await started(h);
     const result = await h.service.callback({ code: 'c', state, bindingSecret: start.bindingSecret });
-    expect(result).toMatchObject({ outcome: { kind: 'two_factor', expiresIn: 300 } });
+    expect(result).toMatchObject({ outcome: { kind: 'pin', expiresIn: 300 } });
     expect(h.challenges).toHaveLength(1);
   });
 

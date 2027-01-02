@@ -88,11 +88,11 @@ class ApiClient {
     required Future<bool> Function(String authorizationUrl) openBrowser,
   }) => _oidc.signIn(server, rememberMe: rememberMe, openBrowser: openBrowser);
 
-  Future<void> verifyTotp(
+  Future<void> verifyPin(
     String challengeToken,
-    String code, {
+    String pin, {
     bool rememberMe = true,
-  }) => _auth.verifyTotp(challengeToken, code, rememberMe: rememberMe);
+  }) => _auth.verifyPin(challengeToken, pin, rememberMe: rememberMe);
 
   Future<void> logout() => _auth.logout();
 

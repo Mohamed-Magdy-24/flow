@@ -62,7 +62,7 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _submit(LoginCubit cubit) => cubit.state.awaitingCode
-      ? cubit.submitCode(_controllers.code.text)
+      ? cubit.submitPin(_controllers.code.text)
       : cubit.submit(
           LoginForm(
             server: _controllers.server.text,

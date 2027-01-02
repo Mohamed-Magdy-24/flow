@@ -16,7 +16,7 @@ import 'package:flow_mobile/core/network/productivity_paths.dart';
 abstract final class ApiPaths {
   static const String register = AuthPaths.register;
   static const String login = AuthPaths.login;
-  static const String loginTotp = AuthPaths.loginTotp;
+  static const String loginPin = AuthPaths.loginPin;
   static const String logout = AuthPaths.logout;
   static const String refresh = AuthPaths.refresh;
   static const String registrationOptions = AuthPaths.registrationOptions;

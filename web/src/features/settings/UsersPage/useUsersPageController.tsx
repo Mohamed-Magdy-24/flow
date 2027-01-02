@@ -40,7 +40,7 @@ export function useUsersPageController() {
       if (c.kind === 'suspend' || c.kind === 'reactivate') return queries.setUserStatus(c.user.id, c.kind === 'suspend' ? UserAccountStatus.Disabled : UserAccountStatus.Active);
       if (c.kind === 'reset') return queries.resetUserPassword(c.user.id);
       if (c.kind === 'delete') return queries.deleteAccessUser(c.user.id);
-      if (c.kind === 'twoFactor') return queries.resetUserTotp(c.user.id);
+      if (c.kind === 'twoFactor') return queries.resetUserPin(c.user.id);
       return queries.endUserSessions(c.user.id);
     },
     onSuccess: async (r, c) => {

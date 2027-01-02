@@ -3,13 +3,13 @@ import { useCallback } from 'react';
 import { api } from '../api/client';
 import { tokenStore } from './token-store';
 
-/** Signing in, the second factor, registering and signing out: each ends by re-reading /me. */
+/** Signing in, the PIN step, registering and signing out: each ends by re-reading /me. */
 export function useAuthActions(queryClient: QueryClient) {
   const signIn = useCallback(
     async (email: string, password: string, rememberMe: boolean): Promise<string | null> => {
-      const session = await api<{ accessToken?: string; twoFactorRequired?: boolean; challengeToken?: string }>('/auth/login', { method: 'POST', body: { email, password, rememberMe }, anonymous: true, withCookies: true });
-      // The password was right and a code is still owed: nothing is signed in yet.
-      if (session.twoFactorRequired && session.challengeToken) return session.challengeToken;
+      const session = await api<{ accessToken?: string; pinRequired?: boolean; challengeToken?: string }>('/auth/login', { method: 'POST', body: { email, password, rememberMe }, anonymous: true, withCookies: true });
+      // The password was right and the PIN is still owed: nothing is signed in yet.
+      if (session.pinRequired && session.challengeToken) return session.challengeToken;
       if (session.accessToken) tokenStore.set(session.accessToken);
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       return null;
@@ -17,9 +17,9 @@ export function useAuthActions(queryClient: QueryClient) {
     [queryClient],
   );
 
-  const verifyTwoFactor = useCallback(
-    async (challengeToken: string, code: string, rememberMe: boolean) => {
-      const session = await api<{ accessToken: string }>('/auth/login/totp', { method: 'POST', body: { challengeToken, code, rememberMe }, anonymous: true, withCookies: true });
+  const verifyPin = useCallback(
+    async (challengeToken: string, pin: string, rememberMe: boolean) => {
+      const session = await api<{ accessToken: string }>('/auth/login/pin', { method: 'POST', body: { challengeToken, pin, rememberMe }, anonymous: true, withCookies: true });
       tokenStore.set(session.accessToken);
       await queryClient.invalidateQueries({ queryKey: ['me'] });
     },
@@ -43,5 +43,5 @@ export function useAuthActions(queryClient: QueryClient) {
     queryClient.clear();
   }, [queryClient]);
 
-  return { signIn, verifyTwoFactor, register, signOut };
+  return { signIn, verifyPin, register, signOut };
 }

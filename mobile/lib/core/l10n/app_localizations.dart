@@ -19531,6 +19531,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two-factor authentication is not available on this installation.'**
   String get accountTwoFactorUnavailable;
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN'**
+  String get pinTitle;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN you set in your account. Not your password.'**
+  String get pinHint;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get pinLabel;
+
+  /// No description provided for @pinSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get pinSubmit;
+
+  /// No description provided for @pinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN is not right. Check the digits and try again, or ask an administrator to reset it.'**
+  String get pinInvalid;
+
+  /// No description provided for @pinBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get pinBack;
+
+  /// No description provided for @accountPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in PIN'**
+  String get accountPin;
+
+  /// No description provided for @accountPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A six-digit PIN you choose, asked for after your password when you sign in.'**
+  String get accountPinHint;
+
+  /// No description provided for @accountPinOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Your password and your PIN are both asked for at sign-in.'**
+  String get accountPinOn;
+
+  /// No description provided for @accountPinOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Your password alone signs you in.'**
+  String get accountPinOff;
+
+  /// No description provided for @accountPinSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN'**
+  String get accountPinSet;
+
+  /// No description provided for @accountPinSetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password, then choose six digits you can remember. Not a run like 123456.'**
+  String get accountPinSetHint;
+
+  /// No description provided for @accountPinNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN'**
+  String get accountPinNew;
+
+  /// No description provided for @accountPinCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PIN'**
+  String get accountPinCurrent;
+
+  /// No description provided for @accountPinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the PIN'**
+  String get accountPinChange;
+
+  /// No description provided for @accountPinChangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN you use now, then the new one.'**
+  String get accountPinChangeHint;
+
+  /// No description provided for @accountPinCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get accountPinCancel;
+
+  /// No description provided for @accountPinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN is set.'**
+  String get accountPinSaved;
+
+  /// No description provided for @accountPinChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN is changed.'**
+  String get accountPinChanged;
+
+  /// No description provided for @accountPinLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Sign-in with the PIN is locked for a while.'**
+  String get accountPinLocked;
+
+  /// No description provided for @accountPinUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not offer a sign-in PIN yet.'**
+  String get accountPinUnavailable;
 }
 
 class _AppLocalizationsDelegate

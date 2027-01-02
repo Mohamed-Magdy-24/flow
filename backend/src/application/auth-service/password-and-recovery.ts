@@ -1,12 +1,10 @@
-import type pg from 'pg';
-import { conflict, forbidden, invalid, unauthorized } from '../../shared/errors.js';
+import { forbidden, invalid, unauthorized } from '../../shared/errors.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { can } from '../../domain/capabilities.js';
 import { assertUserInScope } from '../user-scope.js';
 import { passwordProblems } from '../../domain/password-policy.js';
-import { newRecoveryCode, normalizeRecoveryCode } from '../../domain/totp.js';
 import { AuthService } from './auth-service.js';
 
 export const __AuthService_changePassword: AuthService['changePassword'] = async function(this: AuthService, userId: string, currentPassword: string, newPassword: string) {
@@ -49,62 +47,6 @@ export const __AuthService_adminResetPassword: AuthService['adminResetPassword']
     return { temporaryPassword: temp };
   };
 
-export const __AuthService_provePasswordAndCode: AuthService['provePasswordAndCode'] = async function(this: AuthService, tx: pg.PoolClient, userId: string, password: string, code: string) {
-    const second = await this.totp.find(tx, userId);
-    if (!second?.enabledAt) throw conflict('Two-factor authentication is not on for this account');
-    const current = await this.users.passwordHashFor(tx, userId);
-    if (!current || !(await this.hasher.verify(current, password))) {
-      throw invalid('The password is wrong', { password: 'wrong' });
-    }
-    if (!(await this.spendCode(tx, userId, second, code))) throw invalid('The code is wrong', { code: 'wrong' });
-    return second;
-  };
-
-export const __AuthService_disableTotp: AuthService['disableTotp'] = async function(this: AuthService, userId: string, password: string, code: string, currentRefreshToken: string | null) {
-    const currentFamily = await this.familyOf(currentRefreshToken);
-    await withTransaction(this.pool, async (tx) => {
-      await this.provePasswordAndCode(tx, userId, password, code);
-      await this.totp.clear(tx, userId);
-      await this.refreshTokens.revokeAllForUser(tx, userId, currentFamily);
-      await this.audit.append(tx, {
-        actorId: userId, entity: 'user', entityId: userId, action: 'disable_totp',
-        before: { enabled: true }, after: { enabled: false, sessionsEnded: 'all_others' },
-      });
-    });
-  };
-
-export const __AuthService_regenerateRecoveryCodes: AuthService['regenerateRecoveryCodes'] = async function(this: AuthService, userId: string, password: string, code: string) {
-    return withTransaction(this.pool, async (tx) => {
-      await this.provePasswordAndCode(tx, userId, password, code);
-      const recoveryCodes = await this.issueRecoveryCodes(tx, userId);
-      await this.audit.append(tx, {
-        actorId: userId, entity: 'user', entityId: userId, action: 'regenerate_recovery_codes',
-        before: null, after: { recoveryCodes: recoveryCodes.length },
-      });
-      return { recoveryCodes };
-    });
-  };
-
-export const __AuthService_totpStatus: AuthService['totpStatus'] = async function(this: AuthService, userId: string) {
-    const second = await this.totp.find(this.pool, userId);
-    return {
-      enabled: Boolean(second?.enabledAt),
-      enabledAt: second?.enabledAt?.toISOString() ?? null,
-      recoveryCodesLeft: second?.enabledAt ? await this.totp.recoveryCodesLeft(this.pool, userId) : 0,
-      enrollmentPending: Boolean(second?.pendingSecretSealed && second.pendingExpiresAt && second.pendingExpiresAt > new Date()),
-    };
-  };
-
-export const __AuthService_issueRecoveryCodes: AuthService['issueRecoveryCodes'] = async function(this: AuthService, tx: pg.PoolClient, userId: string) {
-    const codes = Array.from({ length: this.config.totp.recoveryCodeCount }, () => newRecoveryCode());
-    await this.totp.replaceRecoveryCodes(
-      tx,
-      userId,
-      codes.map((c) => this.refreshCodec.digest(normalizeRecoveryCode(c))),
-    );
-    return codes;
-  };
-
 export interface TokenPair {
   accessToken: string;
   refreshToken: string;
@@ -113,4 +55,4 @@ export interface TokenPair {
 
 export type LoginOutcome =
   | { kind: 'session'; pair: TokenPair }
-  | { kind: 'two_factor'; challengeToken: string; expiresIn: number };
+  | { kind: 'pin'; challengeToken: string; expiresIn: number };

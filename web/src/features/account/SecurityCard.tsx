@@ -7,7 +7,7 @@ import { Button, Card, PasswordInput, useToast } from '../../design-system/compo
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { tokenStore } from '../../shared/auth/token-store';
-import { TwoFactorCard } from './TwoFactorCard';
+import { PinCard } from './PinCard';
 
 interface SessionRow {
   id: string;
@@ -62,7 +62,7 @@ export function SecurityCard() {
         onEndOne={(id) => endOne.mutate(id)}
         onEndOthers={() => endOthers.mutate()}
       />
-      <TwoFactorCard />
+      <PinCard />
     </Card>
   );
 }

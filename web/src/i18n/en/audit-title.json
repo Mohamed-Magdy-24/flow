@@ -57,12 +57,7 @@
       "add_source": "Added a source",
       "admin_end_sessions": "Ended sessions",
       "admin_reset_password": "Reset a password",
-      "admin_reset_totp": "Reset two-step verification",
-      "disable_totp": "Turned off two-step verification",
-      "enable_totp": "Turned on two-step verification",
       "regenerate_recovery_codes": "Issued new recovery codes",
-      "totp_challenge_exhausted": "Used up the sign-in code attempts",
-      "totp_recovery_code_used": "Signed in with a recovery code",
       "oidc_login": "Signed in with single sign-on",
       "oidc_identity_linked": "Linked single sign-on to this account",
       "oidc_login_refused": "Single sign-on was refused for this account",
@@ -137,7 +132,11 @@
       "disable": "Turned off",
       "send": "Sent a message",
       "register_administrator": "Created the administrator account",
-      "submit_self_approved": "Approved at submission"
+      "submit_self_approved": "Approved at submission",
+      "set_pin": "Set a sign-in PIN",
+      "change_pin": "Changed the sign-in PIN",
+      "admin_reset_pin": "Reset a sign-in PIN",
+      "pin_locked": "PIN sign-in locked after wrong attempts"
     },
     "entity": {
       "archive_item": "Archive record",

@@ -9,19 +9,20 @@ export function LoginPage() {
   const model = useLoginPage();
   const {
     t, i18n, profile, mode, fullName, confirm, email, password, error, rememberMe, busy,
-    challenge, code, setMode, setFullName, setEmail, setPassword, setError, setRememberMe,
-    setChallenge, setCode, onSubmit, oidc, onSso,
+    challenge, pin, setMode, setFullName, setEmail, setPassword, setError, setRememberMe,
+    setChallenge, setPin, onSubmit, oidc, onSso,
   } = model;
   if (profile) return <Navigate to="/" replace />;
-  return ( <div className="login"> <Card className="login__card"> <div className="login__brand"> <FlowMark size={56} className="login__logo" /> </div> <h1 className="login__title">{challenge ? t('auth.twoFactorTitle') : mode === 'register' ? t('register.title') : t('auth.title')}</h1> <p className="login__tagline">{challenge ? t('auth.twoFactorHint') : mode === 'register' ? t('register.note') : t('app.tagline')}</p> <form onSubmit={onSubmit} className="login__form"> {challenge && (
+  return ( <div className="login"> <Card className="login__card"> <div className="login__brand"> <FlowMark size={56} className="login__logo" /> </div> <h1 className="login__title">{challenge ? t('auth.pinTitle') : mode === 'register' ? t('register.title') : t('auth.title')}</h1> <p className="login__tagline">{challenge ? t('auth.pinHint') : mode === 'register' ? t('register.note') : t('app.tagline')}</p> <form onSubmit={onSubmit} className="login__form"> {challenge && (
             <Input
-              label={t('auth.twoFactorCode')}
-              autoComplete="one-time-code"
+              label={t('auth.pinLabel')}
+              autoComplete="current-password"
+              inputMode="numeric"
               autoFocus
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
               required
-              maxLength={32}
+              maxLength={12}
               error={error ?? undefined}
             />
           )}
@@ -35,7 +36,7 @@ export function LoginPage() {
             </label>
           )}
           <LoginRegisterFields model={model} />
-          <Button type="submit" fullWidth loading={busy}>{challenge ? t('auth.twoFactorSubmit') : mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
+          <Button type="submit" fullWidth loading={busy}>{challenge ? t('auth.pinSubmit') : mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
         </form>
         {mode === 'login' && !challenge && (
           <details className="login__forgot">
@@ -49,8 +50,8 @@ export function LoginPage() {
           </Button>
         )}
         {challenge ? (
-          <Button variant="ghost" size="sm" onClick={() => { setChallenge(null); setCode(''); setError(null); }}>
-            {t('auth.twoFactorBack')}
+          <Button variant="ghost" size="sm" onClick={() => { setChallenge(null); setPin(''); setError(null); }}>
+            {t('auth.pinBack')}
           </Button>
         ) : (
           <Button variant="ghost" size="sm" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>

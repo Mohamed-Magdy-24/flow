@@ -10,7 +10,7 @@ export interface LoginSubmitInput {
   activationCode: string;
   rememberMe: boolean;
   challenge: string | null;
-  code: string;
+  pin: string;
   locale: 'en' | 'ar';
   /** Translates a key into the reader's language. */
   say: (key: string) => string;
@@ -18,7 +18,7 @@ export interface LoginSubmitInput {
   fieldReasons: (error: unknown) => {[key: string]: string};
   register: (fullName: string, email: string, password: string, locale: 'en' | 'ar', activationCode: string) => Promise<void>;
   signIn: (email: string, password: string, rememberMe: boolean) => Promise<string | null>;
-  verifyTwoFactor: (challenge: string, code: string, rememberMe: boolean) => Promise<void>;
+  verifyPin: (challenge: string, pin: string, rememberMe: boolean) => Promise<void>;
   setError: (message: string | null) => void;
   setChallenge: (challenge: string) => void;
   setPassword: (password: string) => void;
@@ -38,7 +38,7 @@ export async function submitLogin(input: LoginSubmitInput): Promise<void> {
   setError(null);
   try {
     if (input.mode === 'register') return await submitRegister(input);
-    if (input.challenge) return await input.verifyTwoFactor(input.challenge, input.code.trim(), input.rememberMe);
+    if (input.challenge) return await input.verifyPin(input.challenge, input.pin.trim(), input.rememberMe);
     const pending = await input.signIn(input.email.trim(), input.password, input.rememberMe);
     if (pending) {
       input.setChallenge(pending);
@@ -56,7 +56,7 @@ export async function submitLogin(input: LoginSubmitInput): Promise<void> {
       err instanceof ApiError && err.code === 'locked'
         ? say('auth.locked')
         : input.challenge
-          ? say('auth.twoFactorInvalid')
+          ? say('auth.pinInvalid')
           : say('auth.invalid'),
     );
   } finally {

@@ -102,16 +102,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       batchSize: e.RETENTION_BATCH_SIZE,
     },
     sessionListLimit: e.SESSION_LIST_LIMIT,
-    totp: {
-      issuer: e.TOTP_ISSUER,
-      digits: e.TOTP_DIGITS,
-      periodSeconds: e.TOTP_PERIOD_SECONDS,
-      windowSteps: e.TOTP_WINDOW_STEPS,
-      secretBytes: e.TOTP_SECRET_BYTES,
-      enrollmentTtlMinutes: e.TOTP_ENROLLMENT_TTL_MINUTES,
-      challengeTtlSeconds: e.TOTP_CHALLENGE_TTL_SECONDS,
-      challengeMaxAttempts: e.TOTP_CHALLENGE_MAX_ATTEMPTS,
-      recoveryCodeCount: e.TOTP_RECOVERY_CODE_COUNT,
+    pin: {
+      maxAttempts: e.PIN_MAX_ATTEMPTS,
+      lockMinutes: e.PIN_LOCK_MINUTES,
+      challengeTtlSeconds: e.PIN_CHALLENGE_TTL_SECONDS,
+      challengeMaxAttempts: e.PIN_CHALLENGE_MAX_ATTEMPTS,
     },
     uploads: {
       blockedMimeTypes: e.UPLOAD_BLOCKED_MIME_TYPES.split(',').map((t) => t.trim()).filter(Boolean),

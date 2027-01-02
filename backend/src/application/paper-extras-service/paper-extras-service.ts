@@ -8,7 +8,7 @@ import { can } from '../../domain/capabilities.js';
 import { amountInWords } from '../../domain/amount-words.js';
 import { autobuildCycle, type AutobuildInput } from '../../domain/cycle-autobuild.js';
 import type { RecurringCadence } from '../../domain/recurring-paper.js';
-import { qrModules } from '../../domain/totp.js';
+import { qrModules } from '../../domain/qr.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';

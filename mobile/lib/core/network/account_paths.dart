@@ -10,11 +10,7 @@ abstract final class AccountPaths {
   static const String mySessions = '/me/sessions';
   static const String revokeOtherSessions = '/me/sessions/revoke-others';
   static String mySession(String id) => '/me/sessions/$id';
-  static const String myTotp = '/me/totp';
-  static const String myTotpEnroll = '/me/totp/enroll';
-  static const String myTotpConfirm = '/me/totp/confirm';
-  static const String myTotpDisable = '/me/totp/disable';
-  static const String myTotpRecoveryCodes = '/me/totp/recovery-codes';
+  static const String myPin = '/me/pin';
   static String userAvatar(String id, int version) =>
       '/users/$id/avatar?v=$version';
   static const String notificationPrefs = '/notification-prefs';

@@ -16,7 +16,7 @@ import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
-import 'package:flow_mobile/features/settings/domain/repositories/two_factor_repository.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/pin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/collaboration_cubit.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
 import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
@@ -88,8 +88,8 @@ class AppRepositoryProviders extends StatelessWidget {
       RepositoryProvider<ProfileRepository>.value(
         value: getIt<ProfileRepository>(),
       ),
-      RepositoryProvider<TwoFactorRepository>.value(
-        value: getIt<TwoFactorRepository>(),
+      RepositoryProvider<PinRepository>.value(
+        value: getIt<PinRepository>(),
       ),
       RepositoryProvider<CollaborationRepository>.value(
         value: getIt<CollaborationRepository>(),

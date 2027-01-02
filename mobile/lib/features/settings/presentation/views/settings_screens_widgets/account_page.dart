@@ -7,7 +7,7 @@ import 'package:flow_mobile/features/access_requests/presentation/views/access_r
 import 'package:flow_mobile/features/settings/presentation/dtos/account_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_access_card.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_page_cards.dart';
-import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/two_factor_card.dart';
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/pin_card.dart';
 import 'package:flow_mobile/features/settings/presentation/views/signature_panel.dart';
 
 /// The loaded account page: title, then each card on its own slice of
@@ -62,7 +62,7 @@ class AccountPage extends StatelessWidget {
           onChangePassword: onChangePassword,
         ),
         const SizedBox(height: Tk.s3),
-        TwoFactorCard(strings: strings),
+        PinCard(strings: strings),
       ],
     );
   }

@@ -22,9 +22,9 @@ describe('queries fetch boundary', () => {
   it('keeps account writes on their exact paths and flags', async () => {
     await queries.updateMe({ locale: 'ar' });
     expect(client.api).toHaveBeenCalledWith('/me', { method: 'PATCH', body: { locale: 'ar' } });
-    await queries.totpDisable('pw', '123456');
-    expect(client.api).toHaveBeenCalledWith('/me/totp/disable', {
-      method: 'POST', withCookies: true, body: { password: 'pw', code: '123456' },
+    await queries.changePin('284617', '731948');
+    expect(client.api).toHaveBeenCalledWith('/me/pin', {
+      method: 'PUT', body: { currentPin: '284617', pin: '731948' },
     });
     await queries.changePassword('old', 'new-password');
     expect(client.api).toHaveBeenCalledWith('/me/password', {

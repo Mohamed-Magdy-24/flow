@@ -10986,4 +10986,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountTwoFactorUnavailable =>
       'Two-factor authentication is not available on this installation.';
+
+  @override
+  String get pinTitle => 'Your PIN';
+
+  @override
+  String get pinHint =>
+      'Enter the PIN you set in your account. Not your password.';
+
+  @override
+  String get pinLabel => 'PIN';
+
+  @override
+  String get pinSubmit => 'Sign in';
+
+  @override
+  String get pinInvalid =>
+      'That PIN is not right. Check the digits and try again, or ask an administrator to reset it.';
+
+  @override
+  String get pinBack => 'Back to sign in';
+
+  @override
+  String get accountPin => 'Sign-in PIN';
+
+  @override
+  String get accountPinHint =>
+      'A six-digit PIN you choose, asked for after your password when you sign in.';
+
+  @override
+  String get accountPinOn =>
+      'On. Your password and your PIN are both asked for at sign-in.';
+
+  @override
+  String get accountPinOff => 'Off. Your password alone signs you in.';
+
+  @override
+  String get accountPinSet => 'Set a PIN';
+
+  @override
+  String get accountPinSetHint =>
+      'Enter your password, then choose six digits you can remember. Not a run like 123456.';
+
+  @override
+  String get accountPinNew => 'New PIN';
+
+  @override
+  String get accountPinCurrent => 'Current PIN';
+
+  @override
+  String get accountPinChange => 'Change the PIN';
+
+  @override
+  String get accountPinChangeHint =>
+      'Enter the PIN you use now, then the new one.';
+
+  @override
+  String get accountPinCancel => 'Cancel';
+
+  @override
+  String get accountPinSaved => 'Your PIN is set.';
+
+  @override
+  String get accountPinChanged => 'Your PIN is changed.';
+
+  @override
+  String get accountPinLocked =>
+      'Too many wrong PINs. Sign-in with the PIN is locked for a while.';
+
+  @override
+  String get accountPinUnavailable =>
+      'This server does not offer a sign-in PIN yet.';
 }

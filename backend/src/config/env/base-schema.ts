@@ -152,24 +152,16 @@ export const baseSchema = z.object({ NODE_ENV: z.enum(['development', 'test', 'p
   ETA_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
   SESSION_LIST_LIMIT: z.coerce.number().int().positive().default(50),
   /**
-   * Two-factor authentication (TOTP). The issuer is the name authenticator apps show next to the
-   * account. Digits and period are the values every authenticator assumes; they are configurable
-   * so the otpauth URI and the verifier can never disagree, not so an installation can improvise.
+   * The second step of signing in is a PIN the person sets in their own account: six digits, hashed
+   * like a password, and locked for a while after repeated wrong attempts. There is no authenticator
+   * app, no code from a device and no email in this path, so nothing here configures one.
    */
-  TOTP_ISSUER: z.string().trim().min(1).max(64).default('Flow'),
-  TOTP_DIGITS: z.coerce.number().int().min(6).max(8).default(6),
-  TOTP_PERIOD_SECONDS: z.coerce.number().int().min(15).max(120).default(30),
-  /** Time steps either side of now that still verify, for a phone clock that drifts. */
-  TOTP_WINDOW_STEPS: z.coerce.number().int().min(0).max(2).default(1),
-  /** Bytes of shared secret. 20 is the RFC 4226 recommendation. */
-  TOTP_SECRET_BYTES: z.coerce.number().int().min(16).max(64).default(20),
-  /** How long an unconfirmed enrollment stays confirmable. */
-  TOTP_ENROLLMENT_TTL_MINUTES: z.coerce.number().int().positive().default(15),
-  /** How long a password sign-in that still owes a code stays open, and how many codes it accepts. */
-  TOTP_CHALLENGE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
-  TOTP_CHALLENGE_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
-  /** Single-use recovery codes issued at enrollment (and on regeneration). */
-  TOTP_RECOVERY_CODE_COUNT: z.coerce.number().int().min(1).max(50).default(10),
+  PIN_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
+  /** How long sign-in with the PIN stays refused after the attempts run out. */
+  PIN_LOCK_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+  /** How long a password sign-in that still owes the PIN stays open, and how many PINs it accepts. */
+  PIN_CHALLENGE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+  PIN_CHALLENGE_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
   ...pushSchemaFields,
   ...imapSchemaFields,
   ...oidcSchemaFields,

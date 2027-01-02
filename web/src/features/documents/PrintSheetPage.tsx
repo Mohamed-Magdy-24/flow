@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
-import { QrCode } from '../account/TwoFactorCard/QrCode';
+import { QrCode } from '../../shared/QrCode';
 import { appLocale, formatAmount } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
 import { printSheetView, type PrintSignature, type PrintStepView } from './printSheetView';

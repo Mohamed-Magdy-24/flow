@@ -2,7 +2,7 @@ import type pg from 'pg';
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 import type { AccessRevocationRepository } from '../infrastructure/repositories/access-revocation-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
-import type { TotpRepository } from '../infrastructure/repositories/totp-repository.js';
+import type { PinRepository } from '../infrastructure/repositories/pin-repository.js';
 import type { IdempotencyRepository } from '../infrastructure/repositories/idempotency-repository.js';
 
 export type RetentionPolicy = {
@@ -14,7 +14,7 @@ export type RetentionPolicy = {
   batchSize: number;
 };
 
-export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number; totpChallenges: number; idempotencyKeys: number };
+export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number; pinChallenges: number; idempotencyKeys: number };
 
 /** Removes rows that can no longer be used so the auth tables do not grow without limit. Safe to repeat. */
 export class RetentionService {
@@ -23,7 +23,7 @@ export class RetentionService {
     private readonly refreshTokens: RefreshTokenRepository,
     private readonly users: UserRepository,
     private readonly accessRevocations: AccessRevocationRepository,
-    private readonly totp: TotpRepository,
+    private readonly pin: PinRepository,
     private readonly idempotency: IdempotencyRepository,
     private readonly policy: RetentionPolicy,
   ) {}
@@ -33,7 +33,7 @@ export class RetentionService {
     let refreshTokens = 0;
     let loginAttempts = 0;
     let revokedAccessTokens = 0;
-    let totpChallenges = 0;
+    let pinChallenges = 0;
     let idempotencyKeys = 0;
     for (;;) {
       const n = await this.accessRevocations.purgeExpired(this.pool, batchSize, new Date());
@@ -51,8 +51,8 @@ export class RetentionService {
       if (n < batchSize) break;
     }
     for (;;) {
-      const n = await this.totp.purgeExpiredChallenges(this.pool, batchSize);
-      totpChallenges += n;
+      const n = await this.pin.purgeExpiredChallenges(this.pool, batchSize);
+      pinChallenges += n;
       if (n < batchSize) break;
     }
     // Expired idempotency claims carry a stored copy of the created paper;
@@ -62,6 +62,6 @@ export class RetentionService {
       idempotencyKeys += n;
       if (n < batchSize) break;
     }
-    return { refreshTokens, loginAttempts, revokedAccessTokens, totpChallenges, idempotencyKeys };
+    return { refreshTokens, loginAttempts, revokedAccessTokens, pinChallenges, idempotencyKeys };
   }
 }

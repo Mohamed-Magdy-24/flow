@@ -32,26 +32,25 @@ app.post('/auth/login', loginLimit, async (req, reply) => {
     requireJson(req.headers);
     const body = parse(loginBody, req.body);
     const outcome = await runAsSystem(() => s.auth.login(body.email, body.password, req.ip));
-    // The password was right and a code is still owed. No cookie is set and no session exists
-    // until the code arrives; the challenge token alone grants nothing.
-    if (outcome.kind === 'two_factor') {
+    // The password was right and the PIN is still owed. No cookie is set and no session exists
+    // until the PIN arrives; the challenge token alone grants nothing.
+    if (outcome.kind === 'pin') {
       reply.header('Cache-Control', 'no-store');
-      return { twoFactorRequired: true, challengeToken: outcome.challengeToken, expiresIn: outcome.expiresIn };
+      return { pinRequired: true, challengeToken: outcome.challengeToken, expiresIn: outcome.expiresIn };
     }
     return sendSession(reply, outcome.pair, body.rememberMe === true);
   });
-const twoFactorBody = z
+const pinStepBody = z
     .object({
       challengeToken: z.string().min(16).max(256),
-      // A TOTP code, or a recovery code in its grouped form.
-      code: z.string().trim().min(6).max(32),
+      pin: z.string().trim().min(1).max(32),
       rememberMe: z.boolean().optional(),
     })
     .strict();
-app.post('/auth/login/totp', loginLimit, async (req, reply) => {
+app.post('/auth/login/pin', loginLimit, async (req, reply) => {
     requireJson(req.headers);
-    const body = parse(twoFactorBody, req.body);
-    return sendSession(reply, await runAsSystem(() => s.auth.verifyTwoFactor(body.challengeToken, body.code, req.ip)), body.rememberMe === true);
+    const body = parse(pinStepBody, req.body);
+    return sendSession(reply, await runAsSystem(() => s.auth.verifyPin(body.challengeToken, body.pin, req.ip)), body.rememberMe === true);
   });
 app.post('/auth/register', loginLimit, async (req, reply) => {
     requireJson(req.headers);
@@ -140,39 +139,20 @@ const singleSessionBody = z.object({ enabled: z.boolean() }).strict();
 app.get('/me/single-session', { preHandler: guard }, async (req) => s.auth.singleSession(requirePrincipal(req).id));
 app.put('/me/single-session', { preHandler: guard }, async (req) =>
   s.auth.setSingleSession(requirePrincipal(req).id, parse(singleSessionBody, req.body).enabled, readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null));
-const totpPasswordBody = z.object({ password: z.string().min(1).max(256) }).strict();
-const totpCodeBody = z.object({ code: z.string().trim().min(6).max(32) }).strict();
-const totpPasswordCodeBody = z
-    .object({ password: z.string().min(1).max(256), code: z.string().trim().min(6).max(32) })
-    .strict();
-const guardedTotpLimit = { preHandler: guard, ...loginLimit, config: { ...loginLimit.config } };
-app.get('/me/totp', { preHandler: guard }, async (req) => s.auth.totpStatus(requirePrincipal(req).id));
-app.post('/me/totp/enroll', guardedTotpLimit, async (req, reply) => {
-    const body = parse(totpPasswordBody, req.body);
+const pinSetBody = z.object({ password: z.string().min(1).max(256), pin: z.string().trim().min(1).max(32) }).strict();
+const pinChangeBody = z.object({ currentPin: z.string().trim().min(1).max(32), pin: z.string().trim().min(1).max(32) }).strict();
+app.get('/me/pin', { preHandler: guard }, async (req) => s.auth.pinStatus(requirePrincipal(req).id));
+app.post('/me/pin', { preHandler: guard, ...loginLimit, config: { ...loginLimit.config } }, async (req, reply) => {
+    const body = parse(pinSetBody, req.body);
     reply.header('Cache-Control', 'no-store');
-    return s.auth.beginTotpEnrollment(requirePrincipal(req).id, body.password);
+    return s.auth.setPin(requirePrincipal(req).id, body.password, body.pin);
   });
-app.post('/me/totp/confirm', guardedTotpLimit, async (req, reply) => {
-    const body = parse(totpCodeBody, req.body);
+app.put('/me/pin', { preHandler: guard, ...loginLimit, config: { ...loginLimit.config } }, async (req, reply) => {
+    const body = parse(pinChangeBody, req.body);
     reply.header('Cache-Control', 'no-store');
-    return s.auth.confirmTotpEnrollment(requirePrincipal(req).id, body.code);
+    return s.auth.changePin(requirePrincipal(req).id, body.currentPin, body.pin);
   });
-app.post('/me/totp/disable', guardedTotpLimit, async (req, reply) => {
-    const body = parse(totpPasswordCodeBody, req.body);
-    await s.auth.disableTotp(
-      requirePrincipal(req).id,
-      body.password,
-      body.code,
-      readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null,
-    );
-    return reply.status(204).send();
-  });
-app.post('/me/totp/recovery-codes', guardedTotpLimit, async (req, reply) => {
-    const body = parse(totpPasswordCodeBody, req.body);
-    reply.header('Cache-Control', 'no-store');
-    return s.auth.regenerateRecoveryCodes(requirePrincipal(req).id, body.password, body.code);
-  });
-return { guard, loginLimit, secure, rememberFlagSeconds, sendSession, twoFactorBody, changePasswordBody, sessionParams, totpPasswordBody, totpCodeBody, totpPasswordCodeBody, guardedTotpLimit };
+return { guard, loginLimit, secure, rememberFlagSeconds, sendSession, pinStepBody, changePasswordBody, sessionParams };
 }
 
 export function authRoutes(app: FastifyInstance, s: Services): void {

@@ -16,9 +16,9 @@ interface AuthValue {
   loading: boolean;
   /** True while a page load tries to restore the session from the refresh cookie. */
   restoring: boolean;
-  /** Resolves with a challenge token when the account still owes a second-factor code, else null. */
+  /** Resolves with a challenge token when the account still owes its PIN, else null. */
   signIn: (email: string, password: string, rememberMe: boolean) => Promise<string | null>;
-  verifyTwoFactor: (challengeToken: string, code: string, rememberMe: boolean) => Promise<void>;
+  verifyPin: (challengeToken: string, pin: string, rememberMe: boolean) => Promise<void>;
   register: (fullName: string, email: string, password: string, locale: 'en' | 'ar', activationCode: string) => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: string) => boolean;
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { activeSite } = state; const setActive = setter('activeSite');
   const restoring = useSessionRestore();
   const { setLanguage } = useAuthPreferences(profile, activeSite, ALL_SITES, setActive);
-  const { signIn, verifyTwoFactor, register, signOut } = useAuthActions(queryClient);
+  const { signIn, verifyPin, register, signOut } = useAuthActions(queryClient);
 
   const setActiveSite = useCallback(
     (id: string) => {
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading: Boolean(token) && profileQuery.isLoading,
       restoring,
       signIn,
-      verifyTwoFactor,
+      verifyPin,
       register,
       signOut,
       hasRole: (role) => profile?.roles.includes(role) ?? false,
@@ -77,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActiveSite,
       canSeeAllSites: holdsAction(profile, 'allSites') || (profile?.sites.length ?? 0) > 1,
     }),
-    [profile, token, profileQuery.isLoading, restoring, signIn, verifyTwoFactor, register, signOut, activeSite, setActiveSite, setLanguage],
+    [profile, token, profileQuery.isLoading, restoring, signIn, verifyPin, register, signOut, activeSite, setActiveSite, setLanguage],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

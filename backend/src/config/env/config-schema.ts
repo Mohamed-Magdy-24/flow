@@ -130,16 +130,11 @@ export type AppConfig = Readonly<{
   alerts: { webhookUrl: string | null; serverErrorThreshold: number; authFailureThreshold: number };
   retention: { refreshDays: number; loginAttemptHours: number; sweepMinutes: number; batchSize: number };
   sessionListLimit: number;
-  totp: {
-    issuer: string;
-    digits: number;
-    periodSeconds: number;
-    windowSteps: number;
-    secretBytes: number;
-    enrollmentTtlMinutes: number;
+  pin: {
+    maxAttempts: number;
+    lockMinutes: number;
     challengeTtlSeconds: number;
     challengeMaxAttempts: number;
-    recoveryCodeCount: number;
   };
   uploads: { blockedMimeTypes: string[]; blockedExtensions: string[] };
   push: PushConfig;

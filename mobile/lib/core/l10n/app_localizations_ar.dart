@@ -10873,4 +10873,73 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accountTwoFactorUnavailable =>
       'التحقق بخطوتين غير متاح على هذا التنصيب.';
+
+  @override
+  String get pinTitle => 'الرقم السري';
+
+  @override
+  String get pinHint =>
+      'أدخل الرقم السري الذي ضبطته في حسابك، وليس كلمة المرور.';
+
+  @override
+  String get pinLabel => 'الرقم السري';
+
+  @override
+  String get pinSubmit => 'تسجيل الدخول';
+
+  @override
+  String get pinInvalid =>
+      'الرقم السري غير صحيح. راجع الأرقام وحاول تاني، أو اطلب من المسؤول إعادة ضبطه.';
+
+  @override
+  String get pinBack => 'عودة إلى تسجيل الدخول';
+
+  @override
+  String get accountPin => 'الرقم السري للدخول';
+
+  @override
+  String get accountPinHint =>
+      'ستة أرقام تختارها أنت، وتُطلب بعد كلمة المرور عند تسجيل الدخول.';
+
+  @override
+  String get accountPinOn =>
+      'مفعّل. يُطلب منك كلمة المرور والرقم السري عند الدخول.';
+
+  @override
+  String get accountPinOff => 'غير مفعّل. كلمة المرور وحدها تدخلك.';
+
+  @override
+  String get accountPinSet => 'اضبط رقمًا سريًا';
+
+  @override
+  String get accountPinSetHint =>
+      'أدخل كلمة المرور، ثم اختر ستة أرقام تفتكرها. مش متسلسلة زي 123456.';
+
+  @override
+  String get accountPinNew => 'الرقم السري الجديد';
+
+  @override
+  String get accountPinCurrent => 'الرقم السري الحالي';
+
+  @override
+  String get accountPinChange => 'تغيير الرقم السري';
+
+  @override
+  String get accountPinChangeHint => 'أدخل الرقم السري الحالي، ثم الجديد.';
+
+  @override
+  String get accountPinCancel => 'إلغاء';
+
+  @override
+  String get accountPinSaved => 'تم ضبط الرقم السري.';
+
+  @override
+  String get accountPinChanged => 'تم تغيير الرقم السري.';
+
+  @override
+  String get accountPinLocked =>
+      'محاولات غلط كثيرة. الدخول بالرقم السري مقفول مؤقتًا.';
+
+  @override
+  String get accountPinUnavailable => 'السيرفر ده لسه مش بيدعم رقم سري للدخول.';
 }

@@ -125,7 +125,7 @@ export function oidcRoutes(app: FastifyInstance, s: Services): void {
         return reply.header('Set-Cookie', clearBinding).redirect(`${webBase}/login?oidc=error`);
       }
       if (result.clientKind === 'mobile') return mobilePage(reply, true);
-      if (result.outcome.kind === 'two_factor') {
+      if (result.outcome.kind === 'pin') {
         const fragment = new URLSearchParams({
           oidcChallenge: result.outcome.challengeToken,
           expiresIn: String(result.outcome.expiresIn),
@@ -152,10 +152,10 @@ export function oidcRoutes(app: FastifyInstance, s: Services): void {
     const result = await runAsSystem(() => s.oidc.claim(body.bindingSecret));
     reply.header('Cache-Control', 'no-store');
     if (result.status !== OidcStatus.Ready) return { status: result.status };
-    if (result.outcome.kind === 'two_factor') {
+    if (result.outcome.kind === 'pin') {
       return {
         status: OidcStatus.Ready,
-        twoFactorRequired: true,
+        pinRequired: true,
         challengeToken: result.outcome.challengeToken,
         expiresIn: result.outcome.expiresIn,
       };

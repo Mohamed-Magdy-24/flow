@@ -15,27 +15,27 @@ interface LoginViewState {
   mode: 'login' | 'register'; fullName: string; confirm: string;
   email: string; password: string; error: string | null; rememberMe: boolean; busy: boolean;
   activationCode: string;
-  options: RegistrationOptions | null; challenge: string | null; code: string;
+  options: RegistrationOptions | null; challenge: string | null; pin: string;
   oidc: OidcStatus | null;
 }
 const INITIAL_LOGIN: LoginViewState = {
   mode: 'login', fullName: '', confirm: '', email: '', password: '',
-  error: null, rememberMe: true, busy: false, activationCode: '', options: null, challenge: null, code: '', oidc: null,
+  error: null, rememberMe: true, busy: false, activationCode: '', options: null, challenge: null, pin: '', oidc: null,
 };
 
-/** Login/register/two-factor state and submit flow; LoginPage only renders this model. */
+/** Login/register/PIN state and submit flow; LoginPage only renders this model. */
 export function useLoginPage() {
   const { t, i18n } = useTranslation();
-  const { profile, signIn, verifyTwoFactor, register } = useAuth();
+  const { profile, signIn, verifyPin, register } = useAuth();
   const { state, setter } = useViewModelState(INITIAL_LOGIN);
   const fieldErrors = useFieldErrors();
   const { mode, fullName, confirm, email, password, error, rememberMe, busy,
-    activationCode, options, challenge, code, oidc } = state;
+    activationCode, options, challenge, pin, oidc } = state;
   const setMode = setter('mode'); const setFullName = setter('fullName'); const setConfirm = setter('confirm');
   const setEmail = setter('email'); const setPassword = setter('password');
   const setError = setter('error'); const setRememberMe = setter('rememberMe'); const setBusy = setter('busy');
   const setActivationCode = setter('activationCode'); const setOptions = setter('options');
-  const setChallenge = setter('challenge'); const setCode = setter('code');
+  const setChallenge = setter('challenge'); const setPin = setter('pin');
   const setOidc = setter('oidc');
   // Single sign-on (#58): the button exists only when the operator has
   // enabled a provider; a failed callback lands back here with
@@ -81,18 +81,18 @@ export function useLoginPage() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     await submitLogin({
-      mode, fullName, email, password, confirm, activationCode, rememberMe, challenge, code,
+      mode, fullName, email, password, confirm, activationCode, rememberMe, challenge, pin,
       locale: i18n.language === 'ar' ? 'ar' : 'en',
       say: (key) => t(key),
       fieldReasons: fieldErrors,
-      register, signIn, verifyTwoFactor,
+      register, signIn, verifyPin,
       setError, setChallenge, setPassword, setBusy,
     });
   };
   return {
     t, i18n, profile, mode, fullName, confirm, email, password, error, rememberMe, busy,
-    activationCode, options, administratorAvailable, challenge, code,
+    activationCode, options, administratorAvailable, challenge, pin,
     setMode, setFullName, setConfirm, setEmail, setPassword, setError, setRememberMe,
-    setActivationCode, setChallenge, setCode, onSubmit, oidc, onSso,
+    setActivationCode, setChallenge, setPin, onSubmit, oidc, onSso,
   };
 }

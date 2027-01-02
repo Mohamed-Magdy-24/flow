@@ -87,7 +87,7 @@ class LoginCubit extends Cubit<LoginState> {
         );
         if (isClosed) return;
         if (challenge != null) {
-          // The password was right; the code step follows and nothing is signed in yet.
+          // The password was right; the PIN step follows and nothing is signed in yet.
           emit(state.copyWith(challengeToken: () => challenge));
           return;
         }
@@ -107,15 +107,15 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
-  /// Presents the code against the challenge. A refusal reads as a wrong code, never as a wrong password.
-  Future<void> submitCode(String code) async {
+  /// Presents the PIN against the challenge. A refusal reads as a wrong PIN, never as a wrong password.
+  Future<void> submitPin(String pin) async {
     final challenge = state.challengeToken;
-    if (challenge == null || code.trim().isEmpty) return;
+    if (challenge == null || pin.trim().isEmpty) return;
     emit(state.copyWith(busy: true, errorKey: () => null));
     try {
-      await _auth.verifyTwoFactor(
+      await _auth.verifyPin(
         challengeToken: challenge,
-        code: code.trim(),
+        pin: pin.trim(),
         rememberMe: state.rememberMe,
       );
       if (isClosed) return;
@@ -126,7 +126,7 @@ class LoginCubit extends Cubit<LoginState> {
       emit(
         state.copyWith(
           errorKey: () =>
-              failure.isRefusal ? 'twoFactorInvalid' : failure.messageKey,
+              failure.isRefusal ? 'pinInvalid' : failure.messageKey,
         ),
       );
     } finally {
@@ -160,7 +160,7 @@ class LoginCubit extends Cubit<LoginState> {
 
   /// Sign-in through the company identity provider (#58). The browser
   /// step and the claim wait happen in the repository; a two-step
-  /// account lands on the same code step as a password sign-in.
+  /// account lands on the same PIN step as a password sign-in.
   Future<void> signInWithSso(String server) async {
     emit(state.copyWith(busy: true, errorKey: () => null));
     try {

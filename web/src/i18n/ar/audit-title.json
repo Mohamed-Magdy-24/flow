@@ -57,12 +57,7 @@
       "add_source": "أضاف مصدرًا",
       "admin_end_sessions": "أنهى جلسات",
       "admin_reset_password": "أعاد تعيين كلمة مرور",
-      "admin_reset_totp": "أعاد تعيين التحقق بخطوتين",
-      "disable_totp": "أوقف التحقق بخطوتين",
-      "enable_totp": "فعّل التحقق بخطوتين",
       "regenerate_recovery_codes": "أصدر رموز استرداد جديدة",
-      "totp_challenge_exhausted": "استنفد محاولات رمز الدخول",
-      "totp_recovery_code_used": "دخل برمز استرداد",
       "oidc_login": "دخل بتسجيل الدخول الموحد",
       "oidc_identity_linked": "ربط تسجيل الدخول الموحد بهذا الحساب",
       "oidc_login_refused": "رُفض تسجيل الدخول الموحد لهذا الحساب",
@@ -137,7 +132,11 @@
       "disable": "أوقف",
       "send": "أرسل رسالة",
       "register_administrator": "أنشأ حساب المدير",
-      "submit_self_approved": "اعتُمد عند الإرسال"
+      "submit_self_approved": "اعتُمد عند الإرسال",
+      "set_pin": "ضبط رقم سري للدخول",
+      "change_pin": "غيّر الرقم السري للدخول",
+      "admin_reset_pin": "أعاد ضبط الرقم السري لحساب",
+      "pin_locked": "اتقفل الدخول بالرقم السري بعد محاولات غلط"
     },
     "entity": {
       "archive_item": "سجل أرشيف",

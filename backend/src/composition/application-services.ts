@@ -53,7 +53,7 @@ import { PaperPermissionRepository } from '../infrastructure/repositories/paper-
 import { RuleRepository } from '../infrastructure/repositories/rule-repository.js';
 import { PrivilegeChangeService } from '../application/privilege-change-service.js';
 import { PrivilegeChangeRepository } from '../infrastructure/repositories/privilege-change-repository.js';
-import { TotpRepository } from '../infrastructure/repositories/totp-repository.js';
+import { PinRepository } from '../infrastructure/repositories/pin-repository.js';
 import { IdempotencyRepository } from '../infrastructure/repositories/idempotency-repository.js';
 import { refreshTokenCodec } from '../infrastructure/security/tokens.js';
 import { textExtractor } from '../infrastructure/storage/text-extractor.js';
@@ -105,8 +105,8 @@ siteSvc = new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims, not
 const attachments = new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads, new DmRepository()); const stickers = new DmStickerService(pool, new DmStickerRepository(), archiveStore, uploads, new DmRepository(), notifications); const paperRun = new ChatPaperRunService(pool, documentsRepo, new DmRepository(), documentLifecycle);
 const emailPaper = new EmailPaperService({ pool, users, documentLifecycle, attachments });
 const imapPoller = new ImapPoller(config.imap, new NodeImapTransport(), (raw) => emailPaper.ingestFromMailbox(raw, config.imap));
-const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets, new NotificationRepository());
-const oidcSvc = new OidcService({ pool, config, client: new OidcClient(config.oidc), repo: new OidcRepository(), users, totp: new TotpRepository(), audit, auth: authSvc, secrets, digest: (v) => refreshTokenCodec.digest(v), newToken: () => refreshTokenCodec.generate() });
+const authSvc = new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new PinRepository(), new NotificationRepository());
+const oidcSvc = new OidcService({ pool, config, client: new OidcClient(config.oidc), repo: new OidcRepository(), users, pin: new PinRepository(), audit, auth: authSvc, secrets, digest: (v) => refreshTokenCodec.digest(v), newToken: () => refreshTokenCodec.generate() });
 return {
     config,
     pool,
@@ -128,7 +128,7 @@ return {
     receipts: new DocumentReceiptService(pool, documentsRepo, new DocumentOpenRepository()),
     sla: new SlaService(pool, documentReads, users, notifications, audit),
     deadlines: new DeadlineService(pool, deadlineRepo, users, notifications, audit, config.deadlineWindow),
-    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, new TotpRepository(), new IdempotencyRepository(), config.retention),
+    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, new PinRepository(), new IdempotencyRepository(), config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),

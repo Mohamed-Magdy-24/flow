@@ -3,7 +3,7 @@ import type pg from 'pg';
 import type { AppConfig } from '../../config/env.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { OidcRepository } from '../../infrastructure/repositories/oidc-repository.js';
-import type { TotpRepository } from '../../infrastructure/repositories/totp-repository.js';
+import type { PinRepository } from '../../infrastructure/repositories/pin-repository.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
 import { MS_PER_SECOND } from '../../shared/constants.js';
@@ -26,7 +26,7 @@ export interface OidcServiceDeps {
   client: OidcClient;
   repo: OidcRepository;
   users: Pick<UserRepository, 'findAuthByEmail' | 'loadPrincipal'>;
-  totp: Pick<TotpRepository, 'find' | 'createChallenge'>;
+  pin: Pick<PinRepository, 'find' | 'createChallenge'>;
   audit: Pick<AuditRepository, 'append'>;
   auth: Pick<AuthService, 'issue'>;
   secrets: IntegrationSecret;
@@ -103,8 +103,8 @@ export class OidcService {
         identity,
         tx.clientKind,
       );
-      const second = await this.deps.totp.find(this.deps.pool, userId);
-      const outcomeKind = second?.enabledAt ? 'two_factor' : 'session';
+      const second = await this.deps.pin.find(this.deps.pool, userId);
+      const outcomeKind = second ? 'pin' : 'session';
       if (tx.clientKind === 'mobile') {
         await this.deps.repo.finishTransaction(this.deps.pool, stateHash, {
           status: OidcStatus.Ready,
@@ -180,16 +180,16 @@ export class OidcService {
     return tx.clientKind;
   }
 
-  private async issueOutcome(userId: string, kind: 'session' | 'two_factor'): Promise<LoginOutcome> {
-    if (kind === 'two_factor') {
+  private async issueOutcome(userId: string, kind: 'session' | 'pin'): Promise<LoginOutcome> {
+    if (kind === 'pin') {
       const challengeToken = this.deps.newToken();
-      await this.deps.totp.createChallenge(
+      await this.deps.pin.createChallenge(
         this.deps.pool,
         this.deps.digest(challengeToken),
         userId,
-        new Date(Date.now() + this.deps.config.totp.challengeTtlSeconds * MS_PER_SECOND),
+        new Date(Date.now() + this.deps.config.pin.challengeTtlSeconds * MS_PER_SECOND),
       );
-      return { kind: 'two_factor', challengeToken, expiresIn: this.deps.config.totp.challengeTtlSeconds };
+      return { kind: 'pin', challengeToken, expiresIn: this.deps.config.pin.challengeTtlSeconds };
     }
     return { kind: 'session', pair: await this.deps.auth.issue(userId, randomUUID()) };
   }

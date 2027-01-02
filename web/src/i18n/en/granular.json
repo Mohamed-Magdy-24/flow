@@ -51,7 +51,7 @@
       "reactivate": "Reactivate {{name}}?",
       "reset": "Reset password for {{name}}?",
       "sessions": "End all sessions for {{name}}?",
-      "twoFactor": "Reset two-step verification for {{name}}?",
+      "twoFactor": "Reset the sign-in PIN for {{name}}?",
       "delete": "Delete {{name}}?"
     },
     "confirmBody": {
@@ -59,7 +59,7 @@
       "reactivate": "They can sign in again.",
       "reset": "A temporary password is shown once. Their sessions end now.",
       "sessions": "They are signed out everywhere and must sign in again.",
-      "twoFactor": "Their authenticator and recovery codes stop working and their sessions end now. They sign in with their password and can turn it on again.",
+      "twoFactor": "Their PIN stops working and their sessions end now. They sign in with their password and can set a new PIN.",
       "delete": "The account is removed for good, its sessions end now, and any claimed role is freed. This cannot be undone."
     },
     "downloadAll": "Download all (zip)",

@@ -103,7 +103,7 @@ class ApiAuth {
       final body = PayloadDto.fromDynamic(
         jsonDecode(utf8.decode(response.bodyBytes)),
       );
-      if (body.boolean('twoFactorRequired') == true) {
+      if (body.boolean('pinRequired') == true) {
         return body.string('challengeToken');
       }
     }
@@ -111,18 +111,18 @@ class ApiAuth {
     return null;
   }
 
-  Future<void> verifyTotp(
+  Future<void> verifyPin(
     String challengeToken,
-    String code, {
+    String pin, {
     bool rememberMe = true,
   }) async {
     final response = await _transport.httpClient
         .post(
-          _transport.uri(ApiPaths.loginTotp),
+          _transport.uri(ApiPaths.loginPin),
           headers: const {'content-type': 'application/json'},
           body: jsonEncode({
             'challengeToken': challengeToken,
-            'code': code,
+            'pin': pin,
             'rememberMe': rememberMe,
           }),
         )

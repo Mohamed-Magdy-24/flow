@@ -29,11 +29,11 @@ class AuthRepositoryImpl implements AuthRepository {
       _api.oidcSignIn(server, rememberMe: rememberMe, openBrowser: openBrowser);
 
   @override
-  Future<void> verifyTwoFactor({
+  Future<void> verifyPin({
     required String challengeToken,
-    required String code,
+    required String pin,
     required bool rememberMe,
-  }) => _api.verifyTotp(challengeToken, code, rememberMe: rememberMe);
+  }) => _api.verifyPin(challengeToken, pin, rememberMe: rememberMe);
 
   @override
   Future<void> register({
