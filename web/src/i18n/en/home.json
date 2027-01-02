@@ -27,6 +27,9 @@
     "cleanRate": "{{pct}}% of submitted documents were never returned.",
     "viewAll": "View all",
     "chartApproved": "Approved",
-    "noSubmittedYet": "Nothing submitted yet, so there is no return rate to show."
+    "noSubmittedYet": "Nothing submitted yet, so there is no return rate to show.",
+    "setupTitle": "Set up Flow",
+    "setupText": "Nothing exists yet. Start with your first location: people, departments and papers all belong to one. Then add users and roles, define your document types, and draw the cycle each one travels.",
+    "setupAction": "Create your first location"
   }
 }

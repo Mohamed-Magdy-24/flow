@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { DecisionTimePage } from './features/dashboards/DecisionTimePage';
-import { EmptyState, LoadingMark } from './design-system/components';
+import { LoadingMark } from './design-system/components';
 import { useTranslation } from 'react-i18next';
 import { useRequiredFieldReport } from './shared/forms/useRequiredFieldReport';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
@@ -23,7 +23,7 @@ import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
 import { DocumentFormPage } from './features/documents/DocumentFormPage';
 import { DocumentListPage } from './features/documents/DocumentListPage';
 import { PrintSheetPage } from './features/documents/PrintSheetPage';
-import { HomePage } from './features/home/HomePage';
+import { Landing } from './features/home/Landing';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 const FactoriesPage = lazy(() => import('./features/settings/FactoriesPage').then((m) => ({ default: m.FactoriesPage })));
 const MyActivityPage = lazy(() => import('./features/settings/MyActivityPage').then((m) => ({ default: m.MyActivityPage })));
@@ -86,21 +86,6 @@ function ProtectedSheet() {
   return <Outlet />;
 }
 
-/** An account with no location has no permissions yet: it sees how to get access instead of an empty desk. */
-function Landing() {
-  const { t } = useTranslation();
-  const { profile, can } = useAuth();
-  const navigate = useNavigate();
-  if (profile && profile.sites.length === 0 && !can('allSites'))
-    return (
-      <EmptyState
-        title={t('account.pendingTitle')}
-        body={t('account.pendingText', { id: profile.publicId })}
-        action={<button className="btn btn--secondary" onClick={() => navigate('/settings/account')}>{t('account.openSettings')}</button>}
-      />
-    );
-  return <HomePage />;
-}
 
 
 /** The same question the route asks: may this person approve, and is there a location to approve in. */
