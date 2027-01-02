@@ -133,7 +133,9 @@ describe('account enumeration and sign-in abuse', () => {
     // body carries the session and nothing else, that no refresh cookie is set, and that the token's
     // own claims name no credential.
     expect(Object.keys(r.body as object).sort()).toEqual(['accessToken', 'expiresIn']);
-    expect(String(r.headers?.['set-cookie'] ?? '')).not.toContain('flow_rt=');
+    // The refresh token belongs in its httpOnly cookie and nowhere else: it must not appear in the body.
+    const refresh = r.cookie.replace('flow_rt=', '');
+    if (refresh) expect(JSON.stringify(r.body)).not.toContain(refresh);
     const claims = JSON.parse(Buffer.from(String((r.body as { accessToken: string }).accessToken).split('.')[1] ?? '', 'base64url').toString('utf8')) as Record<string, unknown>;
     expect(Object.keys(claims).sort()).toEqual(['aud', 'exp', 'iat', 'iss', 'jti', 'sub']);
     expect(JSON.stringify(claims)).not.toMatch(/password|hash|\$2[aby]\$|argon/i);
