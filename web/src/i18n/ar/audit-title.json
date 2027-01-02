@@ -110,6 +110,7 @@
       "nav_module_create": "أنشأ سجلًا في نافيجن",
       "nav_module_update": "حدّث سجلًا في نافيجن",
       "nav_module_delete": "حذف سجلًا في نافيجن",
+      "discover_nav_companies": "اكتشف شركات نافيجن على الخادم",
       "portal_connect": "سجّل الدخول إلى بوابة الضرائب",
       "portal_disconnect": "قطع اتصال بوابة الضرائب",
       "portal_list_papers": "عرض أوراق بوابة الضرائب",

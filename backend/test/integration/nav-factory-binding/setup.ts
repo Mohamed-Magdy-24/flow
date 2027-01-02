@@ -13,6 +13,21 @@ export const tokens: Record<string, string> = {};
 beforeAll(async () => {
   nav.value = createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
+    const authorization = String(req.headers.authorization ?? '');
+    const navUser = authorization.startsWith('Basic ')
+      ? (Buffer.from(authorization.slice(6), 'base64').toString('utf8').split(':')[0] ?? '')
+      : '';
+    // The server answers what THIS account may open: the companies are the server's own answer,
+    // never something Flow decides or remembers on its behalf.
+    if ((req.url ?? '').includes('/Company')) {
+      const reach: Record<string, string[]> = {
+        'flow.admin': ['BNF', 'RNF', 'HNF'],
+        'employee.nav': ['BNF'],
+        'accountant.nav': ['BNF', 'RNF'],
+      };
+      res.end(JSON.stringify({ value: (reach[navUser] ?? []).map((Name: string) => ({ Name })) }));
+      return;
+    }
     res.end(JSON.stringify({ value: [{ No: 'PI-200', Description: 'Bound pull', Posting_Date: '2026-12-01', Document_Type: 'Invoice' }] }));
   });
   await new Promise<void>((resolve) => nav.value.listen(0, '127.0.0.1', resolve));
@@ -37,7 +52,7 @@ export async function boundConnection(siteId: string, token = tokens.cfo!): Prom
   return r.body.id as string;
 }
 
-export const companyAddress: { value: string | null } = { value: null };
+export const companyAddress: { value: string | null; integrationId: string; sourceId: string } = { value: null, integrationId: '', sourceId: '' };
 
 /**
  * The Navision server address is company-level: an integration administrator sets it once on a
@@ -61,5 +76,7 @@ export async function setCompanyAddress(): Promise<string> {
   const cleared = await h.value.call('POST', `/outbound-destinations/${source.body.destination.id}/approve`, { token: tokens.gm!, body: {} });
   expect(cleared.status, JSON.stringify(cleared.body)).toBe(200);
   companyAddress.value = navBase.value;
+  companyAddress.integrationId = company.body.id as string;
+  companyAddress.sourceId = source.body.id as string;
   return navBase.value;
 }

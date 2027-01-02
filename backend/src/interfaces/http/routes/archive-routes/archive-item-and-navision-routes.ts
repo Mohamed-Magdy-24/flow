@@ -137,6 +137,23 @@ app.get('/archive/navision/:integrationId/:sourceId/papers', guard, async (req) 
     return { ...res, page: page.page, pageSize: page.pageSize };
   });
 app.get('/navision/modules', guard, async (req) => ({ items: await s.odataSources.modules(requirePrincipal(req)) }));
+// The Navision companies on the one server address. Discovery is the administrator's, on the company
+// connection; a person's own sign-in is theirs, on their own link; the assignment is the administrator's.
+app.get('/navision/companies', guard, async (req) => s.odataSources.myCompanies(requirePrincipal(req)));
+app.get('/navision/companies/all', guard, async (req) => s.odataSources.allCompanies(requirePrincipal(req)));
+app.post('/navision/companies/:integrationId/:sourceId/discover', guard, async (req) => {
+    const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
+    return s.odataSources.discoverCompanies(requirePrincipal(req), integrationId, sourceId);
+  });
+app.post('/navision/companies/:integrationId/:sourceId/sign-in', guard, async (req) => {
+    const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
+    return s.odataSources.signInForCompanies(requirePrincipal(req), integrationId, sourceId);
+  });
+app.put('/navision/companies/:companyId/assignment', guard, async (req) => {
+    const { companyId } = parse(z.object({ companyId: z.string().uuid() }), req.params);
+    const body = parse(z.object({ userId: z.string().uuid(), assigned: z.boolean() }).strict(), req.body);
+    return s.odataSources.assignCompany(requirePrincipal(req), companyId, body.userId, body.assigned);
+  });
 app.get('/navision/modules/:integrationId/:sourceId/reachable', guard, async (req) => {
     const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
     return s.odataSources.moduleList(requirePrincipal(req), integrationId, sourceId);

@@ -110,6 +110,7 @@
       "nav_module_create": "Created a Navision record",
       "nav_module_update": "Updated a Navision record",
       "nav_module_delete": "Deleted a Navision record",
+      "discover_nav_companies": "Discovered the Navision companies on the server",
       "portal_connect": "Connected to the Tax Portal",
       "portal_disconnect": "Disconnected from the Tax Portal",
       "portal_list_papers": "Listed Tax Portal papers",
