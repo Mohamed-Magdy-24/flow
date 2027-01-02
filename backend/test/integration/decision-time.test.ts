@@ -86,4 +86,18 @@ describe('the average-decision report answers per person', () => {
   it('refuses the report to a person without the dashboards capability', async () => {
     expect((await h.call('GET', '/dashboards/decision-time', { token: tokens.employee! })).status).toBe(403);
   });
+
+  it('answers the same figures as a workbook, one row per person', async () => {
+    const report = await h.call('GET', '/dashboards/decision-time', { token: tokens.cfo! });
+    const people = (report.body as { people: { name: string; decidedCount: number }[] }).people;
+    const xlsx = await h.call('GET', '/dashboards/decision-time?download=1', { token: tokens.cfo! });
+    expect(xlsx.status).toBe(200);
+    expect(String(xlsx.headers?.['content-type'])).toContain('spreadsheetml');
+    expect(String(xlsx.headers?.['content-disposition'])).toContain('average-decision-time.xlsx');
+    // A real workbook, not an empty body: the zip magic every xlsx starts with.
+    const bytes = Buffer.isBuffer(xlsx.body) ? xlsx.body : Buffer.from(String(xlsx.body), 'binary');
+    expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
+    expect(bytes.length).toBeGreaterThan(1000);
+    expect(people.length).toBeGreaterThan(0);
+  });
 });

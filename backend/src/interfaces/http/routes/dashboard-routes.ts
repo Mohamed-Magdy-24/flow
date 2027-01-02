@@ -6,6 +6,7 @@ import { activeSite, authenticate } from '../auth-hooks.js';
 import { can } from '../../../domain/capabilities.js';
 import { forbiddenBecause } from '../../../shared/errors.js';
 import { parse } from '../validation.js';
+import { toXlsx } from '../../../application/productivity/tabular-export.js';
 
 const query = z.object({
   months: z.coerce.number().int().min(1).max(24).default(6),
@@ -22,9 +23,26 @@ export function dashboardRoutes(app: FastifyInstance, s: Services): void {
     return s.dashboards.summary(requirePrincipal(req), { siteId, months: q.months, timeZone: q.tz });
   });
   // His average-decision report: a card per person, with the papers and the hours the server recorded.
-  app.get('/dashboards/decision-time', { preHandler: authenticate(s) }, async (req) => {
-    parse(query, req.query);
-    return s.decisionTime.report(requirePrincipal(req), activeSite(req));
+  // It also answers as a workbook, which is the second Excel file he asked for: the same figures the
+  // cards show, one row per person, so whoever needs to work on them outside the app can.
+  app.get('/dashboards/decision-time', { preHandler: authenticate(s) }, async (req, reply) => {
+    const q = parse(query, req.query);
+    const report = await s.decisionTime.report(requirePrincipal(req), activeSite(req));
+    if (q.download !== '1') return report;
+    if (!can(requirePrincipal(req), 'reports.download.summary')) {
+      throw forbiddenBecause('cannot_download_report', 'Downloading this report is not allowed for your account');
+    }
+    const bytes = toXlsx({
+      title: 'Average decision time',
+      headers: ['Approver', 'Role', 'Papers decided', 'Average hours', 'Total hours'],
+      rows: report.people.map((person) => [
+        person.name, person.roleCode, person.decidedCount, person.avgHours, person.totalHours,
+      ]),
+    });
+    reply.header('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('content-disposition', 'attachment; filename="average-decision-time.xlsx"');
+    return reply.send(bytes);
   });
   // Per-cycle health (#46): same scope and capability as the summary.
   app.get('/dashboards/cycle-health', { preHandler: authenticate(s) }, async (req) => {

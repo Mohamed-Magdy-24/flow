@@ -21,6 +21,11 @@ const auth = vi.hoisted(() => ({
   },
 }));
 const queriesMock = vi.hoisted(() => ({ decisionTime: vi.fn() }));
+const downloadMock = vi.hoisted(() => vi.fn(async (_path: string, _name: string) => undefined));
+vi.mock('../../shared/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../shared/api/client')>()),
+  downloadFile: downloadMock,
+}));
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth.value, ALL_SITES: 'ALL' }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
 
@@ -79,6 +84,15 @@ describe('the average-decision page', () => {
     expect(within(paper).getByText(/→/)).toBeInTheDocument();
     expect(within(paper).getByText(/dept_manager/)).toBeInTheDocument();
     expect(paper.querySelector('a')?.getAttribute('href')).toBe('/documents/d1');
+  });
+
+  it('exports the second Excel from the server, named Average Decision Time', async () => {
+    renderPage();
+    await screen.findByText('Mona Adel');
+    const button = screen.getByRole('button', { name: /Average Decision Time/i });
+    button.click();
+    expect(downloadMock).toHaveBeenCalledWith('/dashboards/decision-time?download=1', expect.stringContaining('average-decision-time-'));
+    expect(downloadMock.mock.calls[0]![1]).toMatch(/\.xlsx$/);
   });
 
   it('sends a person without the dashboards capability home', () => {

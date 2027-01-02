@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { appLocale } from '../../shared/format';
+import { downloadFile } from '../../shared/api/client';
 
 /**
  * His words: "average decision time: a card for each person with his photo, name, meter/percentage, and
@@ -34,22 +35,13 @@ export function useDecisionTimePage() {
   const slowest = people.reduce((max, person) => Math.max(max, person.avgHours), 0);
   const share = (value: number) => slowest === 0 ? 100 : Math.round((value / slowest) * 100);
 
-  /** The second Excel he asked for: one row per paper, named Average Decision Time. */
-  const exportDecisionTime = () => {
-    const rows: string[][] = [['person', 'role', 'paper', 'type', 'from', 'to', 'hours', 'decision', 'now_with']];
-    for (const person of people) {
-      for (const paper of person.papers) {
-        rows.push([person.name, person.roleCode, paper.number ?? paper.documentId, paper.typeCode,
-          paper.from, paper.to, String(paper.hours), paper.decision, paper.currentHolder]);
-      }
-    }
-    const csv = rows.map((row) => row.map((value) => `"${value.replaceAll('"', '""')}"`).join(',')).join('\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `average-decision-time-${new Date().toISOString().slice(0, 10)}.csv`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+  /**
+   * The second Excel he asked for: Average Decision Time, a real workbook from the server, one row per
+   * person with the papers he decided and the hours he held them. It is the same figure the cards show,
+   * so the file and the screen can never disagree.
+   */
+  const exportDecisionTime = async () => {
+    await downloadFile('/dashboards/decision-time?download=1', `average-decision-time-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   return { t, allowed, query, people, byType: query.data?.byType ?? [], truncated: query.data?.truncated ?? false,
