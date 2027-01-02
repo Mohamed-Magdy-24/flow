@@ -144,11 +144,7 @@ export function DateField({
       <div className="field__head">
         <div className="field__labelgroup">
           <span className="field__label">{label}</span>
-          {required && (
-            <span className="field__required" aria-hidden="true">
-              *
-            </span>
-          )}
+          {required && <span className="field__required" aria-hidden="true">*</span>}
           {required && <span className="field__sr-only">{t('common.required')}</span>}
         </div>
         {!required && optional && <span className="field__optional">{t('common.optional')}</span>}
@@ -165,10 +161,8 @@ export function DateField({
             setTyped(null);
           }}
           disabled={disabled}
-          // The visible label is a span, so the field names itself for a screen reader and for
-          // anything that looks the field up by its label.
-          aria-label={label}
-          aria-required={required === true ? true : undefined}
+          // The visible label is a span, so the field names itself for a screen reader and for lookups.
+          aria-label={label} aria-required={required === true ? true : undefined}
           aria-invalid={Boolean(error)}
           dir="ltr"
           data-date-field="true"
