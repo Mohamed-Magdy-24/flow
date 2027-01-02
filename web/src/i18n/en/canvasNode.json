@@ -18,6 +18,10 @@
       "h": "{{n}}h",
       "m": "{{n}}m",
       "s": "{{n}}s"
-    }
+    },
+    "wireTitle": "This wire",
+    "wireHint": "A wire carries the paper from one card to the next.",
+    "wireKind": "What to add here",
+    "wireInsert": "Add a step here"
   }
 }

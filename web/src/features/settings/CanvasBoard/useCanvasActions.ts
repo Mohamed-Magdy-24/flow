@@ -5,6 +5,7 @@ import { type Board, type BoardNode } from './boardTypes';
 import { COL_STEP, ROW_STEP, ORIGIN_X, ORIGIN_Y } from './boardGeometry';
 import { emptyNode } from './boardNodeHelpers';
 import { resolveCanvasBranch } from './resolveCanvasBranch';
+import { spliceEdge } from './boardSplice';
 
 export function useCanvasNodeActions(
   board: Board,
@@ -68,7 +69,17 @@ export function useCanvasNodeActions(
     onChange({ ...board, nodes: [...board.nodes, node] });
     setSelectedId(node.id);
   };
-  return { selectedId, setSelectedId, selected, drag, update, removeNode, removeEdge, tidy, addNode };
+  const insertOnEdge = useCallback(
+    (index: number, kind: string, label: string) => {
+      const spliced = spliceEdge(board, index, kind, label);
+      if (!spliced) return;
+      onChange(spliced.board);
+      setSelectedId(spliced.node.id);
+      setSelectedEdge(null);
+    },
+    [board, onChange, setSelectedEdge, setSelectedId],
+  );
+  return { selectedId, setSelectedId, selected, drag, update, removeNode, removeEdge, tidy, addNode, insertOnEdge };
 }
 
 export function useCanvasLinkActions(

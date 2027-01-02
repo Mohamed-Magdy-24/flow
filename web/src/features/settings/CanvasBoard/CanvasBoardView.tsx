@@ -7,6 +7,7 @@ import { CanvasBoardSimulation } from './CanvasBoardSimulation';
 import { CanvasBoardEdges } from './CanvasBoardEdges';
 import { CanvasBoardNode } from './CanvasBoardNode';
 import { CanvasBoardInspector } from './CanvasBoardInspector';
+import { CanvasBoardWirePanel } from './CanvasBoardWirePanel';
 import { CanvasBoardValidation } from './CanvasBoardValidation';
 
 interface CanvasBoardViewProps {
@@ -70,6 +71,13 @@ export function CanvasBoardView({ props, controller }: CanvasBoardViewProps) {
             </div>
           </div>
         </div>
+        {!nodeActions.selected && selectedEdge !== null && !readOnly && (
+          <CanvasBoardWirePanel
+            kinds={kinds} kindLabel={kindLabel} defaultKind={kinds[0] ?? 'approval'}
+            onInsert={(kind) => nodeActions.insertOnEdge(selectedEdge, kind, `canvas.kind.${kind}`)}
+            onRemove={() => nodeActions.removeEdge(selectedEdge)}
+          />
+        )}
         {nodeActions.selected && (
           <CanvasBoardInspector
             selected={nodeActions.selected} readOnly={readOnly} kindLabel={kindLabel}
