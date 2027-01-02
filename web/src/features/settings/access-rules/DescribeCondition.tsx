@@ -1,4 +1,4 @@
-import '.././RulesPage.css';
+import '../access-rules.css';
 import { NO_VALUE_OPS } from './ruleCatalog';
 import { termsOf } from './TermsOf';
 

@@ -87,7 +87,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('productionOps', '/settings/audit', ['viewAudit']),
   entry('resilience', '/documents/new'),
   entry('roles', '/settings/roles', ['manageUserRoles']),
-  entry('rules', '/settings/rules', ['rulesView', 'rulesManage']),
+  entry('rules', '/settings/access', ['rulesView', 'rulesManage']),
   entry('securityReference', '/settings/audit', ['viewAudit']),
   entry('signatures', '/settings/signatures'),
   entry('startHere', '/settings/guide', [], false, 'setup'),

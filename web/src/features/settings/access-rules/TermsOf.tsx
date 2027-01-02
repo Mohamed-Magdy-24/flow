@@ -1,4 +1,4 @@
-import '.././RulesPage.css';
+import '../access-rules.css';
 import { ConditionDraft } from './ruleDraft';
 import { emptyCondition } from './ruleDraft';
 

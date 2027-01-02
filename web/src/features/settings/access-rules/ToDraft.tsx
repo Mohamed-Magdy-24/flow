@@ -1,5 +1,5 @@
 import type { AccessRule, RuleBody } from '../../../shared/api/types';
-import '.././RulesPage.css';
+import '../access-rules.css';
 
 export function toDraft(r: AccessRule): RuleBody {
   return {

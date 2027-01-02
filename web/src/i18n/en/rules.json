@@ -1,7 +1,5 @@
 {
   "rules": {
-    "title": "Rules and permissions",
-    "intro": "Every check in Flow reads a rule. Nothing gets through without one.",
     "listTitle": "The rules",
     "new": "New rule",
     "edit": "Edit rule",

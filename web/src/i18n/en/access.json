@@ -19,7 +19,8 @@
     "saved": "Access saved",
     "noUsers": "No accounts yet.",
     "departmentHint": "Needed so the first approval (the department manager) can find the document.",
-    "topRoleLocked": "Not granted here: {{roles}} are claimed at sign-up or given by the Administrator."
+    "topRoleLocked": "Not granted here: {{roles}} are claimed at sign-up or given by the Administrator.",
+    "rulesIntro": "Every rule that decides who may do what is written here, beside the accounts it applies to: add a rule, remove one, and ask why a decision came out the way it did."
   },
   "person": {
     "flowId": "Flow ID",

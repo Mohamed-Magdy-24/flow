@@ -8,7 +8,20 @@ import type { AccessUser } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { AccessPageContent } from './AccessPageContent';
+import { AccessRulesSection } from './access-rules/AccessRulesSection';
 import { usePendingOutcomeNotice } from './usePendingChanges';
+
+/**
+ * The page for the two approval roles that hold the rules capability but not account access: the
+ * rule editor and the why panel, with no account list behind them.
+ */
+function RulesOnlyAccessPage() {
+  const { t } = useTranslation();
+  return (<>
+    <PageHeader title={t('access.title')} subtitle={t('access.subtitle')} />
+    <AccessRulesSection />
+  </>);
+}
 
 interface AccessPageView {
   editing: AccessUser | null; refusal: string | null; typeCodes: string[];
@@ -22,6 +35,9 @@ export function AccessPage() {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const allowed = can('manageAccess');
+  // The rule editor and the why panel live here now, so the page also opens for the two
+  // approval roles that hold the rules capability without the account-access one.
+  const mayRules = can('rulesView') || can('rulesManage');
   const canRoles = can('manageDocuments');
   const users = useQuery({ queryKey: ['access-users'], queryFn: queries.accessUsers, enabled: allowed });
   const options = useQuery({ queryKey: ['access-options'], queryFn: queries.accessOptions, enabled: allowed });
@@ -55,9 +71,10 @@ export function AccessPage() {
       toast('error', message);
     },
   });
-  if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
-  if (users.isLoading || options.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (users.isError || options.isError) return <QueryError onRetry={() => { void users.refetch(); void options.refetch(); }} />;
+  if (!allowed && !mayRules) return <EmptyState title={t('settings.noAccess')} />;
+  if (allowed && (users.isLoading || options.isLoading)) return <SkeletonRows label={t('common.loading')} />;
+  if (allowed && (users.isError || options.isError)) return <QueryError onRetry={() => { void users.refetch(); void options.refetch(); }} />;
+  if (!allowed) return <RulesOnlyAccessPage />;
   const opt = options.data!;
   const roleDetails = profile?.catalog?.roleDetails ?? [];
 

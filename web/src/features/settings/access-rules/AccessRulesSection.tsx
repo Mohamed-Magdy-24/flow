@@ -4,10 +4,9 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { QueryError, SkeletonRows } from '../../../design-system/components';
-import { PageHeader } from '../../../layout/PageHeader';
 import { queries } from '../../../shared/api/queries';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import '.././RulesPage.css';
+import '../access-rules.css';
 import { useRulesController } from './useRulesController';
 import { RulesListCard, RulesWhyCard, RulesWhoCard } from './RulesCards';
 import { RulesHistoryCard } from './RulesHistoryCard';
@@ -15,7 +14,7 @@ import { RulesDraftDialog } from './RulesDraftDialog';
 import { toDraft } from './ToDraft';
 import { termsOf } from './TermsOf';
 
-export function RulesPage() {
+export function AccessRulesSection() {
   const { t, i18n } = useTranslation();
   const { can } = useAuth();
   const mayWrite = can('rulesManage');
@@ -45,7 +44,7 @@ export function RulesPage() {
   };
   return (
     <div className="rules">
-      <PageHeader title={t('rules.title')} subtitle={t('rules.intro')} />
+      <p className="rules__hint">{t('access.rulesIntro')}</p>
       <RulesListCard catalog={catalog} c={c} mayWrite={mayWrite} manual={manual} generatedCount={generatedCount} rules={rules} onEdit={onEdit} />
       <RulesWhyCard c={c} users={users} catalog={catalog} sentenceOf={() => ''} />
       <RulesWhoCard c={c} users={users} who={who} />

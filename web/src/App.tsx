@@ -36,7 +36,6 @@ import { AccountPage } from './features/account/AccountPage';
 const SignaturesPage = lazy(() => import('./features/settings/SignaturesPage').then((m) => ({ default: m.SignaturesPage })));
 const AccessPage = lazy(() => import('./features/settings/AccessPage').then((m) => ({ default: m.AccessPage })));
 const PaperPermissionsPage = lazy(() => import('./features/settings/PaperPermissionsPage').then((m) => ({ default: m.PaperPermissionsPage })));
-const RulesPage = lazy(() => import('./features/settings/RulesPage').then((m) => ({ default: m.RulesPage })));
 const IntegrationsPage = lazy(() => import('./features/settings/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })));
 const AccessRequestsPage = lazy(() => import('./features/settings/AccessRequestsPage').then((m) => ({ default: m.AccessRequestsPage })));
 const PendingChangesPage = lazy(() => import('./features/settings/PendingChangesPage').then((m) => ({ default: m.PendingChangesPage })));
@@ -153,9 +152,8 @@ export function App() {
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="settings/account" element={<AccountPage />} />
         <Route path="settings/signatures" element={<SignaturesPage />} />
-        <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
+        <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('rulesView') || a.can('rulesManage')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
-        <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
         <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('admin.integrations') || a.can('integrations.ownAccount') || (a.profile?.integrations?.usable ?? 0) > 0}><IntegrationsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/pending-changes" element={<Guard allowed={(a) => a.can('rulesManage') || a.can('manageUserRoles') || a.can('manageAccess') || a.can('configTransfer')}><PendingChangesPage /></Guard>} />

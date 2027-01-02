@@ -34,6 +34,12 @@ const GONE: readonly { what: string; pattern: RegExp }[] = [
   { what: 'the three useless Guide cards', pattern: /guide\.entry\.(scanForm|sso|transferPaper)\b|entry\('(scanForm|sso|transferPaper)'/ },
   // The services behind the deleted endpoints went in the next pass; nothing may import them again.
   { what: 'a deleted service module', pattern: /productivity\/(reports-service|demo-data|demo-tenant|whatsapp|whatsapp-deliveries|setup-assistant)\b/ },
+  // Section 34.1: the Rules page is gone; the rule editor and the why panel live in the account
+  // access screen now, so nothing may point at the old route, its component, its rows or its strings.
+  { what: 'the /settings/rules route', pattern: /['"`]\/settings\/rules\b|path="settings\/rules"/ },
+  { what: 'the Rules page component', pattern: /RulesPage\b/ },
+  { what: 'its sidebar and hub rows', pattern: /nav\.rules\b|admin\.desc\.rules\b/ },
+  { what: 'its page title and intro strings', pattern: /\brules\.(title|intro)\b/ },
 ];
 
 describe('nothing points at what was deleted', () => {

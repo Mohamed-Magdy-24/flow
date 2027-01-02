@@ -13,7 +13,7 @@ export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleNa
         {node.stageGrant.roleCode && <span className="cboard__holder-state">{t('canvas.heldByRole', { role: roleName(node.stageGrant.roleCode) })}</span>}
         {node.stageGrant.personNames.length > 0 ? <span className="cboard__holder-state cboard__holder-state--named">{t('canvas.heldByNamed', { names: node.stageGrant.personNames.join(t('canvas.nameSeparator')) })}</span>
           : !node.stageGrant.roleCode && <span className="cboard__holder-state">{t('canvas.heldByNobody')}</span>}
-        <Link className="cboard__holder-link" to={`/settings/rules?stepId=${node.stageGrant.stepId}`}>{node.stageGrant.personNames.length > 0 ? t('canvas.openGrantRule') : t('canvas.grantOnePerson')}</Link>
+        <Link className="cboard__holder-link" to={`/settings/access?stepId=${node.stageGrant.stepId}`}>{node.stageGrant.personNames.length > 0 ? t('canvas.openGrantRule') : t('canvas.grantOnePerson')}</Link>
       </div>}
       <Select label={t('canvas.action')} value={(node.config.actionKind as string) ?? 'approve'} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, actionKind: e.target.value } })}>
         <option value="approve">{t('docadmin.approve')}</option><option value="receive_and_approve">{t('docadmin.receiveApprove')}</option>
