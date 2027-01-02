@@ -2,9 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
-import { authenticate } from '../auth-hooks.js';
-import { forbiddenBecause, invalid } from '../../../shared/errors.js';
-import { can } from '../../../domain/capabilities.js';
+import { authenticate, authenticateWith } from '../auth-hooks.js';
+import { invalid } from '../../../shared/errors.js';
 import { parse } from '../validation.js';
 import { isValidIdempotencyKey } from '../../../domain/idempotency.js';
 import { CSV_IMPORT_MAX_BYTES, USER_HEADERS } from '../../../domain/csv-import.js';
@@ -48,8 +47,7 @@ export function csvImportRoutes(app: FastifyInstance, s: Services): void {
    * header names, in its own order, so the file it hands out is a file it accepts; the example row is
    * the shape of a correct row and nothing more.
    */
-  app.get('/csv-import/users-template', { preHandler: authenticate(s) }, async (req, reply) => {
-    if (!can(requirePrincipal(req), 'admin.userRoles')) throw forbiddenBecause('cannot_import_users', 'Importing accounts is not allowed for this account');
+  app.get('/csv-import/users-template', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (_req, reply) => {
     const bytes = toXlsx({
       title: 'Register users',
       headers: [...USER_HEADERS],
