@@ -89,7 +89,10 @@ export function CsvImportPage() {
   const report = state.report;
   return (
     <>
-      <PageHeader title={t('csvImport.title')} subtitle={t('csvImport.subtitle')} />
+      <PageHeader title={t('csvImport.title')} subtitle={t('csvImport.subtitle')}
+        actions={canUsers ? <Button variant="secondary" onClick={() => void queries.usersImportTemplate()}>
+          {t('csvImport.downloadTemplate')}
+        </Button> : undefined} />
       <Card>
         <CsvImportKindTabs
           kind={state.kind} canUsers={canUsers} canPapers={canPapers}

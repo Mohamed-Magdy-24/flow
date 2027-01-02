@@ -65,7 +65,7 @@ export interface ParsedCsv<T> {
   errors: CsvRowError[];
 }
 
-const USER_HEADERS = ['email', 'full_name', 'job_title', 'locale', 'site_code', 'department_name'] as const;
+export const USER_HEADERS = ['email', 'full_name', 'job_title', 'locale', 'site_code', 'department_name'] as const;
 const PAPER_HEADERS = ['type_code', 'site_code', 'summary', 'amount', 'currency'] as const;
 const FIELD_HEADER = /^field_([a-z][a-zA-Z0-9]*)$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

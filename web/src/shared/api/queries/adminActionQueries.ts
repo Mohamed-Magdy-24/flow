@@ -98,6 +98,7 @@ export const adminActionQueries = {
   applyConfigurationImport: (payload: unknown) =>
     api<unknown>('/configuration/import', { method: 'POST', body: { file: payload, dryRun: false } }),
   exportConfiguration: (fileName: string) => downloadFile('/configuration/export', fileName),
+  usersImportTemplate: () => downloadFile('/csv-import/users-template', 'users-template.xlsx'),
   csvImport: (body: WriteBody, idempotencyKey: string | null) =>
     api<CsvImportReportDto>('/csv-import', {
       method: 'POST', body, ...(idempotencyKey ? { idempotencyKey } : {}),

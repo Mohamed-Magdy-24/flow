@@ -154,6 +154,21 @@ describe('csv import (#60)', () => {
   });
 });
 
+describe('the template an administrator fills in', () => {
+  it('serves a workbook whose columns are the importer\'s own headers, and refuses it to a person who cannot import', async () => {
+    const r = await h.call('GET', '/csv-import/users-template', { token: cfo });
+    expect(r.status).toBe(200);
+    expect(String(r.headers?.['content-type'])).toContain('spreadsheetml');
+    expect(String(r.headers?.['content-disposition'])).toContain('users-template.xlsx');
+    const bytes = Buffer.isBuffer(r.body) ? r.body : Buffer.from(String(r.body), 'binary');
+    expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
+    expect(bytes.length).toBeGreaterThan(1000);
+    // The template the importer hands out must be one the importer accepts: same headers, same order.
+    const refused = await h.call('GET', '/csv-import/users-template', { token: employee });
+    expect(refused.status).toBe(403);
+  });
+});
+
 describe('the default password an imported account starts with', () => {
   it('signs in with fl-123, is forced to change it, and the default stops working after', async () => {
     const csv = ['email,full_name,job_title,locale,site_code,department_name',

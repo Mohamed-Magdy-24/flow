@@ -27,6 +27,7 @@
     "title": "Spreadsheet import",
     "unsupportedFile": "Choose a CSV, Excel (.xlsx) or PDF file. Other files cannot be imported as rows.",
     "users": "Accounts",
-    "usersBody": "Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one: set a password, enable the account, then grant its access on the access screen. Passwords are never imported from a file."
+    "usersBody": "Columns: email, full_name, and optionally job_title, locale (en or ar), site_code and department_name. Accounts arrive disabled with no roles or grants beyond the standard one: set a password, enable the account, then grant its access on the access screen. Passwords are never imported from a file.",
+    "downloadTemplate": "Download the users template"
   }
 }

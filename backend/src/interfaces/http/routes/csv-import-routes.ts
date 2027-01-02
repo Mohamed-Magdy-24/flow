@@ -3,10 +3,12 @@ import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
-import { invalid } from '../../../shared/errors.js';
+import { forbiddenBecause, invalid } from '../../../shared/errors.js';
+import { can } from '../../../domain/capabilities.js';
 import { parse } from '../validation.js';
 import { isValidIdempotencyKey } from '../../../domain/idempotency.js';
-import { CSV_IMPORT_MAX_BYTES } from '../../../domain/csv-import.js';
+import { CSV_IMPORT_MAX_BYTES, USER_HEADERS } from '../../../domain/csv-import.js';
+import { toXlsx } from '../../../application/productivity/tabular-export.js';
 
 /** Base64 of the largest accepted file, so the JSON body cap matches the file cap. */
 const FILE_BASE64_MAX = Math.ceil(CSV_IMPORT_MAX_BYTES / 3) * 4;
@@ -41,6 +43,24 @@ const body = z.union([
  * drafting twice.
  */
 export function csvImportRoutes(app: FastifyInstance, s: Services): void {
+  /**
+   * The sheet an administrator downloads, fills and uploads back. Its columns are the importer's own
+   * header names, in its own order, so the file it hands out is a file it accepts; the example row is
+   * the shape of a correct row and nothing more.
+   */
+  app.get('/csv-import/users-template', { preHandler: authenticate(s) }, async (req, reply) => {
+    if (!can(requirePrincipal(req), 'admin.userRoles')) throw forbiddenBecause('cannot_import_users', 'Importing accounts is not allowed for this account');
+    const bytes = toXlsx({
+      title: 'Register users',
+      headers: [...USER_HEADERS],
+      rows: [['hana@example.com', 'Hana Example', 'Accountant', 'en', 'BNF', 'Production']],
+    });
+    reply.header('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('content-disposition', 'attachment; filename="users-template.xlsx"');
+    return reply.send(bytes);
+  });
+
   app.post('/csv-import', { preHandler: authenticate(s), bodyLimit: FILE_BASE64_MAX + 65_536 }, async (req) => {
     const input = parse(body, req.body);
     const rawKey = req.headers['idempotency-key'];
