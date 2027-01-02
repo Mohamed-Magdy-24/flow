@@ -1,0 +1,23 @@
+{
+  "canvas": {
+    "nodeState": {
+      "running": "قيد التشغيل",
+      "done": "تمت",
+      "not_executed": "لم تُنفَّذ"
+    },
+    "nodeReceived": "استلمها {{names}}",
+    "nodeTally": "نعم {{yes}} · لا {{no}}",
+    "nodeRunningFor": "قيد التشغيل منذ {{time}}",
+    "decision": {
+      "approved": "تمت الموافقة",
+      "rejected": "مرفوضة",
+      "returned": "مُرتجعة"
+    },
+    "dur": {
+      "d": "{{n}}ي",
+      "h": "{{n}}س",
+      "m": "{{n}}د",
+      "s": "{{n}}ث"
+    }
+  }
+}

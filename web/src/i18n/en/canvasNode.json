@@ -1,0 +1,23 @@
+{
+  "canvas": {
+    "nodeState": {
+      "running": "Running",
+      "done": "Done",
+      "not_executed": "Not executed"
+    },
+    "nodeReceived": "Received by {{names}}",
+    "nodeTally": "Yes {{yes}} · No {{no}}",
+    "nodeRunningFor": "Running for {{time}}",
+    "decision": {
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "returned": "Returned"
+    },
+    "dur": {
+      "d": "{{n}}d",
+      "h": "{{n}}h",
+      "m": "{{n}}m",
+      "s": "{{n}}s"
+    }
+  }
+}

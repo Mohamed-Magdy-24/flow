@@ -7,6 +7,8 @@ import { edgePath } from './edgePath';
 import { graphKindIcon } from './GraphKindIcon';
 import { type View } from './GraphViewTransform';
 import { NODE_H } from './GraphNodeHeight';
+import { type NodeOutcome } from './nodeOutcome';
+import { NodeOutcomeLine } from './NodeOutcomeLine';
 import { NODE_W } from './GraphNodeWidth';
 
 export type PositionedNode = CycleGraphNode & { x: number; y: number };
@@ -18,13 +20,15 @@ export interface PlacedGraph {
 }
 
 export function LiveGraphCanvas({
-  graph, placed, view, labels, onPointerDown, onPointerMove, onPointerEnd,
+  graph, placed, view, labels, outcomes, now, onPointerDown, onPointerMove, onPointerEnd,
   viewport,
 }: {
   graph: CycleGraph;
   placed: PlacedGraph;
   view: View;
   labels: GraphLabels;
+  outcomes: Map<string, NodeOutcome>;
+  now: number;
   viewport: RefObject<HTMLDivElement>;
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void;
@@ -34,7 +38,7 @@ export function LiveGraphCanvas({
     <div className="lgraph__surface" style={{ width: placed.width, height: placed.height, transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.zoom})` }}>
       <GraphWires graph={graph} placed={placed} />
       <GraphBranches graph={graph} placed={placed} />
-      <GraphNodes graph={graph} placed={placed} labels={labels} />
+      <GraphNodes graph={graph} placed={placed} labels={labels} outcomes={outcomes} now={now} />
     </div>
   </div>;
 }
@@ -72,11 +76,17 @@ function GraphBranches({ graph, placed }: { graph: CycleGraph; placed: PlacedGra
   </>;
 }
 
-function GraphNodes({ graph, placed, labels }: { graph: CycleGraph; placed: PlacedGraph; labels: GraphLabels }) {
-  return <ul className="lgraph__nodes">{placed.nodes.map((node) => <GraphNode key={node.id} graph={graph} node={node} labels={labels} />)}</ul>;
+function GraphNodes({ graph, placed, labels, outcomes, now }: {
+  graph: CycleGraph; placed: PlacedGraph; labels: GraphLabels; outcomes: Map<string, NodeOutcome>; now: number;
+}) {
+  return <ul className="lgraph__nodes">{placed.nodes.map((node) => (
+    <GraphNode key={node.id} graph={graph} node={node} labels={labels} outcome={outcomes.get(node.id)} now={now} />
+  ))}</ul>;
 }
 
-function GraphNode({ graph, node, labels }: { graph: CycleGraph; node: PositionedNode; labels: GraphLabels }) {
+function GraphNode({ graph, node, labels, outcome, now }: {
+  graph: CycleGraph; node: PositionedNode; labels: GraphLabels; outcome: NodeOutcome | undefined; now: number;
+}) {
   const { t } = useTranslation();
   const Icon = graphKindIcon(node.kind);
   const takenSide = graph.takenBranchByNode[node.id];
@@ -88,6 +98,7 @@ function GraphNode({ graph, node, labels }: { graph: CycleGraph; node: Positione
     <span className="lgraph__node-text">
       <strong className="lgraph__node-label">{labels.labelOf(node)}</strong>
       <span className="lgraph__node-sub">{labels.subLine(node)}</span>
+      {outcome && <NodeOutcomeLine outcome={outcome} now={now} />}
       <span className="lgraph__node-chips">
         {node.condition ? <em className="lgraph__chip"><GitBranch size={11} aria-hidden="true" />{takenSide ? t(`canvas.branch.${takenSide}`) : t('canvas.condition')}</em> : null}
         {node.requiresSignature ? <em className="lgraph__chip">{t('flow.signs')}</em> : null}

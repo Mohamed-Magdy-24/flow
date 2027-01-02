@@ -9,6 +9,8 @@ import { useGraphLabels } from './GraphLabels';
 import { useLiveGraphViewport } from './useLiveGraphViewport';
 import { LiveGraphCanvas } from './LiveGraphCanvas';
 import { LiveGraphHeader, LiveGraphLegend } from './LiveGraphHeader';
+import { nodeOutcome } from './nodeOutcome';
+import { useNow } from './useNow';
 export function LiveCycleGraph({ doc }: { doc: DocumentDetail }) {
   const { t } = useTranslation();
   const graph = useMemo(() => graphForDocument(doc), [doc]);
@@ -18,6 +20,9 @@ export function LiveCycleGraph({ doc }: { doc: DocumentDetail }) {
   const placed = useMemo(() => placeGraph(graph), [graph]);
   const controls = useLiveGraphViewport(graph, placed.width, placed.height, root, viewport);
   const current = graph.nodes.find((node) => node.state === 'current');
+  // His part 4: each node shows its own result, and the running one carries a timer that counts up.
+  const outcomes = useMemo(() => new Map(graph.nodes.map((node) => [node.id, nodeOutcome(doc, node)])), [doc, graph]);
+  const now = useNow(Boolean(current));
 
   return <section className="lgraph" aria-label={t('flow.cycleTitle')} ref={root}>
     <LiveGraphHeader
@@ -35,6 +40,8 @@ export function LiveCycleGraph({ doc }: { doc: DocumentDetail }) {
       placed={placed}
       view={controls.view}
       labels={labels}
+      outcomes={outcomes}
+      now={now}
       viewport={viewport}
       onPointerDown={controls.onPointerDown}
       onPointerMove={controls.onPointerMove}

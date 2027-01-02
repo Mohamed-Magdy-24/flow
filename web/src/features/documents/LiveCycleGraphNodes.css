@@ -113,3 +113,35 @@
   background: var(--color-success-bg);
   color: var(--color-success);
 }
+/*
+ * His part 4: the result inside the node. The state word first, then who received the paper, what
+ * was sent back, the yes/no tally and the running timer. Same card, same tokens, one extra line.
+ */
+.lgraph__outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-2);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+  max-block-size: 2.6em;
+  overflow: hidden;
+}
+.lgraph__outcome-state {
+  font-style: normal;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.lgraph__node--current .lgraph__outcome-state {
+  color: var(--color-accent-strong);
+}
+.lgraph__outcome-sent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 100%;
+}
+.lgraph__outcome-timer {
+  font-variant-numeric: var(--numeric);
+  color: var(--color-accent-strong);
+}
