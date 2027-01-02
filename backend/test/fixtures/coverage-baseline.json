@@ -1,7 +1,7 @@
 {
-  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands more than 0.05 points below one of these numbers, so a measurement wobbling in hundredths between runs of the same tree is level while a real drop still fails. Measured 2027-01-02 in CI on 660f3cb6: lines 93.66 / statements 89.74 / functions 93.94 / branches 79.19, after the tests that proved the scan readers, the email-to-paper pipeline and the configuration sections. Raised from 93.01 / 89.14 / 93.03 / 78.53 by exactly what that run measured, as the floor script asks. A local run skips the two Chromium PDF tests, so CI measures at least this. Raise these in the change that earns the raise.",
-  "lines": 93.66,
-  "statements": 89.74,
-  "functions": 93.94,
-  "branches": 79.19
+  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands more than 0.05 points below one of these numbers, so a measurement wobbling in hundredths between runs of the same tree is level while a real drop still fails. Measured 2027-01-02 in CI on 80cdc1c1: lines 93.77 / statements 89.80 / functions 94.03 / branches 79.34, after the tests that walked the signature's PNG chunks and JPEG markers through their refusals and the small branches behind the site scope, the stage permission matrix, the canvas route check, the automation reason list and the tenant binding. Raised from 93.66 / 89.74 / 93.94 / 79.19 by exactly what that run measured, as the floor script asks. A local run skips the two Chromium PDF tests, so CI measures at least this. Raise these in the change that earns the raise.",
+  "lines": 93.77,
+  "statements": 89.8,
+  "functions": 94.03,
+  "branches": 79.34
 }
