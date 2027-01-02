@@ -1,12 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseEmailPaper } from '../../src/application/productivity/email-paper.js';
 import { actOnNotification, notificationActions, pushActionPayload } from '../../src/application/productivity/notification-action.js';
-import { evaluateSetup } from '../../src/application/productivity/setup-assistant.js';
 import { csvCell, toCsv, toPdf, toXlsx } from '../../src/application/productivity/tabular-export.js';
-import {
-  normalizePhone, normalizeWhatsAppParameters, sendWhatsAppTemplate, whatsAppLink, whatsAppStatus,
-  whatsAppTemplatePayload,
-} from '../../src/application/productivity/whatsapp.js';
 
 const RAW = [
   'From: Sara <sara@example.com>',
@@ -88,17 +83,6 @@ describe('approve from notification', () => {
   });
 });
 
-describe('setup assistant', () => {
-  it('reports progress and the next step from real counts', () => {
-    const empty = evaluateSetup({ sites: 0, departments: 0, users: 1, documentTypes: 0, workflowsWithSteps: 0, papers: 0, integrations: 0 });
-    expect(empty.ready).toBe(false);
-    expect(empty.nextStepKey).toBe('site');
-    const ready = evaluateSetup({ sites: 1, departments: 2, users: 5, documentTypes: 1, workflowsWithSteps: 1, papers: 0, integrations: 0 });
-    expect(ready.ready).toBe(true);
-    expect(ready.percentComplete).toBe(100);
-  });
-});
-
 describe('tabular export (audit + reports)', () => {
   const table = { title: 'Report', headers: ['Name', 'Count'], rows: [['=SUM(A1)', 3], ['قسم, "أ"', null]] as const };
   it('escapes CSV formulas, quotes and adds a BOM for Excel', () => {
@@ -114,47 +98,5 @@ describe('tabular export (audit + reports)', () => {
     expect(xlsx.toString('utf8')).toContain('<v>3</v>');
     const pdf = await toPdf(table);
     expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
-  });
-});
-
-describe('whatsapp', () => {
-  it('normalises numbers and builds a manual link without any secret', () => {
-    expect(normalizePhone('+20 100-123-4567')).toBe('201001234567');
-    expect(normalizePhone('123')).toBeNull();
-    expect(whatsAppLink('+201001234567', 'Paper CDV-1 awaits you')).toContain('https://wa.me/201001234567?text=');
-  });
-  it('is honest when the Cloud API is not configured', async () => {
-    expect(whatsAppStatus({})).toMatchObject({ configured: false, manualLinkAvailable: true });
-    const result = await sendWhatsAppTemplate({}, '+201001234567', [], 'hello');
-    expect(result).toMatchObject({ sent: false, reason: 'not_configured' });
-    if (!result.sent) expect(result.manualLink).toContain('wa.me');
-  });
-  it('sends a template through the provider when configured', async () => {
-    const config = { accessToken: 't', phoneNumberId: '42', templateName: 'paper_awaits', templateLanguage: 'ar' };
-    expect(whatsAppTemplatePayload(config, '+201001234567', ['CDV-1'])).toMatchObject({ to: '201001234567', type: 'template' });
-    const fetchImpl = vi.fn(async (_url: string, _init: unknown) => ({ ok: true, status: 200, json: async () => ({ messages: [{ id: 'wamid.1' }] }) }));
-    const result = await sendWhatsAppTemplate(config, '+201001234567', ['CDV-1'], 'hello', fetchImpl);
-    expect(result).toEqual({ sent: true, providerMessageId: 'wamid.1' });
-    expect(fetchImpl.mock.calls[0]?.[0]).toContain('/42/messages');
-  });
-  it('carries template values in order, collapsed, and refuses unusable ones', async () => {
-    const config = { accessToken: 't', phoneNumberId: '42', templateName: 'paper_awaits' };
-    expect(whatsAppStatus(config)).toMatchObject({
-      configured: true, templateName: 'paper_awaits', templateLanguage: 'ar', maxParameters: 10,
-    });
-    expect(normalizeWhatsAppParameters([' CDV-1 ', 'a\n b\tc'])).toEqual(['CDV-1', 'a b c']);
-    expect(normalizeWhatsAppParameters([''])).toBeNull();
-    expect(normalizeWhatsAppParameters(Array(11).fill('x'))).toBeNull();
-    expect(normalizeWhatsAppParameters(['x'.repeat(501)])).toBeNull();
-    expect(whatsAppTemplatePayload(config, '+201001234567', ['CDV-1', 'Magdy'])).toMatchObject({
-      template: { components: [{ type: 'body', parameters: [
-        { type: 'text', text: 'CDV-1' }, { type: 'text', text: 'Magdy' },
-      ] }] },
-    });
-    // Refused before any provider call, manual link still offered.
-    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }));
-    const refused = await sendWhatsAppTemplate(config, '+201001234567', ['  '], 'hello', fetchImpl);
-    expect(refused).toMatchObject({ sent: false, reason: 'invalid_parameters' });
-    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

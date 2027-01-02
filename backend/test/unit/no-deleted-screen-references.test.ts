@@ -32,6 +32,8 @@ const GONE: readonly { what: string; pattern: RegExp }[] = [
   { what: 'its string namespace', pattern: /\bproductivity\.(auditExport|whatsapp|imap|demo|setup|emailPaper|reports)\b/ },
   { what: 'its Guide cards', pattern: /guide\.entry\.(emailPaper|whatsapp)\b|entry\('(emailPaper|whatsapp)'/ },
   { what: 'the three useless Guide cards', pattern: /guide\.entry\.(scanForm|sso|transferPaper)\b|entry\('(scanForm|sso|transferPaper)'/ },
+  // The services behind the deleted endpoints went in the next pass; nothing may import them again.
+  { what: 'a deleted service module', pattern: /productivity\/(reports-service|demo-data|demo-tenant|whatsapp|whatsapp-deliveries|setup-assistant)\b/ },
 ];
 
 describe('nothing points at what was deleted', () => {
