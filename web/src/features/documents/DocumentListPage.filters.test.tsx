@@ -91,7 +91,8 @@ describe('DocumentListPage', () => {
     renderPage();
     await screen.findByText('Office chairs for HQ');
 
-    fireEvent.change(screen.getByLabelText('Created from'), { target: { value: '2026-12-01' } });
+    // His 24.3: one box, and a person types the day the way the field shows it (dd/mm/yyyy).
+    await user.type(screen.getByLabelText('Created from'), '01/12/2026');
     await user.type(screen.getByLabelText('Amount from'), '1000');
     await user.tab();
     await user.selectOptions(screen.getByLabelText('Creator'), 'u2');

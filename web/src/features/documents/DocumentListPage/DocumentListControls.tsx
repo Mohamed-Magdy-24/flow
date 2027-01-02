@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Input, Select } from '../../../design-system/components';
+import { DateField } from '../../../shared/DateField';
 import type { DocumentType, Profile, SavedFilter } from '../../../shared/api/types';
 import { PersonSelect } from '../PersonSelect';
 import { STATUSES } from './DocumentStatuses';
@@ -44,8 +45,9 @@ function DocumentFilterForm(props: Props) {
     <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(event) => props.update('status', event.target.value)}>
       <option value="">{t('common.all')} · {t('common.status')}</option>{STATUSES.map((status) => <option key={status} value={status}>{t(`status.${status}`)}</option>)}
     </Select>
-    <Input label={t('documents.createdFrom')} type="date" value={params.get('createdFrom') ?? ''} onChange={(event) => props.update('createdFrom', event.target.value)} />
-    <Input label={t('documents.createdTo')} type="date" value={params.get('createdTo') ?? ''} onChange={(event) => props.update('createdTo', event.target.value)} />
+    {/* His 24.3: one box for the day, month and year, in the reader's own format, not three parts. */}
+    <DateField label={t('documents.createdFrom')} value={params.get('createdFrom') ?? ''} onChange={(iso) => props.update('createdFrom', iso)} />
+    <DateField label={t('documents.createdTo')} value={params.get('createdTo') ?? ''} onChange={(iso) => props.update('createdTo', iso)} />
     <Input label={t('documents.amountMin')} inputMode="decimal" placeholder={t('documents.amountMin')} defaultValue={params.get('amountMin') ?? ''} key={`amountMin-${params.get('amountMin') ?? ''}`} onBlur={(event) => props.update('amountMin', event.target.value.trim())} />
     <Input label={t('documents.amountMax')} inputMode="decimal" placeholder={t('documents.amountMax')} defaultValue={params.get('amountMax') ?? ''} key={`amountMax-${params.get('amountMax') ?? ''}`} onBlur={(event) => props.update('amountMax', event.target.value.trim())} />
     <Input label={t('documents.currency')} placeholder={t('documents.currency')} maxLength={3} defaultValue={params.get('currency') ?? ''} key={`currency-${params.get('currency') ?? ''}`} onBlur={(event) => props.update('currency', event.target.value.trim().toUpperCase())} />

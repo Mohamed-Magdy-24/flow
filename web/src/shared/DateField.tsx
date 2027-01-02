@@ -165,6 +165,10 @@ export function DateField({
             setTyped(null);
           }}
           disabled={disabled}
+          // The visible label is a span, so the field names itself for a screen reader and for
+          // anything that looks the field up by its label.
+          aria-label={label}
+          aria-required={required === true ? true : undefined}
           aria-invalid={Boolean(error)}
           dir="ltr"
           data-date-field="true"
