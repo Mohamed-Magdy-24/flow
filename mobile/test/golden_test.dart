@@ -91,7 +91,9 @@ void main() {
     );
     testWidgets(
       'golden access $lang',
-      (t) => shot(t, 'access', (a, s) => AccessScreen(), lang),
+      // The account list alone: the rules section under it is new, and this image is the parity
+      // baseline the refactor had to reproduce, so it keeps showing the list it always showed.
+      (t) => shot(t, 'access', (a, s) => AccessScreen(canRules: false), lang),
     );
     testWidgets(
       'golden users $lang',

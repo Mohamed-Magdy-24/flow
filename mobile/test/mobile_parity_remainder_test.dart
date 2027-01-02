@@ -11,8 +11,8 @@ import 'package:flow_mobile/features/documents/presentation/dtos/paper_chat_dto.
 import 'package:flow_mobile/features/documents/presentation/dtos/paper_chat_mention_combobox_dto.dart';
 import 'package:flow_mobile/features/rules/domain/entities/rule_draft.dart';
 import 'package:flow_mobile/features/rules/domain/entities/rule_vocabulary.dart';
-import 'package:flow_mobile/features/rules/domain/repositories/rules_repository.dart';
-import 'package:flow_mobile/features/rules/presentation/views/rules_screen.dart';
+import 'package:flow_mobile/features/rules/presentation/cubit/rules_cubit.dart';
+import 'package:flow_mobile/features/rules/presentation/views/rules_body.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_draft_sheet.dart';
 import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
 import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen_widgets/cycle_held_by_line.dart';
@@ -105,7 +105,7 @@ void main() {
   testWidgets('held-by line links to the prefilled rules builder', (
     tester,
   ) async {
-    RulesArgs? sent;
+    AccessArgs? sent;
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -123,10 +123,10 @@ void main() {
           ),
         ),
         GoRoute(
-          path: FlowRoute.rules.path,
-          name: FlowRoute.rules.name,
+          path: FlowRoute.access.path,
+          name: FlowRoute.access.name,
           builder: (context, state) {
-            sent = state.extra as RulesArgs?;
+            sent = state.extra as AccessArgs?;
             return const Scaffold(body: Text('rules'));
           },
         ),
@@ -137,43 +137,48 @@ void main() {
     await tester.tap(find.text('Give this stage to one person'));
     await tester.pumpAndSettle();
     expect(sent?.grantStepId, 'step-9');
-    expect(sent?.canWrite, isTrue);
+    expect(sent?.canWriteRules, isTrue);
+    expect(sent?.canAccess, isFalse);
+    expect(sent?.canRules, isTrue);
   });
 
-  testWidgets('rules screen opens the grant builder for writers only', (
+  /// The rules section as the access screen mounts it: the cubit carries the writer flag and the
+  /// stage the cycle board sent, and the section only shows what that cubit loaded.
+  Widget section({required bool canWrite}) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => LocaleCubit('en')),
+      BlocProvider(create: (_) => NoticeCubit()),
+      BlocProvider(
+        create: (_) => RulesCubit(
+          ParityRulesRepo(),
+          NoticeCubit(),
+          canWrite: canWrite,
+          grantStepId: 'step-9',
+        ),
+      ),
+    ],
+    child: const MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: RulesBody(strings: Strings('en')),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('the rules section opens the grant builder for writers only', (
     tester,
   ) async {
-    Widget app(bool canWrite) => MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => LocaleCubit('en')),
-        BlocProvider(create: (_) => NoticeCubit()),
-        RepositoryProvider<RulesRepository>.value(value: ParityRulesRepo()),
-      ],
-      child: MaterialApp(
-        home: RulesScreen(canWrite: canWrite, grantStepId: 'step-9'),
-      ),
-    );
-    await tester.pumpWidget(app(true));
+    await tester.pumpWidget(section(canWrite: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(RuleDraftSheet), findsOneWidget);
   });
 
-  testWidgets('rules screen keeps the grant builder shut for readers', (
+  testWidgets('the rules section keeps the grant builder shut for readers', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => LocaleCubit('en')),
-          BlocProvider(create: (_) => NoticeCubit()),
-          RepositoryProvider<RulesRepository>.value(value: ParityRulesRepo()),
-        ],
-        child: const MaterialApp(
-          home: RulesScreen(canWrite: false, grantStepId: 'step-9'),
-        ),
-      ),
-    );
+    await tester.pumpWidget(section(canWrite: false));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(RuleDraftSheet), findsNothing);

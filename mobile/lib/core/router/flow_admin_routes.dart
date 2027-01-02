@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flow_mobile/core/domain/effective_capabilities_dto.dart';
 import 'package:flow_mobile/features/access_requests/presentation/views/access_request_screens.dart';
 import 'package:flow_mobile/features/pending_changes/presentation/views/pending_changes_screen.dart';
-import 'package:flow_mobile/features/rules/presentation/views/rules_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/capabilities_screen.dart';
@@ -22,7 +21,17 @@ List<GoRoute> flowAdminRoutes() {
   GoRoute route(FlowRoute r, Widget Function(BuildContext, GoRouterState) b) =>
       GoRoute(path: r.path, name: r.name, builder: b);
   return [
-    route(FlowRoute.access, (c, s) => const AccessScreen()),
+    route(FlowRoute.access, (c, s) {
+      final a = s.extra as AccessArgs?;
+      return AccessScreen(
+        canAccess: a?.canAccess ?? true,
+        canRules: a?.canRules ?? true,
+        canWriteRules: a?.canWriteRules ?? false,
+        grantStepId:
+            a?.grantStepId ??
+            RulesRouteDto.fromQueryParameters(s.uri.queryParameters).stepId,
+      );
+    }),
     route(FlowRoute.users, (c, s) {
       final a = s.extra as UsersArgs?;
       return UsersScreen(
@@ -45,15 +54,6 @@ List<GoRoute> flowAdminRoutes() {
     route(FlowRoute.etaSettings, (c, s) => const EtaSettingsScreen()),
     route(FlowRoute.accessRequests, (c, s) => const AccessRequestsScreen()),
     route(FlowRoute.pendingChanges, (c, s) => const PendingChangesScreen()),
-    route(FlowRoute.rules, (c, s) {
-      final a = s.extra as RulesArgs?;
-      return RulesScreen(
-        canWrite: a?.canWrite ?? false,
-        grantStepId:
-            a?.grantStepId ??
-            RulesRouteDto.fromQueryParameters(s.uri.queryParameters).stepId,
-      );
-    }),
     route(FlowRoute.csvImport, (c, s) {
       final a = s.extra as CsvImportArgs?;
       return CsvImportScreen(

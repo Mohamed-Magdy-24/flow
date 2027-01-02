@@ -54,8 +54,13 @@ class CycleHeldByLine extends StatelessWidget {
           if (stepId != null && stepId.isNotEmpty)
             TextButton(
               onPressed: () => context.pushNamed(
-                FlowRoute.rules.name,
-                extra: RulesArgs(canWrite: canWriteRules, grantStepId: stepId),
+                FlowRoute.access.name,
+                extra: AccessArgs(
+                  canAccess: false,
+                  canRules: true,
+                  canWriteRules: canWriteRules,
+                  grantStepId: stepId,
+                ),
               ),
               style: TextButton.styleFrom(
                 foregroundColor: Palette.accentInk,

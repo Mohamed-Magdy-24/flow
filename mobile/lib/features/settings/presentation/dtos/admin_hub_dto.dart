@@ -69,18 +69,11 @@ class AdminHubViewDto {
             descriptionKey: 'admin.desc.automation',
             icon: LucideIcons.network,
           ),
-        if (can.manageAccess)
+        if (can.manageAccess || can.canOpenRules)
           const AdminHubLinkDto(
             destination: AdminHubDestination.access,
             titleKey: 'navAccess',
             descriptionKey: 'admin.desc.access',
-            icon: LucideIcons.shieldCheck,
-          ),
-        if (can.canOpenRules)
-          const AdminHubLinkDto(
-            destination: AdminHubDestination.rules,
-            titleKey: 'nav.rules',
-            descriptionKey: 'admin.desc.rules',
             icon: LucideIcons.shieldCheck,
           ),
         if (can.manageAccess)

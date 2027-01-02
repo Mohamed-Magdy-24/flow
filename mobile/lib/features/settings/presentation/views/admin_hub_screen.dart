@@ -49,11 +49,13 @@ class AdminHubScreen extends StatelessWidget {
       case AdminHubDestination.automation:
         await context.pushNamed(FlowRoute.automationWorkflows.name);
       case AdminHubDestination.access:
-        await context.pushNamed(FlowRoute.access.name);
-      case AdminHubDestination.rules:
         await context.pushNamed(
-          FlowRoute.rules.name,
-          extra: RulesArgs(canWrite: can.rulesManage),
+          FlowRoute.access.name,
+          extra: AccessArgs(
+            canAccess: can.manageAccess,
+            canRules: can.canOpenRules,
+            canWriteRules: can.rulesManage,
+          ),
         );
       case AdminHubDestination.paperPermissions:
         await context.pushNamed(FlowRoute.paperPermissions.name);

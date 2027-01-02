@@ -6,7 +6,6 @@ import 'package:flow_mobile/features/insight/presentation/views/insight_screens.
 import 'package:flow_mobile/core/widgets/my_activity_screen.dart';
 import 'package:flow_mobile/features/portal/presentation/views/portal_screen.dart';
 import 'package:flow_mobile/features/productivity/reports_screen.dart';
-import 'package:flow_mobile/features/rules/presentation/views/rules_screen.dart';
 import 'package:flow_mobile/features/settings/domain/entities/me_account.dart';
 import 'package:flow_mobile/features/shell/presentation/dtos/shell_account_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
@@ -61,7 +60,10 @@ Widget? guideTargetScreen(String? target, MeAccount me) {
     'paperPermissions' => const PaperPermissionsScreen(),
     'reports' => const ReportsScreen(),
     'roles' => const RolesAdminScreen(),
-    'rules' => RulesScreen(canWrite: account.capabilities.rulesManage),
+    'rules' => AccessScreen(
+      canAccess: account.capabilities.manageAccess,
+      canWriteRules: account.capabilities.rulesManage,
+    ),
     _ => null,
   };
 }

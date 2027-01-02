@@ -1,4 +1,6 @@
 import 'package:flow_mobile/core/domain/effective_capabilities_dto.dart';
+
+export 'flow_access_args.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
 
 import '../domain/role_detail_dto.dart';
@@ -32,7 +34,6 @@ enum FlowRoute {
   myActivity('/my-activity'),
   accessRequests('/access-requests'),
   pendingChanges('/pending-changes'),
-  rules('/settings/rules'),
   csvImport('/csv-import'),
   configTransfer('/configuration'),
   paperPermissions('/paper-permissions'),
@@ -64,7 +65,7 @@ enum FlowRoute {
   /// The `:view` segment the addressable desk route carries.
   static const viewParameter = 'view';
 
-  /// The query key the web rules page's stage-grant arrival carries.
+  /// The query key the access screen's stage-grant arrival carries.
   static const stepIdParameter = 'stepId';
 }
 
@@ -91,7 +92,7 @@ final class DeskRouteDto {
   final String? viewName;
 }
 
-/// The stage a rules-builder arrival names (`?stepId=`), parsed once at
+/// The stage an access-screen arrival names (`?stepId=`), parsed once at
 /// the router boundary like [RouteIdDto].
 final class RulesRouteDto {
   const RulesRouteDto(this.stepId);
@@ -183,15 +184,6 @@ final class CsvImportArgs {
   const CsvImportArgs({this.canUsers = false, this.canPapers = false});
   final bool canUsers;
   final bool canPapers;
-}
-
-final class RulesArgs {
-  const RulesArgs({this.canWrite = false, this.grantStepId});
-  final bool canWrite;
-
-  /// The running stage whose grant the builder opens prefilled for,
-  /// as the web rules page reads its `?stepId=` arrival.
-  final String? grantStepId;
 }
 
 final class DocTypeEditorArgs {

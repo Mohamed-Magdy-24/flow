@@ -15,9 +15,20 @@ import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.
 /// The access list. The loaded payloads become an [AccessViewDto] here; the
 /// cards only render it.
 class AccessBody extends StatelessWidget {
-  const AccessBody({super.key, required this.strings});
+  const AccessBody({
+    super.key,
+    required this.strings,
+    this.showAccess = true,
+    this.rules,
+  });
 
   final Strings strings;
+
+  /// Whether the account list is this person's to see; a rules-only reader sees the rules alone.
+  final bool showAccess;
+
+  /// The rules section, when the account holds the rules capability.
+  final Widget? rules;
 
   Future<void> _edit(
     BuildContext context,
@@ -41,7 +52,7 @@ class AccessBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocSelector<
+      !showAccess ? RulesOnlyBody(strings: strings, rules: rules) : BlocSelector<
         AccessCubit,
         ResourceState<AccessData>,
         ResourceState<AccessData>
@@ -84,8 +95,34 @@ class AccessBody extends StatelessWidget {
                   user: user,
                   onTap: () => _edit(context, user, dto.options),
                 ),
+              if (rules case final rules?) ...[
+                const SizedBox(height: Tk.s5),
+                rules,
+              ],
             ],
           );
         },
       );
+}
+
+/// The rules alone, for the approval roles that hold the rules capability without account access.
+class RulesOnlyBody extends StatelessWidget {
+  const RulesOnlyBody({super.key, required this.strings, this.rules});
+
+  final Strings strings;
+  final Widget? rules;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+    children: [
+      adminPageTitle(
+        strings,
+        strings('access.title'),
+        strings('access.subtitle'),
+      ),
+      const SizedBox(height: Tk.s4),
+      ?rules,
+    ],
+  );
 }

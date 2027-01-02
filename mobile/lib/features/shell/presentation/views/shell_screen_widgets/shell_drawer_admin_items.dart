@@ -40,16 +40,6 @@ class ShellDrawerAdminItems extends StatelessWidget {
             onTap: () => context.pushNamed(FlowRoute.adminHub.name),
           ),
         ShellDrawerAdminAccessItems(strings: t, account: account, counts: counts),
-        if (can.canOpenRules)
-          ShellDrawerItem(
-            icon: LucideIcons.shieldCheck,
-            label: t('nav.rules'),
-            active: false,
-            onTap: () => context.pushNamed(
-              FlowRoute.rules.name,
-              extra: RulesArgs(canWrite: can.rulesManage),
-            ),
-          ),
         if (can.canCheckPendingChanges)
           ShellDrawerItem(
             icon: LucideIcons.shieldCheck,

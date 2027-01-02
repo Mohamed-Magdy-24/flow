@@ -1,14 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flow_mobile/core/app/locale_cubit.dart';
-import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/rules/domain/entities/access_rule.dart';
 import 'package:flow_mobile/features/rules/domain/entities/rule_draft.dart';
-import 'package:flow_mobile/features/rules/domain/repositories/rules_repository.dart';
 import 'package:flow_mobile/features/rules/presentation/cubit/rules_cubit.dart';
 import 'package:flow_mobile/features/rules/presentation/dtos/rule_wording_dto.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rule_draft_sheet.dart';
@@ -16,39 +13,14 @@ import 'package:flow_mobile/features/rules/presentation/widgets/rules_history_ca
 import 'package:flow_mobile/features/rules/presentation/widgets/rules_list_card.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rules_why_card.dart';
 import 'package:flow_mobile/features/rules/presentation/widgets/rules_who_card.dart';
-import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.dart';
 
-/// Rules and permissions: every check in Flow reads a rule. Readers see
-/// the catalog, the why and who answers and the change log; writers
-/// also build rules, with widening writes held for a checker.
-class RulesScreen extends StatelessWidget {
-  const RulesScreen({super.key, this.canWrite = false, this.grantStepId});
-
-  final bool canWrite;
-
-  /// The stage whose grant opens prefilled in the builder, when the
-  /// cycle board's holder link sent the manager here. Writers only,
-  /// as the web page gates its stepId prefill.
-  final String? grantStepId;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.read<LocaleCubit>().state;
-    return BlocProvider(
-      create: (context) => RulesCubit(
-        context.read<RulesRepository>(),
-        context.read<NoticeCubit>(),
-        canWrite: canWrite,
-        grantStepId: grantStepId,
-      ),
-      child: Scaffold(
-        appBar: adminBar(strings, context),
-        body: RulesBody(strings: strings),
-      ),
-    );
-  }
-}
-
+/// The rules that decide every check in Flow, on the account access screen beside the accounts they
+/// apply to: readers see the catalog, the why and who answers and the change log, writers also build
+/// rules, with widening writes held for a checker.
+///
+/// These rows are not a screen of its own (his 34.1: the rules page is useless, the administrator adds
+/// and removes rules from the permissions screen), so it brings no app bar and no page title: it is the
+/// rows the access screen shows under its accounts.
 class RulesBody extends StatelessWidget {
   const RulesBody({super.key, required this.strings});
 
@@ -78,8 +50,8 @@ class RulesBody extends StatelessWidget {
     );
   }
 
-  /// Arrival from the cycle board: open the stage grant prefilled in
-  /// the builder, once, as the web page opens its stepId draft.
+  /// Arrival from the cycle board: open the stage grant prefilled in the builder, once, as the web
+  /// screen opens its stepId draft.
   void _onPendingGrant(BuildContext context, ResourceState<RulesData> state) {
     if (state case ResourceLoaded<RulesData>(:final data)) {
       final stepId = data.pendingGrantStepId;
@@ -106,13 +78,16 @@ class RulesBody extends StatelessWidget {
               builder: (context, state) {
                 final cubit = context.read<RulesCubit>();
                 return switch (state) {
-                  ResourceLoading() => const FlowLoadingView(),
+                  ResourceLoading() => const Padding(
+                    padding: EdgeInsets.all(Tk.s4),
+                    child: FlowLoadingView(),
+                  ),
                   ResourceFailed(:final failure) => FlowErrorView(
                     message: strings(failure.messageKey),
                     onRetry: cubit.reload,
                     retryLabel: strings('common.retry'),
                   ),
-                  ResourceLoaded(:final data) => RulesPage(
+                  ResourceLoaded(:final data) => _Cards(
                     strings: strings,
                     data: data,
                     cubit: cubit,
@@ -138,11 +113,9 @@ class RulesBody extends StatelessWidget {
       );
 }
 
-/// The page: title, then list, why, who and history cards in the web
-/// screen's order.
-class RulesPage extends StatelessWidget {
-  const RulesPage({
-    super.key,
+/// The rows: list, why, who and history, in the web screen's order.
+class _Cards extends StatelessWidget {
+  const _Cards({
     required this.strings,
     required this.data,
     required this.cubit,
@@ -159,13 +132,10 @@ class RulesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = strings;
-    return ListView(
-      padding: const EdgeInsets.all(Tk.s4),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(t('rules.title'), style: flowText(Tk.tLg, w: FontWeight.w600)),
-        const SizedBox(height: Tk.s1),
-        Text(t('rules.intro'), style: flowText(Tk.tSm, color: Palette.muted)),
-        const SizedBox(height: Tk.s3),
         RulesListCard(
           strings: t,
           data: data,

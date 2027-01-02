@@ -11,7 +11,6 @@ enum AdminHubDestination {
   cycles,
   automation,
   access,
-  rules,
   paperPermissions,
   accessRequests,
   pendingChanges,
