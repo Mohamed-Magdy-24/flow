@@ -7,8 +7,7 @@ export const guideEn = {
   guide: {
     title: 'Guide',
     subtitle: 'Everything Flow can do for you, A to Z. Only the features your role may use are listed, and every entry opens the exact screen.',
-    search: 'Search the guide',
-    empty: 'Nothing in the guide matches that search.',
+    empty: 'Nothing in the guide is open to your role yet.',
     count: '{{count}} features for your role',
     newForYou: 'New for you',
     newForYouHint: 'Your role changed. Start the short tutorial for what you can do now, step by step.',

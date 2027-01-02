@@ -37,6 +37,12 @@ export function LoginPage() {
           <LoginRegisterFields model={model} />
           <Button type="submit" fullWidth loading={busy}>{challenge ? t('auth.twoFactorSubmit') : mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
         </form>
+        {mode === 'login' && !challenge && (
+          <details className="login__forgot">
+            <summary>{t('auth.forgotPassword')}</summary>
+            <p>{t('auth.forgotPasswordHint')}</p>
+          </details>
+        )}
         {oidc && !challenge && mode === 'login' && (
           <Button variant="secondary" fullWidth loading={busy} onClick={() => void onSso()}>
             {oidc.label ?? t('auth.ssoSubmit')}

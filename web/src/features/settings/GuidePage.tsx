@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, Input } from '../../design-system/components';
+import { EmptyState } from '../../design-system/components';
 import { GuideGroups } from './GuideGroups';
 import { GuideWalk } from './GuideWalk';
 import { GuidePendingCard } from './GuidePendingCard';
@@ -21,8 +20,6 @@ import './GuidePage.css';
 export function GuidePage() {
   const { t, i18n } = useTranslation();
   const { profile, can } = useAuth();
-  const { state, setter } = useViewModelState({ term: '' });
-  const { term } = state; const setTerm = setter('term');
   // The walk happens here, on this page (his section 6). null means the ordinary shelf.
   const [walk, setWalk] = useState<{ ids: string[]; title: string } | null>(null);
 
@@ -35,9 +32,9 @@ export function GuidePage() {
       action: t(`guide.entry.${e.id}.action`),
     }));
     titled.sort((a, b) => a.title.localeCompare(b.title, i18n.language));
-    const q = term.trim().toLowerCase();
-    return q ? titled.filter((e) => `${e.title} ${e.body}`.toLowerCase().includes(q)) : titled;
-  }, [can, profile?.integrations?.usable, t, i18n.language, term]);
+    // His section 19: "Search the Guide" is useless and removed. The shelf is short by design.
+    return titled;
+  }, [can, profile?.integrations?.usable, t, i18n.language]);
 
   // The administrator's own steps come first, in the order he takes them; the rest stays A to Z.
   const { setup, rest } = useMemo(() => splitGuideEntries(entries), [entries]);
@@ -73,12 +70,6 @@ export function GuidePage() {
         <GuidePendingCard onStart={() => setWalk({ ids: pendingEntries, title: t('guide.walk.title') })} />
       )}
       <div className="guide__tools">
-        <Input
-          label={t('guide.search')}
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          maxLength={100}
-        />
         <span className="guide__count">{t('guide.count', { count: entries.length })}</span>
       </div>
       {walk && walkEntries.length > 0 ? (

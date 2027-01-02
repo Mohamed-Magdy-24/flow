@@ -86,3 +86,9 @@
     min-width: 0;
   }
 }
+
+/* His section 1: there is no "Forgot password" link, so there is one now, and it tells the truth:
+   an administrator resets the password from Users. No email is sent and no fake flow is shown. */
+.login__forgot { margin-top: 12px; font-size: 0.875rem; }
+.login__forgot summary { cursor: pointer; color: var(--color-accent, inherit); }
+.login__forgot p { margin: 8px 0 0; opacity: 0.85; line-height: 1.5; }

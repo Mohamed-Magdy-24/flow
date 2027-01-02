@@ -137,6 +137,26 @@ describe('LoginPage (sign in)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/That code is not right/);
   });
 
+  it('offers a forgotten password that says an administrator resets it, and sends nothing', async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    const summary = screen.getByText('Forgot your password?');
+    await user.click(summary);
+    // The honest answer: an administrator resets it from Users. No email, no fake reset flow.
+    expect(await screen.findByText(/an administrator resets it for you/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is sent by email/i)).toBeInTheDocument();
+    // Nothing is sent: no reset request, no email, only the OIDC status the page asks on mount.
+    const paths = apiMock.mock.calls.map((c) => String(c[0]));
+    expect(paths.filter((x) => /password|reset|forgot|email/i.test(x))).toEqual([]);
+  });
+
+  it('shows no forgotten-password link while registering', async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    await user.click(screen.getByRole('button', { name: 'Set up this installation' }));
+    expect(screen.queryByText('Forgot your password?')).not.toBeInTheDocument();
+  });
+
   it('redirects home when a profile is already present', () => {
     auth.value.profile = { id: 'u1' };
     renderLogin();
