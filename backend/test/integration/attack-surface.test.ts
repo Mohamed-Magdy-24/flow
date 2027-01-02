@@ -127,9 +127,16 @@ describe('account enumeration and sign-in abuse', () => {
   });
   it('does not leak the password hash or refresh token in the sign-in response body', async () => {
     const r = await login(EMAIL);
-    const text = JSON.stringify(r.body);
-    expect(text).not.toMatch(/password|hash|\$2[aby]\$|argon/i);
-    expect(text).not.toContain('refresh');
+    // The property is the shape of the answer, not the characters in it: the access token is a
+    // random base64url blob, and about one in twenty thousand of them happens to spell "hash", so
+    // a regex over the raw body fails on a token that leaked nothing. What must hold is that the
+    // body carries the session and nothing else, that no refresh cookie is set, and that the token's
+    // own claims name no credential.
+    expect(Object.keys(r.body as object).sort()).toEqual(['accessToken', 'expiresIn']);
+    expect(String(r.headers?.['set-cookie'] ?? '')).not.toContain('flow_rt=');
+    const claims = JSON.parse(Buffer.from(String((r.body as { accessToken: string }).accessToken).split('.')[1] ?? '', 'base64url').toString('utf8')) as Record<string, unknown>;
+    expect(Object.keys(claims).sort()).toEqual(['aud', 'exp', 'iat', 'iss', 'jti', 'sub']);
+    expect(JSON.stringify(claims)).not.toMatch(/password|hash|\$2[aby]\$|argon/i);
   });
 });
 describe('mass assignment and privilege escalation', () => {
