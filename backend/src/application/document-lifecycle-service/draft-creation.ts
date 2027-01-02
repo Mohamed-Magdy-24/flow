@@ -36,6 +36,13 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
     // Who may create a paper in a factory is a paper right, set per person on the access screen.
     if (!holdsPaperRight(p, PAPER_PERMISSION.create, input.siteId)) throw forbiddenBecause('cannot_create', 'Creating papers in this factory is not allowed for your account');
     const payload = this.validatePayload(type, input.payload);
+    // His 17.7: the uploader chooses whether the paper is custody on a person. Custody is money a
+    // person must settle, so a type that carries no amount has nothing to be custody of: the choice
+    // is refused with its cause rather than stored as a flag that means nothing.
+    const custody = input.custody === true;
+    if (custody && !type.formSchema.amountRequired) {
+      throw invalid('This paper type carries no amount, so it cannot be custody on a person', { custody: 'no_amount' });
+    }
     let owner: Principal = p;
     if (input.onBehalfOfId && input.onBehalfOfId !== p.id) {
       if (!can(p, 'documents.createOnBehalf', input.siteId)) throw forbidden('Creating documents on behalf of someone is not allowed for your account');
@@ -85,6 +92,10 @@ export const __DocumentLifecycleService_createDraftOnce: DocumentLifecycleServic
           payload,
           automationStepId: input.automationStepId,
           isDemo: input.isDemo,
+          // The person it is on: whoever the paper was raised for, which is the creator unless an
+          // account raised it on somebody else's behalf.
+          custody,
+          custodyHolderId: custody ? owner.id : null,
         });
         await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code, ...(owner.id !== p.id ? { onBehalfOf: owner.id } : {}) } });
         if (owner.id !== p.id) await this.notifications.insertMany(tx, [{ userId: owner.id, documentId: doc.id, event: 'draft_created_for_you', payload: { typeCode: type.code } }]);

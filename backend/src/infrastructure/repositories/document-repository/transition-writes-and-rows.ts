@@ -90,6 +90,8 @@ export interface DocumentRow {
   returnedComment: string | null;
   /** Demo paper (#51): a marked draft that must never enter a real route. */
   isDemo: boolean;
+  /** His 17.7: custody on a person (عهدة) rather than a charge on the department budget. */
+  custody: boolean;
 }
 
 export interface PaymentRow {
@@ -121,7 +123,7 @@ export interface ListFilters {
 }
 
 export const DOC_COLUMNS = `d.id, d.doc_type_id, d.workflow_id, d.number, d.site_id, d.department_id, d.creator_id, d.status,
-  d.current_step, d.amount, d.currency, d.summary, d.payload, d.version, d.revision, d.returned_comment, d.is_demo`;
+  d.current_step, d.amount, d.currency, d.summary, d.payload, d.version, d.revision, d.returned_comment, d.is_demo, d.custody`;
 
 export const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   id: r.id,
@@ -141,6 +143,7 @@ export const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   revision: r.revision,
   returnedComment: r.returned_comment,
   isDemo: r.is_demo === true,
+  custody: r.custody === true,
 });
 
 export const LIST_SELECT = `SELECT d.id, d.number, d.site_id, d.doc_type_id, d.department_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar, d.summary, d.amount, d.currency, d.status, d.current_step,

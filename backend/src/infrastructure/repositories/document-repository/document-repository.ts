@@ -1,6 +1,7 @@
 import { __DocumentRepository_holderRows as __delegate_DocumentRepository_holderRows } from './holder-rows.js';
 import { __DocumentRepository_list as __delegate_DocumentRepository_list, __DocumentRepository_handlerClause as __delegate_DocumentRepository_handlerClause } from './document-listing.js';
-import { __DocumentRepository_detail as __delegate_DocumentRepository_detail, __DocumentRepository_timeline as __delegate_DocumentRepository_timeline, __DocumentRepository_insertDraft as __delegate_DocumentRepository_insertDraft, __DocumentRepository_visibility as __delegate_DocumentRepository_visibility, __DocumentRepository_loadWorkflow as __delegate_DocumentRepository_loadWorkflow, __DocumentRepository_inbox as __delegate_DocumentRepository_inbox, __DocumentRepository_issueNumber as __delegate_DocumentRepository_issueNumber, __DocumentRepository_updateContent as __delegate_DocumentRepository_updateContent } from './document-detail-and-transitions.js';
+import { __DocumentRepository_detail as __delegate_DocumentRepository_detail, __DocumentRepository_timeline as __delegate_DocumentRepository_timeline, __DocumentRepository_visibility as __delegate_DocumentRepository_visibility, __DocumentRepository_loadWorkflow as __delegate_DocumentRepository_loadWorkflow, __DocumentRepository_inbox as __delegate_DocumentRepository_inbox, __DocumentRepository_issueNumber as __delegate_DocumentRepository_issueNumber, __DocumentRepository_updateContent as __delegate_DocumentRepository_updateContent } from './document-detail-and-transitions.js';
+import { __DocumentRepository_insertDraft as __delegate_DocumentRepository_insertDraft } from './draft-insert.js';
 import { __DocumentRepository_closeStepInstance as __delegate_DocumentRepository_closeStepInstance, __DocumentRepository_applyTransition as __delegate_DocumentRepository_applyTransition, __DocumentRepository_payment as __delegate_DocumentRepository_payment, __DocumentRepository_logHandover as __delegate_DocumentRepository_logHandover, __DocumentRepository_priorApproverIds as __delegate_DocumentRepository_priorApproverIds } from './transition-writes-and-rows.js';
 import type { Db } from '../../db/pool.js';
 import { conflict } from '../../../shared/errors.js';
@@ -117,6 +118,8 @@ async markReceived(db: Db, documentId: string, stepNo: number, revision: number,
       /** Set when an automation raises the paper; the unique column makes one paper per step. */
       automationStepId?: string | undefined;
       isDemo?: boolean | undefined;
+      custody?: boolean | undefined;
+      custodyHolderId?: string | null | undefined;
     }): Promise<DocumentRow> { return __delegate_DocumentRepository_insertDraft.call(this, db, p); }
   visibility(p: Principal, params: unknown[], holderIds?: readonly string[]): string { return __delegate_DocumentRepository_visibility.call(this, p, params, holderIds); }
   loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> { return __delegate_DocumentRepository_loadWorkflow.call(this, db, workflowId); }

@@ -30,6 +30,8 @@ async list(p: Principal, fiscalYearNumber: number): Promise<BudgetLine[]> {
        LEFT JOIN department_budgets b ON b.department_id = dep.id AND b.doc_type_id = t.id AND b.fiscal_year = $1
        LEFT JOIN documents d ON d.department_id = dep.id AND d.doc_type_id = t.id
             AND d.status = ANY($3::text[])
+            -- His 17.7: custody on a person is money he settles, not a charge on the line.
+            AND d.custody IS NOT TRUE
             AND ${fiscalYear('d.created_at')} = $1
        WHERE t.enabled AND (t.form_schema ->> 'amountRequired')::boolean IS TRUE
        GROUP BY dep.id, dep.name_en, dep.name_ar, dep.site_id, t.id, t.code, t.name_en, t.name_ar, b.allocated, b.currency
@@ -125,7 +127,7 @@ async set(p: Principal, input: BudgetInput): Promise<void> {
 export const __BudgetService_assertAffordable: BudgetService['assertAffordable'] = async function(this: BudgetService, tx: pg.PoolClient, paper: BudgetPaper) {
     if (!paper.departmentId) return;
     const line = await tx.query(
-      `SELECT b.allocated, b.currency, b.fiscal_year,
+      `SELECT b.allocated, b.currency, b.fiscal_year, d.custody,
               dep.name_en AS department_name_en, dep.name_ar AS department_name_ar,
               t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar
        FROM documents d
@@ -140,6 +142,8 @@ export const __BudgetService_assertAffordable: BudgetService['assertAffordable']
     );
     const row = line.rows[0];
     if (!row) return;
+    // A custody paper never charges the line, so there is nothing to judge it against.
+    if (row.custody === true) return;
     const allocated = money(row.allocated);
     if (!isLimit(allocated)) return;
     const facts: LineFacts = {
@@ -158,6 +162,7 @@ export const __BudgetService_assertAffordable: BudgetService['assertAffordable']
        FROM documents
        WHERE department_id = $1 AND doc_type_id = $2 AND id <> $3
          AND status = ANY($4::text[])
+         AND custody IS NOT TRUE
          AND ${fiscalYear('created_at')} = $5`,
       [paper.departmentId, paper.docTypeId, paper.id, BUDGET_HOLDING_STATUSES, facts.fiscalYear],
     );

@@ -15,7 +15,7 @@ export const content = {
   payload: z.record(z.string(), z.unknown()),
 };
 
-export const createBody = z.object({ typeCode: z.string().min(1).max(10), siteId: z.string().uuid(), onBehalfOfId: z.string().uuid().optional(), ...content }).strict();
+export const createBody = z.object({ typeCode: z.string().min(1).max(10), siteId: z.string().uuid(), onBehalfOfId: z.string().uuid().optional(), ...content, /** His 17.7: chosen at upload, never edited afterwards. */ custody: z.boolean().optional() }).strict();
 
 export const forwardBody = z.object({ userId: z.string().uuid() }).strict();
 

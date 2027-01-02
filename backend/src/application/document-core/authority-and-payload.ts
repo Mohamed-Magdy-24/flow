@@ -108,6 +108,8 @@ export interface DraftInput {
   automationStepId?: string | undefined;
   /** Set only by the demo-data action (#51); the HTTP create body is strict and cannot carry it. */
   isDemo?: boolean | undefined;
+  /** His 17.7: custody on a person rather than a charge on the department budget. */
+  custody?: boolean | undefined;
 }
 
 export interface IdempotentRequest {
