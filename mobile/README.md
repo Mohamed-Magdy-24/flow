@@ -1,17 +1,8 @@
 # flow_mobile
 
-A new Flutter project.
+The Flow mobile app: the same approval desk as the web app, for documents across factory sites
+and departments. Sign in with a Flow account, see what waits for you, approve, return or sign,
+and follow a paper through its cycle.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Running it: `flutter pub get`, then `flutter run`. The API address is compiled in with
+`--dart-define=API_URL`, or typed once at sign-in (mobile/lib/core/config/app_config.dart).
