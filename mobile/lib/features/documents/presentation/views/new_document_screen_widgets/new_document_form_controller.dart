@@ -38,6 +38,10 @@ class NewDocumentFormController {
   DocumentTypeDto? type;
   String? siteId;
   String? onBehalfId;
+
+  /// His 17.7: whether this paper is custody on a person rather than a charge on the budget. Off
+  /// until the uploader says otherwise, and meaningless for a type that carries no amount.
+  bool custody = false;
   final summary = TextEditingController();
   final amount = TextEditingController();
   final currency = TextEditingController(text: 'EGP');
@@ -126,8 +130,15 @@ class NewDocumentFormController {
     }
   }
 
+  void setCustody(bool value) {
+    custody = value;
+    _onChanged();
+  }
+
   void changeType(String? code) {
     type = types.firstWhere((x) => x.code == code);
+    // The choice belongs to the paper that was being raised, not to the next type chosen.
+    custody = false;
     for (final value in _values.values) {
       value.clear();
     }

@@ -10942,4 +10942,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountPinUnavailable => 'السيرفر ده لسه مش بيدعم رقم سري للدخول.';
+
+  @override
+  String get custodyLabel => 'عهدة على شخص، وليست على ميزانية الإدارة';
+
+  @override
+  String get custodyHint =>
+      'اختر هذا عندما يكون المبلغ في ذمة شخص عليه تسويته، حتى لو كان المستند إدارياً أو سلفة غير عهدة. عندها لا تُخصم من ميزانية الإدارة.';
+
+  @override
+  String get paidFrom => 'الدفع من';
+
+  @override
+  String paidFromCustody(Object name) {
+    return 'عهدة على $name: عليه تسويتها';
+  }
+
+  @override
+  String get paidFromBudget => 'ميزانية الإدارة';
 }

@@ -24,6 +24,8 @@ class NewDocumentFormCard extends StatelessWidget {
     required this.summaryController,
     required this.amountController,
     required this.currencyController,
+    required this.custody,
+    required this.onCustodyChanged,
     required this.state,
     required this.autosaved,
     required this.controllerFor,
@@ -50,6 +52,8 @@ class NewDocumentFormCard extends StatelessWidget {
   final TextEditingController summaryController;
   final TextEditingController amountController;
   final TextEditingController currencyController;
+  final bool custody;
+  final ValueChanged<bool> onCustodyChanged;
   final NewDocumentState state;
   final bool autosaved;
   final TextEditingController Function(String key) controllerFor;
@@ -97,6 +101,8 @@ class NewDocumentFormCard extends StatelessWidget {
               summaryController: summaryController,
               amountController: amountController,
               currencyController: currencyController,
+              custody: custody,
+              onCustodyChanged: onCustodyChanged,
               keyFor: keyFor,
               errorFor: errorFor,
               onSummaryChanged: onSummaryChanged,

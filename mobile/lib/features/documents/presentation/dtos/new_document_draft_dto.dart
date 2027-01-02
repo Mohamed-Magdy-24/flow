@@ -31,6 +31,7 @@ class DocumentDraft {
     this.amount,
     this.currency,
     required this.payload,
+    this.custody = false,
   });
 
   final String typeCode;
@@ -41,6 +42,9 @@ class DocumentDraft {
   final String? currency;
   final NewDocumentFieldValuesDto payload;
 
+  /// His 17.7: custody on a person rather than a charge on the department budget.
+  final bool custody;
+
   /// The body the create endpoint takes, exactly as sent before.
   Map<String, Object?> toJson() => {
     'typeCode': typeCode,
@@ -50,6 +54,7 @@ class DocumentDraft {
     'amount': amount,
     'currency': currency,
     'payload': payload.values,
+    if (custody) 'custody': true,
   };
 }
 

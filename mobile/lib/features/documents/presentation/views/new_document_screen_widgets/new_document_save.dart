@@ -19,6 +19,7 @@ Future<void> saveNewDocument(
   required String summary,
   required String amountText,
   required String currencyText,
+  required bool custody,
   required FieldValues values,
   required bool submit,
   required Future<void> Function() clearAutosave,
@@ -38,6 +39,8 @@ Future<void> saveNewDocument(
         fields: type.fields,
         valueOf: (key) => values[key],
       ),
+      // His 17.7: the uploader's choice, made here and never edited afterwards.
+      custody: type.amountRequired && custody,
     ),
     submit: submit,
   );

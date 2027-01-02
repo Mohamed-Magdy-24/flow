@@ -1,0 +1,7 @@
+{
+  "custodyLabel": "Custody on a person (عهدة), not on the department budget",
+  "custodyHint": "Tick this when the money is on somebody who must settle it, even if the paper is administrative or an advance that is not custody. The department budget is then left alone.",
+  "paidFrom": "Paid from",
+  "paidFromCustody": "Custody on {name}: he settles it",
+  "paidFromBudget": "The department budget"
+}

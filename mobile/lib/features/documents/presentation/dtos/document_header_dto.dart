@@ -50,6 +50,8 @@ class DocumentHeaderDto {
     this.rawNumber,
     this.signatureOnFile = false,
     this.signatureRequired = false,
+    this.custody = false,
+    this.custodyHolderName,
   });
 
   factory DocumentHeaderDto.fromDocument(DocumentRecordDto doc) {
@@ -70,6 +72,8 @@ class DocumentHeaderDto {
       rawNumber: doc.number,
       signatureOnFile: doc.signatureOnFile,
       signatureRequired: doc.signatureRequired,
+      custody: doc.custody,
+      custodyHolderName: doc.custodyHolderName,
     );
   }
 
@@ -97,6 +101,10 @@ class DocumentHeaderDto {
   final Object? rawNumber;
   final bool signatureOnFile;
   final bool signatureRequired;
+
+  /// His 17.7: what pays for the paper, and whose custody it is on.
+  final bool custody;
+  final String? custodyHolderName;
 
   /// Grouped the same way the budget screen groups it: one paper must
   /// not read as two numbers.

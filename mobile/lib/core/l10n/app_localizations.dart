@@ -19657,6 +19657,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This server does not offer a sign-in PIN yet.'**
   String get accountPinUnavailable;
+
+  /// No description provided for @custodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custody on a person (عهدة), not on the department budget'**
+  String get custodyLabel;
+
+  /// No description provided for @custodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick this when the money is on somebody who must settle it, even if the paper is administrative or an advance that is not custody. The department budget is then left alone.'**
+  String get custodyHint;
+
+  /// No description provided for @paidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from'**
+  String get paidFrom;
+
+  /// No description provided for @paidFromCustody.
+  ///
+  /// In en, this message translates to:
+  /// **'Custody on {name}: he settles it'**
+  String paidFromCustody(Object name);
+
+  /// No description provided for @paidFromBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'The department budget'**
+  String get paidFromBudget;
 }
 
 class _AppLocalizationsDelegate

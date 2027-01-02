@@ -11057,4 +11057,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountPinUnavailable =>
       'This server does not offer a sign-in PIN yet.';
+
+  @override
+  String get custodyLabel =>
+      'Custody on a person (عهدة), not on the department budget';
+
+  @override
+  String get custodyHint =>
+      'Tick this when the money is on somebody who must settle it, even if the paper is administrative or an advance that is not custody. The department budget is then left alone.';
+
+  @override
+  String get paidFrom => 'Paid from';
+
+  @override
+  String paidFromCustody(Object name) {
+    return 'Custody on $name: he settles it';
+  }
+
+  @override
+  String get paidFromBudget => 'The department budget';
 }

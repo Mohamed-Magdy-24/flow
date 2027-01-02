@@ -47,6 +47,8 @@ class DocumentRecordDto {
     this.quorum = const DocumentQuorumDto(),
     this.outlook = const DocumentOutlookDto(),
     this.sentCycleGraph,
+    this.custody = false,
+    this.custodyHolderName,
   });
 
   factory DocumentRecordDto.fromPayload(PayloadDto doc) {
@@ -107,6 +109,8 @@ class DocumentRecordDto {
       quorum: DocumentQuorumDto.fromPayload(doc.dto('quorum')),
       outlook: DocumentOutlookDto.fromDocument(doc),
       sentCycleGraph: sentCycleGraphFromPayload(doc.value('cycleGraph')),
+      // His 17.7: what pays for the paper, chosen when it was uploaded.
+      custody: doc.boolean('custody'), custodyHolderName: doc.string('custodyHolderName'),
     );
   }
 
@@ -115,7 +119,8 @@ class DocumentRecordDto {
   final Object? createdAt, currentStatusCode;
   final String? status, summary, siteCode, typeCode;
   final int? currentStep, revision, whereStep;
-  final bool signatureOnFile, signatureRequired;
+  final bool signatureOnFile, signatureRequired, custody;
+  final String? custodyHolderName;
   final List<DocumentHolderDto> whereHolders;
   final List<DocumentAttachmentSlotDto> attachmentSlots;
   final DocumentActionsDto actions;

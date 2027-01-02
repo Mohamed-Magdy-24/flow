@@ -19,6 +19,15 @@ class DocumentFactsCard extends StatelessWidget {
         children: [
           if (status != null) DocumentFactRow(t('status'), t(status)),
           DocumentFactRow(t('amount'), header.amountLabel),
+          // His 17.7: the paper says what pays for it, where its figures are.
+          DocumentFactRow(
+            t('paidFrom'),
+            header.custody
+                ? t(
+                    'paidFromCustody',
+                  ).replaceAll('{name}', header.custodyHolderName ?? '${header.creatorName ?? ''}')
+                : t('paidFromBudget'),
+          ),
           DocumentFactRow(t('creator'), header.creatorLabel),
           if (header.currentStep != null)
             DocumentFactRow(
