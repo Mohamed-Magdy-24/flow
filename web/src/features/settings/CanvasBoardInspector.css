@@ -149,3 +149,11 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* His part 4: the hint on a selected wire wraps instead of being cut off, so it can be read. */
+.cboard__wireHint {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+  white-space: normal;
+}

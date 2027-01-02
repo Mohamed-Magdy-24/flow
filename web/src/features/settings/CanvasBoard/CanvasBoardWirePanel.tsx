@@ -6,21 +6,25 @@ import { Button } from '../../../design-system/components';
  * His part 4: a wire, selected on its own, opens the side panel. From here a card is added between
  * the two cards the wire joins — the wire is cut and the new card sits on it — or the wire is deleted.
  */
-export function CanvasBoardWirePanel({ kinds, kindLabel, defaultKind, onInsert, onRemove }: {
+/** A step added between two steps is nearly always a signature or a review, never a second start. */
+export function defaultInsertKind(kinds: string[]): string {
+  return kinds.find((kind) => kind === 'sign') ?? kinds.find((kind) => kind === 'review') ?? kinds[0] ?? 'approval';
+}
+
+export function CanvasBoardWirePanel({ kinds, kindLabel, onInsert, onRemove }: {
   kinds: string[];
   kindLabel: (kind: string) => string;
-  defaultKind: string;
   onInsert: (kind: string) => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
-  const [kind, setKind] = useState(defaultKind);
+  const [kind, setKind] = useState(() => defaultInsertKind(kinds));
   return (
     <aside className="cboard__inspector">
       <div className="cboard__inspectorHead">
         <div>
           <p className="cboard__inspectorKind">{t('canvas.wireTitle')}</p>
-          <p className="cboard__inspectorTitle">{t('canvas.wireHint')}</p>
+          <p className="cboard__wireHint">{t('canvas.wireHint')}</p>
         </div>
       </div>
       <label className="cboard__field">

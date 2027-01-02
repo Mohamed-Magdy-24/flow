@@ -73,7 +73,7 @@ export function CanvasBoardView({ props, controller }: CanvasBoardViewProps) {
         </div>
         {!nodeActions.selected && selectedEdge !== null && !readOnly && (
           <CanvasBoardWirePanel
-            kinds={kinds} kindLabel={kindLabel} defaultKind={kinds[0] ?? 'approval'}
+            kinds={kinds} kindLabel={kindLabel}
             onInsert={(kind) => nodeActions.insertOnEdge(selectedEdge, kind, `canvas.kind.${kind}`)}
             onRemove={() => nodeActions.removeEdge(selectedEdge)}
           />

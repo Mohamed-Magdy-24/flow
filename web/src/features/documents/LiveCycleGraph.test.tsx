@@ -46,7 +46,7 @@ describe('the live cycle graph', () => {
     const { container, rerender } = render(<LiveCycleGraph doc={docWith(graph('current', 'upcoming', 'upcoming'), 1)} />);
     rerender(<LiveCycleGraph doc={docWith(graph('completed', 'not_taken', 'current'), 3)} />);
     const current = container.querySelector('.lgraph__node--current');
-    expect(current?.getAttribute('aria-label')).toContain('Here now');
+    expect(current?.getAttribute('aria-label')).toContain('Running');
     expect(container.querySelectorAll('.lgraph__node--completed')).toHaveLength(2);
     expect(container.querySelectorAll('.lgraph__node--not_taken')).toHaveLength(1);
     expect(container.querySelectorAll('.lgraph__wire--not_taken')).toHaveLength(2);

@@ -13,7 +13,6 @@ export function useGraphLabels(doc: DocumentDetail): GraphLabels {
     doc.steps.filter((step) => step.revision === doc.revision && step.decision === 'approved' && step.assignee_name)
       .map((step) => [step.step_no, step.assignee_name as string]),
   );
-  const holdersNow = doc.pendingHolders.map((holder) => holder.name).filter(Boolean).join(t('canvas.nameSeparator'));
   const labelOf = (node: CycleGraphNode): string => {
     if (node.ownerName) return iso(node.ownerName);
     if (node.label.startsWith('canvas.')) return t(node.label);
@@ -25,13 +24,14 @@ export function useGraphLabels(doc: DocumentDetail): GraphLabels {
       : node.state === 'completed' ? t('flow.graphCompleted')
         : node.state === 'not_taken' ? t('flow.graphNotTaken')
           : node.state === 'returned' ? t('flow.returned') : t('flow.graphUpcoming');
+  // The state word and who holds the paper now are on the node's own result line, so this line
+  // carries only what that line does not: the stage number and who decided it.
   const subLine = (node: CycleGraphNode): string => {
     const parts: string[] = [];
     if (node.stepNo !== null) parts.push(t('flow.stage', { n: node.stepNo }));
-    if (node.state === 'current' && holdersNow) parts.push(iso(holdersNow));
-    else if (node.state === 'completed' && node.stepNo !== null && decidedBy.has(node.stepNo)) {
+    if (node.state === 'completed' && node.stepNo !== null && decidedBy.has(node.stepNo)) {
       parts.push(t('flow.approvedByNoDate', { name: iso(decidedBy.get(node.stepNo)!) }));
-    } else parts.push(stateLabel(node));
+    }
     return parts.join(' · ');
   };
   return { labelOf, stateLabel, subLine };

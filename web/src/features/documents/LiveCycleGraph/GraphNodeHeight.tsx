@@ -2,4 +2,4 @@
 
 import '../LiveCycleGraph.css';
 
-export const NODE_H = 116;
+export const NODE_H = 124;

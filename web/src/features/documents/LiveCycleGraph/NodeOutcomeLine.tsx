@@ -16,13 +16,15 @@ export function NodeOutcomeLine({ outcome, now }: { outcome: NodeOutcome; now: n
     : outcome.sent;
   return (
     <span className="lgraph__outcome">
-      <em className="lgraph__outcome-state">{t(outcome.stateKey)}</em>
+      <em className="lgraph__outcome-state">
+        {t(outcome.stateKey)}
+        {timer && <span className="lgraph__outcome-timer"> · {timer}</span>}
+      </em>
       {outcome.received.length > 0 && (
         <span>{t('canvas.nodeReceived', { names: outcome.received.join(t('canvas.nameSeparator')) })}</span>
       )}
       {sent && <span className="lgraph__outcome-sent">{sent}</span>}
       {outcome.yes + outcome.no > 0 && <span>{t('canvas.nodeTally', { yes: outcome.yes, no: outcome.no })}</span>}
-      {timer && <span className="lgraph__outcome-timer">{t('canvas.nodeRunningFor', { time: timer })}</span>}
     </span>
   );
 }
