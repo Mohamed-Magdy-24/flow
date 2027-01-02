@@ -118,7 +118,6 @@ const REVIEWED: Record<string, string> = {
   'features/notifications/NotificationsContent.tsx': "the approve and return buttons are drawn per notification from the server's own answer",
   'features/portal/PortalParts.tsx': 'rendered only inside PortalPage, whose route is guarded by etaInvoice',
   'features/tracking/MovementsCard.tsx': "rendered only when the paper page asks can('tracking')",
-  'features/productivity/ProductivityPage.tsx': "the report downloads ask can('reports.export') and the email-paper card asks can('documents.create'); the demo card is drawn only when the server returns demo status for this account",
   'features/documents/PaperExtrasPanel.tsx': "a recurring rule raises papers, so the whole block asks can('documents.create') - the same question the top bar's New button asks",
   'features/documents/DocumentListPage/DocumentListControls.tsx': "the server lets only the filter's owner change or share it, and the paper list is open to every signed-in person, so there is no capability to ask for - the server's own answer is mirrored here",
   'features/tracking/PaperCard.tsx': "rendered only when the paper page asks can('tracking') or can('tracking.transfer')",

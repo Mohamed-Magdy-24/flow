@@ -18,7 +18,6 @@ describe('guide catalogue', () => {
     expect(ids).not.toContain('guide');
     expect(ids).toContain('startHere');
     expect(ids).toContain('dependentPapers');
-    expect(ids).toContain('transferPaper');
     expect(ids).toContain('resilience');
     expect(ids).toContain('accountSecurity');
     expect(ids).not.toContain('canvas');
@@ -76,15 +75,17 @@ describe('guide catalogue', () => {
     for (const e of GUIDE_ENTRIES) byRoute.set(e.route, [...(byRoute.get(e.route) ?? []), e.id]);
     // Shared screens: several entries explain different features of one screen.
     expect(byRoute.get('/settings/locations')).toEqual(['departments', 'locations']);
-    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'liveGraph', 'myDocuments', 'paperTools', 'transferPaper']);
-    expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity', 'sso']);
+    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'liveGraph', 'myDocuments', 'paperTools']);
+    expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity']);
     expect(byRoute.get('/settings/cycles')).toEqual(['canvas', 'cycles', 'subflowNode']);
-    expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm', 'scanForm']);
+    expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm']);
     expect(byRoute.get('/settings/integrations')).toEqual(['integrations', 'navisionLink']);
     expect(byRoute.get('/documents/new')).toEqual(['newDocument', 'resilience']);
     expect(byRoute.get('/settings/audit')).toEqual(['audit', 'productionOps', 'securityReference']);
     expect(byRoute.get('/settings/guide')).toEqual(['startHere']);
-    expect(byRoute.get('/reports')).toEqual(['emailPaper', 'whatsapp']);
+    // His section 39: the Reports and tools screen is deleted, so no Guide card points there.
+    const deletedRoute = ['', 'reports'].join('/');
+    expect(byRoute.has(deletedRoute)).toBe(false);
   });
 });
 

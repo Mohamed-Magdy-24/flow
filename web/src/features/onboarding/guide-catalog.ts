@@ -68,7 +68,6 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('dependentPapers', '/documents'),
   entry('documentTypes', '/settings/document-types', ['manageDocuments']),
   entry('eInvoicing', '/settings/e-invoicing', ['etaSettings']),
-  entry('emailPaper', '/reports'),
   entry('home', '/'),
   entry('inbox', '/inbox', ['communication.dm']),
   entry('integrations', '/settings/integrations', ['admin.integrations', 'integrations.ownAccount'], true),
@@ -88,17 +87,13 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
   entry('productionOps', '/settings/audit', ['viewAudit']),
   entry('resilience', '/documents/new'),
   entry('roles', '/settings/roles', ['manageUserRoles']),
-  entry('scanForm', '/settings/document-types', ['manageDocuments']),
   entry('rules', '/settings/rules', ['rulesView', 'rulesManage']),
   entry('securityReference', '/settings/audit', ['viewAudit']),
   entry('signatures', '/settings/signatures'),
-  entry('sso', '/settings/account', USER_ADMIN),
   entry('startHere', '/settings/guide', [], false, 'setup'),
   entry('subflowNode', '/settings/cycles', ['manageDocuments']),
   entry('tracking', '/tracking', ['tracking']),
-  entry('transferPaper', '/documents'),
   entry('users', '/settings/users', USER_ADMIN),
-  entry('whatsapp', '/reports'),
 ];
 
 export function guideEntryVisible(e: GuideEntry, audience: GuideAudience): boolean {

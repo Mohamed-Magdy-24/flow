@@ -29,7 +29,7 @@ import { dashboardRoutes } from '../routes/dashboard-routes.js';
 import { searchRoutes } from '../routes/search-routes.js';
 import { savedFilterRoutes } from '../routes/saved-filter-routes.js';
 import { auditRoutes } from '../routes/audit-routes.js';
-import { productivityRoutes } from '../routes/productivity-routes.js';
+import { notificationAndAuditRoutes } from '../routes/notification-and-audit-routes.js';
 import { accountRoutes } from '../routes/account-routes.js';
 import { accessRequestRoutes } from '../routes/access-request-routes.js';
 import { documentAdminRoutes } from '../routes/document-admin-routes.js';
@@ -120,7 +120,7 @@ await app.register(
       trackingRoutes(api, s);
       savedFilterRoutes(api, s);
       auditRoutes(api, s);
-      productivityRoutes(api, s);
+      notificationAndAuditRoutes(api, s);
       documentAdminRoutes(api, s);
       budgetRoutes(api, s);
       canvasRoutes(api, s);

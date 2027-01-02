@@ -18,7 +18,6 @@ const ConfigurationTransferPage = lazy(() => import('./features/settings/Configu
 const CsvImportPage = lazy(() => import('./features/settings/CsvImportPage').then((m) => ({ default: m.CsvImportPage })));
 import { InboxPage } from './features/inbox/InboxPage';
 import { PersonProfilePage } from './features/access/PersonProfilePage';
-import { ProductivityPage } from './features/productivity/ProductivityPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
 import { DocumentFormPage } from './features/documents/DocumentFormPage';
@@ -141,7 +140,6 @@ export function App() {
         {/* The finance team's view, or the narrow one every signed-in person holds for his own department. */}
         <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring') || a.can('monitoringDepartment')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="reports" element={<ProductivityPage />} />
         <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('integrations.ownAccount') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><AdminHubPage /></Guard>} />
         {/* The Guide is for every signed-in person; its contents follow their role. */}
         <Route path="settings/guide" element={<GuidePage />} />

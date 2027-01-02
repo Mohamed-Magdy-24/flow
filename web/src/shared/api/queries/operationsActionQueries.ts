@@ -39,7 +39,7 @@ export interface ImapStatusDto {
   lastResult: { unseen: number; created: number; replayed: number; failed: number; oversize: number } | null;
 }
 
-/** operationsActionQueries — budgets, notifications, portal, tracking, productivity. */
+/** operationsActionQueries — budgets, notifications, portal, tracking. */
 export const operationsActionQueries = {
   budgets: (year: number) => api<{ items: BudgetLine[] }>(`/budgets?year=${year}`),
   saveBudget: (body: {
@@ -65,19 +65,4 @@ export const operationsActionQueries = {
     api<{ sent: number }>(`/tracking/documents/${documentId}/remind`, { method: 'POST' }),
   downloadArchiveFile: (id: string, fileName: string) =>
     downloadFile(`/archive/files/${id}/download`, fileName),
-  setupAssistant: () => api<SetupStateDto>('/setup-assistant'),
-  whatsappStatus: () => api<WhatsAppStatusDto>('/productivity/whatsapp/status'),
-  whatsappDeliveries: () => api<{ items: WhatsAppDeliveryDto[] }>('/productivity/whatsapp/deliveries'),
-  imapStatus: () => api<ImapStatusDto>('/productivity/email-imap/status'),
-  demoData: () => api<DemoDataDto>('/admin/demo-data'),
-  demoDataAction: (action: string) => api('/admin/demo-data', { method: 'POST', body: { action } }),
-  emailPaper: (rawEmail: string) => api('/productivity/email-paper', { method: 'POST', body: { rawEmail } }),
-  whatsappSend: (phone: string, message: string, parameters: readonly string[]) =>
-    api<{ sent: boolean; manualLink: string | null }>('/productivity/whatsapp/send', {
-      method: 'POST', body: { phone, message, parameters },
-    }),
-  // The report path itself is built by the productivity DTO (reportDownload);
-  // this is only the authenticated download of that named target.
-  downloadReportTarget: (target: { url: string; fileName: string }) =>
-    downloadFile(target.url, target.fileName),
 };

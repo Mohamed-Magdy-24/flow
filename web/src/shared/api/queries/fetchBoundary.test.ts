@@ -98,10 +98,6 @@ describe('queries fetch boundary', () => {
     expect(client.api).toHaveBeenCalledWith('/tracking/documents/d1/transfer', {
       method: 'POST', body: { userId: null },
     });
-    await queries.whatsappSend('0100', 'hi', ['CDV-1']);
-    expect(client.api).toHaveBeenCalledWith('/productivity/whatsapp/send', {
-      method: 'POST', body: { phone: '0100', message: 'hi', parameters: ['CDV-1'] },
-    });
     await queries.monitoringPeople(2026, 'site-1');
     expect(client.api).toHaveBeenCalledWith('/monitoring/people?year=2026', { siteId: 'site-1' });
     await queries.portalPaperPdfBlob('c1', 'uuid/1');

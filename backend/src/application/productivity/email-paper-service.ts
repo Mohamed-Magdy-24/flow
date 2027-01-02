@@ -155,7 +155,7 @@ export class EmailPaperService {
       result = await this.deps.documentLifecycle.createDraftIdempotent(p, {
         typeCode, siteId, summary: parsed.summary, amount: parsed.amount, currency: parsed.currency,
         payload: emailPayloadForForm(parsed.payload, (type.rows[0]?.form_schema.fields ?? []).map((f) => f.key)),
-      }, { key: parsed.dedupeKey, method: 'POST', path: '/productivity/email-paper' });
+      }, { key: parsed.dedupeKey, method: 'POST', path: 'email-paper' });
     } catch (err) {
       if (err instanceof AppError) throw new EmailPaperError('refused', err);
       throw err;

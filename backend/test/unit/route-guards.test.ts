@@ -32,8 +32,6 @@ const PUBLIC = new Set([
   // Meta's WhatsApp delivery webhook (#63): the verify token proves the
   // subscription handshake and the app-secret HMAC over the raw body
   // proves each receipt; unconfigured or unsigned calls are refused.
-  'get /productivity/whatsapp/webhook',
-  'post /productivity/whatsapp/webhook',
 ]);
 
 describe('every route is behind the session guard unless it is on the public list', () => {
