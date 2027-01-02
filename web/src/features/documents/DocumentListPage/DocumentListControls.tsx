@@ -42,9 +42,13 @@ function DocumentFilterForm(props: Props) {
       </>}
       {props.hasFilters && <Button variant="ghost" type="button" onClick={props.onClear}>{t('documents.clearFilters')}</Button>}
     </div>
-    <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(event) => props.update('status', event.target.value)}>
-      <option value="">{t('common.all')} · {t('common.status')}</option>{STATUSES.map((status) => <option key={status} value={status}>{t(`status.${status}`)}</option>)}
-    </Select>
+    <div>
+      <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(event) => props.update('status', event.target.value)}>
+        <option value="">{t('common.all')} · {t('common.status')}</option>{STATUSES.map((status) => <option key={status} value={status}>{t(`status.${status}`)}</option>)}
+      </Select>
+      {/* His 25.2: the chosen status says what it means, readable on a phone where hover does not exist. */}
+      {params.get('status') && <div className="field__hint" role="status">{t(`status.meaning.${params.get('status')}`)}</div>}
+    </div>
     {/* His 24.3: one box for the day, month and year, in the reader's own format, not three parts. */}
     <DateField label={t('documents.createdFrom')} value={params.get('createdFrom') ?? ''} onChange={(iso) => props.update('createdFrom', iso)} />
     <DateField label={t('documents.createdTo')} value={params.get('createdTo') ?? ''} onChange={(iso) => props.update('createdTo', iso)} />

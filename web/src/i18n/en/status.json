@@ -9,6 +9,16 @@
     "PAID": "Paid",
     "CANCELLED": "Cancelled",
     "stage_holder": "Stage holder",
-    "reassignment_right": "Reassignment right"
+    "reassignment_right": "Reassignment right",
+    "meaning": {
+      "DRAFT": "Not sent yet. It is yours to edit, and nobody else sees it until you submit it.",
+      "IN_REVIEW": "With an approver now. The stage it stands at decides who, and it moves on when that person decides.",
+      "AT_PURCHASING": "Approved and with purchasing. The buyer records the purchase and it comes back to be received and paid.",
+      "RETURNED": "Sent back to you for a change. Open it, fix what the approver asked for, and submit it again.",
+      "RETURNED_TO_ADMIN": "Sent back to the administrator, who decides whether it continues or is cancelled.",
+      "APPROVED": "Every stage said yes. It is ready to be paid.",
+      "PAID": "The money has gone out and the paper is closed.",
+      "CANCELLED": "Stopped. It holds nothing and cannot move again."
+    }
   }
 }

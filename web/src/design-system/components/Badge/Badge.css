@@ -46,3 +46,35 @@
   color: var(--color-text);
   font-variant-numeric: var(--numeric);
 }
+
+/* His 25.2: the sentence a status carries, on keyboard focus as well as on hover. Positioned above
+   the chip so it never covers the row it belongs to, and using the same surface and border the rest
+   of the interface uses, so nothing new has to be learned. */
+.badge[data-hint] {
+  position: relative;
+  cursor: help;
+}
+.badge[data-hint]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.badge[data-hint]:focus-visible::after {
+  content: attr(data-hint);
+  position: absolute;
+  inset-block-end: calc(100% + 0.375rem);
+  inset-inline-start: 0;
+  z-index: var(--z-overlay);
+  inline-size: max-content;
+  max-inline-size: 20rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: start;
+  box-shadow: var(--shadow-2, none);
+}
